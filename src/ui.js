@@ -191,7 +191,7 @@ function togglePause(){if(!G||G.over||G.modal||G.dying>0)return;G.paused=!G.paus
  if(G.paused){const p=G.p;storeRun();$('bgfx').textContent='Gráficos: '+(LOW?'leves':'completos');$('pinfo').innerHTML=`<div class="stat"><span>Mapa</span><b>${MAPS[G.map].nome}</b></div><div class="stat"><span>Tempo</span><b>${fmt(G.t)}</b></div><div class="stat"><span>Vida</span><b>${Math.ceil(p.hp)}/${p.maxHp}</b></div><h3>Magias</h3>${buildHtml()}<h3>Status</h3>${statGrid(p)}${dmgHtml()}`;$('pause').classList.add('on')}
  else $('pause').classList.remove('on')}
 $('pb').onclick=togglePause;$('bres').onclick=togglePause;
-$('bgfx').onclick=()=>{LOW=!LOW;save.lowfx=LOW;persist();$('bgfx').textContent='Gráficos: '+(LOW?'leves':'completos')};
+$('bgfx').onclick=()=>{LOW=!LOW;save.lowfx=LOW;persist();resize();$('bgfx').textContent='Gráficos: '+(LOW?'leves':'completos')};
 $('bquit').onclick=()=>{$('pause').classList.remove('on');G.paused=false;endRun()};
 $('bcont').onclick=()=>{$('win').classList.remove('on');G.endless=true;G.nextBoss=G.t+60;G.modal=null;banner('Modo infinito!')};
 $('bstop').onclick=()=>{$('win').classList.remove('on');G.modal=null;endRun()};
@@ -213,11 +213,13 @@ addEventListener('pagehide',()=>{if(G&&!G.over)storeRun()});
 
 // ================= LOOP =================
 let last=performance.now(),storeT=0;const FT={acc:0,n:0,bad:0};
-function loop(now){const raw=(now-last)/1000,dt=Math.min(.05,raw);last=now;
+// one bad frame must never freeze the game: note it, clean the canvas and go on
+let ERRN=0;
+function loop(now){requestAnimationFrame(loop);const raw=(now-last)/1000,dt=Math.min(.05,raw);last=now;try{
  if(G&&!G.paused&&!G.modal&&!G.over){update(dt);if(save.spd2&&!G.modal&&!G.over)update(dt);
-  if(raw<.2){FT.acc+=raw;FT.n++;FT.q=(FT.q||0)+raw;FT.qn=(FT.qn||0)+1;if(FT.qn>=30){const qa=FT.q/FT.qn;FT.q=0;FT.qn=0;if(qa>1/48)PQ=Math.max(.3,PQ-.12);else if(qa<1/57)PQ=Math.min(1,PQ+.04)}if(FT.n>=90){const avg=FT.acc/FT.n;FT.acc=0;FT.n=0;if(avg>1/34){if(++FT.bad>=3&&!LOW){LOW=true;save.lowfx=true;persist();banner('Modo leve ativado')}}else FT.bad=0}}
+  if(raw<.2){FT.acc+=raw;FT.n++;FT.q=(FT.q||0)+raw;FT.qn=(FT.qn||0)+1;if(FT.qn>=30){const qa=FT.q/FT.qn;FT.q=0;FT.qn=0;if(qa>1/48)PQ=Math.max(.3,PQ-.12);else if(qa<1/57)PQ=Math.min(1,PQ+.04)}if(FT.n>=90){const avg=FT.acc/FT.n;FT.acc=0;FT.n=0;if(avg>1/34){if(++FT.bad>=3&&!LOW){LOW=true;save.lowfx=true;persist();resize();banner('Modo leve ativado')}}else FT.bad=0}}
   if((storeT+=raw)>4){storeT=0;storeRun()}}
- render(dt);if(!G||G.modal)drawPortraits(now/1000);requestAnimationFrame(loop)}
+ render(dt);if(!G||G.modal)drawPortraits(now/1000);}catch(e){if(ERRN++<5)console.error(e);try{if(ctx.reset)ctx.reset()}catch(_){}}}
 resize();
 function boot(){const l=$('load');if(l)l.remove();showMenu();const hot=window.claude&&window.claude.hot;try{if(hot&&hot.snapshot)hot.snapshot(()=>({run:snapRun()}));if(hot&&hot.ready)hot.ready(d=>{if(d&&d.run&&d.run.v===2&&!G)resumeRun(d.run)})}catch(e){}}
 if(document.fonts&&document.fonts.load)document.fonts.load('20px "Lilita One"').catch(()=>{});

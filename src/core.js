@@ -3,7 +3,8 @@ const cv=document.getElementById('c'),$=id=>document.getElementById(id);
 let ctx=cv.getContext('2d');
 function swapCtx(g){ctx=g}
 let W=360,H=640,DPR=1,Z=1,VW=180,VH=320;
-function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cv.style.width=W+'px';cv.style.height=H+'px';{const zi=Math.max(.85,Math.min(1.3,Math.min(W,H)/400)),kk=1.5*DPR;Z=Math.max(1,Math.round(zi*kk))/kk}VW=W/2/Z;VH=H/2/Z;gfxResize()}
+// light mode draws with 2 device pixels per art pixel instead of 3: still sharp, less than half of the work
+function resize(){DPR=Math.min(devicePixelRatio||1,save.lowfx?4/3:2);W=innerWidth;H=innerHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cv.style.width=W+'px';cv.style.height=H+'px';{const zi=Math.max(.85,Math.min(1.3,Math.min(W,H)/400)),kk=1.5*DPR;Z=Math.max(1,Math.round(zi*kk))/kk}VW=W/2/Z;VH=H/2/Z;gfxResize()}
 addEventListener('resize',resize);
 
 // ================= SAVE =================
