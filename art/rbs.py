@@ -2,37 +2,7 @@
 import json,os,colorsys,base64,io
 from PIL import Image
 R='/home/claude/sparklinlabs/superpowers-asset-packs/rpg-battle-system/'
-ENT={
- 'h_espadachim':('char/warrior2/sprite-sheet-183-123.png',183,123,6,7,None),
- 'h_espadachim_cavaleiro':('char/warrior2/sprite-sheet-183-123.png',183,123,6,7,0.6),
- 'h_espadachim_paladino':('char/warrior2/sprite-sheet-b-183-123.png',183,123,6,7,None),
- 'h_mago':('char/Wizard/sprite-sheet-161x106.png',161,106,6,11,None),
- 'h_mago_feiticeiro':('char/Wizard/sprite-sheet-b-161x106.png',161,106,6,11,None),
- 'h_mago_arcanista':('char/mage/sprite-sheet-151x100.png',151,100,4,6,None),
- 'h_arqueiro':('char/bowman/sprite-sheet-b-158x173.png',158,173,8,10,None),
- 'h_arqueiro_cacador':('char/bowman/sprite-sheet-158x173.png',158,173,8,10,None),
- 'h_arqueiro_patrulheiro':('char/bowman/sprite-sheet-b-158x173.png',158,173,8,10,0.42),
- 'h_novico':('char/mage/sprite-sheet-b-151x100.png',151,100,4,6,None),
- 'h_novico_sacerdote':('char/mage/sprite-sheet-b-151x100.png',151,100,4,6,0.62),
- 'h_novico_monge':('char/mage/sprite-sheet-b-151x100.png',151,100,4,6,0.45),
- 'h_lanceiro':('char/warrior/sprite-sheet-240x104.png',240,104,5,7,None),
- 'h_lanceiro_dragao':('char/warrior/sprite-sheet-b-240x104.png',240,104,5,7,None),
- 'h_lanceiro_berserker':('char/warrior/sprite-sheet-240x104.png',240,104,5,7,0.5),
- 'h_duelista':('char/paladin/sprite-sheet-249x100.png',249,100,6,10,None),
- 'h_duelista_mestre':('char/paladin/sprite-sheet-b-249x100.png',249,100,6,10,None),
- 'h_duelista_real':('char/paladin/sprite-sheet-249x100.png',249,100,6,10,0.13),
- 'slime':('monster/slime/idle.gif',0,0,5,None,None),
- 'bat':('monster/bat/idle.gif',0,0,5,None,None),
- 'boar':('monster/boar/idle.gif',0,0,7,None,None),
- 'dino':('monster/dino/idle.gif',0,0,4,None,None),
- 'dragon':('monster/dragon/idle.gif',0,0,5,None,None),
- 'ghost':('monster/ghost/idle.gif',0,0,6,None,None),
- 'giant':('monster/giant/idle.gif',0,0,7,None,None),
- 'mimic':('monster/mimic/idle.gif',0,0,7,None,None),
- 'mushroom':('monster/mushroom/idle.gif',0,0,7,None,None),
- 'reptile':('monster/reptile/idle.gif',0,0,5,None,None),
- 'snake':('monster/snake/idle.gif',0,0,5,None,None),
-}
+ENT={}
 FX={1:None,2:[0,1,3,4],3:None,4:None,5:None,6:None,7:[0,2,3,4,5,6],8:None,9:None,10:None,11:None,12:[0,2,3,4,5],13:None,14:None}
 FACE={'slime':1,'bat':1,'boar':1,'dino':1,'dragon':1,'ghost':1,'giant':1,'mimic':-1,'mushroom':1,'reptile':1,'snake':1}
 def hue_shift(im,dh):

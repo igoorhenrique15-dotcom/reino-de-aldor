@@ -1,0 +1,433 @@
+// ================= DATA: camp shop =================
+// Permanent upgrades have no maximum level: the price grows exponentially while the bonus grows
+// linearly. Speed, crit, cooldown and defence approach a ceiling so the game stays playable.
+const soft=(l,top,half)=>top*l/(l+half),pc=v=>(v*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%';
+const UPV={hp:l=>l*.1,dmg:l=>l*.06,xp:l=>l*.08,ouro:l=>l*.15,critd:l=>l*.1,reg:l=>l*.4,cd:l=>soft(l,.5,24),def:l=>soft(l,.75,30),crit:l=>soft(l,.6,29),spd:l=>soft(l,.6,9),ima:l=>l*.2,sorte:l=>l*.06,chefe:l=>l*.08,rev:l=>l,area:l=>soft(l,.8,26),pet:l=>l*.1};
+const SHOP=[
+ {id:'hp',ic:'ps:vitalidade',nome:'Vigor',desc:'Vida máxima',base:50,g:1.2},
+ {id:'dmg',ic:'ps:forca',nome:'Poder',desc:'Dano de todas as magias',base:60,g:1.2},
+ {id:'xp',ic:'ps:sorte',nome:'Sabedoria',desc:'Experiência ganha',base:70,g:1.22},
+ {id:'ouro',ic:'x:ouro',nome:'Ganância',desc:'Ouro ganho',base:60,g:1.24},
+ {id:'critd',ic:'sk:estocada',nome:'Golpe Letal',desc:'Dano crítico',base:80,g:1.2},
+ {id:'crit',ic:'ps:precisao',nome:'Precisão',desc:'Chance de crítico',base:80,g:1.22},
+ {id:'chefe',ic:'sk:cortex',nome:'Caçador de Chefes',desc:'Dano contra chefes e elites',base:90,g:1.2},
+ {id:'cd',ic:'ps:agilidade',nome:'Destreza',desc:'Recarga das magias',neg:1,base:100,g:1.24},
+ {id:'area',ic:'ps:area',nome:'Amplitude',desc:'Tamanho das magias',base:100,g:1.24},
+ {id:'pet',ic:'ps:dominio',nome:'Laço Animal',desc:'Dano de pets e invocações',base:70,g:1.2},
+ {id:'def',ic:'ps:armadura',nome:'Couraça',desc:'Dano recebido',neg:1,base:80,g:1.22},
+ {id:'reg',ic:'ps:regen',nome:'Regeneração',desc:'Vida por segundo',fmt:v=>v.toLocaleString('pt-BR',{maximumFractionDigits:1}),base:70,g:1.22},
+ {id:'spd',ic:'ps:botas',nome:'Leveza',desc:'Velocidade',base:50,g:1.3},
+ {id:'ima',ic:'ps:ima',nome:'Ímã',desc:'Alcance de coleta',base:40,g:1.25},
+ {id:'sorte',ic:'sk:estrelas',nome:'Fortuna',desc:'Sorte para itens raros',base:100,g:1.24},
+ {id:'rev',ic:'x:cura',nome:'Segunda Chance',desc:'Renascer com 50% da vida',fmt:v=>v+'x',base:300,g:3},
+];
+for(const s of SHOP){s.custo=l=>{const v=s.base*Math.pow(s.g,l),k=v>=1e4?100:v>=1e3?10:5;return Math.round(v/k)*k};s.val=l=>l?(s.neg?'-':'+')+(s.fmt||pc)(UPV[s.id](l)):(s.fmt?s.fmt(0):'0%')}
+const upv=id=>UPV[id](save.up[id]||0);
+
+// ================= CLASSES =================
+// pref: distance the auto game keeps from the nearest enemy; mel: fights inside the crowd
+const CLASSES={
+ paladino:{nome:'Paladino',hp:155,spd:150,arma:'martelo',armor:3,regen:.4,pref:58,mel:1,desc:'Martelos sagrados, escudo e luz',tipo:'Tanque sagrado',jobs:['cruzado','templario'],cor:'#5a9bff',af:['maca','espada','escudo']},
+ sacerdote:{nome:'Sacerdote',hp:120,spd:150,arma:'raiosanto',armor:1,regen:1,pref:120,desc:'Raios de luz, anjo e curas',tipo:'Cura e luz',jobs:['arcebispo','exorcista'],cor:'#ffd86a',af:['cajado','maca','grimorio']},
+ druida:{nome:'Druida',hp:130,spd:154,arma:'espinhos',armor:1,regen:.6,pref:105,desc:'Espinhos, lobos e forças da natureza',tipo:'Natureza e feras',jobs:['guardiao','xama'],cor:'#5fd86a',af:['cajado','foice','adaga']},
+ mago:{nome:'Mago',hp:92,spd:146,arma:'fogo',armor:0,pref:150,desc:'Fogo, gelo, raio e arcano',tipo:'Dano em área',jobs:['feiticeiro','arcanista'],cor:'#6fa8ff',af:['cajado','grimorio']},
+ guerreiro:{nome:'Guerreiro',hp:165,spd:154,arma:'espada',armor:2,pref:50,mel:1,desc:'Espada, machado e força bruta',tipo:'Corpo a corpo',jobs:['lorde','berserker'],cor:'#ff6a5a',af:['espada','machado','escudo']},
+ arqueiro:{nome:'Arqueiro',hp:112,spd:168,arma:'flecha',armor:0,pref:150,desc:'Flechas, armadilhas e precisão',tipo:'Distância e crítico',jobs:['cacador','patrulheiro'],cor:'#8fe06a',af:['arco','adaga']},
+ bardo:{nome:'Bardo',hp:118,spd:162,arma:'notas',armor:0,regen:.5,pref:110,desc:'Notas cortantes e canções de poder',tipo:'Suporte e controle',jobs:['trovador','maestro'],cor:'#ff9ad0',af:['alaude','adaga']},
+ bruxo:{nome:'Bruxo',hp:105,spd:148,arma:'sombra',armor:0,pref:135,desc:'Maldições, caveiras e demônios',tipo:'Maldição e invocação',jobs:['necromante','demonologista'],cor:'#b46bff',af:['foice','grimorio','cajado']},
+};
+const CLASS_SK={
+ paladino:['martelo','escudo','golpe','circulo','ira','espadas','barreira','laminas'],
+ sacerdote:['raiosanto','aura','orbe','luz','cura','anjo','estrelas','purificar'],
+ druida:['espinhos','lobos','enxame','tornado','vinhas','lua','folhas','cogumelo'],
+ mago:['fogo','esferas','raio','gelo','lancagelo','anelfogo','buraconegro','corrente'],
+ guerreiro:['espada','estocada','impacto','redemoinho','machado','cortex','salto','grito'],
+ arqueiro:['flecha','chuva','perfurante','armadilha','explosiva','espectral','ricochete','estrelar'],
+ bardo:['notas','acorde','cancao','tambor','orbenotas','dissonancia','balada','serenata'],
+ bruxo:['sombra','maldicao','cranios','drenar','imp','nuvem','pentagrama','tentaculos'],
+};
+const JOBS={
+ cruzado:{nome:'Cruzado',desc:'+35% vida e +2 armadura. Nova magia: Cruz Sagrada',fx:p=>{p.maxHpMul+=.35;p.armor+=2},arma:'cruz'},
+ templario:{nome:'Templário',desc:'+25% dano e +1 vida/s. Nova magia: Onda Sagrada',fx:p=>{p.dmgMul+=.25;p.regen+=1},arma:'onda'},
+ arcebispo:{nome:'Arcebispo',desc:'+2 vida/s e +30% vida. Nova magia: Graça Divina',fx:p=>{p.regen+=2;p.maxHpMul+=.3},arma:'graca'},
+ exorcista:{nome:'Exorcista',desc:'+30% dano. Nova magia: Exorcismo',fx:p=>{p.dmgMul+=.3},arma:'exorcismo'},
+ guardiao:{nome:'Guardião da Mata',desc:'+40% vida e +1 armadura. Nova magia: Forma Bestial',fx:p=>{p.maxHpMul+=.4;p.armor+=1},arma:'urso'},
+ xama:{nome:'Xamã',desc:'+25% dano e -8% recarga. Nova magia: Tempestade',fx:p=>{p.dmgMul+=.25;p.cdMul*=.92},arma:'tempestade'},
+ feiticeiro:{nome:'Feiticeiro',desc:'+30% dano. Nova magia: Chuva de Meteoros',fx:p=>{p.dmgMul+=.3},arma:'meteoro'},
+ arcanista:{nome:'Arcanista',desc:'-15% recarga. Nova magia: Mísseis Arcanos',fx:p=>{p.cdMul*=.85},arma:'misseis'},
+ lorde:{nome:'Lorde da Guerra',desc:'+40% vida e +2 armadura. Nova magia: Brandir Lança',fx:p=>{p.maxHpMul+=.4;p.armor+=2},arma:'lanca'},
+ berserker:{nome:'Berserker',desc:'+35% dano e +10% velocidade. Nova magia: Fúria Selvagem',fx:p=>{p.dmgMul+=.35;p.spdMul+=.1},arma:'furia'},
+ cacador:{nome:'Caçador',desc:'+25% dano. Nova magia: Falcão',fx:p=>{p.dmgMul+=.25},arma:'falcao'},
+ patrulheiro:{nome:'Patrulheiro',desc:'+15% velocidade e -10% recarga. Nova magia: Rajada',fx:p=>{p.spdMul+=.15;p.cdMul*=.9},arma:'rajada'},
+ trovador:{nome:'Trovador',desc:'+20% dano e -8% recarga. Nova magia: Solo Elétrico',fx:p=>{p.dmgMul+=.2;p.cdMul*=.92},arma:'solo'},
+ maestro:{nome:'Maestro',desc:'+25% área e +15% vida. Nova magia: Sinfonia',fx:p=>{p.area+=.25;p.maxHpMul+=.15},arma:'sinfonia'},
+ necromante:{nome:'Necromante',desc:'+40% dano de invocações e +15% vida. Nova magia: Exército dos Mortos',fx:p=>{p.petMul+=.4;p.maxHpMul+=.15},arma:'mortos'},
+ demonologista:{nome:'Demonologista',desc:'+30% dano. Nova magia: Chuva Infernal',fx:p=>{p.dmgMul+=.3},arma:'inferno'},
+};
+const AUTOJOB={paladino:'templario',sacerdote:'exorcista',druida:'guardiao',mago:'feiticeiro',guerreiro:'berserker',arqueiro:'cacador',bardo:'trovador',bruxo:'demonologista'};
+const WMAX=8,WCAP=6;
+// tg: a=area s=alvo d=defesa/cura c=controle i=invocação  ·  pw: rating used by "equipar melhores"
+const SK={
+ // guerreiro
+ espada:{nome:'Corte Crescente',cor:'#ff8a6a',tg:'a',pw:9,desc:'Golpe em arco à frente (nv 4: atrás também)',cd:l=>.95-l*.045},
+ estocada:{nome:'Estocada Relâmpago',cor:'#ffd84a',tg:'s',pw:7,desc:'Lança de luz que atravessa em linha reta',cd:l=>1.3-l*.05},
+ impacto:{nome:'Impacto Sísmico',cor:'#ffa040',tg:'ac',pw:7,desc:'Golpe no chão que empurra todos em volta',cd:l=>2.4-l*.1},
+ redemoinho:{nome:'Redemoinho de Aço',cor:'#9fd0ff',tg:'a',pw:9,desc:'Gira a espada e corta tudo em volta várias vezes',cd:l=>3.8-l*.16},
+ machado:{nome:'Machado Voador',cor:'#ffb36a',tg:'a',pw:8,desc:'Machados giratórios que vão e voltam',cd:l=>2.3-l*.09},
+ cortex:{nome:'Corte em X',cor:'#ffe0a0',tg:'s',pw:7,desc:'Corte cruzado devastador no inimigo mais forte',cd:l=>2.4-l*.1},
+ salto:{nome:'Salto Esmagador',cor:'#ffb347',tg:'ac',pw:7,desc:'Uma lâmina gigante despenca no maior grupo e atordoa',cd:l=>4.2-l*.18},
+ grito:{nome:'Grito de Guerra',cor:'#ff7a5a',tg:'cd',pw:6,desc:'Atordoa em volta e dá fúria: +30% de dano',cd:l=>9-l*.4},
+ lanca:{nome:'Brandir Lança',cor:'#ffc23a',tg:'a',pw:8,desc:'Varredura gigante em cone à frente',cd:l=>2.2-l*.08},
+ furia:{nome:'Fúria Selvagem',cor:'#ff4a3a',tg:'a',pw:8,desc:'Garras de fúria rasgam tudo em volta',cd:l=>2.2-l*.09},
+ // paladino
+ martelo:{nome:'Martelo da Justiça',cor:'#ffc86a',tg:'a',pw:9,desc:'Martelos sagrados voam para fora e voltam',cd:l=>2.3-l*.1},
+ escudo:{nome:'Escudo Sagrado',cor:'#ffd86a',tg:'sc',pw:8,desc:'Escudo que ricocheteia entre inimigos e volta',cd:l=>2.1-l*.08},
+ golpe:{nome:'Golpe Sagrado',cor:'#fff0a0',tg:'a',pw:8,desc:'Golpe de luz em cone que explode e queima mortos-vivos',cd:l=>1.5-l*.06},
+ circulo:{nome:'Círculo de Cura',cor:'#8dffb4',tg:'ad',pw:7,desc:'Círculo sagrado no chão: cura você e queima inimigos',cd:l=>6.4-l*.25},
+ ira:{nome:'Ira Divina',cor:'#fff0a0',tg:'a',pw:8,desc:'Pilares de luz caem sobre os grupos de inimigos',cd:l=>3.2-l*.13},
+ espadas:{nome:'Espadas Celestiais',cor:'#bfe8ff',tg:'a',pw:8,desc:'Espadas de luz caem do céu nos grupos de inimigos',cd:l=>2.9-l*.12},
+ barreira:{nome:'Barreira Sagrada',cor:'#bfe8ff',tg:'d',pw:6,desc:'Bolha que absorve dano e explode empurrando tudo',cd:l=>9-l*.4},
+ laminas:{nome:'Lâminas de Luz',cor:'#9fd6ff',tg:'a',pw:7,desc:'Espadas de luz giram ao seu redor',cd:()=>0,loop:true},
+ cruz:{nome:'Cruz Sagrada',cor:'#ffe680',tg:'a',pw:8,desc:'Explosão em cruz de luz ao seu redor',cd:l=>2.6-l*.1},
+ onda:{nome:'Onda Sagrada',cor:'#ffd24a',tg:'a',pw:8,desc:'Lâmina de luz dourada que avança atravessando tudo',cd:l=>2.2-l*.09},
+ // sacerdote
+ raiosanto:{nome:'Raio Santo',cor:'#fff3b0',tg:'s',pw:9,desc:'Raios de luz rápidos nos inimigos mais próximos',cd:l=>.8-l*.035},
+ aura:{nome:'Aura Sagrada',cor:'#ffd84a',tg:'a',pw:8,desc:'Dano contínuo ao seu redor',cd:()=>.5},
+ orbe:{nome:'Orbes de Luz',cor:'#fff0a0',tg:'a',pw:7,desc:'Orbes de luz giram ao seu redor',cd:()=>0,loop:true},
+ luz:{nome:'Luz Divina',cor:'#fff3b8',tg:'s',pw:9,desc:'Pilar de luz no inimigo mais forte',cd:l=>1.5-l*.07},
+ cura:{nome:'Cura',cor:'#6dff8e',tg:'d',pw:6,desc:'Cura você e fere inimigos em volta',cd:l=>5-l*.25},
+ anjo:{nome:'Anjo Guardião',cor:'#fff3b0',tg:'si',pw:8,desc:'Um anjo voa com você e dispara raios de luz',cd:l=>1.1-l*.05,loop:true},
+ estrelas:{nome:'Chuva de Estrelas',cor:'#ffd8f0',tg:'a',pw:8,desc:'Estrelas cadentes caem sobre os grupos',cd:l=>2.8-l*.12},
+ purificar:{nome:'Purificar',cor:'#e8ffff',tg:'cd',pw:6,desc:'Onda de luz que apaga projéteis inimigos e empurra',cd:l=>5.5-l*.24},
+ graca:{nome:'Graça Divina',cor:'#ffe9a0',tg:'ad',pw:9,desc:'Chuva de pilares de luz que cura você a cada acerto',cd:l=>5-l*.2},
+ exorcismo:{nome:'Exorcismo',cor:'#ffe680',tg:'a',pw:9,desc:'Campo sagrado que queima inimigos',cd:l=>6-l*.3},
+ // druida
+ espinhos:{nome:'Espinhos',cor:'#8fd04a',tg:'a',pw:9,desc:'Raízes afiadas brotam em linha e furam tudo',cd:l=>1.15-l*.05},
+ lobos:{nome:'Lobos Espirituais',cor:'#8fe8ff',tg:'i',pw:9,desc:'Invoca lobos que caçam os inimigos',cd:l=>7-l*.3},
+ enxame:{nome:'Enxame de Abelhas',cor:'#ffd23f',tg:'s',pw:8,desc:'Abelhas furiosas perseguem os inimigos',cd:l=>1.9-l*.08},
+ tornado:{nome:'Tornado',cor:'#c8ffd0',tg:'ac',pw:8,desc:'Tornado que avança, puxa e corta os inimigos',cd:l=>4.4-l*.18},
+ vinhas:{nome:'Vinhas Prendedoras',cor:'#4fc06a',tg:'ac',pw:7,desc:'Vinhas nascem no chão, prendem e ferem',cd:l=>4.6-l*.2},
+ lua:{nome:'Raio Lunar',cor:'#bfd8ff',tg:'s',pw:8,desc:'Feixe da lua que persegue os inimigos',cd:l=>4.4-l*.18},
+ folhas:{nome:'Folhas Cortantes',cor:'#8fe07a',tg:'a',pw:7,desc:'Folhas afiadas giram ao seu redor',cd:()=>0,loop:true},
+ cogumelo:{nome:'Cogumelos Explosivos',cor:'#ff8a7a',tg:'a',pw:7,desc:'Cogumelos que explodem em esporos venenosos',cd:l=>1.9-l*.08},
+ urso:{nome:'Forma Bestial',cor:'#c88a52',tg:'ad',pw:9,desc:'Vira fera: garras em volta, menos dano recebido e mais velocidade',cd:l=>11-l*.5},
+ tempestade:{nome:'Tempestade',cor:'#9fe0ff',tg:'a',pw:9,desc:'Raios caem sem parar em volta de você',cd:l=>3-l*.12},
+ // mago
+ fogo:{nome:'Bola de Fogo',cor:'#ff7a2e',tg:'a',pw:9,desc:'Projétil que explode em área',cd:l=>1.3-l*.06},
+ esferas:{nome:'Esferas Flamejantes',cor:'#ffa53a',tg:'a',pw:7,desc:'Bolas de fogo giram ao seu redor',cd:()=>0,loop:true},
+ raio:{nome:'Raio',cor:'#7fc8ff',tg:'a',pw:8,desc:'Raios caem em inimigos na tela',cd:l=>1.8-l*.1},
+ gelo:{nome:'Nova Glacial',cor:'#5fe6ff',tg:'ac',pw:7,desc:'Vórtice de gelo que fere e congela',cd:l=>2.8-l*.12},
+ lancagelo:{nome:'Lança de Gelo',cor:'#8fe8ff',tg:'sc',pw:8,desc:'Lança de gelo que atravessa, congela e cria cristais',cd:l=>1.7-l*.07},
+ anelfogo:{nome:'Anel de Fogo',cor:'#ff8a3a',tg:'a',pw:7,desc:'Anel de chamas que se espalha a partir de você',cd:l=>3.4-l*.14},
+ buraconegro:{nome:'Buraco Negro',cor:'#a06aff',tg:'ac',pw:8,desc:'Vórtice que puxa os inimigos e explode',cd:l=>6.5-l*.28},
+ corrente:{nome:'Corrente de Raios',cor:'#9fd8ff',tg:'s',pw:8,desc:'Raio que salta de inimigo em inimigo',cd:l=>2-l*.08},
+ meteoro:{nome:'Chuva de Meteoros',cor:'#ff5a2e',tg:'a',pw:10,desc:'Meteoros caem sobre os inimigos',cd:l=>3-l*.15},
+ misseis:{nome:'Mísseis Arcanos',cor:'#c27bff',tg:'s',pw:9,desc:'Mísseis de energia teleguiados',cd:l=>1.2-l*.05},
+ // arqueiro
+ flecha:{nome:'Flechas',cor:'#7fe85a',tg:'s',pw:9,desc:'Flechas rápidas que perfuram',cd:l=>.85-l*.04},
+ chuva:{nome:'Chuva de Flechas',cor:'#b4ff6a',tg:'a',pw:8,desc:'Flechas caem do céu numa área',cd:l=>2.6-l*.12},
+ perfurante:{nome:'Flecha Perfurante',cor:'#5affc8',tg:'s',pw:8,desc:'Flecha gigante que atravessa tudo',cd:l=>2-l*.08},
+ armadilha:{nome:'Runa Explosiva',cor:'#dcff4a',tg:'ac',pw:6,desc:'Runas no chão explodem quando pisadas',cd:l=>1.8-l*.08},
+ explosiva:{nome:'Flecha Explosiva',cor:'#ff9a3a',tg:'a',pw:8,desc:'Flecha de fogo que explode em área',cd:l=>1.9-l*.08},
+ espectral:{nome:'Flechas Espectrais',cor:'#7fffe8',tg:'s',pw:8,desc:'Flechas fantasmas que perseguem os inimigos',cd:l=>1.6-l*.06},
+ ricochete:{nome:'Flecha Ricochete',cor:'#ffe07a',tg:'s',pw:8,desc:'Flecha que salta de inimigo em inimigo',cd:l=>1.7-l*.07},
+ estrelar:{nome:'Disparo Estelar',cor:'#c8a8ff',tg:'a',pw:7,desc:'Flechas de energia em todas as direções',cd:l=>2.8-l*.12},
+ falcao:{nome:'Falcão',cor:'#ffc46a',tg:'si',pw:8,desc:'Seu falcão mergulha nos inimigos',cd:l=>1.4-l*.06,loop:true},
+ rajada:{nome:'Rajada',cor:'#9cff5a',tg:'a',pw:9,desc:'Leque de flechas à frente',cd:l=>1.6-l*.06},
+ // bardo
+ notas:{nome:'Notas Cortantes',cor:'#ff9ad0',tg:'s',pw:9,desc:'Notas musicais que saltam entre os inimigos',cd:l=>.95-l*.04},
+ acorde:{nome:'Acorde Potente',cor:'#ffb0e0',tg:'ac',pw:8,desc:'Ondas de som em cone que empurram tudo',cd:l=>1.9-l*.08},
+ cancao:{nome:'Canção Heroica',cor:'#ffe07a',tg:'d',pw:7,desc:'Canção que cura, acelera e aumenta seu dano',cd:l=>9-l*.35},
+ tambor:{nome:'Tambor de Guerra',cor:'#ff8a5a',tg:'a',pw:8,desc:'Três batidas que fazem o chão tremer',cd:l=>3.6-l*.15},
+ orbenotas:{nome:'Ciranda de Notas',cor:'#c8a0ff',tg:'a',pw:7,desc:'Notas coloridas giram ao seu redor',cd:()=>0,loop:true},
+ dissonancia:{nome:'Dissonância',cor:'#d070ff',tg:'c',pw:6,desc:'Grito agudo que atordoa todos em volta',cd:l=>5.6-l*.24},
+ balada:{nome:'Balada Flamejante',cor:'#ff8a3a',tg:'a',pw:8,desc:'Notas de fogo que perseguem e explodem',cd:l=>2.2-l*.09},
+ serenata:{nome:'Serenata',cor:'#ff7ab8',tg:'c',pw:6,desc:'Encanta inimigos: param de atacar e recebem mais dano',cd:l=>7-l*.3},
+ solo:{nome:'Solo Elétrico',cor:'#7fe0ff',tg:'a',pw:9,desc:'Raios saem do alaúde e varrem tudo em volta',cd:l=>3.8-l*.16},
+ sinfonia:{nome:'Sinfonia',cor:'#ffd0f0',tg:'a',pw:9,desc:'Chuva de notas gigantes sobre os grupos',cd:l=>3-l*.12},
+ // bruxo
+ sombra:{nome:'Seta Sombria',cor:'#b46bff',tg:'a',pw:9,desc:'Orbe de sombra que atravessa e explode no fim',cd:l=>1.15-l*.05},
+ maldicao:{nome:'Maldição',cor:'#8aff6a',tg:'a',pw:8,desc:'Amaldiçoa inimigos: dano por segundo que passa adiante ao morrerem',cd:l=>2.4-l*.1},
+ cranios:{nome:'Caveiras Flamejantes',cor:'#6affb0',tg:'s',pw:8,desc:'Caveiras de fogo verde perseguem os inimigos',cd:l=>1.8-l*.07},
+ drenar:{nome:'Drenar Vida',cor:'#ff4a6a',tg:'sd',pw:8,desc:'Suga a vida dos inimigos próximos e cura você',cd:l=>2.2-l*.09},
+ imp:{nome:'Invocar Diabrete',cor:'#ff6a4a',tg:'i',pw:8,desc:'Diabretes voadores atiram bolas de fogo',cd:l=>9-l*.35},
+ nuvem:{nome:'Névoa Venenosa',cor:'#9ad84a',tg:'ac',pw:7,desc:'Nuvem tóxica que corrói quem entra',cd:l=>4-l*.17},
+ pentagrama:{nome:'Pentagrama',cor:'#ff3a5a',tg:'a',pw:8,desc:'Círculo demoníaco que prende e explode',cd:l=>4.2-l*.18},
+ tentaculos:{nome:'Tentáculos do Abismo',cor:'#7a5aff',tg:'ac',pw:8,desc:'Tentáculos saem do chão e esmagam os inimigos',cd:l=>3.2-l*.13},
+ mortos:{nome:'Exército dos Mortos',cor:'#d8f0c0',tg:'i',pw:10,desc:'Esqueletos guerreiros lutam por você',cd:l=>9-l*.35},
+ inferno:{nome:'Chuva Infernal',cor:'#9aff4a',tg:'a',pw:10,desc:'Meteoros de fogo profano caem sobre os inimigos',cd:l=>3.1-l*.15},
+};
+const EVO={
+ espada:{p:'forca',nome:'Lâmina Suprema',desc:'Golpes em 4 direções, +60% dano'},estocada:{p:'agilidade',nome:'Estocada Tripla',desc:'3 lanças de luz em leque'},impacto:{p:'armadura',nome:'Terremoto',desc:'Área 50% maior e atordoa'},redemoinho:{p:'botas',nome:'Tornado de Aço',desc:'Área 25% maior, gira mais tempo, +30% dano'},
+ machado:{p:'forca',nome:'Machados do Titã',desc:'+2 machados, +40% dano'},cortex:{p:'precisao',nome:'Execução Dupla',desc:'Atinge 2 alvos, +50% dano'},salto:{p:'vitalidade',nome:'Queda do Colosso',desc:'+2 quedas, +40% dano'},grito:{p:'vitalidade',nome:'Brado Heroico',desc:'Fúria dura mais e dá +50% de dano'},
+ martelo:{p:'forca',nome:'Martelo Trovejante',desc:'+2 martelos, +30% dano'},escudo:{p:'armadura',nome:'Égide',desc:'2 escudos, +2 ricochetes, atordoa mais'},golpe:{p:'area',nome:'Golpe do Alvorecer',desc:'Cone maior, explosão em cadeia, +40% dano'},circulo:{p:'regen',nome:'Graça Eterna',desc:'Círculo 35% maior e cura dobrada'},
+ ira:{p:'sorte',nome:'Fúria Celestial',desc:'+3 pilares, +40% dano'},espadas:{p:'agilidade',nome:'Julgamento das Espadas',desc:'+3 espadas, +30% dano'},barreira:{p:'armadura',nome:'Fortaleza Divina',desc:'Barreira dobrada e onda maior'},laminas:{p:'vitalidade',nome:'Coroa de Lâminas',desc:'+3 lâminas, +40% dano'},
+ raiosanto:{p:'agilidade',nome:'Raio do Serafim',desc:'+2 raios que atravessam, +30% dano'},aura:{p:'regen',nome:'Santuário',desc:'Área 40% maior e cura ao causar dano'},orbe:{p:'ima',nome:'Constelação',desc:'+2 orbes, +50% dano'},luz:{p:'forca',nome:'Julgamento',desc:'3 pilares de luz, +30% dano'},
+ cura:{p:'vitalidade',nome:'Bênção Divina',desc:'Cura dobrada, área 40% maior'},anjo:{p:'dominio',nome:'Arcanjo',desc:'Dispara 2 raios, +40% dano'},estrelas:{p:'ima',nome:'Chuva Cósmica',desc:'+3 estrelas, +30% dano'},purificar:{p:'area',nome:'Luz Absoluta',desc:'Onda maior, atordoa e dá barreira'},
+ espinhos:{p:'forca',nome:'Floresta de Espinhos',desc:'3 linhas de espinhos, +30% dano'},lobos:{p:'dominio',nome:'Matilha Ancestral',desc:'+2 lobos, +40% dano'},enxame:{p:'agilidade',nome:'Colmeia Furiosa',desc:'+4 abelhas, +30% dano'},tornado:{p:'botas',nome:'Furacão',desc:'Maior, dura mais, +40% dano'},
+ vinhas:{p:'area',nome:'Selva Viva',desc:'2 jardins de vinhas, +40% dano'},lua:{p:'regen',nome:'Lua Cheia',desc:'2 feixes que também curam você'},folhas:{p:'vitalidade',nome:'Vendaval de Folhas',desc:'+3 folhas, +40% dano'},cogumelo:{p:'sorte',nome:'Bosque Tóxico',desc:'Dobro de cogumelos, esporos maiores'},
+ fogo:{p:'agilidade',nome:'Chama Infernal',desc:'+2 projéteis, explosão 60% maior'},esferas:{p:'ima',nome:'Anel Solar',desc:'+2 esferas, +50% dano'},raio:{p:'sorte',nome:'Tempestade Celeste',desc:'+3 raios, +30% dano'},gelo:{p:'armadura',nome:'Nevasca',desc:'Área 50% maior, congela mais'},
+ lancagelo:{p:'precisao',nome:'Lança Glacial',desc:'3 lanças, +3 perfurações'},anelfogo:{p:'vitalidade',nome:'Inferno',desc:'2 anéis seguidos, +40% dano'},buraconegro:{p:'area',nome:'Singularidade',desc:'Maior, puxa mais forte, +50% dano'},corrente:{p:'sorte',nome:'Tempestade Elétrica',desc:'+4 saltos, +30% dano'},
+ flecha:{p:'botas',nome:'Disparo Múltiplo',desc:'+3 flechas, +3 perfurações'},chuva:{p:'sorte',nome:'Tempestade de Flechas',desc:'Área 50% maior e dura mais'},perfurante:{p:'forca',nome:'Flecha Celestial',desc:'3 flechas, +60% dano'},armadilha:{p:'area',nome:'Campo Minado',desc:'Dobro de runas, explosão maior'},
+ explosiva:{p:'forca',nome:'Flecha Incendiária',desc:'Explosão 50% maior, +40% dano'},espectral:{p:'agilidade',nome:'Revoada Fantasma',desc:'+3 flechas, +30% dano'},ricochete:{p:'precisao',nome:'Ricochete Infinito',desc:'2 flechas, +4 saltos, +30% dano'},estrelar:{p:'ima',nome:'Supernova',desc:'Dobro de flechas, +30% dano'},
+ notas:{p:'agilidade',nome:'Escala Mortal',desc:'+2 notas, +3 saltos, +30% dano'},acorde:{p:'forca',nome:'Acorde Final',desc:'Cone maior e mais uma onda, +40% dano'},cancao:{p:'regen',nome:'Hino da Vitória',desc:'Cura dobrada e +25% de dano a mais'},tambor:{p:'vitalidade',nome:'Trovão Tribal',desc:'5 batidas e área maior'},
+ orbenotas:{p:'ima',nome:'Orquestra',desc:'+3 notas, +40% dano'},dissonancia:{p:'area',nome:'Grito do Abismo',desc:'Área 40% maior, atordoa mais, +60% dano'},balada:{p:'sorte',nome:'Rapsódia em Chamas',desc:'+3 notas, explosão maior'},serenata:{p:'precisao',nome:'Canto da Sereia',desc:'Dura mais e os encantados recebem +60% de dano'},
+ sombra:{p:'area',nome:'Orbe do Vazio',desc:'+1 orbe, explosão 60% maior, +30% dano'},maldicao:{p:'sorte',nome:'Praga Negra',desc:'O dobro de alvos e +50% dano'},cranios:{p:'agilidade',nome:'Legião de Caveiras',desc:'+3 caveiras, +30% dano'},drenar:{p:'regen',nome:'Banquete Vampírico',desc:'+3 alvos e cura dobrada'},
+ imp:{p:'dominio',nome:'Diabretes do Inferno',desc:'+2 diabretes, +40% dano'},nuvem:{p:'vitalidade',nome:'Peste',desc:'Nuvem 40% maior, dura mais, +40% dano'},pentagrama:{p:'forca',nome:'Selo do Inferno',desc:'2 selos, explosão 40% maior'},tentaculos:{p:'armadura',nome:'Kraken Desperto',desc:'+3 tentáculos, +40% dano'},
+};
+const HOLYSRC={raiosanto:1,golpe:1,purificar:1,graca:1,onda:1,anjo:1,estrelas:1,barreira:1,escudo:1,circulo:1,ira:1,espadas:1,martelo:1,cruz:1,luz:1,exorcismo:1,aura:1,laminas:1,orbe:1};
+const SUMSRC={lobos:1,imp:1,mortos:1,anjo:1,falcao:1,enxame:1,pet:1};
+const PASSIVES={
+ forca:{nome:'Força',cor:'#ff5a4a',desc:'+10% dano',max:5,fx:p=>p.dmgMul+=.1},
+ agilidade:{nome:'Agilidade',cor:'#2fd6b8',desc:'-7% recarga das magias',max:5,fx:p=>p.cdMul*=.93},
+ vitalidade:{nome:'Vitalidade',cor:'#ff5a8a',desc:'+15% vida máxima',max:5,fx:p=>p.maxHpMul+=.15},
+ area:{nome:'Amplitude',cor:'#7f9bff',desc:'+8% tamanho das magias',max:5,fx:p=>p.area+=.08},
+ precisao:{nome:'Precisão',cor:'#ff9a3a',desc:'+5% de chance de crítico',max:5,fx:p=>p.crit+=.05},
+ botas:{nome:'Botas Ligeiras',cor:'#c88a52',desc:'+8% velocidade',max:5,fx:p=>p.spdMul+=.08},
+ ima:{nome:'Ímã',cor:'#ff4a4a',desc:'+30% alcance de coleta',max:5,fx:p=>p.magMul+=.3},
+ regen:{nome:'Regeneração',cor:'#4fd65a',desc:'+0,5 vida por segundo',max:5,fx:p=>p.regen+=.5},
+ armadura:{nome:'Armadura',cor:'#8a9ab8',desc:'-1 de dano recebido',max:5,fx:p=>p.armor+=1},
+ sorte:{nome:'Sabedoria',cor:'#f2b830',desc:'+20% experiência',max:5,fx:p=>p.xpMul+=.2},
+ dominio:{nome:'Domínio',cor:'#b07aff',desc:'+15% dano de pets e invocações',max:5,fx:p=>p.petMul+=.15},
+};
+
+// ================= MONSTERS =================
+// s: sprite · c: colour variant (hue shift, saturation, lightness) · b: behaviour · e: undead · fly: hovers
+const MON={
+ gosma:{n:'Gosma',s:'gosma',c:[-60,1.1,1],hp:12,spd:62,dmg:8,r:12,xp:1,b:'hop'},
+ abelha:{n:'Abelha',s:'abelha',hp:9,spd:104,dmg:6,r:10,xp:1,b:'fly',fly:14},
+ cogumelo:{n:'Cogumelo',s:'cogumelo',hp:42,spd:46,dmg:12,r:15,xp:3,b:'spore'},
+ goblin:{n:'Goblin',s:'goblin',hp:34,spd:84,dmg:11,r:12,xp:2,b:'lunge'},
+ javali:{n:'Javali',s:'javali',hp:62,spd:78,dmg:14,r:16,xp:4,b:'charge'},
+ lobo:{n:'Lobo',s:'lobo',hp:52,spd:104,dmg:12,r:13,xp:4,b:'lunge'},
+ planta:{n:'Planta Carnívora',s:'planta',k:.72,hp:78,spd:34,dmg:13,r:16,xp:5,b:'shoot',shot:'semente'},
+ orc:{n:'Orc',s:'orc',hp:150,spd:60,dmg:18,r:15,xp:8},
+ golem:{n:'Golem',s:'golem',hp:290,spd:42,dmg:20,r:20,xp:12,b:'slam'},
+ cobra:{n:'Cobra',s:'cobra',hp:20,spd:90,dmg:8,r:11,xp:1,b:'weave'},
+ minhoca:{n:'Verme da Areia',s:'minhoca',hp:26,spd:58,dmg:10,r:11,xp:2,b:'burrow'},
+ salamandra:{n:'Salamandra',s:'salamandra',hp:55,spd:58,dmg:13,r:15,xp:3,b:'shoot',shot:'brasa'},
+ mumia:{n:'Múmia',s:'mumia',hp:88,spd:56,dmg:15,r:13,xp:5,e:1},
+ lagarto:{n:'Lagarto Guerreiro',s:'lagarto',hp:120,spd:66,dmg:16,r:16,xp:7,b:'lunge'},
+ minotauro:{n:'Minotauro',s:'minotauro',hp:230,spd:64,dmg:22,r:16,xp:11,b:'charge'},
+ morcego:{n:'Morcego',s:'morcego',hp:10,spd:112,dmg:6,r:10,xp:1,b:'fly',fly:20},
+ esqueleto:{n:'Esqueleto',s:'esqueleto',hp:62,spd:66,dmg:13,r:13,xp:4,e:1},
+ esqarq:{n:'Esqueleto Arqueiro',s:'esqarq',hp:44,spd:56,dmg:11,r:13,xp:5,b:'shoot',shot:'flecha',e:1},
+ zumbi:{n:'Zumbi',s:'zumbi',hp:72,spd:44,dmg:14,r:13,xp:3,e:1},
+ fantasma:{n:'Fantasma',s:'fantasma',hp:50,spd:80,dmg:12,r:14,xp:3,b:'ghost',fly:12,e:1},
+ olho:{n:'Olho Voador',s:'olho',hp:46,spd:62,dmg:12,r:13,xp:5,b:'shoot',shot:'olhar',fly:16},
+ mimico:{n:'Mímico',s:'mimico',hp:150,spd:104,dmg:20,r:15,xp:14,b:'mimic'},
+ vampiro:{n:'Vampiro',s:'vampiro',hp:170,spd:86,dmg:18,r:13,xp:10,b:'blink',e:1},
+ lobobranco:{n:'Lobo Branco',s:'lobo',c:[200,.35,1.9],hp:58,spd:106,dmg:13,r:13,xp:4,b:'lunge'},
+ bruxagelo:{n:'Bruxa do Gelo',s:'bruxagelo',hp:72,spd:58,dmg:13,r:13,xp:7,b:'shoot',shot:'gelo'},
+ impazul:{n:'Diabrete de Gelo',s:'imp',c:[210,1,1.25],hp:58,spd:86,dmg:13,r:14,xp:4,b:'fly',fly:12},
+ esqgelo:{n:'Esqueleto Congelado',s:'esqueleto',c:[200,.9,1],hp:92,spd:64,dmg:16,r:13,xp:5,e:1},
+ golemgelo:{n:'Golem de Gelo',s:'golem',c:[-10,1.6,1.25],hp:310,spd:42,dmg:21,r:20,xp:12,b:'slam'},
+ troll:{n:'Troll da Neve',s:'troll',hp:210,spd:58,dmg:20,r:16,xp:10,b:'charge'},
+ aranha:{n:'Aranha',s:'aranha',hp:24,spd:92,dmg:9,r:13,xp:2,b:'lunge'},
+ espantalho:{n:'Espantalho',s:'espantalho',hp:82,spd:62,dmg:15,r:13,xp:5,b:'lunge'},
+ goblinxama:{n:'Goblin Xamã',s:'goblinxama',hp:62,spd:54,dmg:12,r:13,xp:7,b:'shoot',shot:'feitico'},
+ lobisomem:{n:'Lobisomem',s:'lobisomem',hp:160,spd:94,dmg:18,r:14,xp:9,b:'lunge'},
+ cogroxo:{n:'Cogumelo Roxo',s:'cogumelo',c:[-80,1,1],hp:60,spd:46,dmg:14,r:15,xp:4,b:'spore'},
+ imp:{n:'Diabrete',s:'imp',hp:66,spd:88,dmg:14,r:14,xp:4,b:'fly',fly:12},
+ aranhafogo:{n:'Aranha de Fogo',s:'aranha',c:[-120,3.4,1.5],hp:34,spd:94,dmg:11,r:13,xp:2,b:'lunge'},
+ morcegofogo:{n:'Morcego de Fogo',s:'morcego',c:[100,1.7,1.1],hp:16,spd:114,dmg:8,r:10,xp:1,b:'fly',fly:20},
+ cultista:{n:'Cultista',s:'cultista',hp:76,spd:58,dmg:14,r:13,xp:7,b:'shoot',shot:'fogo'},
+ golemlava:{n:'Golem de Lava',s:'golem',c:[170,2.6,1.05],hp:340,spd:44,dmg:23,r:20,xp:13,b:'slam'},
+ demonio:{n:'Demônio',s:'demonio',hp:260,spd:76,dmg:22,r:16,xp:12,b:'charge'},
+ duende:{n:'Duende do Tesouro',s:'goblin',c:[-45,1.6,1.15],hp:260,spd:150,dmg:0,r:13,xp:30,b:'flee'},
+};
+// ================= BOSSES =================
+// up: how many times the art is doubled · mv: attack list (see bossAI)
+const BOSS={
+ b_javali:{n:'Javali Alfa',s:'b_javali',hp:1600,r:30,spd:92,cor:'#c88a4a',mv:['investida','manada:javali']},
+ b_gosma:{n:'Rei Gosma',s:'b_gosma',c:[-60,1.1,1],hp:3300,r:38,spd:60,cor:'#7fe06a',coroa:1,mv:['pulo','anel','manada:gosma']},
+ b_abelha:{n:'Rainha das Abelhas',s:'abelha',up:3,hp:4300,r:30,spd:96,cor:'#ffd23f',fly:26,mv:['leque','manada:abelha','investida']},
+ b_orc:{n:'Chefe Orc',s:'b_orc',up:2,hp:7200,r:30,spd:74,cor:'#5fae4a',mv:['pulo','investida','manada:orc']},
+ b_golem:{n:'Colosso de Pedra',s:'golem',up:2,hp:9500,r:40,spd:46,cor:'#9ab0c0',mv:['terremoto','pedras','anel']},
+ b_dragao:{n:'Dragão Ancião',s:'dragao',c:[-42,1.15,.92],hp:21000,r:46,spd:64,cor:'#ff5a2a',mv:['sopro','anel2','chuva:fogo','investida']},
+ b_cobra:{n:'Serpente Imperial',s:'b_cobra',hp:1900,r:30,spd:88,cor:'#e0405a',mv:['leque','manada:cobra']},
+ b_salamandra:{n:'Rei Salamandra',s:'b_salamandra',hp:3600,r:36,spd:66,cor:'#ff8a3a',mv:['sopro','investida','anel']},
+ b_minhocao:{n:'Verme Colossal',s:'minhocao',up:2,hp:5200,r:34,spd:70,cor:'#d8a070',mv:['enterrar','leque','manada:minhoca']},
+ b_farao:{n:'Faraó Amaldiçoado',s:'b_farao',up:2,hp:8200,r:28,spd:62,cor:'#ffd24a',e:1,mv:['espiral','manada:mumia','piscar']},
+ b_minotauro:{n:'Minotauro Dourado',s:'b_minotauro',up:2,hp:11500,r:32,spd:80,cor:'#ffb03a',mv:['investida','pulo','terremoto']},
+ b_lagarto:{n:'Imperador Lagarto',s:'b_gigante',c:[-70,1.1,1],hp:21000,r:44,spd:56,cor:'#6fd86a',mv:['pulo','anel2','manada:lagarto','pedras']},
+ b_morcego:{n:'Morcegão Sangrento',s:'morcego',c:[70,1.3,.9],up:3,hp:2100,r:28,spd:104,cor:'#ff4a6a',fly:30,mv:['investida','manada:morcego','leque']},
+ b_mimico:{n:'Mímico Real',s:'b_mimico',hp:3900,r:36,spd:84,cor:'#ffb03a',mv:['pulo','moedas','investida']},
+ b_cavaleiro:{n:'Cavaleiro Sombrio',s:'b_cavaleiro',up:2,hp:6400,r:28,spd:78,cor:'#a050ff',e:1,mv:['investida','espiral','pulo']},
+ b_olho:{n:'Olho Ancestral',s:'olho',c:[-100,1,1],up:3,hp:9000,r:34,spd:56,cor:'#d070ff',fly:26,mv:['laser','perseguidor','piscar']},
+ b_vampiro:{n:'Conde Vampiro',s:'b_vampiro',up:2,hp:12500,r:28,spd:82,cor:'#ff2a4a',e:1,mv:['piscar','leque','manada:morcego','perseguidor']},
+ b_lich:{n:'Lich Rei',s:'b_lich',up:2,hp:21500,r:30,spd:56,cor:'#7dff9a',e:1,mv:['perseguidor','manada:esqueleto','piscar','chuva:alma','espiral']},
+ b_loboalfa:{n:'Lobo Alfa do Norte',s:'lobo',c:[200,.4,1.8],up:2,hp:2300,r:30,spd:112,cor:'#cfe8ff',mv:['investida3','manada:lobobranco']},
+ b_gosmagelo:{n:'Rei Gosma Glacial',s:'b_gosma',c:[20,1,1.2],hp:4200,r:38,spd:60,cor:'#7fd8ff',coroa:1,mv:['pulo','anel','chuva:gelo']},
+ b_gigante:{n:'Gigante de Gelo',s:'b_gigante',hp:7000,r:44,spd:54,cor:'#7fc8ff',mv:['pulo','pedras','terremoto']},
+ b_troll:{n:'Rei Troll',s:'troll',c:[0,1.5,.85],up:2,hp:9800,r:32,spd:66,cor:'#7fa8d8',mv:['terremoto','investida','manada:troll']},
+ b_bruxagelo:{n:'Rainha Glacial',s:'b_bruxagelo',up:2,hp:13500,r:28,spd:60,cor:'#9fe8ff',mv:['chuva:gelo','leque','piscar','espiral']},
+ b_dragaogelo:{n:'Dragão Glacial',s:'dragao',c:[150,1.1,1.1],hp:24000,r:46,spd:64,cor:'#7fe0ff',mv:['sopro','chuva:gelo','anel2','investida']},
+ b_aranha:{n:'Rainha Aranha',s:'aranha',c:[250,2.4,1.1],up:3,hp:2500,r:36,spd:84,cor:'#c070ff',mv:['teia','manada:aranha','leque']},
+ b_cogumelo:{n:'Rei Cogumelo',s:'b_cogumelo',hp:4400,r:38,spd:50,cor:'#ff6a6a',mv:['chuva:esporo','anel','manada:cogroxo']},
+ b_lobisomem:{n:'Lobisomem Alfa',s:'b_lobisomem',up:2,hp:7400,r:30,spd:104,cor:'#8a9ad8',mv:['investida3','manada:lobo','pulo']},
+ b_planta:{n:'Flor Devoradora',s:'planta',up:2,hp:10200,r:36,spd:38,cor:'#ffc24a',mv:['chuva:semente','leque','manada:aranha','teia']},
+ b_espantalho:{n:'Espantalho Maldito',s:'espantalho',c:[-15,1.2,.85],up:2,hp:14000,r:28,spd:76,cor:'#ff8a2a',mv:['piscar','investida','chuva:fogo','manada:espantalho']},
+ b_dragaonegro:{n:'Dragão da Floresta',s:'dragao',c:[50,1.05,.85],hp:25500,r:46,spd:66,cor:'#7fe06a',mv:['sopro','chuva:semente','anel2','investida']},
+ b_salafogo:{n:'Salamandra Vulcânica',s:'b_salamandra',c:[-18,1.3,.9],hp:2900,r:36,spd:72,cor:'#ff4a1a',mv:['sopro','investida']},
+ b_aranhafogo:{n:'Viúva Incandescente',s:'aranha',c:[-120,3.6,1.5],up:3,hp:5000,r:36,spd:90,cor:'#ff6a2a',mv:['teia','chuva:fogo','manada:aranhafogo']},
+ b_golemlava:{n:'Titã de Lava',s:'golem',c:[170,2.8,1.1],up:2,hp:8800,r:40,spd:50,cor:'#ff7a2a',mv:['terremoto','pedras','chuva:fogo']},
+ b_cultista:{n:'Sumo Cultista',s:'b_cultista',up:2,hp:11000,r:28,spd:58,cor:'#ff3a4a',mv:['perseguidor','piscar','manada:cultista','espiral']},
+ b_imp:{n:'Imperador Diabrete',s:'imp',c:[0,1.1,1],up:2,hp:15500,r:34,spd:90,cor:'#ff3a2a',fly:18,mv:['investida3','leque','chuva:fogo','manada:imp']},
+ b_demonio:{n:'Rei Demônio',s:'b_demonio',up:2,hp:29000,r:36,spd:72,cor:'#ff2a1a',mv:['laser','chuva:fogo','investida','anel2','manada:demonio']},
+ // secret bosses: found through a hidden portal in each map
+ s_coelho:{n:'Coelho Rei Assassino',s:'b_coelho',up:2,hp:15000,r:26,spd:120,cor:'#ffffff',sec:1,mv:['investida3','pulo','leque','manada:lobobranco']},
+ s_kraken:{n:'Kraken das Dunas',s:'b_kraken',hp:20000,r:46,spd:50,cor:'#8aff4a',sec:1,mv:['tentaculos','espiral','anel2','enterrar']},
+ s_ceifador:{n:'O Ceifador',s:'b_ceifador',up:2,hp:24000,r:28,spd:86,cor:'#a0b0ff',e:1,sec:1,fly:10,mv:['piscar','foices','chuva:alma','investida']},
+ s_yeti:{n:'Yeti Ancestral',s:'b_yeti',hp:28000,r:46,spd:66,cor:'#bfe8ff',sec:1,mv:['pulo','pedras','chuva:gelo','terremoto']},
+ s_abobora:{n:'Rei Abóbora',s:'abobora',up:3,hp:30000,r:42,spd:74,cor:'#ff9a2a',sec:1,mv:['pulo','chuva:fogo','manada:espantalho','anel2','espiral']},
+ s_dragao:{n:'Dragão Dourado',s:'dragao',hp:42000,r:46,spd:78,cor:'#ffe04a',sec:1,mv:['sopro','laser','chuva:fogo','investida3','anel2']},
+};
+const BTIMES=[150,300,450,600,750,900],BUNLOCK=3;
+// ================= MAPS =================
+// ter: ground layers · en: [monster, second it starts appearing]
+const MAPS=[
+ {nome:'Campos de Aldor',song:0,mult:1,loot:1,en:[['gosma',0],['abelha',40],['goblin',90],['cogumelo',150],['lobo',240],['javali',340],['planta',430],['orc',540],['golem',690]],bosses:['b_javali','b_gosma','b_abelha','b_orc','b_golem','b_dragao'],sec:'s_coelho'},
+ {nome:'Dunas de Sarum',song:1,mult:1.4,loot:1.6,en:[['cobra',0],['minhoca',40],['abelha',90],['salamandra',150],['mumia',240],['lagarto',360],['golem',500],['minotauro',640]],bosses:['b_cobra','b_salamandra','b_minhocao','b_farao','b_minotauro','b_lagarto'],sec:'s_kraken',tint:{golem:[-160,1.6,1],abelha:null}},
+ {nome:'Cripta Esquecida',song:2,mult:1.9,loot:2.4,en:[['morcego',0],['zumbi',40],['esqueleto',110],['fantasma',190],['esqarq',280],['olho',380],['mumia',480],['vampiro',620]],bosses:['b_morcego','b_mimico','b_cavaleiro','b_olho','b_vampiro','b_lich'],sec:'s_ceifador',mimic:1},
+ {nome:'Pico Congelado',song:3,mult:2.5,loot:3.2,en:[['gosma',0],['morcego',40],['lobobranco',110],['impazul',200],['bruxagelo',300],['esqgelo',390],['troll',520],['golemgelo',650]],bosses:['b_loboalfa','b_gosmagelo','b_gigante','b_troll','b_bruxagelo','b_dragaogelo'],sec:'s_yeti',tint:{gosma:[20,1,1.2],morcego:[-60,1,1.3]}},
+ {nome:'Bosque Rubro',song:4,mult:3.2,loot:4,en:[['aranha',0],['morcego',40],['cogroxo',100],['espantalho',180],['goblinxama',280],['lobo',360],['fantasma',450],['lobisomem',560],['orc',680]],bosses:['b_aranha','b_cogumelo','b_lobisomem','b_planta','b_espantalho','b_dragaonegro'],sec:'s_abobora'},
+ {nome:'Fenda Vulcânica',song:5,mult:4.2,loot:5,en:[['morcegofogo',0],['aranhafogo',40],['gosma',100],['imp',180],['cultista',280],['salamandra',360],['demonio',500],['golemlava',640]],bosses:['b_salafogo','b_aranhafogo','b_golemlava','b_cultista','b_imp','b_demonio'],sec:'s_dragao',tint:{gosma:[170,1.4,1],salamandra:[-14,1.3,.9]}},
+];
+
+// ================= ITEMS =================
+const SLOTS={arma:'Arma',escudo:'Escudo',elmo:'Cabeça',armadura:'Armadura',capa:'Capa',botas:'Botas',acess1:'Acessório 1',acess2:'Acessório 2'};
+const ISLOTS=['arma','escudo','elmo','armadura','capa','botas','acess'];
+const RARS=[{n:'Comum',c:'#b8c0d0',k:1,l:1,des:5,po:1},{n:'Raro',c:'#4f9bff',k:1.6,l:2,des:15,po:3},{n:'Épico',c:'#b45cff',k:2.4,l:3,des:40,po:8},{n:'Lendário',c:'#ffa21a',k:3.5,l:4,des:100,po:20},{n:'Mítico',c:'#ff4a6a',k:5,l:5,des:260,po:55}];
+const STATS={dmg:{n:'Dano',u:'%',b:5},cd:{n:'Recarga',u:'%',b:2.6},hp:{n:'Vida',u:'%',b:7},spd:{n:'Velocidade',u:'%',b:2.6},crit:{n:'Crítico',u:'%',b:2.2},critd:{n:'Dano crítico',u:'%',b:8},area:{n:'Área',u:'%',b:3},arm:{n:'Armadura',u:'',b:1},def:{n:'Defesa',u:'%',b:1.6},esq:{n:'Esquiva',u:'%',b:1.4},reg:{n:'Regeneração',u:'/s',b:.3},roubo:{n:'Roubo de vida',u:'%',b:.25},petd:{n:'Dano de pets',u:'%',b:9},chefe:{n:'Dano em chefes',u:'%',b:6},ouro:{n:'Ouro',u:'%',b:6},xp:{n:'Experiência',u:'%',b:5},sorte:{n:'Sorte',u:'%',b:5},ima:{n:'Coleta',u:'%',b:10}};
+const DEC1={reg:1,roubo:2};
+// base items: s slot · m main stat · x likely extra stats · n names by rarity
+const BASES={
+ espada:{s:'arma',m:'dmg',x:['crit','critd','cd'],n:['Espada Curta','Espada Longa','Montante Real','Lâmina Flamejante','Excelsa de Aldor']},
+ machado:{s:'arma',m:'dmg',x:['critd','hp','roubo'],n:['Machadinha','Machado de Aço','Machado Rúnico','Machado da Ruína','Ira do Titã']},
+ maca:{s:'arma',m:'dmg',x:['hp','chefe','reg'],n:['Maça','Maça de Aço','Maça Real','Maça do Alvorecer','Maça Primordial']},
+ cajado:{s:'arma',m:'dmg',x:['area','cd','reg'],n:['Bordão','Cajado Dourado','Cajado de Rubi','Cajado Elemental','Cajado da Árvore-Mãe']},
+ grimorio:{s:'arma',m:'cd',x:['dmg','area','petd'],n:['Livro Velho','Tomo Azul','Grimório Púrpura','Códice Carmesim','Livro dos Mortos']},
+ arco:{s:'arma',m:'dmg',x:['crit','spd','critd'],n:['Arco Curto','Arco Longo','Arco Composto','Arco Solar','Arco da Tempestade']},
+ adaga:{s:'arma',m:'crit',x:['cd','critd','spd'],n:['Adaga','Adaga Élfica','Faca Espinhosa','Presa Rubra','Colmilho do Caos']},
+ foice:{s:'arma',m:'dmg',x:['roubo','petd','critd'],n:['Foice','Foice Azul','Foice Escarlate','Foice das Maldições','Ceifadora de Almas']},
+ alaude:{s:'arma',m:'cd',x:['dmg','area','petd'],n:['Alaúde','Alaúde de Mogno','Alaúde Ametista','Alaúde Dourado','Alaúde do Coração']},
+ escudo:{s:'escudo',m:'def',x:['arm','hp','chefe'],n:['Broquel','Escudo de Aço','Escudo Imperial','Égide Solar','Escudo do Herói']},
+ elmo:{s:'elmo',m:'arm',x:['hp','def','dmg'],n:['Elmo','Elmo Alado','Elmo de Cavaleiro','Elmo de Plumas','Coroa de Guerra']},
+ chapeu:{s:'elmo',m:'cd',x:['area','xp','petd'],n:['Gorro','Chapéu de Mago','Chapéu Azul','Chapéu Estrelado','Chapéu do Arquimago']},
+ cota:{s:'armadura',m:'hp',x:['arm','def','reg'],n:['Cota de Malha','Escamas','Armadura de Placas','Armadura do Dragão','Couraça Escarlate']},
+ manto:{s:'armadura',m:'area',x:['cd','dmg','hp'],n:['Túnica','Túnica Azul','Manto Escarlate','Manto Estelar','Manto da Loucura']},
+ couro:{s:'armadura',m:'hp',x:['esq','spd','crit'],n:['Gibão de Couro','Couro Rebitado','Pele de Serpente','Pele Mística','Pele das Sombras']},
+ capa:{s:'capa',m:'esq',x:['spd','def','sorte'],n:['Capa de Couro','Capa Cinza','Capa Azul','Capa Púrpura','Capa da Aurora']},
+ botas:{s:'botas',m:'spd',x:['esq','hp','ima'],n:['Botas Gastas','Botas Forradas','Botas Reforçadas','Botas do Vento','Botas de Hermes']},
+ anel:{s:'acess',m:null,x:['dmg','crit','roubo','critd','petd'],n:['Anel de Prata','Anel de Rubi','Anel de Safira','Anel das Sombras','Anel Solar']},
+ amuleto:{s:'acess',m:null,x:['hp','reg','xp','cd','chefe'],n:['Amuleto de Osso','Amuleto de Cristal','Amuleto Celta','Amuleto Místico','Asas do Ar']},
+ broche:{s:'acess',m:null,x:['ouro','sorte','ima','xp','petd'],n:['Broche','Broche do Olho','Broche Solar','Rosto Dourado','Broche Protetor']},
+};
+// sets: bonuses with 2, 4 and 6 equipped pieces
+const CONJ={
+ dragao:{n:'do Dragão',c:'#ff6a3a',b:[['+15% dano',{dmg:15}],['+50% dano crítico',{critd:50}],['Inimigos mortos podem explodir',{uq:'explosao'}]]},
+ muralha:{n:'da Muralha',c:'#9ab8ff',b:[['+25% vida',{hp:25}],['+12% defesa',{def:12}],['Barreira automática a cada 10 s',{uq:'barreira'}]]},
+ vento:{n:'do Vento',c:'#7fffd0',b:[['+10% velocidade',{spd:10}],['-12% recarga',{cd:12}],['+15% esquiva',{esq:15}]]},
+ arcano:{n:'Arcano',c:'#c08aff',b:[['+12% área',{area:12}],['+20% dano',{dmg:20}],['20% de chance de repetir a magia',{uq:'eco'}]]},
+ sombras:{n:'das Sombras',c:'#a07aff',b:[['+6% crítico',{crit:6}],['+1,5% roubo de vida',{roubo:1.5}],['+50% de dano em inimigos feridos',{uq:'executor'}]]},
+ sagrado:{n:'Sagrado',c:'#ffe27a',b:[['+1,5 vida por segundo',{reg:1.5}],['+20% vida e +10% dano',{hp:20,dmg:10}],['Renasce uma vez por partida',{uq:'fenix'}]]},
+ fortuna:{n:'da Fortuna',c:'#ffd24a',b:[['+30% ouro',{ouro:30}],['+30% experiência',{xp:30}],['+60% sorte',{sorte:60}]]},
+ fera:{n:'da Fera',c:'#ffa06a',b:[['+35% dano de pets',{petd:35}],['+15% vida e +10% dano',{hp:15,dmg:10}],['Pets e invocações atacam 40% mais rápido',{uq:'matilha'}]]},
+};
+// unique effects of mythic items
+const UNIQ={
+ explosao:['Detonação','Inimigos mortos têm 15% de chance de explodir'],barreira:['Guarda Eterna','Ganha uma barreira de 15% da vida a cada 10 s'],eco:['Eco','20% de chance de a magia disparar duas vezes'],executor:['Executor','+50% de dano em inimigos com menos de 35% da vida'],
+ fenix:['Fênix','Renasce uma vez por partida com 60% da vida'],matilha:['Matilha','Pets e invocações atacam 40% mais rápido'],raio:['Tempestuoso','Um raio cai num inimigo a cada 2 s'],gelo:['Toque Gelado','10% de chance de congelar ao acertar'],projetil:['Mestre de Armas','+1 projétil em todas as magias de projétil'],furia:['Fúria Final','Abaixo de 40% da vida: +60% de dano'],midas:['Toque de Midas','Inimigos soltam 3 vezes mais moedas'],
+};
+const REFCH=[100,100,90,80,70,60,50,40,30,25];
+// build focus: weight of each stat (per base unit), favourite sets and spell tags
+const FOCO={
+ dano:{n:'Dano',d:'Máximo de dano e chefes',ic:'ps:forca',w:{dmg:1.3,critd:.7,crit:.8,cd:.8,area:.6,chefe:.7,roubo:.35,hp:.3,def:.2,arm:.2,petd:.15},s:['dragao','arcano'],tg:{a:1.2,s:1.1}},
+ critico:{n:'Crítico',d:'Críticos rápidos e fortes',ic:'ps:precisao',w:{crit:1.5,critd:1.4,dmg:.9,cd:.7,spd:.3,roubo:.5,esq:.3,hp:.2},s:['sombras','dragao'],tg:{s:1.5,a:1}},
+ magia:{n:'Magia',d:'Recarga baixa e área enorme',ic:'ps:area',w:{cd:1.5,area:1.4,dmg:.9,hp:.3,reg:.2,crit:.3},s:['arcano','vento'],tg:{a:1.6,c:1}},
+ tanque:{n:'Tanque',d:'Aguenta tudo no meio da horda',ic:'ps:armadura',w:{hp:1.4,def:1.4,arm:1.2,reg:1,esq:.9,roubo:.8,dmg:.35,cd:.3},s:['muralha','sagrado'],tg:{d:2.2,a:1,c:1}},
+ feras:{n:'Invocador',d:'Pets e invocações lutam por você',ic:'ps:dominio',w:{petd:1.7,cd:.8,dmg:.7,hp:.5,area:.3},s:['fera','arcano'],tg:{i:3,a:1}},
+ fortuna:{n:'Fortuna',d:'Mais ouro, experiência e itens raros',ic:'x:ouro',w:{ouro:1.3,sorte:1.4,xp:1.2,ima:.5,dmg:.6,spd:.4,hp:.3},s:['fortuna'],tg:{a:1.3,s:1}},
+};
+
+// ================= PETS =================
+// ab: what it does · ovo: only comes from eggs
+const PETS={
+ gosmo:{nome:'Gosminho',s:'gosma',c:[-190,1.2,1.25],cor:'#ff9ed0',ab:'coleta',desc:'Puxa cristais e moedas num raio grande',evo:'Também dispara cristais nos inimigos',custo:350},
+ javali:{nome:'Javalizinho',s:'javali',k:.66,cor:'#c88a4a',ab:'investida',desc:'Investe contra os inimigos e empurra',evo:'A investida atordoa e atravessa',custo:650},
+ morcego:{nome:'Morceguinho',s:'morcego',cor:'#b48aff',fly:22,ab:'vampiro',desc:'Morde inimigos e devolve vida para você',evo:'Cura também a cada 6 inimigos mortos',custo:550},
+ cogumelo:{nome:'Cogumelito',s:'cogumelo',k:.7,cor:'#ff8a7a',ab:'esporos',desc:'Solta nuvens de esporos venenosos',evo:'Os esporos também curam você',custo:900},
+ lobo:{nome:'Lobinho',s:'lobo',c:[200,.35,1.7],k:.72,cor:'#cfe8ff',ab:'mordida',desc:'Morde rápido o inimigo mais próximo',evo:'Uiva: +20% de dano para você por 5 s',custo:1400},
+ aranha:{nome:'Aranhinha',s:'aranha',c:[250,2.2,1.2],k:.8,cor:'#c070ff',ab:'teia',desc:'Lança teias que prendem os grupos',evo:'A teia envenena quem fica preso',custo:2200},
+ fantasma:{nome:'Fantasminha',s:'fantasma',k:.72,cor:'#d8ffb0',fly:16,ab:'orbe',desc:'Atira orbes gelados que deixam lento',evo:'Atira 3 orbes de uma vez',ovo:1},
+ cobra:{nome:'Cobrinha',s:'cobra',k:.8,cor:'#ff6a7a',ab:'veneno',desc:'Cospe veneno que corrói por segundos',evo:'O veneno se espalha para quem está perto',ovo:1},
+ dragao:{nome:'Dragãozinho',s:'dragaozinho',k:1,cor:'#ff7a3a',fly:12,ab:'fogo',desc:'Cospe um cone de fogo na horda',evo:'O fogo deixa os inimigos queimando',ovo:1},
+ fatuo:{nome:'Fogo-Fátuo',s:'fogofatuo',cor:'#d08aff',fly:18,ab:'raio',desc:'Raios saltam entre os inimigos',evo:'Dá barreira para você a cada 12 s',ovo:1},
+ imp:{nome:'Diabinho',s:'imp',k:.72,cor:'#ff5a3a',fly:14,ab:'bolafogo',desc:'Atira bolas de fogo que explodem',evo:'Atira 2 bolas maiores',ovo:1},
+ mimico:{nome:'Mimiquinho',s:'mimico',k:.72,cor:'#ffc24a',ab:'tesouro',desc:'Acha moedas e às vezes um item',evo:'Acha itens com o dobro de frequência',ovo:1},
+ coelho:{nome:'Coelhinho Real',s:'b_coelho',k:.72,cor:'#ffffff',ab:'corte',desc:'Pequeno, fofo e corta tudo em volta',evo:'Faz cada corte acertar duas vezes',ovo:1,sec:1},
+ kraken:{nome:'Polvinho',s:'b_kraken',k:.42,cor:'#8aff4a',ab:'tentaculo',desc:'Tentáculos brotam sob os inimigos',evo:'Mais dois tentáculos por ataque',ovo:1,sec:1},
+ ceifador:{nome:'Ceifadorzinho',s:'b_ceifador',k:.72,cor:'#a0b0ff',fly:8,ab:'foice',desc:'Foices giratórias que atravessam a horda',evo:'Elimina na hora inimigos comuns muito feridos',ovo:1,sec:1},
+ yeti:{nome:'Yetizinho',s:'b_yeti',k:.44,cor:'#bfe8ff',ab:'nova',desc:'Nova de gelo que congela em volta',evo:'Você recebe 10% menos dano com ele',ovo:1,sec:1},
+ abobora:{nome:'Aboborinha',s:'abobora',k:.8,cor:'#ff9a2a',ab:'bomba',desc:'Joga bombas de abóbora na horda',evo:'As bombas deixam fogo no chão',ovo:1,sec:1},
+ dragaoouro:{nome:'Dragãozinho Dourado',s:'dragaozinho',c:[48,1.4,1.5],k:1.25,cor:'#ffe04a',fly:12,ab:'fogo',desc:'Fogo dourado duas vezes mais forte',evo:'Também dá +25% de ouro',ovo:1,sec:1,mul:2},
+};
+const PETEVO=10,PETMAX2=25;
+const petXpNeed=l=>Math.round(40*Math.pow(1.17,l-1)+l*20);
+const PETFOOD=l=>Math.round((60+l*l*7)/5)*5;
+const PETOLD={gosmo:'gosmo',lobinho:'javali',morceguinho:'morcego'};
+// which eggs each boss may drop
+const EGGS={b_dragao:'dragao',b_minhocao:'cobra',b_cobra:'cobra',b_lagarto:'cobra',b_morcego:'fantasma',b_lich:'fantasma',b_mimico:'mimico',b_olho:'fatuo',b_dragaogelo:'dragao',b_aranha:'fatuo',b_dragaonegro:'dragao',b_espantalho:'fatuo',b_imp:'imp',b_demonio:'imp',b_cultista:'imp',
+ s_coelho:'coelho',s_kraken:'kraken',s_ceifador:'ceifador',s_yeti:'yeti',s_abobora:'abobora',s_dragao:'dragaoouro'};
+
+// ================= CARDS =================
+const CARDS={};
+{const S=[['hp',3],['spd',2],['crit',1],['dmg',3],['arm',1],['reg',.2],['cd',1],['ima',8],['critd',5],['area',2],['esq',1],['xp',4],['petd',5],['ouro',5]];let i=0;
+ for(const k in MON)if(k!=='duende'){const[a,v]=S[i++%S.length];CARDS[k]=[MON[k].n,a,v]}
+ const B=[['spd',3],['xp',8],['dmg',6],['hp',8],['arm',2],['dmg',8],['crit',3],['cd',3],['critd',15],['area',5],['roubo',.4],['petd',15]];i=0;
+ for(const k in BOSS){const[a,v]=B[i++%B.length];CARDS[k]=[BOSS[k].n,a,BOSS[k].sec?+(v*2).toFixed(1):v]}}
+const CNEED=[0,1,3,6];
+const CARDOLD={gota:'gosma',abelha:'morcego',lobo:'javali',esqueleto:'lagarto',escorpiao:'cobra',cacto:'salamandra',mumia:'mimico',alfa:'b_javali',rei:'b_gosma',colo:'b_golem',cav:'b_cavaleiro',lich:'b_olho',drag:'b_dragao'};
+
+// ================= ACHIEVEMENTS =================
+// each family has growing goals; rw = reward per goal
+const ST=k=>save.st[k]||0,STK=k=>(save.st.k||{})[k]||0,STB=k=>(save.st.b||{})[k]||0;
+const TOTB=()=>Object.values(save.st.b||{}).reduce((a,b)=>a+b,0);
+const ACH=[];
+function fam(cat,id,nome,desc,ic,val,goals,rw){goals.forEach((g,i)=>ACH.push({id:id+i,cat,nome:nome+(goals.length>1?' '+['I','II','III','IV','V','VI','VII','VIII'][i]:''),desc:desc.replace('#',g.toLocaleString('pt-BR')),ic,val,need:g,rw:rw[i],prev:i?id+(i-1):null}))}
+{const g=(ouro,po,x)=>Object.assign({ouro,po},x||{});
+ fam('Caçada','kill','Exterminador','Mate # monstros','x:caveira',()=>ST('kills'),[100,1000,10000,50000,250000,1000000,5000000],[g(100,5),g(300,10),g(900,25),g(2500,60,{item:2}),g(8000,150,{item:3}),g(25000,400,{item:3}),g(90000,1200,{item:4})]);
+ fam('Caçada','elite','Caça-Elites','Derrote # elites','x:estrela',()=>ST('elite'),[10,100,500,2500],[g(200,8),g(900,30),g(3000,90,{item:2}),g(12000,250,{item:3})]);
+ fam('Caçada','boss','Matador de Chefes','Derrote # chefes','x:coroa',TOTB,[1,10,50,200,1000],[g(200,10),g(900,40,{item:1}),g(3500,120,{item:2}),g(12000,350,{item:3}),g(50000,1000,{item:4})]);
+ for(const[k,n,t]of[['gosma','Limpador de Gosma',[200,2000,20000]],['goblin','Terror dos Goblins',[200,2000]],['lobo','Domador de Lobos',[200,2000]],['esqueleto','Quebra-Ossos',[300,3000]],['aranha','Inseticida',[300,3000]],['morcego','Caçador Noturno',[300,3000]],['golem','Quebra-Pedras',[50,500]],['demonio','Flagelo dos Demônios',[50,500]],['mimico','Isso Não Era um Baú',[5,50]],['vampiro','Estaca no Coração',[50,500]]])
+  fam('Caçada','m_'+k,n,'Mate # '+({gosma:'gosmas',goblin:'goblins',lobo:'lobos',esqueleto:'esqueletos',aranha:'aranhas',morcego:'morcegos',golem:'golems',demonio:'demônios',mimico:'mímicos',vampiro:'vampiros'})[k],'mon:'+k,()=>STK(k),t,t.map((_,i)=>g(150*Math.pow(4,i),8*Math.pow(3,i))));
+ for(const[k,n]of[['s_coelho','Não Era um Coelhinho'],['s_kraken','Sushi Gigante'],['s_ceifador','Enganei a Morte'],['s_yeti','Pé-Grande Existe'],['s_abobora','Doces ou Travessuras'],['s_dragao','Escamas de Ouro']])
+  fam('Segredos',k,n,'Ache o portal secreto e derrote: '+BOSS[k].n,'boss:'+k,()=>STB(k),[1],[g(1500,60,{item:3})]);
+ fam('Segredos','portal','Explorador do Oculto','Encontre # portais secretos','x:portal',()=>ST('portal'),[1,5,20],[g(300,15),g(1500,50),g(6000,150,{item:3})]);
+ fam('Segredos','duende','Pega Ladrão','Pegue # Duendes do Tesouro','mon:duende',()=>ST('duende'),[1,10,50],[g(300,10),g(1500,40),g(7000,150,{item:3})]);
+ fam('Segredos','altar','Peregrino','Ative # altares','x:altar',()=>ST('altar'),[5,50,250],[g(150,8),g(900,30),g(4000,100)]);
+ fam('Jornada','tempo','Sobrevivente','Sobreviva # minutos numa partida','x:tempo',()=>Math.floor(save.best/60),[5,10,15,20,30,45],[g(100,5),g(300,12),g(900,30),g(2000,60,{item:2}),g(6000,160,{item:3}),g(20000,400,{item:4})]);
+ fam('Jornada','nivel','Lenda Viva','Chegue ao nível # numa partida','x:estrela',()=>ST('maxlv'),[20,50,80,120,200],[g(150,6),g(500,20),g(1500,50),g(4000,120,{item:3}),g(15000,300,{item:4})]);
+ fam('Jornada','vit','Campeão de Aldor','Vença # vezes','x:coroa',()=>save.vit||0,[1,5,25,100],[g(500,25,{item:2}),g(2000,70),g(8000,200,{item:3}),g(40000,700,{item:4})]);
+ MAPS.forEach((m,i)=>fam('Jornada','map'+i,'Conquistador: '+m.nome,'Vença em '+m.nome,'map:'+i,()=>(save.st.vm||{})[i]||0,[1],[g(600*(i+1),25*(i+1),{item:Math.min(3,2+(i>2?1:0))})]));
+ for(const c in CLASSES)fam('Heróis','c_'+c,'Mestre '+CLASSES[c].nome,'Vença # vez com '+CLASSES[c].nome,'cls:'+c,()=>(save.st.vc||{})[c]||0,[1],[g(800,40,{item:2})]);
+ fam('Heróis','heroi','Veterano','Tenha um herói no nível #','x:heroi',()=>Math.max(0,...Object.values(save.hero).map(h=>h.lv||1)),[5,15,30,60],[g(300,15),g(1500,50),g(6000,150,{item:3}),g(25000,500,{item:4})]);
+ fam('Heróis','todos','Elenco Completo','Jogue com # classes diferentes','x:heroi',()=>Object.keys(save.st.pc||{}).length,[3,8],[g(300,15),g(2500,80,{item:3})]);
+ fam('Heróis','evo','Mestre das Magias','Evolua # magias','x:magia',()=>ST('evo'),[1,10,50,250],[g(200,10),g(800,30),g(3000,90),g(12000,300,{item:3})]);
+ fam('Heróis','comp','Arsenal Completo','Evolua 5 magias na mesma partida','x:magia',()=>ST('evomax')>=5?1:0,[1],[g(2500,90,{item:3})]);
+ fam('Tesouro','ouro','Magnata','Junte # de ouro no total','x:ouro',()=>ST('ouro'),[1000,10000,100000,1000000],[g(200,8),g(1000,25),g(5000,90,{item:2}),g(30000,400,{item:4})]);
+ fam('Tesouro','bau','Caçador de Baús','Abra # baús','x:bau',()=>ST('bau'),[5,50,250],[g(150,6),g(900,25),g(5000,100,{item:3})]);
+ fam('Tesouro','ref','Ferreiro','Refine um item até +#','x:forja',()=>Math.max(0,...save.inv.map(i=>i.ref||0)),[5,10,15],[g(400,20),g(2500,80),g(12000,300,{item:4})]);
+ fam('Tesouro','mit','Item Mítico','Tenha # item mítico','it:espada:4',()=>save.inv.filter(i=>i.rar===4).length,[1,5],[g(1500,60),g(9000,250)]);
+ fam('Tesouro','conj','Conjunto Completo','Equipe 6 peças do mesmo conjunto','x:conj',()=>ST('conj6'),[1],[g(3000,120,{item:3})]);
+ fam('Tesouro','carta','Colecionador','Descubra # cartas','x:carta',()=>Object.keys(CARDS).filter(k=>save.cards[k]>0).length,[5,20,50,80],[g(300,15),g(1500,50),g(8000,200,{item:3}),g(30000,600,{item:4})]);
+ fam('Pets','pet','Melhor Amigo','Tenha # pets','pet:lobo',()=>Object.keys(save.pt).length,[1,3,8,18],[g(150,8),g(600,25),g(4000,120),g(20000,500,{item:4})]);
+ fam('Pets','petlv','Treinador','Tenha um pet no nível #','pet:javali',()=>Math.max(0,...Object.values(save.pt).map(x=>x.lv||1)),[10,25,50],[g(500,25),g(3000,90),g(15000,350,{item:3})]);
+ fam('Pets','petk','Dupla Imbatível','Seus pets matam # monstros','pet:dragao',()=>ST('petk'),[100,2000,20000],[g(200,8),g(1500,45),g(8000,180,{item:3})]);
+ fam('Desafios','semdano','Intocável','Derrote um chefe sem levar dano','x:escudo',()=>ST('semdano'),[1,10],[g(800,30),g(5000,150,{item:3})]);
+ fam('Desafios','perto','Por um Fio','Derrote um chefe com menos de 10% da vida','x:cura',()=>ST('perto'),[1],[g(800,30)]);
+ fam('Desafios','combo','Massacre','Mate # monstros em 10 segundos','x:caveira',()=>ST('combo'),[100,300,600],[g(300,12),g(1500,45),g(6000,150,{item:3})]);
+ fam('Desafios','inf','Além do Fim','Chegue ao ciclo # no modo infinito','x:infinito',()=>ST('ciclo'),[1,5,15],[g(600,25),g(4000,120,{item:3}),g(20000,500,{item:4})]);
+}
+const ACHCATS=['Caçada','Segredos','Jornada','Heróis','Tesouro','Pets','Desafios'];
