@@ -55,7 +55,7 @@ canvas:not(#c){image-rendering:pixelated}
 .big{min-height:60px;font:26px/1 'Lilita One',sans-serif}
 .cont{margin-top:8px;font:18px 'Lilita One',sans-serif;line-height:1.1}.cont small{display:block;font:800 12px Nunito,sans-serif;margin-top:3px;opacity:.85}
 .maps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:10px}
-.maps button{padding:5px 4px;font-size:12px;line-height:1.1;min-height:52px;display:flex;align-items:center;gap:5px;text-align:left}.maps img{width:34px;height:34px;flex:none}.maps button:disabled img{filter:grayscale(1) brightness(.5)}
+.maps button{padding:5px 3px;font-size:clamp(10.5px,2.95vw,12px);letter-spacing:-.15px;line-height:1.1;min-height:52px;display:flex;align-items:center;gap:4px;text-align:left}.maps img{width:32px;height:32px;flex:none}.maps span{min-width:0}.maps button:disabled img{filter:grayscale(1) brightness(.5)}
 .maps small{display:block;font-weight:800;color:var(--muted);font-size:10px;margin-top:2px}
 .maps button.on small{color:#6b4500}
 .mnav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:10px}.mnav button{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 2px;font-size:13px}.mnav img{width:36px;height:36px}
@@ -80,6 +80,7 @@ canvas:not(#c){image-rendering:pixelated}
 .bar{height:10px;background:rgba(255,255,255,.1);border-radius:5px;overflow:hidden;margin:3px 0 9px}.bar i{display:block;height:100%;border-radius:5px;background:linear-gradient(#ffe79a,#f0a020)}.bar.b i{background:linear-gradient(#9fe8ff,#2a8ae0)}.bar.g i{background:linear-gradient(#b8ff9a,#2ab84a)}
 .dl{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:800}
 .tabs{display:flex;gap:6px;margin-bottom:10px}.tabs button{position:relative;min-height:40px;padding:6px 2px;font-size:14px;white-space:nowrap}
+@media(max-width:345px){.maps{grid-template-columns:repeat(2,minmax(0,1fr))}.tabs button{font-size:11.5px;padding-left:2px;padding-right:2px}}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;touch-action:pan-x;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}.chips button{width:auto;flex:none;min-height:36px;padding:4px 11px;font-size:13px;border-radius:18px;display:flex;align-items:center;gap:5px}.chips img{width:24px;height:24px}
 /* character screen */
 .doll{display:grid;grid-template-columns:58px 1fr 58px;gap:6px 8px;align-items:center;margin-bottom:8px}.doll .mid{grid-column:2;grid-row:1/5;align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 70%,rgba(110,140,255,.25),transparent 70%);border-radius:14px}.doll canvas{width:100%;height:214px}.pw{font:16px 'Lilita One',sans-serif;color:var(--gold)}
@@ -1971,7 +1972,7 @@ function paintIcon(key){const[kind,id,ex]=key.split(':');
  else if(kind==='boss'){const B=BOSS[id];iconBg(B.cor,true);sprFit(B.s,B.c||null,f0(B.s),24,45,43,42)}
  else if(kind==='pet'){const B=PETS[id];iconBg(B.cor,true);sprFit(B.s,B.c||null,f0(B.s),24,44,40,38)}
  else if(kind==='cls'){iconBg(CLASSES[id].cor);const n=heroSpr(id,ex);ctx.save();rr(3,3,42,42,9);ctx.clip();const d=SPR[n],im=SIMG[d.i],o=d.A.w[0][0]*6,F=d.F;if(im){const s=2,y0=-53,y1=-30,a=Math.max(y0,F[o+5]),h=Math.min(y1,F[o+5]+F[o+3])-a;ctx.imageSmoothingEnabled=false;ctx.drawImage(im,F[o],F[o+1]+a-F[o+5],F[o+2],h,24+F[o+4]*s,2+(a-y0)*s,F[o+2]*s,h*s)}ctx.restore()}
- else if(kind==='map'){const i=+id,T=TER[i],s=TERS[T.l1||T.base].f[0],l=DM[i].t[0][0];iconBg('#8aa0d8',true);ctx.save();rr(3,3,42,42,9);ctx.clip();ctx.imageSmoothingEnabled=false;if(IMG.t){for(let y=0;y<2;y++)for(let x=0;x<2;x++)ctx.drawImage(IMG.t,(s&15)*32,(s>>4)*32,32,32,3+x*21,3+y*21,21,21);if(T.l2){const q=TERS[T.l2].m[8]>=0?TERS[T.l2].m[8]:TERS[T.l2].f[0];ctx.drawImage(IMG.t,(q&15)*32,(q>>4)*32,32,32,24,24,21,21)}}const r=DECS[l][0],k=Math.min(34/r[2],38/r[3]);if(IMG.d)ctx.drawImage(IMG.d,r[0],r[1],r[2],r[3],20-r[2]*k/2,42-r[3]*k,r[2]*k,r[3]*k);ctx.restore()}
+ else if(kind==='map'){const i=+id,T=TER[i],s=TERS[T.l1||T.base].f[0],vul=i===5,l=vul?'braseiro':DM[i].t[0][0];iconBg('#8aa0d8',true);ctx.save();rr(3,3,42,42,9);ctx.clip();ctx.imageSmoothingEnabled=false;if(IMG.t){for(let y=0;y<2;y++)for(let x=0;x<2;x++)ctx.drawImage(IMG.t,(s&15)*32,(s>>4)*32,32,32,3+x*21,3+y*21,21,21);if(T.l2){const q=TERS[T.l2].m[8]>=0?TERS[T.l2].m[8]:TERS[T.l2].f[0];if(vul)for(let c=0;c<4;c++)ctx.drawImage(IMG.t,(q&15)*32,(q>>4)*32,32,32,3+(c&1)*21,3+(c>>1)*21,21,21);else ctx.drawImage(IMG.t,(q&15)*32,(q>>4)*32,32,32,24,24,21,21)}}const r=DECS[l][0],k=Math.min(34/r[2],38/r[3]);if(IMG.d)ctx.drawImage(IMG.d,r[0],r[1],r[2],r[3],20-r[2]*k/2,42-r[3]*k,r[2]*k,r[3]*k);ctx.restore()}
  else{iconBg(XCOL[id]||'#8a94c8',true);if(XI[id])XI[id]()}}
 function icon(key){let c=ICN[key];if(c)return c;c=mkCanvas(144,144);const g=c.getContext('2d');g.scale(3,3);const prev=ctx;swapCtx(g);try{paintIcon(key)}catch(e){}finally{swapCtx(prev)}if(ARTOK)ICN[key]=c;let u=null;Object.defineProperty(c,'url',{get(){return u||(u=c.toDataURL())}});return c}
 const itemIcon=it=>icon('it:'+it.base+':'+it.rar);
