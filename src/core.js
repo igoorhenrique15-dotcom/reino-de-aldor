@@ -8,8 +8,8 @@ addEventListener('resize',resize);
 
 // ================= SAVE =================
 const SKEY='aldor_save_v1';
-let save={gold:0,up:{hp:0,dmg:0,spd:0,ima:0,ouro:0,rev:0},best:0,vit:0,inv:[],eq:{},nid:1,spd2:false,mute:false,maxMap:0,map:0,cards:{},pets:{},pet:null,music:true,lowfx:false,runs:0,auto:false,autoGame:false};
-try{const s=JSON.parse(localStorage.getItem(SKEY));if(s){save=Object.assign(save,s);save.up=Object.assign({hp:0,dmg:0,spd:0,ima:0,ouro:0,rev:0},s.up||{});save.inv=s.inv||[];save.eq=s.eq||{};save.cards=s.cards||{};save.pets=s.pets||{};}}catch(e){}
+let save={gold:0,up:{hp:0,dmg:0,spd:0,ima:0,ouro:0,rev:0,xp:0,critd:0,crit:0,chefe:0,cd:0,def:0,reg:0,sorte:0},best:0,vit:0,inv:[],eq:{},nid:1,spd2:false,mute:false,maxMap:0,map:0,cards:{},pets:{},pet:null,music:true,lowfx:false,runs:0,auto:false,autoGame:false};
+try{const s=JSON.parse(localStorage.getItem(SKEY));if(s){save=Object.assign(save,s);save.up=Object.assign({hp:0,dmg:0,spd:0,ima:0,ouro:0,rev:0,xp:0,critd:0,crit:0,chefe:0,cd:0,def:0,reg:0,sorte:0},s.up||{});save.inv=s.inv||[];save.eq=s.eq||{};save.cards=s.cards||{};save.pets=s.pets||{};}}catch(e){}
 function persist(){try{localStorage.setItem(SKEY,JSON.stringify(save))}catch(e){}}
 
 // ================= SOUND =================
@@ -57,14 +57,28 @@ function sfx(k){const n=performance.now();if(sfxT[k]&&n-sfxT[k]<(SFXGAP[k]||0))r
 }
 
 // ================= DATA =================
+// Permanent upgrades have no maximum level: the price grows exponentially while the bonus grows
+// linearly. Speed, crit, cooldown and defence approach a ceiling so the game stays playable.
+const soft=(l,top,half)=>top*l/(l+half),pc=v=>(v*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%';
+const UPV={hp:l=>l*.1,dmg:l=>l*.06,xp:l=>l*.08,ouro:l=>l*.15,critd:l=>l*.1,reg:l=>l*.4,cd:l=>soft(l,.5,24),def:l=>soft(l,.75,30),crit:l=>soft(l,.6,29),spd:l=>soft(l,.6,9),ima:l=>l*.2,sorte:l=>l*.06,chefe:l=>l*.08,rev:l=>l};
 const SHOP=[
- {id:'hp',nome:'Vigor',desc:'+10% vida máxima',max:5,custo:l=>50+l*50},
- {id:'dmg',nome:'Poder',desc:'+6% dano',max:5,custo:l=>60+l*60},
- {id:'spd',nome:'Leveza',desc:'+5% velocidade',max:3,custo:l=>50+l*60},
- {id:'ima',nome:'Ímã',desc:'+20% alcance de coleta',max:3,custo:l=>40+l*40},
- {id:'ouro',nome:'Ganância',desc:'+15% ouro ganho',max:5,custo:l=>60+l*50},
- {id:'rev',nome:'Segunda Chance',desc:'Revive 1 vez com 50% da vida',max:1,custo:()=>300},
+ {id:'hp',ic:'ps:vitalidade',nome:'Vigor',desc:'Vida máxima',base:50,g:1.2},
+ {id:'dmg',ic:'ps:forca',nome:'Poder',desc:'Dano de todas as magias',base:60,g:1.2},
+ {id:'xp',ic:'ps:sorte',nome:'Sabedoria',desc:'Experiência ganha',base:70,g:1.22},
+ {id:'ouro',ic:'x:ouro',nome:'Ganância',desc:'Ouro ganho',base:60,g:1.24},
+ {id:'critd',ic:'sk:estocada',nome:'Golpe Letal',desc:'Dano crítico',base:80,g:1.2},
+ {id:'crit',ic:'sk:florete',nome:'Precisão',desc:'Chance de crítico',base:80,g:1.22},
+ {id:'chefe',ic:'sk:espadas',nome:'Caçador de Chefes',desc:'Dano contra chefes e elites',base:90,g:1.2},
+ {id:'cd',ic:'ps:agilidade',nome:'Destreza',desc:'Recarga das magias',neg:1,base:100,g:1.24},
+ {id:'def',ic:'ps:armadura',nome:'Couraça',desc:'Dano recebido',neg:1,base:80,g:1.22},
+ {id:'reg',ic:'ps:regen',nome:'Regeneração',desc:'Vida por segundo',fmt:v=>v.toLocaleString('pt-BR',{maximumFractionDigits:1}),base:70,g:1.22},
+ {id:'spd',ic:'ps:botas',nome:'Leveza',desc:'Velocidade',base:50,g:1.3},
+ {id:'ima',ic:'ps:ima',nome:'Ímã',desc:'Alcance de coleta',base:40,g:1.25},
+ {id:'sorte',ic:'sk:estrelas',nome:'Fortuna',desc:'Sorte para itens raros',base:100,g:1.24},
+ {id:'rev',ic:'x:cura',nome:'Segunda Chance',desc:'Renascer com 50% da vida',fmt:v=>v+'x',base:300,g:3},
 ];
+for(const s of SHOP){s.custo=l=>{const v=s.base*Math.pow(s.g,l),k=v>=1e4?100:v>=1e3?10:5;return Math.round(v/k)*k};s.val=l=>l?(s.neg?'-':'+')+(s.fmt||pc)(UPV[s.id](l)):(s.fmt?s.fmt(0):'0%')}
+const upv=id=>UPV[id](save.up[id]||0);
 const CLASSES={
  espadachim:{nome:'Guerreiro',hp:160,spd:152,arma:'espada',armor:2,desc:'Espada, escudo e magias sagradas',jobs:['cavaleiro','paladino'],cor:'#5a9bff'},
  mago:{nome:'Mago',hp:90,spd:145,arma:'fogo',armor:0,desc:'Fogo, gelo, raio e arcano',jobs:['feiticeiro','arcanista'],cor:'#b47bff'},
@@ -204,7 +218,7 @@ function genItem(rar,slot){
  return{id:save.nid++,slot,rar,nome:pick(S.nomes)+R.suf,st,ref:0};
 }
 function rollRar(w){let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<w.length;i++){if((r-=w[i])<0)return i}return 0}
-function lootW(base){const L=MAPS[G.map].loot*(G.endless?1.5:1);return[base[0]/L,base[1],base[2]*L,base[3]*L*L]}
+function lootW(base){const L=MAPS[G.map].loot*(G.endless?1.5:1)*(1+upv('sorte'));return[base[0]/L,base[1],base[2]*L,base[3]*L*L]}
 function itVal(it,k){const v=it.st[k]*(1+it.ref*.1);return k==='reg'?Math.round(v*10)/10:Math.round(v)}
 function itLine(it){return Object.keys(it.st).map(k=>STATS[k].n+' +'+itVal(it,k)+STATS[k].u).join(' · ')}
 function findIt(id){return save.inv.find(i=>i.id===id)}
@@ -225,8 +239,8 @@ const PETS={gosmo:{nome:'Gosminho',desc:'Puxa cristais e moedas num raio grande 
 let G=null;
 function newRun(cls){
  const c=CLASSES[cls];hash.clear();
- const p={x:0,y:0,r:13,cls,job:null,baseHp:c.hp*(1+save.up.hp*.1),maxHpMul:1,maxHp:0,hp:0,
-  spd:c.spd,spdMul:1+save.up.spd*.05,dmgMul:1+save.up.dmg*.06,cdMul:1,magMul:1+save.up.ima*.2,xpMul:1,regen:c.regen||0,armor:c.armor,crit:.08,goldMul:0,
+ const p={x:0,y:0,r:13,cls,job:null,baseHp:c.hp*(1+upv('hp')),maxHpMul:1,maxHp:0,hp:0,
+  spd:c.spd,spdMul:1+upv('spd'),dmgMul:1+upv('dmg'),cdMul:1-upv('cd'),magMul:1+upv('ima'),xpMul:1+upv('xp'),regen:(c.regen||0)+upv('reg'),armor:c.armor,crit:.08+upv('crit'),critD:2+upv('critd'),dr:upv('def'),bossMul:1+upv('chefe'),goldMul:0,
   inv:0,fx:1,fy:0,face:1,lv:1,xp:0,next:5,weapons:{},passives:{},revives:save.up.rev,moving:false,anim:0};
  const T=eqTotals(),CT=cardTotals();for(const k in CT)T[k]=(T[k]||0)+CT[k];
  p.dmgMul+=(T.dmg||0)/100;p.cdMul*=1-Math.min(60,T.cd||0)/100;p.maxHpMul+=(T.hp||0)/100;p.spdMul+=(T.spd||0)/100;p.crit+=(T.crit||0)/100;p.armor+=T.arm||0;p.regen+=T.reg||0;p.xpMul+=(T.xp||0)/100;p.magMul+=(T.ima||0)/100;p.goldMul=(T.ouro||0)/100;
@@ -276,7 +290,7 @@ function puff(x,y,col,r,life){part({k:'puff',x,y,vx:0,vy:0,life:life||.35,max:li
 function stars(x,y,col,n,sp){if(LOW)n=Math.ceil(n/2);for(let i=0;i<n;i++){const a=Math.random()*6.283,s=(sp||90)*(.3+Math.random()*.8);part({k:'star',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-20,life:.45,max:.45,col,r:3+Math.random()*3})}}
 function motes(x,y,R,col,n){for(let i=0;i<n;i++){const a=Math.random()*6.283,d=Math.sqrt(Math.random())*R;part({k:'mote',x:x+Math.cos(a)*d,y:y+Math.sin(a)*d*.6,vx:(Math.random()-.5)*10,vy:-30-Math.random()*40,life:.9,max:.9,col,r:3+Math.random()*2})}}
 function hitEnemy(e,d,kx,ky,kb,src){
- if(e.dead)return;const holy=HOLYSRC[src]&&UNDEAD[e.boss?e.kind:e.type];if(holy)d*=1.5;if(G.p.rage>0)d*=G.p.rageK||1.3;const crit=Math.random()<G.p.crit,v=Math.max(1,Math.round(d*G.p.dmgMul*(crit?2:1)));
+ if(e.dead)return;const holy=HOLYSRC[src]&&UNDEAD[e.boss?e.kind:e.type];if(holy)d*=1.5;if(G.p.rage>0)d*=G.p.rageK||1.3;if(e.boss||e.elite)d*=G.p.bossMul||1;const crit=Math.random()<G.p.crit,v=Math.max(1,Math.round(d*G.p.dmgMul*(crit?G.p.critD||2:1)));
  if(src)G.dmgBy[src]=(G.dmgBy[src]||0)+Math.min(v,Math.max(0,e.hp));
  e.hp-=v;e.flash=.06;if(kb&&!e.boss){const m=e.elite?.4:1;e.vx+=kx*kb*m;e.vy+=ky*kb*m}
  if(crit||Math.random()<.55)addNum(e.x,e.y-e.r-8,v,crit,holy?'holy':null);
@@ -310,7 +324,7 @@ function killEnemy(e){
 }
 function dropGem(x,y,v){if(G.gems.length>170){let b=G.gems[0],bd=1e12;for(let i=0;i<12;i++){const g=G.gems[Math.floor(Math.random()*G.gems.length)],d=(g.x-x)**2+(g.y-y)**2;if(d<bd){bd=d;b=g}}b.v+=v;return}G.gems.push({x,y,v,mag:false,tw:Math.random()*6})}
 function hurtPlayer(raw){
- const p=G.p;if(p.inv>0||G.over)return;let v=Math.max(1,Math.round(raw-p.armor));
+ const p=G.p;if(p.inv>0||G.over)return;let v=Math.max(1,Math.round((raw-p.armor)*(1-(p.dr||0))));
  if(p.barrier>0){const ab=Math.min(p.barrier,v);p.barrier-=ab;v-=ab;G.fx.push({k:'bhit',x:p.x,y:p.y,life:.25,max:.25});if(p.barrier<=0)barrierPop();if(v<=0){p.inv=.3;return}}
  p.hp-=v;p.inv=.45;G.hurt=.25;G.shake=Math.max(G.shake,.15);addNum(p.x,p.y-48,v,false,'hurt');sfx('hurt');
  if(p.hp<=0){

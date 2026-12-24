@@ -60,13 +60,13 @@ $('maps').addEventListener('click',e=>{const b=e.target.closest('button');if(!b|
 $('classes').addEventListener('click',e=>{const b=e.target.closest('button');if(b)newRun(b.dataset.c)});
 
 // ----- shop -----
-function showShop(){
- $('sgold').textContent=save.gold+' de ouro';
- $('shopl').innerHTML=SHOP.map(s=>{const l=save.up[s.id],mx=l>=s.max,c=s.custo(l);return`<div class="shopi"><div><b>${s.nome}</b><span class="tag">${l}/${s.max}</span><small>${s.desc}</small></div><button data-s="${s.id}" class="${mx?'':'pri'}" ${mx||save.gold<c?'disabled':''}>${mx?'Máx.':c+' ouro'}</button></div>`}).join('');
- hideAll();$('shop').classList.add('on');
+function drawShop(){
+ $('sgold').textContent=fmtN(save.gold)+' de ouro';
+ $('shopl').innerHTML=SHOP.map(s=>{const l=save.up[s.id]||0,c=s.custo(l);return`<div class="shopi"><img alt="" src="${icon(s.ic).url}"><div><b>${s.nome}</b><span class="tag">Nv ${l}</span><small>${s.desc}</small><small class="nx">${s.val(l)} <i>→ ${s.val(l+1)}</i></small></div><button data-s="${s.id}" class="${save.gold<c?'':'pri'}" ${save.gold<c?'disabled':''}>${fmtN(c)}<small>ouro</small></button></div>`}).join('');
 }
+function showShop(){drawShop();hideAll();$('shop').classList.add('on')}
 $('bshop').onclick=showShop;$('bshopx').onclick=showMenu;
-$('shopl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const s=SHOP.find(x=>x.id===b.dataset.s),c=s.custo(save.up[s.id]);if(save.gold>=c&&save.up[s.id]<s.max){save.gold-=c;save.up[s.id]++;persist();sfx('coin');showShop()}});
+$('shopl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const s=SHOP.find(x=>x.id===b.dataset.s),l=save.up[s.id]||0,c=s.custo(l);if(save.gold>=c){save.gold-=c;save.up[s.id]=l+1;persist();sfx('coin');drawShop()}});
 
 // ----- equipment -----
 function totalsLine(T){return Object.keys(T).map(k=>STATS[k].n+' +'+(k==='reg'?(+T[k]).toFixed(1):T[k])+STATS[k].u).join(' · ')}
@@ -133,7 +133,7 @@ $('bpets').onclick=showPets;$('bpetsx').onclick=showMenu;
 function buildHtml(){const p=G.p;return'<div class="build">'+Object.entries(p.weapons).map(([k,w])=>`<span><img alt="" src="${icon('sk:'+k).url}">${wName(k)} ${w.evo?'★':w.lv}</span>`).join('')+Object.entries(p.passives).map(([k,l])=>`<span><img alt="" src="${icon('ps:'+k).url}">${PASSIVES[k].nome} ${l}</span>`).join('')+'</div>'}
 function dmgHtml(){const ent=Object.entries(G.dmgBy).sort((a,b)=>b[1]-a[1]);if(!ent.length)return'';const mx=ent[0][1];
  return'<h3>Dano por habilidade</h3>'+ent.map(([k,v])=>`<div class="dl"><span>${wName(k)}</span><span>${fmtN(v)} · ${fmtN(v/Math.max(1,G.t))}/s</span></div><div class="bar"><i style="width:${v/mx*100}%;background:${wCol(k)}"></i></div>`).join('')}
-function statusHtml(){const p=G.p,rows=[['Dano',Math.round(p.dmgMul*100)+'%'],['Recarga',Math.round(p.cdMul*100)+'%'],['Crítico',Math.round(p.crit*100)+'%'],['Velocidade',Math.round(p.spd*p.spdMul)],['Armadura',p.armor],['Regeneração',p.regen.toFixed(1)+'/s'],['Coleta',Math.round(p.magMul*100)+'%'],['Experiência',Math.round(p.xpMul*100)+'%']];
+function statusHtml(){const p=G.p,rows=[['Dano',Math.round(p.dmgMul*100)+'%'],['Recarga',Math.round(p.cdMul*100)+'%'],['Crítico',Math.round(p.crit*100)+'%'],['Velocidade',Math.round(p.spd*p.spdMul)],['Dano crítico',Math.round((p.critD||2)*100)+'%'],['Armadura',p.armor],['Defesa',Math.round((p.dr||0)*100)+'%'],['Regeneração',p.regen.toFixed(1)+'/s'],['Coleta',Math.round(p.magMul*100)+'%'],['Experiência',Math.round(p.xpMul*100)+'%']];
  return'<h3>Status</h3><div class="grid tight">'+rows.map(r=>`<div class="stat"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')+'</div>'}
 function togglePause(){
  if(!G||G.over||G.modal)return;G.paused=!G.paused;
@@ -147,7 +147,7 @@ $('bcont').onclick=()=>{$('win').classList.remove('on');G.endless=true;G.nextBos
 $('bstop').onclick=()=>{$('win').classList.remove('on');G.modal=null;endRun()};
 function endRun(){
  if(!G||G.over)return;G.over=true;clearRun();const win=G.won,M=MAPS[G.map];
- const earned=Math.round((G.gold+Math.floor(G.kills/40))*(1+save.up.ouro*.15+G.p.goldMul)*(win?1.5:1)*(1+(M.loot-1)*.5));
+ const earned=Math.round((G.gold+Math.floor(G.kills/40))*(1+upv('ouro')+G.p.goldMul)*(win?1.5:1)*(1+(M.loot-1)*.5));
  for(const it of G.loot)save.inv.push(it);for(const c of G.cards)save.cards[c]=(save.cards[c]||0)+1;save.gold+=earned;save.best=Math.max(save.best,G.t);if(win)save.vit++;persist();
  $('endt').textContent=win?(G.endless?'Fim do modo infinito':'Vitória!'):'Você caiu...';
  $('endi').innerHTML=`<div class="stat"><span>Mapa</span><b>${M.nome}</b></div><div class="stat"><span>Tempo</span><b>${fmt(G.t)}</b></div><div class="stat"><span>Nível</span><b>${G.p.lv}</b></div><div class="stat"><span>Abates</span><b>${G.kills}</b></div><div class="stat"><span>Ouro ganho</span><b class="gold">+${earned}</b></div>`+

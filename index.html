@@ -65,7 +65,7 @@ canvas:not(#c){image-rendering:pixelated}
 .evo{border-color:#ffe08a;background:linear-gradient(#5e3f0c,#2a1a05);box-shadow:0 3px 0 #000,0 0 22px rgba(255,200,80,.55)}
 .shopi{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.08)}
 .shopi div{flex:1}.shopi b{font:17px 'Lilita One',sans-serif}.shopi small{color:var(--muted);display:block;font-weight:700}
-.shopi button{width:auto;min-width:98px}
+.shopi button{width:auto;min-width:84px;line-height:1.05}.shopi button small{font-size:11px;color:inherit;opacity:.75}.shopi img{flex:none;width:46px;height:46px}.shopi .nx{color:#fff}.shopi .nx i{font-style:normal;color:#8dff9a}
 .build{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 .build span{display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);border-radius:10px;padding:3px 8px 3px 3px;font-size:12px;font-weight:800}
 .build img{width:24px;height:24px;border-radius:6px}
@@ -115,7 +115,7 @@ canvas:not(#c){image-rendering:pixelated}
 </div></div>
 
 <div class="ov" id="shop"><div class="box"><div class="hd"><span>Loja do Acampamento</span><span id="sgold"></span></div><div class="bd">
- <p class="sub">Melhorias permanentes para todas as classes.</p>
+ <p class="sub">Melhorias permanentes para todas as classes. Sem nível máximo: quanto mais alto, mais caro.</p>
  <div id="shopl"></div>
  <div class="row"><button id="bshopx">Voltar</button></div>
 </div></div></div>
@@ -179,8 +179,8 @@ addEventListener('resize',resize);
 
 // ================= SAVE =================
 const SKEY='aldor_save_v1';
-let save={gold:0,up:{hp:0,dmg:0,spd:0,ima:0,ouro:0,rev:0},best:0,vit:0,inv:[],eq:{},nid:1,spd2:false,mute:false,maxMap:0,map:0,cards:{},pets:{},pet:null,music:true,lowfx:false,runs:0,auto:false,autoGame:false};
-try{const s=JSON.parse(localStorage.getItem(SKEY));if(s){save=Object.assign(save,s);save.up=Object.assign({hp:0,dmg:0,spd:0,ima:0,ouro:0,rev:0},s.up||{});save.inv=s.inv||[];save.eq=s.eq||{};save.cards=s.cards||{};save.pets=s.pets||{};}}catch(e){}
+let save={gold:0,up:{hp:0,dmg:0,spd:0,ima:0,ouro:0,rev:0,xp:0,critd:0,crit:0,chefe:0,cd:0,def:0,reg:0,sorte:0},best:0,vit:0,inv:[],eq:{},nid:1,spd2:false,mute:false,maxMap:0,map:0,cards:{},pets:{},pet:null,music:true,lowfx:false,runs:0,auto:false,autoGame:false};
+try{const s=JSON.parse(localStorage.getItem(SKEY));if(s){save=Object.assign(save,s);save.up=Object.assign({hp:0,dmg:0,spd:0,ima:0,ouro:0,rev:0,xp:0,critd:0,crit:0,chefe:0,cd:0,def:0,reg:0,sorte:0},s.up||{});save.inv=s.inv||[];save.eq=s.eq||{};save.cards=s.cards||{};save.pets=s.pets||{};}}catch(e){}
 function persist(){try{localStorage.setItem(SKEY,JSON.stringify(save))}catch(e){}}
 
 // ================= SOUND =================
@@ -228,14 +228,28 @@ function sfx(k){const n=performance.now();if(sfxT[k]&&n-sfxT[k]<(SFXGAP[k]||0))r
 }
 
 // ================= DATA =================
+// Permanent upgrades have no maximum level: the price grows exponentially while the bonus grows
+// linearly. Speed, crit, cooldown and defence approach a ceiling so the game stays playable.
+const soft=(l,top,half)=>top*l/(l+half),pc=v=>(v*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%';
+const UPV={hp:l=>l*.1,dmg:l=>l*.06,xp:l=>l*.08,ouro:l=>l*.15,critd:l=>l*.1,reg:l=>l*.4,cd:l=>soft(l,.5,24),def:l=>soft(l,.75,30),crit:l=>soft(l,.6,29),spd:l=>soft(l,.6,9),ima:l=>l*.2,sorte:l=>l*.06,chefe:l=>l*.08,rev:l=>l};
 const SHOP=[
- {id:'hp',nome:'Vigor',desc:'+10% vida máxima',max:5,custo:l=>50+l*50},
- {id:'dmg',nome:'Poder',desc:'+6% dano',max:5,custo:l=>60+l*60},
- {id:'spd',nome:'Leveza',desc:'+5% velocidade',max:3,custo:l=>50+l*60},
- {id:'ima',nome:'Ímã',desc:'+20% alcance de coleta',max:3,custo:l=>40+l*40},
- {id:'ouro',nome:'Ganância',desc:'+15% ouro ganho',max:5,custo:l=>60+l*50},
- {id:'rev',nome:'Segunda Chance',desc:'Revive 1 vez com 50% da vida',max:1,custo:()=>300},
+ {id:'hp',ic:'ps:vitalidade',nome:'Vigor',desc:'Vida máxima',base:50,g:1.2},
+ {id:'dmg',ic:'ps:forca',nome:'Poder',desc:'Dano de todas as magias',base:60,g:1.2},
+ {id:'xp',ic:'ps:sorte',nome:'Sabedoria',desc:'Experiência ganha',base:70,g:1.22},
+ {id:'ouro',ic:'x:ouro',nome:'Ganância',desc:'Ouro ganho',base:60,g:1.24},
+ {id:'critd',ic:'sk:estocada',nome:'Golpe Letal',desc:'Dano crítico',base:80,g:1.2},
+ {id:'crit',ic:'sk:florete',nome:'Precisão',desc:'Chance de crítico',base:80,g:1.22},
+ {id:'chefe',ic:'sk:espadas',nome:'Caçador de Chefes',desc:'Dano contra chefes e elites',base:90,g:1.2},
+ {id:'cd',ic:'ps:agilidade',nome:'Destreza',desc:'Recarga das magias',neg:1,base:100,g:1.24},
+ {id:'def',ic:'ps:armadura',nome:'Couraça',desc:'Dano recebido',neg:1,base:80,g:1.22},
+ {id:'reg',ic:'ps:regen',nome:'Regeneração',desc:'Vida por segundo',fmt:v=>v.toLocaleString('pt-BR',{maximumFractionDigits:1}),base:70,g:1.22},
+ {id:'spd',ic:'ps:botas',nome:'Leveza',desc:'Velocidade',base:50,g:1.3},
+ {id:'ima',ic:'ps:ima',nome:'Ímã',desc:'Alcance de coleta',base:40,g:1.25},
+ {id:'sorte',ic:'sk:estrelas',nome:'Fortuna',desc:'Sorte para itens raros',base:100,g:1.24},
+ {id:'rev',ic:'x:cura',nome:'Segunda Chance',desc:'Renascer com 50% da vida',fmt:v=>v+'x',base:300,g:3},
 ];
+for(const s of SHOP){s.custo=l=>{const v=s.base*Math.pow(s.g,l),k=v>=1e4?100:v>=1e3?10:5;return Math.round(v/k)*k};s.val=l=>l?(s.neg?'-':'+')+(s.fmt||pc)(UPV[s.id](l)):(s.fmt?s.fmt(0):'0%')}
+const upv=id=>UPV[id](save.up[id]||0);
 const CLASSES={
  espadachim:{nome:'Guerreiro',hp:160,spd:152,arma:'espada',armor:2,desc:'Espada, escudo e magias sagradas',jobs:['cavaleiro','paladino'],cor:'#5a9bff'},
  mago:{nome:'Mago',hp:90,spd:145,arma:'fogo',armor:0,desc:'Fogo, gelo, raio e arcano',jobs:['feiticeiro','arcanista'],cor:'#b47bff'},
@@ -375,7 +389,7 @@ function genItem(rar,slot){
  return{id:save.nid++,slot,rar,nome:pick(S.nomes)+R.suf,st,ref:0};
 }
 function rollRar(w){let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<w.length;i++){if((r-=w[i])<0)return i}return 0}
-function lootW(base){const L=MAPS[G.map].loot*(G.endless?1.5:1);return[base[0]/L,base[1],base[2]*L,base[3]*L*L]}
+function lootW(base){const L=MAPS[G.map].loot*(G.endless?1.5:1)*(1+upv('sorte'));return[base[0]/L,base[1],base[2]*L,base[3]*L*L]}
 function itVal(it,k){const v=it.st[k]*(1+it.ref*.1);return k==='reg'?Math.round(v*10)/10:Math.round(v)}
 function itLine(it){return Object.keys(it.st).map(k=>STATS[k].n+' +'+itVal(it,k)+STATS[k].u).join(' · ')}
 function findIt(id){return save.inv.find(i=>i.id===id)}
@@ -396,8 +410,8 @@ const PETS={gosmo:{nome:'Gosminho',desc:'Puxa cristais e moedas num raio grande 
 let G=null;
 function newRun(cls){
  const c=CLASSES[cls];hash.clear();
- const p={x:0,y:0,r:13,cls,job:null,baseHp:c.hp*(1+save.up.hp*.1),maxHpMul:1,maxHp:0,hp:0,
-  spd:c.spd,spdMul:1+save.up.spd*.05,dmgMul:1+save.up.dmg*.06,cdMul:1,magMul:1+save.up.ima*.2,xpMul:1,regen:c.regen||0,armor:c.armor,crit:.08,goldMul:0,
+ const p={x:0,y:0,r:13,cls,job:null,baseHp:c.hp*(1+upv('hp')),maxHpMul:1,maxHp:0,hp:0,
+  spd:c.spd,spdMul:1+upv('spd'),dmgMul:1+upv('dmg'),cdMul:1-upv('cd'),magMul:1+upv('ima'),xpMul:1+upv('xp'),regen:(c.regen||0)+upv('reg'),armor:c.armor,crit:.08+upv('crit'),critD:2+upv('critd'),dr:upv('def'),bossMul:1+upv('chefe'),goldMul:0,
   inv:0,fx:1,fy:0,face:1,lv:1,xp:0,next:5,weapons:{},passives:{},revives:save.up.rev,moving:false,anim:0};
  const T=eqTotals(),CT=cardTotals();for(const k in CT)T[k]=(T[k]||0)+CT[k];
  p.dmgMul+=(T.dmg||0)/100;p.cdMul*=1-Math.min(60,T.cd||0)/100;p.maxHpMul+=(T.hp||0)/100;p.spdMul+=(T.spd||0)/100;p.crit+=(T.crit||0)/100;p.armor+=T.arm||0;p.regen+=T.reg||0;p.xpMul+=(T.xp||0)/100;p.magMul+=(T.ima||0)/100;p.goldMul=(T.ouro||0)/100;
@@ -447,7 +461,7 @@ function puff(x,y,col,r,life){part({k:'puff',x,y,vx:0,vy:0,life:life||.35,max:li
 function stars(x,y,col,n,sp){if(LOW)n=Math.ceil(n/2);for(let i=0;i<n;i++){const a=Math.random()*6.283,s=(sp||90)*(.3+Math.random()*.8);part({k:'star',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-20,life:.45,max:.45,col,r:3+Math.random()*3})}}
 function motes(x,y,R,col,n){for(let i=0;i<n;i++){const a=Math.random()*6.283,d=Math.sqrt(Math.random())*R;part({k:'mote',x:x+Math.cos(a)*d,y:y+Math.sin(a)*d*.6,vx:(Math.random()-.5)*10,vy:-30-Math.random()*40,life:.9,max:.9,col,r:3+Math.random()*2})}}
 function hitEnemy(e,d,kx,ky,kb,src){
- if(e.dead)return;const holy=HOLYSRC[src]&&UNDEAD[e.boss?e.kind:e.type];if(holy)d*=1.5;if(G.p.rage>0)d*=G.p.rageK||1.3;const crit=Math.random()<G.p.crit,v=Math.max(1,Math.round(d*G.p.dmgMul*(crit?2:1)));
+ if(e.dead)return;const holy=HOLYSRC[src]&&UNDEAD[e.boss?e.kind:e.type];if(holy)d*=1.5;if(G.p.rage>0)d*=G.p.rageK||1.3;if(e.boss||e.elite)d*=G.p.bossMul||1;const crit=Math.random()<G.p.crit,v=Math.max(1,Math.round(d*G.p.dmgMul*(crit?G.p.critD||2:1)));
  if(src)G.dmgBy[src]=(G.dmgBy[src]||0)+Math.min(v,Math.max(0,e.hp));
  e.hp-=v;e.flash=.06;if(kb&&!e.boss){const m=e.elite?.4:1;e.vx+=kx*kb*m;e.vy+=ky*kb*m}
  if(crit||Math.random()<.55)addNum(e.x,e.y-e.r-8,v,crit,holy?'holy':null);
@@ -481,7 +495,7 @@ function killEnemy(e){
 }
 function dropGem(x,y,v){if(G.gems.length>170){let b=G.gems[0],bd=1e12;for(let i=0;i<12;i++){const g=G.gems[Math.floor(Math.random()*G.gems.length)],d=(g.x-x)**2+(g.y-y)**2;if(d<bd){bd=d;b=g}}b.v+=v;return}G.gems.push({x,y,v,mag:false,tw:Math.random()*6})}
 function hurtPlayer(raw){
- const p=G.p;if(p.inv>0||G.over)return;let v=Math.max(1,Math.round(raw-p.armor));
+ const p=G.p;if(p.inv>0||G.over)return;let v=Math.max(1,Math.round((raw-p.armor)*(1-(p.dr||0))));
  if(p.barrier>0){const ab=Math.min(p.barrier,v);p.barrier-=ab;v-=ab;G.fx.push({k:'bhit',x:p.x,y:p.y,life:.25,max:.25});if(p.barrier<=0)barrierPop();if(v<=0){p.inv=.3;return}}
  p.hp-=v;p.inv=.45;G.hurt=.25;G.shake=Math.max(G.shake,.15);addNum(p.x,p.y-48,v,false,'hurt');sfx('hurt');
  if(p.hp<=0){
@@ -1263,7 +1277,7 @@ function renderDemo(dt){
 }
 
 // ================= HUD =================
-function fmtN(v){return v>=1e6?(v/1e6).toFixed(1)+'M':v>=1e4?(v/1e3).toFixed(0)+'k':v>=1e3?(v/1e3).toFixed(1)+'k':Math.round(v)+''}
+function fmtN(v){return v>=1e15?v.toExponential(1).replace('e+','e'):v>=1e12?(v/1e12).toFixed(1)+'T':v>=1e9?(v/1e9).toFixed(1)+'B':v>=1e6?(v/1e6).toFixed(1)+'M':v>=1e4?(v/1e3).toFixed(0)+'k':v>=1e3?(v/1e3).toFixed(1)+'k':Math.round(v)+''}
 function fmt(t){return Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')}
 function gloss(x,y,w,h,f,c1,c2,txt){const r=h/2;ctx.fillStyle='rgba(6,8,24,.85)';rr(x-2,y-2,w+4,h+4,r+2);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.18)';ctx.lineWidth=1;ctx.stroke();
  if(f>0){const fw=Math.max(h,w*Math.min(1,f)),g=ctx.createLinearGradient(0,y,0,y+h);g.addColorStop(0,c1);g.addColorStop(1,c2);ctx.fillStyle=g;rr(x,y,fw,h,r);ctx.fill();ctx.fillStyle='rgba(255,255,255,.35)';rr(x+3,y+1.5,Math.max(0,fw-6),h*.32,h*.16);ctx.fill()}
@@ -1476,13 +1490,13 @@ $('maps').addEventListener('click',e=>{const b=e.target.closest('button');if(!b|
 $('classes').addEventListener('click',e=>{const b=e.target.closest('button');if(b)newRun(b.dataset.c)});
 
 // ----- shop -----
-function showShop(){
- $('sgold').textContent=save.gold+' de ouro';
- $('shopl').innerHTML=SHOP.map(s=>{const l=save.up[s.id],mx=l>=s.max,c=s.custo(l);return`<div class="shopi"><div><b>${s.nome}</b><span class="tag">${l}/${s.max}</span><small>${s.desc}</small></div><button data-s="${s.id}" class="${mx?'':'pri'}" ${mx||save.gold<c?'disabled':''}>${mx?'Máx.':c+' ouro'}</button></div>`}).join('');
- hideAll();$('shop').classList.add('on');
+function drawShop(){
+ $('sgold').textContent=fmtN(save.gold)+' de ouro';
+ $('shopl').innerHTML=SHOP.map(s=>{const l=save.up[s.id]||0,c=s.custo(l);return`<div class="shopi"><img alt="" src="${icon(s.ic).url}"><div><b>${s.nome}</b><span class="tag">Nv ${l}</span><small>${s.desc}</small><small class="nx">${s.val(l)} <i>→ ${s.val(l+1)}</i></small></div><button data-s="${s.id}" class="${save.gold<c?'':'pri'}" ${save.gold<c?'disabled':''}>${fmtN(c)}<small>ouro</small></button></div>`}).join('');
 }
+function showShop(){drawShop();hideAll();$('shop').classList.add('on')}
 $('bshop').onclick=showShop;$('bshopx').onclick=showMenu;
-$('shopl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const s=SHOP.find(x=>x.id===b.dataset.s),c=s.custo(save.up[s.id]);if(save.gold>=c&&save.up[s.id]<s.max){save.gold-=c;save.up[s.id]++;persist();sfx('coin');showShop()}});
+$('shopl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const s=SHOP.find(x=>x.id===b.dataset.s),l=save.up[s.id]||0,c=s.custo(l);if(save.gold>=c){save.gold-=c;save.up[s.id]=l+1;persist();sfx('coin');drawShop()}});
 
 // ----- equipment -----
 function totalsLine(T){return Object.keys(T).map(k=>STATS[k].n+' +'+(k==='reg'?(+T[k]).toFixed(1):T[k])+STATS[k].u).join(' · ')}
@@ -1549,7 +1563,7 @@ $('bpets').onclick=showPets;$('bpetsx').onclick=showMenu;
 function buildHtml(){const p=G.p;return'<div class="build">'+Object.entries(p.weapons).map(([k,w])=>`<span><img alt="" src="${icon('sk:'+k).url}">${wName(k)} ${w.evo?'★':w.lv}</span>`).join('')+Object.entries(p.passives).map(([k,l])=>`<span><img alt="" src="${icon('ps:'+k).url}">${PASSIVES[k].nome} ${l}</span>`).join('')+'</div>'}
 function dmgHtml(){const ent=Object.entries(G.dmgBy).sort((a,b)=>b[1]-a[1]);if(!ent.length)return'';const mx=ent[0][1];
  return'<h3>Dano por habilidade</h3>'+ent.map(([k,v])=>`<div class="dl"><span>${wName(k)}</span><span>${fmtN(v)} · ${fmtN(v/Math.max(1,G.t))}/s</span></div><div class="bar"><i style="width:${v/mx*100}%;background:${wCol(k)}"></i></div>`).join('')}
-function statusHtml(){const p=G.p,rows=[['Dano',Math.round(p.dmgMul*100)+'%'],['Recarga',Math.round(p.cdMul*100)+'%'],['Crítico',Math.round(p.crit*100)+'%'],['Velocidade',Math.round(p.spd*p.spdMul)],['Armadura',p.armor],['Regeneração',p.regen.toFixed(1)+'/s'],['Coleta',Math.round(p.magMul*100)+'%'],['Experiência',Math.round(p.xpMul*100)+'%']];
+function statusHtml(){const p=G.p,rows=[['Dano',Math.round(p.dmgMul*100)+'%'],['Recarga',Math.round(p.cdMul*100)+'%'],['Crítico',Math.round(p.crit*100)+'%'],['Velocidade',Math.round(p.spd*p.spdMul)],['Dano crítico',Math.round((p.critD||2)*100)+'%'],['Armadura',p.armor],['Defesa',Math.round((p.dr||0)*100)+'%'],['Regeneração',p.regen.toFixed(1)+'/s'],['Coleta',Math.round(p.magMul*100)+'%'],['Experiência',Math.round(p.xpMul*100)+'%']];
  return'<h3>Status</h3><div class="grid tight">'+rows.map(r=>`<div class="stat"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')+'</div>'}
 function togglePause(){
  if(!G||G.over||G.modal)return;G.paused=!G.paused;
@@ -1563,7 +1577,7 @@ $('bcont').onclick=()=>{$('win').classList.remove('on');G.endless=true;G.nextBos
 $('bstop').onclick=()=>{$('win').classList.remove('on');G.modal=null;endRun()};
 function endRun(){
  if(!G||G.over)return;G.over=true;clearRun();const win=G.won,M=MAPS[G.map];
- const earned=Math.round((G.gold+Math.floor(G.kills/40))*(1+save.up.ouro*.15+G.p.goldMul)*(win?1.5:1)*(1+(M.loot-1)*.5));
+ const earned=Math.round((G.gold+Math.floor(G.kills/40))*(1+upv('ouro')+G.p.goldMul)*(win?1.5:1)*(1+(M.loot-1)*.5));
  for(const it of G.loot)save.inv.push(it);for(const c of G.cards)save.cards[c]=(save.cards[c]||0)+1;save.gold+=earned;save.best=Math.max(save.best,G.t);if(win)save.vit++;persist();
  $('endt').textContent=win?(G.endless?'Fim do modo infinito':'Vitória!'):'Você caiu...';
  $('endi').innerHTML=`<div class="stat"><span>Mapa</span><b>${M.nome}</b></div><div class="stat"><span>Tempo</span><b>${fmt(G.t)}</b></div><div class="stat"><span>Nível</span><b>${G.p.lv}</b></div><div class="stat"><span>Abates</span><b>${G.kills}</b></div><div class="stat"><span>Ouro ganho</span><b class="gold">+${earned}</b></div>`+
