@@ -176,6 +176,7 @@ const heroVis=(cls,job)=>{const n=heroSpr(cls,job),h=hatOf(cls);return h?hatVar(
 function drawPlayer(){const p=G.p,col=CLASSES[p.cls].cor,n=heroVis(p.cls,p.job),d=SPR[n],fy=p.y+15,wet=p.liq==='agua';
  add(1);glow(p.x,p.y-4,58,col,.3);add(0);if(!wet)shadow(p.x,fy,17);
  if(G.dying>0){const A=d.A.d,t=1-G.dying/1.2;sprDraw(n,null,0,A[Math.min(A.length-1,Math.floor(t*1.6*A.length))],p.x,fy,p.face<0,1,null,0);return}
+ if(p.circ>0&&!wet){const k=p.circ/.7,a=Math.min(1,k*3,(1-k)*7);ctx.save();ctx.translate(p.x,fy);ctx.scale(1,.42);ctx.rotate(G.t*2.2);ctx.imageSmoothingEnabled=true;const R=56*(1.12-.12*Math.min(1,(1-k)*5)),q=runeTex(p.circC);ctx.globalAlpha=a*.85;ctx.drawImage(q,-R,-R,R*2,R*2);add(1);ctx.globalAlpha=a*.6;ctx.drawImage(q,-R,-R,R*2,R*2);ctx.globalAlpha=1;add(0);ctx.restore()}
  if(p.rage>0){const ra=Math.min(1,p.rage*2);add(1);glow(p.x,p.y-22,46+Math.sin(G.t*14)*4,'#ff5a2a',.5*ra);ctx.save();ctx.translate(p.x,fy);ctx.scale(1,.35);ringGlow(0,0,24+Math.sin(G.t*9)*3,'#ff8a4a',ra,3);ctx.restore();add(0);if(!LOW&&Math.random()<.35)part({k:'ember',x:p.x+rnd(-13,13),y:p.y+rnd(-10,10),vx:rnd(-10,10),vy:-60-Math.random()*40,life:.5,max:.5,col:'#ff7a3a',r:2.6})}
  if(p.song>0){const a=Math.min(1,p.song);add(1);ctx.save();ctx.translate(p.x,fy);ctx.scale(1,.36);ringGlow(0,0,28+Math.sin(G.t*6)*3,'#ffe07a',a*.9,3);ctx.restore();add(0);for(let i=0;i<3;i++){const an=G.t*2.4+i*2.094;fxi('nota',i,p.x+Math.cos(an)*30,p.y-26+Math.sin(an)*10,Math.sin(G.t*4+i)*.3,.9,a)}}
  if(p.urso>0){add(1);glow(p.x,p.y-26,52+Math.sin(G.t*9)*4,'#ff9a4a',.5);add(0)}

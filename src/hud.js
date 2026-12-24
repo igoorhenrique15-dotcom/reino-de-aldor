@@ -16,7 +16,7 @@ function render(dt){
  TALL.length=0;tallNear(p.x,cy,TALL);for(const d of TALL)rnode(d.y,drawTall,d);RLIST.sort(byY);for(const n of RLIST)n.f(n.o);
  lightPass(p.x,cy);
  if(!(G.dying>0)){drawOrbitals()}drawSpins();drawTornados();drawSolo();drawRings();drawProjectiles();drawShields();drawFalcon();drawAngel();drawSkyFX();drawFX();drawParts();drawEnemyShots();
- updAmb(G.paused||G.modal?0:dt,p.x,cy,mi);drawAmb(mi);drawNums();
+ updAmb(G.paused||G.modal?0:dt,p.x,cy,mi);drawAmb(mi);drawNums();drawMood();
  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.imageSmoothingEnabled=true;ctx.drawImage(vigTex(mi),0,0,W,H);
  if(G.flash>0){add(1);ctx.fillStyle=rgba('#fff3c0',G.flash*.5);ctx.fillRect(0,0,W,H);add(0)}
  if(G.hurt>0||p.hp<p.maxHp*.25){const a=Math.max(G.hurt*1.4,p.hp<p.maxHp*.25?.18+Math.sin(G.t*6)*.08:0),gr=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.hypot(W,H)/2);gr.addColorStop(0,'rgba(255,0,0,0)');gr.addColorStop(1,'rgba(255,20,20,'+a+')');ctx.fillStyle=gr;ctx.fillRect(0,0,W,H)}

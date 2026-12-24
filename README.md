@@ -9,6 +9,7 @@ Jogo de sobrevivência em hordas (estilo "survivors"), offline, em pixel art, fe
 - **42 chefes**, sendo 6 secretos que só aparecem no portal escondido de cada mapa.
 - **128 conquistas** com prêmio: ouro, pó mágico, cartas, ovos de pet.
 - **Itens fora da partida**: 8 espaços de equipamento, 8 conjuntos, itens míticos com efeito único, 3 builds por classe, botão "Equipar tudo sozinho", forja (refinar, fundir, desmanchar).
+- **31 chapéus** que aparecem no personagem em todas as animações, cada um com um bônus pequeno e um jeito próprio de desbloquear.
 - **18 pets** que atacam, curam, protegem ou juntam itens.
 - **Álbum** com 82 cartas de monstro e loja com 16 melhorias sem limite de nível.
 - Botão AUTO de habilidades e modo Auto Jogo.
@@ -29,8 +30,8 @@ Abra `index.html` no navegador.
 | `src/world.js`, `src/fx.js`, `src/hud.js` | Desenho do mundo, dos efeitos e das informações na tela |
 | `src/ui.js`, `src/head.html` | Menus, HTML e CSS |
 | `src/core.js` | Tela, jogo salvo, música e sons |
-| `src/sprites.js`, `src/mapdata.js`, `src/icondata.js`, `src/rbsdata.js` | Imagens já embutidas (geradas pelos scripts de `art/`) |
-| `art/` | Scripts Python que montam os sprites, mapas, ícones e créditos |
+| `src/sprites.js`, `src/mapdata.js`, `src/icondata.js`, `src/hats.js`, `src/rbsdata.js` | Imagens já embutidas (geradas pelos scripts de `art/`) |
+| `art/` | Scripts Python que montam os sprites, mapas, ícones, chapéus e créditos |
 | `build.py` | Junta tudo em `index.html`: rode `python3 build.py` |
 
 ## Deploy na Vercel
