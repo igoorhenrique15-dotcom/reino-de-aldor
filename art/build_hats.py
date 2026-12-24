@@ -73,11 +73,11 @@ def ovo(d):
     for x,y,r in ((90,72,2.2),(101,68,1.8),(104,76,2),(95,78,1.5)) if d!='n' else ((94,70,2.2),(103,75,1.8),(88,77,1.7)):ell(a,x,y,r,r,hexr('4a9ac8 7cc8f0'),0,z)
     return fin(a,(70,60,96))
 def flores(d):
-    a=C();N=8;cs=[(255,138,176),(255,226,96),(255,255,255),(150,196,255)]
+    a=C();N=6;cs=[(255,138,176),(255,226,96),(255,255,255),(150,196,255)]
     for i in range(60):
-        t=math.pi*(i/59);x=96+10.6*math.cos(t);y=79.6+4.4*math.sin(t);px_(a,[(round(x),round(y)),(round(x),round(y)-1)],(52,132,58) if i%5 else (120,196,84))
+        t=math.pi*(.13+.74*i/59);x=96+10.8*math.cos(t);y=78.6+4.4*math.sin(t);px_(a,[(round(x),round(y)),(round(x),round(y)-1)],(52,132,58) if i%5 else (120,196,84))
     for i in range(N):
-        t=math.pi*(.03+.94*i/(N-1));x=round(96+10.6*math.cos(t));y=round(79.2+4.4*math.sin(t));c=cs[(i+(1 if d=='e' else 0))%4];px_(a,[(x-1,y),(x+1,y),(x,y-1),(x,y+1)],c);px_(a,[(x,y)],(236,150,40) if c!=(255,226,96) else (220,110,50))
+        t=math.pi*(.15+.7*i/(N-1));x=round(96+10.8*math.cos(t));y=round(78.2+4.4*math.sin(t));c=cs[(i+(1 if d=='e' else 0))%4];px_(a,[(x-1,y),(x+1,y),(x,y-1),(x,y+1)],c);px_(a,[(x,y)],(236,150,40) if c!=(255,226,96) else (220,110,50))
         if i in(2,5):px_(a,[(x-1,y-1),(x+1,y-1)],c)
     return fin(a,(26,54,34))
 def palha(d):
