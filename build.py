@@ -11,6 +11,6 @@ open('index.html','w').write(html)
 open('/tmp/g.js','w').write('{\n'+js+'}\n')
 MARK='resize();\nfunction boot()'
 assert MARK in html
-HOOK='window.__dbg={get G(){return G},get LOW(){return LOW},setLow(v){LOW=v},newRun,update,spawnBoss,genItem,save,showMenu,showForge,showChar,showShop,showAlbum,showPets,showAch,showItem,persist,endRun,processQueue,icon,render,equipBest,mkEnemy,addWeapon,applyJob,FIRE,BM,CLASS_SK,JOBS,CLASSES,BOSS,MAPS,PETS,mkPet,ACH,buildChunk,resumeRun,snapRun,eshot,hzC,ALTARS,SK,EVO,PASSIVES,MON,heroPow,drawPortraits,CARDS,hatVar,SIMG,enterTown,talk,NPCS,get TOWN(){return TOWN},townSolid,SPR,HATS,heroVis,get CHK(){return CHK}};'
+HOOK='window.__dbg={get G(){return G},get LOW(){return LOW},setLow(v){LOW=v},newRun,update,spawnBoss,genItem,save,showMenu,showForge,showChar,showShop,showAlbum,showPets,showAch,showItem,persist,endRun,processQueue,icon,render,equipBest,mkEnemy,addWeapon,applyJob,FIRE,BM,CLASS_SK,JOBS,CLASSES,BOSS,MAPS,PETS,mkPet,ACH,buildChunk,resumeRun,snapRun,eshot,hzC,ALTARS,SK,EVO,PASSIVES,MON,heroPow,drawPortraits,CARDS,hatVar,SIMG,enterTown,talk,NPCS,get TOWN(){return TOWN},townSolid,lmOf,SPR,HATS,heroVis,get CHK(){return CHK}};'
 open('/tmp/test.html','w').write(html.replace(MARK,'resize();'+HOOK+'\nfunction boot()'))
 print(len(html),'bytes')

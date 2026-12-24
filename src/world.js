@@ -81,8 +81,17 @@ const DM=[
  {t:W_({twn0:4,twn1:3,twn3:2,tw00:1,tw01:1,tw02:1}),g:W_(Object.assign(seqW('gw',0,5,2),{bw0:2,bw1:2,rg9:1.6,rg5:1,cg2:.5,cg5:.6})),d:W_({rg9:3,rg5:2,rg4:1.2,gw0:1.5}),w:W_({}),r:W_({rg0:.6,rg1:1,rg2:1,rg3:1,rg6:1,rg7:1}),s:['cristal','cristal','est1'],nt:2.1,ng:10},
  {t:W_({to00:3,to01:3,to02:2,to10:3,to11:2,to13:1.6,to20:2,to22:1.4,ton1:.7,salgueiro:1.2,coggig:1}),g:W_(Object.assign(seqW('go',0,5,3),seqW('cg',0,14,1),{bo0:2,bo1:2,lo0:2,lo1:2,lo2:2,lo3:2,rc9:1.6,rc5:1,toco:.9})),d:W_(Object.assign(seqW('cg',0,5,1.2),{rc9:3,rc5:2,go0:2,go1:2,lo2:1.4})),w:W_({vit0:2,vit1:2}),r:W_({rc1:1,rc2:1,rc3:1,rc6:1,rv2:.6}),s:['poco','est4','fogueira'],nt:2.4,ng:15},
  {t:W_({seca:3,ro0:2,ro1:2,ro2:2,est5:.6,braseiro:1}),g:W_({}),d:W_({ro9:4,ro5:3,ro4:2,ro8:1.2,rv9:1}),w:W_({}),r:W_({ro3:1,ro6:1,ro7:1}),s:['est5','est1','cristal','col3'],nt:1.9,ng:8}];
-const DGLOW={braseiro:['#ffa040',62,-34],cristal:['#6fd8ff',52,-14],fogueira:['#ff9a3a',72,-10],cg6:['#7f8aff',26,-6],cg7:['#ff9a5a',22,-6],cg8:['#7f9aff',24,-6],cg11:['#a08aff',22,-6],portal:['#c070ff',110,-44],est5:['#ff5a3a',34,-18]};
-const DANIM={braseiro:8,cristal:5,fogueira:10,portal:9};
+// landmarks: [sprite, dx, dy] in art pixels from the middle of the piece of map
+const LMK=[
+ [[['cs_ver',0,34],['feno2',-84,66],['cocho',74,66],['barrig',-66,36],['cercah',-96,96],['cercah',96,96]],[['cs_cot',0,30],['vaso1',-70,36],['vaso1',70,36],['banco',-26,62],['poste',84,58]],[['tw_dru',0,36],['est0',-58,48],['est0',58,48],['fogueira',0,84]],[['fogueira',0,24],['lenha2',-46,34],['barrim',60,8],['toco',-42,-6],['toco',44,48],['r_est',-78,-22]]],
+ [[['cs_vil',0,30],['palma',-96,44],['palma',98,30],['barrim',66,58],['cesto',-62,54]],[['r_pil',-72,-8],['r_pil',-28,-30],['r_pil',28,-30],['r_pil',72,-8],['sarc',0,4],['col4',-50,54],['col6',52,58],['braseiro',-26,32],['braseiro',26,32]],[['ca_des',0,40],['braseiro',-54,68],['braseiro',54,68]]],
+ [[['est4',0,-12],['braseiro',-46,0],['braseiro',46,0],['sarc',-74,36],['sarc',74,36],['ossos',0,46],['esq',-32,54]],[['cristal',0,0],['cristal',-30,20],['cristal',34,16],['col1',-74,10],['col3',74,10],['ossos',22,52]]],
+ [[['cs_nev',0,30],['lenha2',-76,42],['fogueira',68,62],['twn0',-98,6],['barrig',72,28]],[['tw_gel',0,36],['cristal',-52,52],['cristal',52,52]],[['ca_gel',0,40],['cristal',-60,68],['cristal',60,68]]],
+ [[['cs_pal',0,30],['cald',66,56],['coggig',-80,42],['lenha2',-64,64],['est4',88,18]],[['cs_pou',0,34],['poste',-92,60],['poste',92,60],['barrim',62,62]],[['cs_tor',0,36],['est4',-56,50],['est4',56,50],['ossos',2,78]]],
+ [[['ca_esc',0,40],['braseiro',-58,68],['braseiro',58,68],['ossos',0,88]],[['tw_esc',0,36],['est5',-54,46],['est5',54,46],['ossos',32,74]],[['ossos',-22,10],['esq',32,0],['ossos',42,48],['braseiro',-64,-10],['braseiro',64,-10],['col3',-54,48]]]];
+const BIGS=/^(cs|tw|ca)_/;
+const DGLOW={poste:['#ffd27a',80,-74],cald:['#8aff6a',44,-8],braseiro:['#ffa040',62,-34],cristal:['#6fd8ff',52,-14],fogueira:['#ff9a3a',72,-10],cg6:['#7f8aff',26,-6],cg7:['#ff9a5a',22,-6],cg8:['#7f9aff',24,-6],cg11:['#a08aff',22,-6],portal:['#c070ff',110,-44],est5:['#ff5a3a',34,-18]};
+const DANIM={cald:6,braseiro:8,cristal:5,fogueira:10,portal:9};
 const CH=8,CPX=256,CW=CH*TILE;let CHK=new Map(),CHT=0;
 function chunk(mi,cx,cy){const k=mi+','+WSEED+','+cx+','+cy;let c=CHK.get(k);if(!c){c=buildChunk(mi,cx,cy);CHK.set(k,c);if(CHK.size>42){let o=null,ok;for(const[q,v]of CHK)if(!o||v.u<o.u){o=v;ok=q}CHK.delete(ok)}}c.u=++CHT;return c}
 function buildChunk(mi,cx,cy){const T=TER[mi],V=MAPVIS[mi],D=DM[mi],cn=mkCanvas(CPX,CPX),g=cn.getContext('2d'),i0=cx*CH,j0=cy*CH,N=CH+1,lq=new Uint8Array(N*N),tp=new Uint8Array(N*N),tall=[],gl=[],wat=[];g.imageSmoothingEnabled=false;
@@ -98,14 +107,15 @@ function buildChunk(mi,cx,cy){const T=TER[mi],V=MAPVIS[mi],D=DM[mi],cn=mkCanvas(
  const spr=(n,x,y)=>{const f=DECS[n]&&DECS[n][0];if(!f||!IMG.d)return;x=Math.round(Math.max(f[2]/2+1,Math.min(CPX-f[2]/2-1,x)));y=Math.round(Math.max(f[3]+1,Math.min(CPX-1,y)));g.drawImage(IMG.d,f[0],f[1],f[2],f[3],x-Math.round(f[2]/2),y-f[3],f[2],f[3]);const G_=DGLOW[n];if(G_)gl.push([cx*CW+x*PX,cy*CW+y*PX+G_[2]*.6,G_[1],G_[0]])};
  const shd=(x,y,w)=>{g.fillStyle=V.sh;g.beginPath();g.ellipse(x,y,w,w*.36,0,0,7);g.fill()};
  const addT=(n,x,y,o)=>{const f=DECS[n]&&DECS[n][0];if(!f)return;x=Math.max(28,Math.min(CPX-28,x));shd(x,y-2,Math.min(38,f[2]*.44));tall.push(Object.assign({n,x:cx*CW+x*PX,y:cy*CW+y*PX,w:f[2]*PX,h:f[3]*PX,sw:/^(t[spo]|b|sal|pal|cog)/.test(n)&&f[3]>50?1:0,ph:R()*6,an:DANIM[n]||0,gl:DGLOW[n]||null},o||{}))};
- const near0=Math.hypot(i0+4,j0+4)<6;
+ const near0=Math.hypot(i0+4,j0+4)<6,lm=lmOf(mi,cx,cy);
+ if(lm>=0)for(const[n,dx,dy]of LMK[mi][lm]){const f=DECS[n]&&DECS[n][0];if(!f)continue;const x=128+dx,y=147+dy,big=BIGS.test(n),k=big?1.34:1;if(!big)shd(x,y-2,Math.min(30,f[2]*.44));tall.push({n,x:cx*CW+x*PX,y:cy*CW+y*PX,w:f[2]*PX*k,h:f[3]*PX*k,sw:0,ph:R()*6,an:DANIM[n]||0,gl:DGLOW[n]||null,big});if(big){gl.push([cx*CW+x*PX,cy*CW+(y-30)*PX,105,'#ffb35a']);if(f[3]>120)gl.push([cx*CW+x*PX,cy*CW+(y-f[3]*.8)*PX,80,'#ffb35a'])}else if(DGLOW[n])gl.push([cx*CW+x*PX,cy*CW+y*PX+DGLOW[n][2]*(n==='poste'?1.4:.6),DGLOW[n][1],DGLOW[n][0]])}
  // crypt: pillars and braziers in rows along the carpets
  if(mi===2)for(let j=0;j<CH;j++)for(let i=0;i<CH;i++){const a=(((i0+i)%22)+22)%22,b=(((j0+j)%30)+30)%30;if((a===7||a===14)&&b%5===2&&!(b>12&&b<18))addT(b%10===2?'braseiro':'pil'+(hsh(i0+i,j0+j)%2+(cx&1?2:0)),i*32,j*32+8);else if((b===12||b===18)&&a%6===1&&!(a>7&&a<14))addT('pil'+(hsh(i0+i,j0+j)%4),i*32,j*32+8)}
  const oc=[];const free=(x,y,r)=>{for(const o of oc)if(Math.hypot(o[0]-x,(o[1]-y)*1.5)<r+o[2])return false;return true};
  const forest=vnoise((i0+WSEED)*.045,j0*.045,mi*3+60),nt=Math.round(D.nt*(.55+forest*.9)+R()*.9);
- for(let i=0,q=0;i<nt&&q<30;q++){const x=36+R()*(CPX-72),y=40+R()*(CPX-52);if(vt(x,y)===2||(mi!==1&&mi!==2&&mi!==5&&vt(x,y)!==1)||(near0&&Math.hypot(x+cx*CPX,y+cy*CPX)<150)||!free(x,y,mi===1||mi===2?34:46))continue;if(mi===2){const a=(((i0+x/32)%22)+22)%22;if(a>6&&a<15)continue}const n=wpick(D.t,R());oc.push([x,y,20]);addT(n,x,y);i++}
- if(D.r.length&&R()<.42){const x=40+R()*170,y=60+R()*180;if(vt(x,y)!==2&&free(x,y,40)&&!near0){oc.push([x,y,26]);const n=wpick(D.r,R());addT(n,x,y)}}
- if(D.s.length&&hsh(cx*31+WSEED,cy*17+mi)%19===0&&!near0){const n=D.s[hsh(cx,cy)%D.s.length],x=128,y=140;if(vt(x,y)!==2&&free(x,y,30)&&DECS[n])addT(n,x,y)}
+ for(let i=lm<0?0:nt,q=0;i<nt&&q<30;q++){const x=36+R()*(CPX-72),y=40+R()*(CPX-52);if(vt(x,y)===2||(mi!==1&&mi!==2&&mi!==5&&vt(x,y)!==1)||(near0&&Math.hypot(x+cx*CPX,y+cy*CPX)<150)||!free(x,y,mi===1||mi===2?34:46))continue;if(mi===2){const a=(((i0+x/32)%22)+22)%22;if(a>6&&a<15)continue}const n=wpick(D.t,R());oc.push([x,y,20]);addT(n,x,y);i++}
+ if(lm<0&&D.r.length&&R()<.42){const x=40+R()*170,y=60+R()*180;if(vt(x,y)!==2&&free(x,y,40)&&!near0){oc.push([x,y,26]);const n=wpick(D.r,R());addT(n,x,y)}}
+ if(lm<0&&D.s.length&&hsh(cx*31+WSEED,cy*17+mi)%19===0&&!near0){const n=D.s[hsh(cx,cy)%D.s.length],x=128,y=140;if(vt(x,y)!==2&&free(x,y,30)&&DECS[n])addT(n,x,y)}
  for(let i=0;i<D.ng;i++){const x=6+R()*(CPX-12),y=12+R()*(CPX-14),v=vt(x,y);let l=v===2?D.w:v===1?D.g:D.d;if(!l.length)continue;if(v===2&&R()<.55)continue;const cl=vnoise((x/32+i0+WSEED)*.4,(y/32+j0)*.4,mi+90);if(v===1&&cl<-.35)continue;spr(wpick(l,R()),x,y)}
  if(mi===6)townChunk(cx,cy,g,tall,gl,shd,R);
  // reeds along the shore
@@ -120,7 +130,7 @@ function drawGround(mi,cx,cy){VISC.length=0;ctx.imageSmoothingEnabled=false;cons
 function tallNear(cx,cy,out){const X=VW+80,Y=VH+10;for(const c of VISC)for(const d of c.tall)if(Math.abs(d.x-cx)<X&&d.y>cy-Y&&d.y-d.h<cy+Y)out.push(d);
  // trees whose base sits just below the screen still show their crown
  const y1=Math.floor((cy+VH+8)/CW)+1,x0=Math.floor((cx-VW-8)/CW),x1=Math.floor((cx+VW+8)/CW);for(let x=x0;x<=x1;x++){const c=chunk(curMap(),x,y1);for(const d of c.tall)if(Math.abs(d.x-cx)<X&&d.y-d.h<cy+VH)out.push(d)}}
-function drawDeco(d,al){const l=DECS[d.n];if(!l||!IMG.d)return;const t=performance.now()/1000,r=l[d.an?Math.floor(t*d.an+d.ph)%l.length:0],x=snap(d.x-d.w/2),y=snap(d.y-d.h);ctx.imageSmoothingEnabled=false;if(al!=null)ctx.globalAlpha=al;
+function drawDeco(d,al){const l=DECS[d.n];if(!l||!IMG.d)return;if(d.big){ctx.fillStyle='rgba(12,26,24,.3)';ctx.beginPath();ctx.ellipse(d.x+d.w*.03,d.y-5,d.w*.53,17,0,0,7);ctx.fill()}const t=performance.now()/1000,r=l[d.an?Math.floor(t*d.an+d.ph)%l.length:0],x=snap(d.x-d.w/2),y=snap(d.y-d.h);ctx.imageSmoothingEnabled=false;if(al!=null)ctx.globalAlpha=al;
  if(d.sw&&!LOW){const s=Math.sin(t*1.15+d.ph+d.x*.01),o1=s>.45?PX:s<-.45?-PX:0,o2=s>.8?PX:s<-.8?-PX:0,h1=Math.floor(r[3]*.34),h2=Math.floor(r[3]*.3),h3=r[3]-h1-h2;ctx.drawImage(IMG.d,r[0],r[1],r[2],h1,x+o1,y,d.w,h1*PX);ctx.drawImage(IMG.d,r[0],r[1]+h1,r[2],h2,x+o2,y+h1*PX,d.w,h2*PX);ctx.drawImage(IMG.d,r[0],r[1]+h1+h2,r[2],h3,x,y+(h1+h2)*PX,d.w,h3*PX)}
  else if(d.big){const k=qk(1.34)*PX;ctx.drawImage(IMG.d,r[0],r[1],r[2],r[3],snap(d.x-r[2]*k/2),snap(d.y-r[3]*k),r[2]*k,r[3]*k)}else ctx.drawImage(IMG.d,r[0],r[1],r[2],r[3],x,y,r[2]*PX,r[3]*PX);if(al!=null)ctx.globalAlpha=1}
 function drawDecoGlows(){if(LOW)return;const t=performance.now()/1000;add(1);for(const c of VISC){for(const q of c.gl)glow(q[0],q[1],q[2]*(q[4]?1.1:1),q[3],(q[4]?.32:.4)+Math.sin(t*2+q[0])*.08)}add(0)}

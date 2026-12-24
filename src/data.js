@@ -407,6 +407,7 @@ function fam(cat,id,nome,desc,ic,val,goals,rw){goals.forEach((g,i)=>ACH.push({id
  fam('Segredos','portal','Explorador do Oculto','Encontre # portais secretos','x:portal',()=>ST('portal'),[1,5,20],[g(300,15),g(1500,50),g(6000,150,{item:3})]);
  fam('Segredos','duende','Pega Ladrão','Pegue # Duendes do Tesouro','mon:duende',()=>ST('duende'),[1,10,50],[g(300,10),g(1500,40),g(7000,150,{item:3})]);
  fam('Segredos','altar','Peregrino','Ative # altares','x:altar',()=>ST('altar'),[5,50,250],[g(150,8),g(900,30),g(4000,100)]);
+ fam('Segredos','lugar','Viajante','Descubra # lugares nos mapas','map:0',()=>ST('lugar'),[5,40,150],[g(200,10),g(1200,40),g(6000,140,{item:3})]);
  fam('Jornada','tempo','Sobrevivente','Sobreviva # minutos numa partida','x:tempo',()=>Math.floor(save.best/60),[5,10,15,20,30,45],[g(100,5),g(300,12),g(900,30),g(2000,60,{item:2}),g(6000,160,{item:3}),g(20000,400,{item:4})]);
  fam('Jornada','nivel','Lenda Viva','Chegue ao nível # numa partida','x:estrela',()=>ST('maxlv'),[20,50,80,120,200],[g(150,6),g(500,20),g(1500,50),g(4000,120,{item:3}),g(15000,300,{item:4})]);
  fam('Jornada','vit','Campeão de Aldor','Vença # vezes','x:coroa',()=>save.vit||0,[1,5,25,100],[g(500,25,{item:2}),g(2000,70),g(8000,200,{item:3}),g(40000,700,{item:4})]);

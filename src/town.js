@@ -38,7 +38,7 @@ function townChunk(cx,cy,g,tall,gl,shd,R){const i0=cx*8,j0=cy*8,X=x=>x*TT,has=(x
  {const b=DECS.ponte[0],px=Math.round((-1.5-i0)*32),py=Math.round((8.35-j0)*32);if(px>-96&&px<256&&py>-b[3]&&py<256)g.drawImage(IMG.d,b[0],b[1],b[2],b[3],px,py,b[2],b[3])}
  for(const[n,x,y,o]of TBYC.get(cx+','+cy)||[]){const f=DECS[n]&&DECS[n][0];if(!f)continue;if(!o.f&&!n.startsWith('cs_'))shd((x-i0)*32,(y-j0)*32-3,Math.min(38,f[2]*.44));const big=n.startsWith('cs_'),bk=big?BK:1;tall.push({n,x:X(x),y:X(y),w:f[2]*PX*bk,h:f[3]*PX*bk,sw:/^(t[sp]|cip)/.test(n)&&f[3]>50?1:0,ph:R()*6,an:n==='arvnat'?2:n==='cald'?6:0,gl:null,big});for(const l of o.g||[])gl.push([X(x)+l[0]*PX,X(y)+l[1]*PX,l[2],l[3]])}
  // forest: dense outside the walls
- for(let q=0;q<26;q++){const x=i0+.6+R()*6.8,y=j0+.8+R()*7,out=x<-14.4||x>14.4||y<-11.8||y>20.2;if(!out||townLiq(Math.round(x),Math.round(y))||(Math.abs(x)<4.8&&y<0&&y>-19))continue;if(tall.some(t=>Math.hypot(t.x-X(x),(t.y-X(y))*1.4)<52))continue;const n=wpick(DM[6].t,R()),f=DECS[n][0];shd((x-i0)*32,(y-j0)*32-2,Math.min(38,f[2]*.44));tall.push({n,x:X(x),y:X(y),w:f[2]*PX,h:f[3]*PX,sw:f[3]>50?1:0,ph:R()*6,an:0,gl:null})}}
+ for(let q=0;q<26;q++){const x=i0+.6+R()*6.8,y=j0+.8+R()*7,out=x<-14.4||x>14.4||y<-11.8||y>22.3;if(!out||townLiq(Math.round(x),Math.round(y))||(Math.abs(x)<4.8&&y<0&&y>-19))continue;if(tall.some(t=>Math.hypot(t.x-X(x),(t.y-X(y))*1.4)<52))continue;const n=wpick(DM[6].t,R()),f=DECS[n][0];shd((x-i0)*32,(y-j0)*32-2,Math.min(38,f[2]*.44));tall.push({n,x:X(x),y:X(y),w:f[2]*PX,h:f[3]*PX,sw:f[3]>50?1:0,ph:R()*6,an:0,gl:null})}}
 
 // ---- people ----
 const NPCS=[
@@ -95,14 +95,14 @@ function townLight(cx,cy){if(LOW)return;const s=.25,lw=Math.max(8,Math.ceil(W*s)
 const PORX=0,PORY=-9.1*TT;
 function drawTPortal(){const t=TOWN.t,r=DECS.portal[Math.floor(t*9)%DECS.portal.length],S=qk(1.35)*PX;add(1);glow(PORX,PORY-44,100+Math.sin(t*2.4)*8,'#a04aff',.7);ell(PORX,PORY+4,.42,()=>{ringGlow(0,0,50,'#d090ff',.8,3)});add(0);ctx.imageSmoothingEnabled=false;ctx.drawImage(IMG.d,r[0],r[1],r[2],r[3],PORX-r[2]*S/2,PORY-r[3]*S,r[2]*S,r[3]*S)}
 const LAMPC=['#ff5a5a','#ffd84a','#6ab8ff','#7aff8a','#ff9ae0'];
-function drawTDeco(d){const T=TOWN;if(d.big){ctx.fillStyle='rgba(12,26,24,.3)';ctx.beginPath();ctx.ellipse(d.x+d.w*.03,d.y-5,d.w*.53,17,0,0,7);ctx.fill()}
+function drawTDeco(d){const T=TOWN;
  if(d.n==='arvnat'){drawDeco(d,T.y+10<d.y&&T.y>d.y-d.h+20&&Math.abs(T.x-d.x)<d.w*.5?.45:null);add(1);for(let i=0;i<20;i++){const v=((i*7)%20)/20,w=.08+v*.36,x=d.x+Math.sin(i*2.7)*d.w*w,y=d.y-d.h*(.86-v*.72);glow(x,y,8,LAMPC[i%5],.25+.6*Math.max(0,Math.sin(T.t*2.2+i*1.9)),true)}glow(d.x,d.y-d.h+16,34+Math.sin(T.t*2)*4,'#ffe27a',.7);add(0);return}
  drawDeco(d,T.y+10<d.y&&T.y>d.y-d.h+20&&Math.abs(T.x-d.x)<d.w*.5?.45:null)}
 const drawNpc=n=>{shadow(n.x*TT,n.y*TT+15,16);drawActor('npc_'+n.id,n.A||(n.A={x:n.x*TT,y:n.y*TT,mdir:0,face:1,anim:0,moving:false}))};
 const folkSpr=a=>{const f=a.D,n=heroSpr(f.cls,f.job);return f.hat?hatVar(n,f.hat):n};
 const drawFolk=a=>{shadow(a.x,a.y+15,16);drawActor(folkSpr(a),a)};
 const drawMe=()=>{const T=TOWN;add(1);glow(T.x,T.y-4,54,CLASSES[save.sel].cor,.25);add(0);shadow(T.x,T.y+15,17);drawActor(heroVis(save.sel,''),T)};
-function drawTown(dt){const T=TOWN;updTown(dt);const bx=Math.max(0,14.9*TT-VW),y0=-17.6*TT+VH,y1=20.6*TT-VH,cx=clamp(T.x,-bx,bx),cy=y0<y1?clamp(T.y-14,y0,y1):T.y-14;beginWorld(cx,cy);drawGround(TMAP,cx,cy);drawDecoGlows();
+function drawTown(dt){const T=TOWN;updTown(dt);const bx=Math.max(0,14.9*TT-VW),y0=-17.6*TT+VH,y1=21*TT-VH,cx=clamp(T.x,-bx,bx),cy=y0<y1?clamp(T.y-14,y0,y1):T.y-14;beginWorld(cx,cy);drawGround(TMAP,cx,cy);drawDecoGlows();
  RLIST.length=0;RN=0;const on=(x,y)=>Math.abs(x-cx)<VW+70&&Math.abs(y-cy)<VH+90;for(const n of NPCS)if(on(n.x*TT,n.y*TT))rnode(n.y*TT,drawNpc,n);for(const a of TFOLK)if(on(a.x,a.y))rnode(a.y,drawFolk,a);for(const P of T.pets)rnode(P.y,drawPet,P);for(const P of T.pen)if(on(P.x,P.y))rnode(P.y,drawPet,P);rnode(T.y,drawMe,null);rnode(PORY,drawTPortal,null);
  TALL.length=0;tallNear(cx,cy,TALL);for(const d of TALL)rnode(d.y,drawTDeco,d);RLIST.sort(byY);for(const n of RLIST)n.f(n.o);
  townLight(cx,cy);updAmb(dt,cx,cy,TMAP);drawAmb(TMAP);

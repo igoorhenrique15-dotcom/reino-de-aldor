@@ -5,9 +5,10 @@ Jogo de sobrevivência em hordas (estilo "survivors"), offline, em pixel art, fe
 ## O que tem no jogo
 
 - **8 classes**: Guerreiro, Paladino, Sacerdote, Druida, Mago, Arqueiro, Bardo e Bruxo. Cada uma tem 8 magias só dela e 2 evoluções.
-- **6 mapas** com dia, noite, clima, água, pontes e monstros próprios.
+- **6 mapas** com dia, noite, clima, água e monstros próprios, com casas, torres, castelos, ruínas e acampamentos para achar.
+- **Vila de Aldor**: uma cidade para andar, com moradores que abrem loja, forja, pets, conquistas e álbum. O céu segue o relógio do aparelho.
 - **42 chefes**, sendo 6 secretos que só aparecem no portal escondido de cada mapa.
-- **128 conquistas** com prêmio: ouro, pó mágico, cartas, ovos de pet.
+- **131 conquistas** com prêmio: ouro, pó mágico, cartas, ovos de pet.
 - **Itens fora da partida**: 8 espaços de equipamento, 8 conjuntos, itens míticos com efeito único, 3 builds por classe, botão "Equipar tudo sozinho", forja (refinar, fundir, desmanchar).
 - **31 chapéus** que aparecem no personagem em todas as animações, cada um com um bônus pequeno e um jeito próprio de desbloquear.
 - **18 pets** que atacam, curam, protegem ou juntam itens.
@@ -28,10 +29,11 @@ Abra `index.html` no navegador.
 | `src/engine.js` | Regras: herói, itens, inimigos, chefes, pets, conquistas, auto jogo |
 | `src/skills.js` | Magias, aliados invocados e habilidades dos pets |
 | `src/world.js`, `src/fx.js`, `src/hud.js` | Desenho do mundo, dos efeitos e das informações na tela |
+| `src/town.js` | A vila: planta, moradores, conversas |
 | `src/ui.js`, `src/head.html` | Menus, HTML e CSS |
 | `src/core.js` | Tela, jogo salvo, música e sons |
-| `src/sprites.js`, `src/mapdata.js`, `src/icondata.js`, `src/hats.js`, `src/rbsdata.js` | Imagens já embutidas (geradas pelos scripts de `art/`) |
-| `art/` | Scripts Python que montam os sprites, mapas, ícones, chapéus e créditos |
+| `src/sprites.js`, `src/mapdata.js`, `src/icondata.js`, `src/hats.js`, `src/npcs.js`, `src/rbsdata.js` | Imagens já embutidas (geradas pelos scripts de `art/`) |
+| `art/` | Scripts Python que montam os sprites, mapas, ícones, chapéus, moradores e créditos |
 | `build.py` | Junta tudo em `index.html`: rode `python3 build.py` |
 
 ## Deploy na Vercel

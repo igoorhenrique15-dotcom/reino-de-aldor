@@ -20,9 +20,12 @@ const TER=[
  {base:'terra',l1:'gramao',l2:'agua_gramao',t1:-.3,t2:.56,liq:'agua'},
  {base:'rocha',l1:null,l2:'lava',t1:9,t2:.36,liq:'lava'}];
 let WSEED=0;
+// landmarks: houses, towers, ruins and camps, always the same place for the same world
+const lmOf=(mi,cx,cy)=>{if(mi>5||Math.abs(cx)+Math.abs(cy)<2)return -1;const h=hsh(cx*53+mi*977+WSEED*3,cy*71+11);return h%13===0?(h>>>8)%LMK[mi].length:-1};
+const lmDist=(mi,i,j)=>{const cx=Math.floor(i/8),cy=Math.floor(j/8);return lmOf(mi,cx,cy)<0?99:Math.hypot(i-cx*8-4,(j-cy*8-4.6)*1.1)};
 function terLiq(mi,i,j){if(mi===6)return townLiq(i,j);const T=TER[mi];if(mi===2){const a=((i%22)+22)%22,b=((j%30)+30)%30;return(a>8&&a<13)||(b>13&&b<17)}
- const r=Math.hypot(i,j);if(r<7)return false;return vnoise((i+WSEED)*.1,j*.1,mi*3+7)+.4*vnoise((i+WSEED)*.23,j*.23,mi*3+8)>T.t2+(r<11?.35:0)}
-function terTop(mi,i,j){if(mi===6)return townTop(i,j);const T=TER[mi];if(!T.l1)return false;for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)if(terLiq(mi,i+a,j+b))return true;
+ const r=Math.hypot(i,j);if(r<7||lmDist(mi,i,j)<4.7)return false;return vnoise((i+WSEED)*.1,j*.1,mi*3+7)+.4*vnoise((i+WSEED)*.23,j*.23,mi*3+8)>T.t2+(r<11?.35:0)}
+function terTop(mi,i,j){if(mi===6)return townTop(i,j);const T=TER[mi];if(!T.l1)return false;if(lmDist(mi,i,j)<2.7)return false;for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)if(terLiq(mi,i+a,j+b))return true;
  return vnoise((i+WSEED)*.12,j*.12,mi*3+1)+.45*vnoise((i+WSEED)*.31,j*.31,mi*3+2)>T.t1}
 const curMap=()=>G?G.map:TOWN?TMAP:save.map||0;
 function liqAt(x,y){const mi=curMap(),T=TER[mi];if(!T.liq)return null;return terLiq(mi,Math.round(x/TILE),Math.round(y/TILE))?T.liq:null}
@@ -122,7 +125,7 @@ function mkPlayer(cls){
  p.xpj=E.uq.projetil?1:0;p.petCd=E.uq.matilha?1/1.4:1;p.maxHp=Math.round(p.baseHp*p.maxHpMul);p.hp=p.maxHp;return p}
 function newRun(cls){hash.clear();save.sel=cls;const c=CLASSES[cls],p=mkPlayer(cls);
  WSEED=Math.floor(Math.random()*4000)*9;
- G={map:save.map,seed:WSEED,p,t:0,enemies:[],proj:[],eproj:[],gems:[],items:[],fx:[],nums:[],emo:[],sayT:0,emoH:0,emoP:9,idT:0,parts:[],zones:[],ez:[],hz:[],traps:[],meteors:[],shields:[],smites:[],rings:[],allies:[],cursed:[],corpses:[],shrines:[],later:[],angel:null,falcon:null,orbA:{},ms:{},
+ G={map:save.map,seed:WSEED,p,t:0,enemies:[],proj:[],eproj:[],gems:[],items:[],fx:[],nums:[],lm:{},emo:[],sayT:0,emoH:0,emoP:9,idT:0,parts:[],zones:[],ez:[],hz:[],traps:[],meteors:[],shields:[],smites:[],rings:[],allies:[],cursed:[],corpses:[],shrines:[],later:[],angel:null,falcon:null,orbA:{},ms:{},
   kills:0,gold:0,spawnAcc:0,bossIdx:0,boss:null,bossK:0,over:false,paused:false,modal:null,queue:[],eliteT:45,pets:[],cards:[],eggs:[],evo:0,ls:0,cmb:[0],cmbT:0,cmbS:0,propT:3,shT:35,duT:110,mimT:25,achT:1,toasts:[],ach:{},
   hint:save.runs<3?8:0,magT:0,hurt:0,shake:0,flash:0,banner:null,swarm:60,dmgBy:{},loot:[],showDmg:false,endless:false,won:false,nextBoss:0,cycle:0,portal:null,petK:0};
  for(const id in SK)G.ms[id]=msDmg(id);for(const a of ACH)if(!save.ach[a.id]&&achDone(a))G.ach[a.id]=1;
@@ -279,7 +282,10 @@ const ALTARS=['al_forca','al_ouro','al_vida','al_tempo','al_escudo','al_arcano']
 function useShrine(s){const p=G.p,[n,d,c]=ALTN[s.k];s.used=true;s.life=1.2;stAdd('altar');banner(n+': '+d);sfx('evo');G.flash=Math.max(G.flash,.25);fx('ring',s.x,s.y,150,.7,c);fx('pillar',s.x,s.y,40,.8,c);stars(s.x,s.y-20,c,14,190);
  if(s.k==='al_forca')p.buff.forca=22;else if(s.k==='al_ouro'){for(let i=0;i<14;i++)G.items.push({x:s.x+rnd(-90,90),y:s.y+rnd(-70,70),k:'moeda',v:3+G.map*2})}else if(s.k==='al_vida')heal(p.maxHp,1);
  else if(s.k==='al_tempo')p.buff.tempo=20;else if(s.k==='al_escudo')giveBarrier(p.maxHp*.6,14,150,40);else for(const g of G.gems)g.mag=true}
+// finding a landmark: a little reward waits in front of it
+function lmTick(){const p=G.p,cx=Math.floor(p.x/384),cy=Math.floor(p.y/384);for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const k=(cx+a)+','+(cy+b);if(G.lm[k]||lmOf(G.map,cx+a,cy+b)<0)continue;G.lm[k]=1;const n=G.lmN=(G.lmN||0)+1,x=(cx+a)*384+192,y=(cy+b)*384+292;stAdd('lugar');if(n%4===2)G.items.push({x,y,k:'bau'});else{for(let i=0;i<7;i++)G.items.push({x:x+Math.cos(i*.9)*30,y:y+Math.sin(i*.9)*17,k:'moeda',v:4+G.map*2});G.items.push({x,y,k:n%3===0?'ima':'carne'})}}}
 function spawnTick(dt){
+ if((G.lmT=(G.lmT||0)-dt)<=0){G.lmT=.6;lmTick()}
  const t=G.t,p=G.p,M=MAPS[G.map],cap=Math.min(560,20+t*.75),soon=!G.endless&&G.bossIdx<BTIMES.length&&BTIMES[G.bossIdx]-t<10;
  G.spawnAcc+=dt*(1.8+Math.min(t,1200)/26)*(G.boss?.6:1);while(G.spawnAcc>=1){G.spawnAcc--;if(G.enemies.length<cap)spawnEnemy()}
  G.eliteT-=dt;if(G.eliteT<=0){G.eliteT=(G.endless?28:42)+Math.random()*16;spawnElite()}
