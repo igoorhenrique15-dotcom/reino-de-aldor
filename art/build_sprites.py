@@ -81,11 +81,22 @@ def grid4(name,path,w,h,cols=3,fly=False,lift=0):
             fr.append(e.add(f,w//2,h-1-lift))
         W.append(fr+[fr[1]] if cols==3 else fr)
     e.A={'w':W};return e.fin()
+def edgebits(im):
+    """drop small bits of the neighbouring cell that touch the frame border"""
+    from scipy import ndimage
+    a=np.array(im);lab,n=ndimage.label(a[...,3]>0,structure=np.ones((3,3)))
+    if n<2: return im
+    sz=ndimage.sum(np.ones_like(lab),lab,range(1,n+1));mx=sz.max()
+    for q in range(1,n+1):
+        if sz[q-1]<mx*.2:
+            yy,xx=np.where(lab==q)
+            if xx.min()==0 or xx.max()==a.shape[1]-1 or yy.min()==0 or yy.max()==a.shape[0]-1: a[lab==q]=0
+    return Image.fromarray(a)
 def sheet64(name,walk,att,die,ax=32,ay=61):
     """walk/att: (path,fw,fh,cols,rows for s,e,n) ; die: (path,fw,fh,cols,row)"""
     e=Ent(name)
     def grab(spec):
-        p,fw,fh,cols,rows=spec;S=Image.open(OGA+p).convert('RGBA');return [[e.add(S.crop((c*fw,r*fh,c*fw+fw,r*fh+fh)),fw//2,fh-64+ay) for c in cols] for r in rows]
+        p,fw,fh,cols,rows=spec;S=Image.open(OGA+p).convert('RGBA');return [[e.add(edgebits(S.crop((c*fw,r*fh,c*fw+fw,r*fh+fh))),fw//2,fh-64+ay) for c in cols] for r in rows]
     e.A={'w':grab(walk)}
     if att:e.A['t']=grab(att)
     if die:e.A['d']=grab(die[:4]+([die[4]],))[0]
