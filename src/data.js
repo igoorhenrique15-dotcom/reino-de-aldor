@@ -431,3 +431,40 @@ function fam(cat,id,nome,desc,ic,val,goals,rw){goals.forEach((g,i)=>ACH.push({id
  fam('Desafios','inf','Além do Fim','Chegue ao ciclo # no modo infinito','x:infinito',()=>ST('ciclo'),[1,5,15],[g(600,25),g(4000,120,{item:3}),g(20000,500,{item:4})]);
 }
 const ACHCATS=['Caçada','Segredos','Jornada','Heróis','Tesouro','Pets','Desafios'];
+
+// ================= HATS =================
+// worn over any hero: look + a small bonus; each one has its own way to unlock
+const VC=c=>(save.st.vc||{})[c]||0,VM=i=>(save.st.vm||{})[i]||0;
+const HATS={
+ natal:{n:'Gorro de Natal',st:['ouro',10],how:'Presente de fim de ano',val:()=>1,need:1},
+ laco:{n:'Laço Vermelho',st:['sorte',8],how:'Jogue 1 partida',val:()=>save.runs||0,need:1},
+ broto:{n:'Brotinho',st:['reg',.6],how:'Sobreviva 5 minutos numa partida',val:()=>Math.floor((save.best||0)/60),need:5},
+ bandana:{n:'Bandana Pirata',st:['spd',4],how:'Derrote 10 elites',val:()=>ST('elite'),need:10},
+ gato:{n:'Orelhas de Gato',st:['esq',3],how:'Tenha 1 pet',val:()=>Object.keys(save.pt).length,need:1},
+ gosma:{n:'Gosminha na Cabeça',st:['ima',25],how:'Mate 500 gosmas',val:()=>STK('gosma'),need:500},
+ cogumelo:{n:'Chapéu de Cogumelo',st:['reg',1],how:'Mate 500 cogumelos',val:()=>STK('cogumelo'),need:500},
+ flores:{n:'Coroa de Flores',st:['xp',8],how:'Vença em Campos de Aldor',val:()=>VM(0),need:1},
+ palha:{n:'Chapéu de Palha',st:['hp',8],how:'Vença em Dunas de Sarum',val:()=>VM(1),need:1},
+ mascara:{n:'Máscara Misteriosa',st:['esq',4],how:'Vença na Cripta Esquecida',val:()=>VM(2),need:1,over:1},
+ elfo:{n:'Gorro de Duende',st:['spd',5],how:'Vença no Pico Congelado',val:()=>VM(3),need:1},
+ lobo:{n:'Orelhas de Lobo',st:['petd',20],how:'Vença no Bosque Rubro',val:()=>VM(4),need:1},
+ demonio:{n:'Chifres de Demônio',st:['critd',20],how:'Vença na Fenda Vulcânica',val:()=>VM(5),need:1},
+ coelho:{n:'Orelhas de Coelho',st:['spd',6],how:'Derrote o chefe secreto de Campos de Aldor',val:()=>STB('s_coelho'),need:1},
+ almirante:{n:'Chapéu de Almirante',st:['area',6],how:'Derrote o chefe secreto de Dunas de Sarum',val:()=>STB('s_kraken'),need:1},
+ celeste:{n:'Chapéu Celeste',st:['cd',4],how:'Derrote o chefe secreto da Cripta Esquecida',val:()=>STB('s_ceifador'),need:1},
+ viking:{n:'Elmo Viking',st:['hp',12],how:'Derrote o chefe secreto do Pico Congelado',val:()=>STB('s_yeti'),need:1},
+ abobora:{n:'Cabeça de Abóbora',st:['dmg',6],how:'Derrote o chefe secreto do Bosque Rubro',val:()=>STB('s_abobora'),need:1},
+ elmo:{n:'Elmo Dourado',st:['def',5],how:'Derrote o chefe secreto da Fenda Vulcânica',val:()=>STB('s_dragao'),need:1},
+ oculos:{n:'Óculos Escuros',st:['crit',4],how:'Derrote um chefe sem levar dano',val:()=>ST('semdano'),need:1,over:1},
+ chifrudo:{n:'Elmo Chifrudo',st:['arm',6],how:'Derrote 50 chefes',val:()=>TOTB(),need:50},
+ aureola:{n:'Auréola',st:['reg',2],how:'Vença com o Sacerdote',val:()=>VC('sacerdote'),need:1},
+ bruxa:{n:'Chapéu de Bruxa',st:['area',5],how:'Vença com o Bruxo',val:()=>VC('bruxo'),need:1},
+ asas:{n:'Asas de Valquíria',st:['dmg',5],how:'Vença com o Paladino',val:()=>VC('paladino'),need:1},
+ tiara:{n:'Tiara de Prata',st:['cd',3],how:'Evolua 10 magias',val:()=>ST('evo'),need:10},
+ ovo:{n:'Casca de Ovo',st:['petd',15],how:'Tenha 3 pets',val:()=>Object.keys(save.pt).length,need:3},
+ passaro:{n:'Passarinho',st:['xp',12],how:'Tenha 8 pets',val:()=>Object.keys(save.pt).length,need:8},
+ pirata:{n:'Chapéu de Capitão',st:['ouro',20],how:'Abra 50 baús',val:()=>ST('bau'),need:50},
+ coco:{n:'Chapéu-Coco',st:['chefe',8],how:'Junte 10.000 de ouro no total',val:()=>ST('ouro'),need:10000},
+ cartola:{n:'Cartola',st:['sorte',15],how:'Junte 100.000 de ouro no total',val:()=>ST('ouro'),need:100000},
+ coroa:{n:'Coroa Real',st:['dmg',10],how:'Vença nos 6 mapas',val:()=>MAPS.filter((m,i)=>VM(i)).length,need:6}
+};

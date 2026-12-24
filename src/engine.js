@@ -66,7 +66,10 @@ function eqItems(cls,eq){const o={};eq=eq||hLd(cls).eq;for(const sl in SLOTS){co
 function sumItems(cls,its){const T={},uq={},cj={};
  for(const sl in its){const it=its[sl],k=CLASSES[cls].af.includes(it.base)?1.3:1;for(const s in it.st)T[s]=(T[s]||0)+itVal(it,s)*k;if(it.uq)uq[it.uq]=1;if(it.cj)cj[it.cj]=(cj[it.cj]||0)+1}
  for(const c in cj)CONJ[c].b.forEach((b,i)=>{if(cj[c]>=(i+1)*2)for(const s in b[1])if(s==='uq')uq[b[1].uq]=1;else T[s]=(T[s]||0)+b[1][s]});return{T,uq,cj}}
-function eqTotals(cls){return sumItems(cls,eqItems(cls))}
+function eqTotals(cls){const S=sumItems(cls,eqItems(cls)),h=HATS[hatOf(cls)];if(h)S.T[h.st[0]]=(S.T[h.st[0]]||0)+h.st[1];return S}
+// hats: 1 = just unlocked, 2 = already seen
+const hatOf=cls=>{const h=save.hat[cls];return h&&HATS[h]&&save.hats[h]?h:null};
+function hatTick(){const l=[];for(const k in HATS)if(!save.hats[k]&&HATS[k].val()>=HATS[k].need){save.hats[k]=1;l.push(k)}return l}
 const STCAP={cd:60,esq:50,def:65,roubo:6};
 function eqScore(cls,its,foco){const S=sumItems(cls,its),W=FOCO[foco].w;let s=0;for(const k in S.T)s+=Math.min(S.T[k],STCAP[k]||1e9)/STATS[k].b*(W[k]||.06);s+=Object.keys(S.uq).length*7;return s}
 // best set of items for a class: best piece per slot, then every set as a starting point, then hill climbing
@@ -101,7 +104,7 @@ function cardTotals(){const t={};for(const k in CARDS){const l=cardLv(k);if(l){c
 function achDone(a){return a.val()>=a.need}
 function achOpen(){return ACH.filter(a=>!save.ach[a.id]&&achDone(a))}
 function achClaim(a){if(save.ach[a.id]||!achDone(a))return null;save.ach[a.id]=1;save.gold+=a.rw.ouro||0;save.po+=a.rw.po||0;let it=null;if(a.rw.item!=null){it=genItem(a.rw.item,{cls:save.sel});save.inv.push(it)}return it}
-function achTick(){if(!G)return;for(const a of ACH){if(save.ach[a.id]||G.ach[a.id])continue;if(achDone(a)){G.ach[a.id]=1;G.toasts.push({t:a.nome,ic:a.ic,life:4,max:4});sfx('ach')}}}
+function achTick(){if(!G)return;for(const a of ACH){if(save.ach[a.id]||G.ach[a.id])continue;if(achDone(a)){G.ach[a.id]=1;G.toasts.push({t:a.nome,ic:a.ic,life:4,max:4});sfx('ach')}}for(const k of hatTick()){G.toasts.push({h:'Chapéu novo!',t:HATS[k].n,ic:'hat:'+k,life:4,max:4});sfx('ach')}}
 
 // ================= RUN =================
 let G=null;

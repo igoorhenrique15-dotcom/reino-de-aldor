@@ -40,7 +40,7 @@ function rbsFr(name,i,tint){const d=RBS[name];if(!d||!RBSI)return null;const k=n
  if(tint){if(tint[0]==='!'){g.globalCompositeOperation='source-atop';g.fillStyle=tint.slice(1);g.fillRect(0,0,f[2],f[3])}else{g.globalCompositeOperation='color';g.fillStyle=tint;g.fillRect(0,0,f[2],f[3]);g.globalCompositeOperation='destination-in';g.drawImage(RBSI,f[0],f[1],f[2],f[3],0,0,f[2],f[3])}}
  const w=mkCanvas(f[2],f[3]),wg=w.getContext('2d');wg.drawImage(c,0,0);wg.globalCompositeOperation='source-in';wg.fillStyle='#fff';wg.fillRect(0,0,f[2],f[3]);c.white=w;c.f=f;RBC[k]=c;return c}
 function crown(x,y,s){ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.beginPath();ctx.moveTo(-14,0);ctx.lineTo(-16,-14);ctx.lineTo(-7,-6);ctx.lineTo(0,-17);ctx.lineTo(7,-6);ctx.lineTo(16,-14);ctx.lineTo(14,0);ctx.closePath();gfl('#fff2a0','#e0a020',-17,0);ctx.fillStyle='#ff4a6a';ctx.beginPath();ctx.arc(0,-5,2.6,0,7);ctx.fill();ctx.restore()}
-function loadArt(prog,cb){const jobs=[['t',TERI],['d',DECI],['i',ICI],['r',RBS_IMG]].concat(SPRI.map((u,i)=>[i,u]));let n=0,done=false;const fin=()=>{if(done)return;done=true;RBSI=IMG.r||null;ARTOK=true;cb()};
+function loadArt(prog,cb){const jobs=[['t',TERI],['d',DECI],['i',ICI],['r',RBS_IMG],['h',HATI]].concat(SPRI.map((u,i)=>[i,u]));let n=0,done=false;const fin=()=>{if(done)return;done=true;RBSI=IMG.r||null;ARTOK=true;cb()};
  const step=()=>{n++;prog(n/jobs.length);if(n>=jobs.length)fin()};for(const[k,u]of jobs){const im=new Image();im.onload=()=>{if(typeof k==='number')SIMG[k]=im;else IMG[k]=im;step()};im.onerror=step;im.src=u}setTimeout(fin,12000)}
 // hue shift + saturation + light, one lookup per distinct colour
 function recolor(d,c){const M=new Map(),[dh,sm,lm]=c;for(let i=0;i<d.length;i+=4){if(d[i+3]<8)continue;const key=d[i]<<16|d[i+1]<<8|d[i+2];let v=M.get(key);if(v===undefined){
@@ -161,7 +161,19 @@ function drawCorpse(c){const d=SPR[c.s];if(!d)return;const A=d.A,t=1-c.life/c.ma
 
 // ================= HERO, PETS, ALLIES =================
 const heroSpr=(cls,job)=>SPR[cls+'_'+job]?cls+'_'+job:cls;
-function drawPlayer(){const p=G.p,col=CLASSES[p.cls].cor,n=heroSpr(p.cls,p.job),d=SPR[n],fy=p.y+15,wet=p.liq==='agua';
+// hero wearing a hat: the class hat is taken off with the "bare head" patches and the new one follows the head in every frame
+const HATVQ=[];
+function hatVar(n,h){const key=n+'@'+h;if(SPR[key])return key;const d=SPR[n],im=SIMG[d.i],P=HATD.p[n],H=HATD.h[h],R=HATD.r;if(!im||!IMG.h||!P||!H)return n;
+ const F=d.F,N=F.length/6,Q=!HATS[h].over&&P.q,part=(f,side)=>H[side*3+P.f[f*3]]||0;let x0=0,y0=0,x1=1,y1=1;const grow=(x,y,w,hh)=>{x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x+w);y1=Math.max(y1,y+hh)};
+ for(let f=0;f<N;f++){const o=f*6;grow(F[o+4],F[o+5],F[o+2],F[o+3]);for(let s=0;s<2;s++){const b=part(f,s);if(b)grow(b[1]+P.f[f*3+1],b[2]+P.f[f*3+2],R[b[0]*4+2],R[b[0]*4+3])}if(Q&&Q[f])grow(Q[f][1],Q[f][2],R[Q[f][0]*4+2],R[Q[f][0]*4+3])}
+ const cw=x1-x0,ch=y1-y0,cols=Math.max(1,Math.floor(1000/(cw+2))),c=mkCanvas(cols*(cw+2),Math.ceil(N/cols)*(ch+2)),g=c.getContext('2d'),F2=[];g.imageSmoothingEnabled=false;
+ const put=(q,x,y)=>{const r=q*4;g.drawImage(IMG.h,R[r],R[r+1],R[r+2],R[r+3],x,y,R[r+2],R[r+3])};
+ for(let f=0;f<N;f++){const o=f*6,X=f%cols*(cw+2),Y=Math.floor(f/cols)*(ch+2),ax=X-x0,ay=Y-y0,dx=P.f[f*3+1],dy=P.f[f*3+2];g.drawImage(im,F[o],F[o+1],F[o+2],F[o+3],ax+F[o+4],ay+F[o+5],F[o+2],F[o+3]);
+  const q=Q&&Q[f];if(q){g.clearRect(ax+q[1],ay+q[2],R[q[0]*4+2],R[q[0]*4+3]);put(q[0],ax+q[1],ay+q[2])}
+  const bk=part(f,1),fr=part(f,0);if(bk){g.globalCompositeOperation='destination-over';put(bk[0],ax+bk[1]+dx,ay+bk[2]+dy);g.globalCompositeOperation='source-over'}if(fr)put(fr[0],ax+fr[1]+dx,ay+fr[2]+dy);F2.push(X,Y,cw,ch,x0,y0)}
+ SPR[key]={i:key,h:d.h,w:d.w,A:d.A,F:F2,top:-y0};SIMG[key]=c;HATVQ.push(key);if(HATVQ.length>12){const k=HATVQ.shift();delete SPR[k];delete SIMG[k]}return key}
+const heroVis=(cls,job)=>{const n=heroSpr(cls,job),h=hatOf(cls);return h?hatVar(n,h):n};
+function drawPlayer(){const p=G.p,col=CLASSES[p.cls].cor,n=heroVis(p.cls,p.job),d=SPR[n],fy=p.y+15,wet=p.liq==='agua';
  add(1);glow(p.x,p.y-4,58,col,.3);add(0);if(!wet)shadow(p.x,fy,17);
  if(G.dying>0){const A=d.A.d,t=1-G.dying/1.2;sprDraw(n,null,0,A[Math.min(A.length-1,Math.floor(t*1.6*A.length))],p.x,fy,p.face<0,1,null,0);return}
  if(p.rage>0){const ra=Math.min(1,p.rage*2);add(1);glow(p.x,p.y-22,46+Math.sin(G.t*14)*4,'#ff5a2a',.5*ra);ctx.save();ctx.translate(p.x,fy);ctx.scale(1,.35);ringGlow(0,0,24+Math.sin(G.t*9)*3,'#ff8a4a',ra,3);ctx.restore();add(0);if(!LOW&&Math.random()<.35)part({k:'ember',x:p.x+rnd(-13,13),y:p.y+rnd(-10,10),vx:rnd(-10,10),vy:-60-Math.random()*40,life:.5,max:.5,col:'#ff7a3a',r:2.6})}

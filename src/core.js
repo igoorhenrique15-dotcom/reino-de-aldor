@@ -9,9 +9,9 @@ addEventListener('resize',resize);
 // ================= SAVE =================
 const SKEY='aldor_save_v1';
 const UP0={hp:0,dmg:0,spd:0,ima:0,ouro:0,rev:0,xp:0,critd:0,crit:0,chefe:0,cd:0,def:0,reg:0,sorte:0,area:0,pet:0};
-let save={v:2,gold:0,po:0,up:Object.assign({},UP0),best:0,vit:0,inv:[],nid:1,spd2:false,mute:false,maxMap:0,map:0,cards:{},pt:{},pet:null,pet2:null,music:true,lowfx:false,runs:0,auto:false,autoGame:false,sel:'guerreiro',hero:{},ld:{},ms:{},ach:{},st:{}};
+let save={v:2,gold:0,po:0,up:Object.assign({},UP0),best:0,vit:0,inv:[],nid:1,spd2:false,mute:false,maxMap:0,map:0,cards:{},pt:{},pet:null,pet2:null,music:true,lowfx:false,runs:0,auto:false,autoGame:false,sel:'guerreiro',hero:{},ld:{},ms:{},ach:{},st:{},hats:{},hat:{}};
 let OLDSAVE=null;
-try{const s=JSON.parse(localStorage.getItem(SKEY));if(s){if(!s.v)OLDSAVE=s;save=Object.assign(save,s);save.up=Object.assign({},UP0,s.up||{});for(const k of['inv'])save[k]=s[k]||[];for(const k of['cards','pt','hero','ld','ms','ach','st'])save[k]=s[k]||{}}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem(SKEY));if(s){if(!s.v)OLDSAVE=s;save=Object.assign(save,s);save.up=Object.assign({},UP0,s.up||{});for(const k of['inv'])save[k]=s[k]||[];for(const k of['cards','pt','hero','ld','ms','ach','st','hats','hat'])save[k]=s[k]||{}}}catch(e){}
 function persist(){try{localStorage.setItem(SKEY,JSON.stringify(save))}catch(e){}}
 
 // ================= SOUND =================
