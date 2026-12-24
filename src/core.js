@@ -28,7 +28,8 @@ const SONGS=[
  {bpm:88,ch:[[59,62,66,69],[55,59,62,66],[57,61,64,67],[54,57,61,64]],lead:'triangle'},
  {bpm:104,ch:[[52,55,59,62],[53,57,60,64],[52,55,59,62],[50,54,57,60]],lead:'sine',drums:1},
  {bpm:132,ch:[[57,60,64],[57,60,64],[53,57,60],[55,59,62]],lead:'square',drums:1},
- {bpm:146,ch:[[50,53,57],[51,55,58],[50,53,57],[49,53,56]],lead:'sawtooth',drums:1}];
+ {bpm:146,ch:[[50,53,57],[51,55,58],[50,53,57],[49,53,56]],lead:'sawtooth',drums:1},
+ {bpm:90,ch:[[60,64,67,72],[55,59,62,67],[57,60,64,69],[53,57,60,65]],lead:'triangle'}];
 const SONGBOSS=6,SONGSEC=7;
 const ARP=[0,1,2,3,2,1,2,3];
 function nt(type,midi,t,dur,vol){const a=AC,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=440*Math.pow(2,(midi-69)/12);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(MUS.bus);o.start(t);o.stop(t+dur+.05)}
@@ -41,7 +42,7 @@ function musNote(step,t){const S=SONGS[MUS.mode],bar=Math.floor(step/8)%S.ch.len
  if(S.drums){if(i%4===0)kick(t);hat(t,i%2?.05:.025,.05)}else if(i%2===1)hat(t,.008,.03)}
 function musTick(){const a=AC;if(!a||!MUS.bus)return;const want=!save.mute&&save.music!==false&&!document.hidden;MUS.bus.gain.setTargetAtTime(want?.35:0,a.currentTime,.25);
  if(!want||a.state!=='running'){MUS.next=a.currentTime+.05;return}if(MUS.next<a.currentTime)MUS.next=a.currentTime+.05;
- while(MUS.next<a.currentTime+.35){if(MUS.step%8===0){const m=G&&!G.over?(G.boss?(G.boss.sec?SONGSEC:SONGBOSS):MAPS[G.map].song):(MAPS[save.map||0].song);if(m!==MUS.mode){MUS.mode=m;MUS.step=0}}musNote(MUS.step,MUS.next);MUS.next+=60/SONGS[MUS.mode].bpm/2;MUS.step++}}
+ while(MUS.next<a.currentTime+.35){if(MUS.step%8===0){const m=G&&!G.over?(G.boss?(G.boss.sec?SONGSEC:SONGBOSS):MAPS[G.map].song):TOWN?8:(MAPS[save.map||0].song);if(m!==MUS.mode){MUS.mode=m;MUS.step=0}}musNote(MUS.step,MUS.next);MUS.next+=60/SONGS[MUS.mode].bpm/2;MUS.step++}}
 function musStart(){const a=ac();if(!a||MUS.timer)return;try{MUS.bus=a.createGain();MUS.bus.gain.value=0;const comp=a.createDynamicsCompressor();MUS.bus.connect(comp);comp.connect(a.destination);MUS.next=a.currentTime+.1;MUS.timer=setInterval(musTick,100)}catch(e){}}
 let LOW=!!save.lowfx;
 function tone(f,d,type,vol,slide){const a=ac();if(!a||save.mute)return;try{const t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}

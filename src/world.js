@@ -92,7 +92,8 @@ function buildChunk(mi,cx,cy){const T=TER[mi],V=MAPVIS[mi],D=DM[mi],cn=mkCanvas(
  if(IMG.t)for(let y=0;y<CH;y++)for(let x=0;x<CH;x++){const a=T.l1?mk(tp,x,y):0,b=mk(lq,x,y);
   if(a!==15){let s=T.base;if(mi===2&&vnoise((i0+x)*.16,(j0+y)*.16,31)>.18)s='lajeb';put(full(s,R()),x,y)}
   if(a)put(a===15?full(T.l1,R()):TERS[T.l1].m[a],x,y);
-  if(b){put(b===15?full(T.l2,R()):TERS[T.l2].m[b],x,y);if(b===15&&T.liq&&R()<.5)wat.push([(i0+x+R())*TILE,(j0+y+R())*TILE,R()*9])}}
+  if(b){put(b===15?full(T.l2,R()):TERS[T.l2].m[b],x,y);if(b===15&&T.liq&&R()<.5)wat.push([(i0+x+R())*TILE,(j0+y+R())*TILE,R()*9])}
+  if(mi===6&&townPave(i0+x,j0+y))put(full((i0+x+j0+y)%7===0?'pracab':'praca',R()),x,y)}
  const vt=(x,y)=>{const i=Math.round(x/32),j=Math.round(y/32),k=Math.max(0,Math.min(CH,j))*N+Math.max(0,Math.min(CH,i));return lq[k]?2:tp[k]?1:0};
  const spr=(n,x,y)=>{const f=DECS[n]&&DECS[n][0];if(!f||!IMG.d)return;x=Math.round(Math.max(f[2]/2+1,Math.min(CPX-f[2]/2-1,x)));y=Math.round(Math.max(f[3]+1,Math.min(CPX-1,y)));g.drawImage(IMG.d,f[0],f[1],f[2],f[3],x-Math.round(f[2]/2),y-f[3],f[2],f[3]);const G_=DGLOW[n];if(G_)gl.push([cx*CW+x*PX,cy*CW+y*PX+G_[2]*.6,G_[1],G_[0]])};
  const shd=(x,y,w)=>{g.fillStyle=V.sh;g.beginPath();g.ellipse(x,y,w,w*.36,0,0,7);g.fill()};
@@ -103,11 +104,12 @@ function buildChunk(mi,cx,cy){const T=TER[mi],V=MAPVIS[mi],D=DM[mi],cn=mkCanvas(
  const oc=[];const free=(x,y,r)=>{for(const o of oc)if(Math.hypot(o[0]-x,(o[1]-y)*1.5)<r+o[2])return false;return true};
  const forest=vnoise((i0+WSEED)*.045,j0*.045,mi*3+60),nt=Math.round(D.nt*(.55+forest*.9)+R()*.9);
  for(let i=0,q=0;i<nt&&q<30;q++){const x=36+R()*(CPX-72),y=40+R()*(CPX-52);if(vt(x,y)===2||(mi!==1&&mi!==2&&mi!==5&&vt(x,y)!==1)||(near0&&Math.hypot(x+cx*CPX,y+cy*CPX)<150)||!free(x,y,mi===1||mi===2?34:46))continue;if(mi===2){const a=(((i0+x/32)%22)+22)%22;if(a>6&&a<15)continue}const n=wpick(D.t,R());oc.push([x,y,20]);addT(n,x,y);i++}
- if(R()<.42){const x=40+R()*170,y=60+R()*180;if(vt(x,y)!==2&&free(x,y,40)&&!near0){oc.push([x,y,26]);const n=wpick(D.r,R());addT(n,x,y)}}
+ if(D.r.length&&R()<.42){const x=40+R()*170,y=60+R()*180;if(vt(x,y)!==2&&free(x,y,40)&&!near0){oc.push([x,y,26]);const n=wpick(D.r,R());addT(n,x,y)}}
  if(D.s.length&&hsh(cx*31+WSEED,cy*17+mi)%19===0&&!near0){const n=D.s[hsh(cx,cy)%D.s.length],x=128,y=140;if(vt(x,y)!==2&&free(x,y,30)&&DECS[n])addT(n,x,y)}
  for(let i=0;i<D.ng;i++){const x=6+R()*(CPX-12),y=12+R()*(CPX-14),v=vt(x,y);let l=v===2?D.w:v===1?D.g:D.d;if(!l.length)continue;if(v===2&&R()<.55)continue;const cl=vnoise((x/32+i0+WSEED)*.4,(y/32+j0)*.4,mi+90);if(v===1&&cl<-.35)continue;spr(wpick(l,R()),x,y)}
+ if(mi===6)townChunk(cx,cy,g,tall,gl,shd,R);
  // reeds along the shore
- if(mi===0||mi===4||mi===1)for(let y=0;y<CH;y++)for(let x=0;x<CH;x++){const b=mk(lq,x,y);if(b&&b!==15&&R()<.3)spr(R()<.5?'jun0':'jun1',x*32+16+R()*8,y*32+26)}
+ if(mi===0||mi===4||mi===1||mi===6)for(let y=0;y<CH;y++)for(let x=0;x<CH;x++){const b=mk(lq,x,y);if(b&&b!==15&&R()<.3)spr(R()<.5?'jun0':'jun1',x*32+16+R()*8,y*32+26)}
  if(mi===5)for(let j=0;j<CH;j+=2)for(let i=0;i<CH;i+=2)if(lq[j*N+i])gl.push([(i0+i)*TILE,(j0+j)*TILE,120,'#ff6a1a',1]);
  return{c:cn,tall,gl,wat,x:cx*CW,y:cy*CW}}
 const VISC=[];
@@ -117,10 +119,10 @@ function drawGround(mi,cx,cy){VISC.length=0;ctx.imageSmoothingEnabled=false;cons
  if(!LOW){const t=performance.now()/1000,lv=mi===5;for(const c of VISC)for(const w of c.wat){const k=(t*(lv?.5:.7)+w[2])%3;if(k<1){const a=Math.sin(k*Math.PI);if(lv){add(1);glow(w[0],w[1],16+k*14,'#ffb040',a*.5);add(0)}else{ctx.fillStyle='rgba(235,250,255,'+(a*.6)+')';ctx.fillRect(snap(w[0]-4.5),snap(w[1]),9,1.5);ctx.fillRect(snap(w[0]+1.5),snap(w[1]+4.5),6,1.5)}}}}}
 function tallNear(cx,cy,out){const X=VW+80,Y=VH+10;for(const c of VISC)for(const d of c.tall)if(Math.abs(d.x-cx)<X&&d.y>cy-Y&&d.y-d.h<cy+Y)out.push(d);
  // trees whose base sits just below the screen still show their crown
- const y1=Math.floor((cy+VH+8)/CW)+1,x0=Math.floor((cx-VW-8)/CW),x1=Math.floor((cx+VW+8)/CW);for(let x=x0;x<=x1;x++){const c=chunk(G?G.map:save.map||0,x,y1);for(const d of c.tall)if(Math.abs(d.x-cx)<X&&d.y-d.h<cy+VH)out.push(d)}}
+ const y1=Math.floor((cy+VH+8)/CW)+1,x0=Math.floor((cx-VW-8)/CW),x1=Math.floor((cx+VW+8)/CW);for(let x=x0;x<=x1;x++){const c=chunk(curMap(),x,y1);for(const d of c.tall)if(Math.abs(d.x-cx)<X&&d.y-d.h<cy+VH)out.push(d)}}
 function drawDeco(d,al){const l=DECS[d.n];if(!l||!IMG.d)return;const t=performance.now()/1000,r=l[d.an?Math.floor(t*d.an+d.ph)%l.length:0],x=snap(d.x-d.w/2),y=snap(d.y-d.h);ctx.imageSmoothingEnabled=false;if(al!=null)ctx.globalAlpha=al;
  if(d.sw&&!LOW){const s=Math.sin(t*1.15+d.ph+d.x*.01),o1=s>.45?PX:s<-.45?-PX:0,o2=s>.8?PX:s<-.8?-PX:0,h1=Math.floor(r[3]*.34),h2=Math.floor(r[3]*.3),h3=r[3]-h1-h2;ctx.drawImage(IMG.d,r[0],r[1],r[2],h1,x+o1,y,d.w,h1*PX);ctx.drawImage(IMG.d,r[0],r[1]+h1,r[2],h2,x+o2,y+h1*PX,d.w,h2*PX);ctx.drawImage(IMG.d,r[0],r[1]+h1+h2,r[2],h3,x,y+(h1+h2)*PX,d.w,h3*PX)}
- else ctx.drawImage(IMG.d,r[0],r[1],r[2],r[3],x,y,r[2]*PX,r[3]*PX);if(al!=null)ctx.globalAlpha=1}
+ else if(d.big){const k=qk(1.34)*PX;ctx.drawImage(IMG.d,r[0],r[1],r[2],r[3],snap(d.x-r[2]*k/2),snap(d.y-r[3]*k),r[2]*k,r[3]*k)}else ctx.drawImage(IMG.d,r[0],r[1],r[2],r[3],x,y,r[2]*PX,r[3]*PX);if(al!=null)ctx.globalAlpha=1}
 function drawDecoGlows(){if(LOW)return;const t=performance.now()/1000;add(1);for(const c of VISC){for(const q of c.gl)glow(q[0],q[1],q[2]*(q[4]?1.1:1),q[3],(q[4]?.32:.4)+Math.sin(t*2+q[0])*.08)}add(0)}
 // weather: drawn as square pixels so it matches the art
 let AMB=[];

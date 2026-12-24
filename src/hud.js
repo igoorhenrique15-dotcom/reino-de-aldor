@@ -7,7 +7,7 @@ function drawTall(d){const p=G&&G.p,b=G&&G.boss;let al=null;if(p){if(p.y+10<d.y&
 function render(dt){
  ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
  if(!ARTOK){ctx.fillStyle='#0b0e24';ctx.fillRect(0,0,cv.width,cv.height);return}
- if(!G){renderDemo(dt);return}
+ if(!G){if(TOWN)drawTown(dt);else renderDemo(dt);return}
  const p=G.p,mi=G.map,cy=p.y-12;beginWorld(p.x,cy);drawGround(mi,p.x,cy);drawDecoGlows();drawGroundFX();drawItems();drawGems();
  for(const c of G.corpses)if(vis(c.x,c.y,90))drawCorpse(c);
  RLIST.length=0;RN=0;const mx=VW+70,my=VH+90;
@@ -65,8 +65,10 @@ function hud(){const p=G.p,T=10,cls=CLASSES[p.cls],bx=48,bw=W-bx-12;
  if(G.toasts.length){const t=G.toasts[0],k=Math.min(1,(t.max-t.life)*5,t.life*3),w=Math.min(W-24,300),x=(W-w)/2,y=T+126-(1-k)*20;ctx.globalAlpha=k;ctx.fillStyle='rgba(40,28,8,.94)';rr(x,y,w,52,14);ctx.fill();ctx.strokeStyle='#ffd86a';ctx.lineWidth=2;ctx.stroke();ctx.imageSmoothingEnabled=true;ctx.drawImage(icon(t.ic),x+7,y+6,40,40);hudText(t.h||'Conquista!',x+56,y+21,13,'#ffd86a');ctx.font='16px "Lilita One",sans-serif';ctx.textAlign='left';ctx.fillStyle='#fff';ctx.fillText(t.t,x+56,y+41,w-66);ctx.globalAlpha=1}
  if(G.banner){const B=G.banner,age=B.max-B.life,s=age<.18?.6+age*2.2:1,a=Math.min(1,B.life*2);ctx.save();ctx.globalAlpha=a;ctx.translate(W/2,H*.35);ctx.font='28px "Lilita One",sans-serif';const tw=ctx.measureText(B.t).width,fs=Math.min(1,(W-24)/Math.max(1,tw));ctx.scale(s*fs,s*fs);ctx.textAlign='center';ctx.lineJoin='round';ctx.lineWidth=7;ctx.strokeStyle='#2a1400';ctx.strokeText(B.t,0,0);const g=ctx.createLinearGradient(0,-24,0,4);g.addColorStop(0,'#fffbe0');g.addColorStop(.5,'#ffd36b');g.addColorStop(1,'#ff9a1a');ctx.fillStyle=g;ctx.fillText(B.t,0,0);ctx.restore()}
  if(G.hint>0){const a=Math.min(1,G.hint),y=H*.7,x=W/2+Math.sin(G.t*3)*26;ctx.globalAlpha=a;ctx.fillStyle='rgba(8,10,30,.55)';rr(W/2-130,y-58,260,84,18);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(W/2,y-18,22,0,7);ctx.stroke();ctx.fillStyle='#dfe8ff';ctx.beginPath();ctx.arc(x,y-18,12,0,7);ctx.fill();hudText('Arraste o dedo para andar',W/2,y+18,16,'#ffe9a8','center');ctx.globalAlpha=1}
- if(joy.on){ctx.strokeStyle='rgba(255,255,255,.45)';ctx.lineWidth=2.5;ctx.fillStyle='rgba(120,160,255,.12)';ctx.beginPath();ctx.arc(joy.ox,joy.oy,56,0,7);ctx.fill();ctx.stroke();const dx=joy.x-joy.ox,dy=joy.y-joy.oy,d=Math.hypot(dx,dy),k=d>45?45/d:1;ctx.fillStyle='rgba(210,224,255,.6)';ctx.beginPath();ctx.arc(joy.ox+dx*k,joy.oy+dy*k,24,0,7);ctx.fill()}
+ drawJoy()
 }
+
+function drawJoy(){if(joy.on){ctx.strokeStyle='rgba(255,255,255,.45)';ctx.lineWidth=2.5;ctx.fillStyle='rgba(120,160,255,.12)';ctx.beginPath();ctx.arc(joy.ox,joy.oy,56,0,7);ctx.fill();ctx.stroke();const dx=joy.x-joy.ox,dy=joy.y-joy.oy,d=Math.hypot(dx,dy),k=d>45?45/d:1;ctx.fillStyle='rgba(210,224,255,.6)';ctx.beginPath();ctx.arc(joy.ox+dx*k,joy.oy+dy*k,24,0,7);ctx.fill()}}
 
 // ================= ICONS AND PORTRAITS =================
 const ICN={};
@@ -95,7 +97,7 @@ function fitCanvas(c){const dp=Math.min(3,devicePixelRatio||1),w=Math.round((c.c
 let PORT=[];
 function bindPortraits(root){PORT=PORT.filter(c=>c.isConnected&&!root.contains(c));root.querySelectorAll('canvas[data-p]').forEach(c=>PORT.push(c));drawPortraits(performance.now()/1000,true)}
 function drawPortraits(t,all){for(const c of PORT){if(!c.isConnected||!c.offsetParent)continue;if(!all&&c.dataset.still)continue;fitCanvas(c);const g=c.getContext('2d'),[k,id,ex,ht]=c.dataset.p.split(':'),w=c.width,h=c.height,prev=ctx;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,w,h);swapCtx(g);try{
-  const hero=k==='hero',D=hero?null:k==='pet'?PETS[id]:k==='boss'?BOSS[id]:MON[id],n=hero?ht===undefined?heroVis(id,ex):ht?hatVar(heroSpr(id,ex),ht):heroSpr(id,ex):D.s,d=SPR[n];if(!d)continue;const col=hero?CLASSES[id].cor:D.cor||MCOLS[D.s]||'#8a94c8';
+  const hero=k==='hero',D=hero?null:k==='pet'?PETS[id]:k==='boss'?BOSS[id]:k==='npc'?{s:'npc_'+id,cor:'#7f9cff'}:MON[id],n=hero?ht===undefined?heroVis(id,ex):ht?hatVar(heroSpr(id,ex),ht):heroSpr(id,ex):D.s,d=SPR[n];if(!d)continue;const col=hero?CLASSES[id].cor:D.cor||MCOLS[D.s]||'#8a94c8';
   g.save();g.translate(w/2,h*.56);g.scale(Math.min(w*.5,h*.62),h*.44);const gr=g.createRadialGradient(0,.25,.02,0,0,1);gr.addColorStop(0,rgba(col,hero?.62:.42));gr.addColorStop(.55,rgba(col,hero?.22:.15));gr.addColorStop(1,rgba(col,0));g.fillStyle=gr;g.fillRect(-1,-1,2,2);g.restore();g.fillStyle='rgba(4,5,20,.45)';g.beginPath();g.ellipse(w/2,h*.9,w*.2,h*.045,0,0,7);g.fill();
   const A=d.A,ph=t%6,dir=d.side?1:hero&&ph>4.6?1:0,wl=A.w[dir],off=c.dataset.dark?1:0;let f;if(hero){const T1=A.t[0];f=ph<3?wl[1+Math.floor(t*8)%8]:ph<3.7?T1[Math.min(T1.length-1,Math.floor((ph-3)/.7*T1.length))]:ph>4.6?A.w[1][1+Math.floor(t*9)%8]:wl[0]}else f=wl[Math.floor(t*7)%wl.length];
   const im=atlasOf(n,hero?null:D.c||null,0);if(!im)continue;const o=f*6,F=d.F,s=Math.max(1,Math.floor(Math.min(w*.92/(hero?44:Math.max(d.w,30)),h*.88/(hero?(d.top>66?68:62):d.h)))),fly=D&&D.fly?Math.round(Math.sin(t*4)*2+3)*s:0;g.imageSmoothingEnabled=false;if(off)g.filter='brightness(0)';g.drawImage(im,F[o],F[o+1],F[o+2],F[o+3],Math.round(w/2)+F[o+4]*s,Math.round(h*.92)+F[o+5]*s-fly,F[o+2]*s,F[o+3]*s);if(off)g.filter='none'}finally{swapCtx(prev)}}}

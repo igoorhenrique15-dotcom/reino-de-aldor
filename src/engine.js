@@ -20,11 +20,12 @@ const TER=[
  {base:'terra',l1:'gramao',l2:'agua_gramao',t1:-.3,t2:.56,liq:'agua'},
  {base:'rocha',l1:null,l2:'lava',t1:9,t2:.36,liq:'lava'}];
 let WSEED=0;
-function terLiq(mi,i,j){const T=TER[mi];if(mi===2){const a=((i%22)+22)%22,b=((j%30)+30)%30;return(a>8&&a<13)||(b>13&&b<17)}
+function terLiq(mi,i,j){if(mi===6)return townLiq(i,j);const T=TER[mi];if(mi===2){const a=((i%22)+22)%22,b=((j%30)+30)%30;return(a>8&&a<13)||(b>13&&b<17)}
  const r=Math.hypot(i,j);if(r<7)return false;return vnoise((i+WSEED)*.1,j*.1,mi*3+7)+.4*vnoise((i+WSEED)*.23,j*.23,mi*3+8)>T.t2+(r<11?.35:0)}
-function terTop(mi,i,j){const T=TER[mi];if(!T.l1)return false;for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)if(terLiq(mi,i+a,j+b))return true;
+function terTop(mi,i,j){if(mi===6)return townTop(i,j);const T=TER[mi];if(!T.l1)return false;for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)if(terLiq(mi,i+a,j+b))return true;
  return vnoise((i+WSEED)*.12,j*.12,mi*3+1)+.45*vnoise((i+WSEED)*.31,j*.31,mi*3+2)>T.t1}
-function liqAt(x,y){const mi=G?G.map:save.map||0,T=TER[mi];if(!T.liq)return null;return terLiq(mi,Math.round(x/TILE),Math.round(y/TILE))?T.liq:null}
+const curMap=()=>G?G.map:TOWN?TMAP:save.map||0;
+function liqAt(x,y){const mi=curMap(),T=TER[mi];if(!T.liq)return null;return terLiq(mi,Math.round(x/TILE),Math.round(y/TILE))?T.liq:null}
 
 // ================= HEROES: attributes, level, loadout =================
 const ATTR={for:['FOR','Força','+2% de dano'],agi:['AGI','Agilidade','+0,4% velocidade, +0,3% recarga e +0,2% esquiva'],vit:['VIT','Vitalidade','+2% de vida e +0,06 de vida por segundo'],int:['INT','Inteligência','+0,8% de área e +0,5% de recarga'],des:['DES','Destreza','+0,5% de crítico e +1% de dano em chefes'],sor:['SOR','Sorte','+3% de dano crítico, +1% de sorte e de ouro']};

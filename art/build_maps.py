@@ -50,6 +50,8 @@ FT=LR+'Structure/Floor/Tile C.png'
 SETS['laje']={'f':[addt(tile(FT,x,y)) for x,y in ((0,6),(1,6),(0,7),(1,7))]}
 SETS['lajeb']={'f':[addt(tile(FT,x,y)) for x,y in ((2,6),(3,6),(2,7),(3,7))]}
 GC=LR+'Structure/Floor/Geometric Carpet A.png'
+SETS['praca']={'f':[addt(tile(FT,x,y)) for x,y in ((0,1),(1,1),(1,1),(0,1),(0,0),(1,0))]}
+SETS['pracab']={'f':[addt(tile(FT,x,y)) for x,y in ((0,3),(1,3),(1,3),(0,3),(0,2),(1,2))]}
 SETS['tapete']=auto(GC,2*7+1,4*3,2*7+4,4*3,[(2*7+2,4*3+1)])
 # ---------------- decorations ----------------
 DEC={}
@@ -123,8 +125,31 @@ def key(name,p,box):
     a=np.array(im(p).crop(box)).astype(int);g=(a[...,1]>a[...,0]+6)|((a[...,:3].sum(-1)<150))
     lab,n=ndimage.label(g,structure=np.ones((3,3)));sz=ndimage.sum(g,lab,range(1,n+1));k=int(np.argmax(sz))+1;b=np.array(im(p).crop(box));b[lab!=k]=0;r=Image.fromarray(b);DEC[name]=dict(fr=[r.crop(r.getbbox())])
 key('cacto',JG+'environments/tilesets/desert.png',(128,96,160,128))
-def despeck(n):
-    pass
+# ---------------- village and landmarks ----------------
+BD=JG+'buildings/'
+for n,f in (('cs_fer','blacksmiths/blacksmith_timber'),('cs_loj','shops/shop_general'),('cs_poc','shops/shop_potion'),('cs_cha','shops/shop_bakery'),('cs_cel','farms/farm_stable'),('cs_ver','farms/farm_red_barn'),('cs_pou','inns/inn_tavern'),('cs_cas','castles/castle_royal'),('cs_tor','wizard_towers/tower_arcane'),('cs_ped','small_houses/house_small_stone'),('cs_cot','small_houses/house_small_cottage'),('cs_pal','small_houses/house_small_thatch'),
+ ('cs_log','small_houses/house_small_log'),('cs_vil','large_houses/house_large_villa'),('tw_dru','wizard_towers/tower_druid'),('tw_esc','wizard_towers/tower_dark'),('tw_gel','wizard_towers/tower_frost'),('ca_des','castles/castle_desert'),('ca_gel','castles/castle_frost'),('ca_esc','castles/castle_dark')):
+    b=im(BD+f+'.png');deco(n,BD+f+'.png',(0,0)+b.size,3)
+def snowy(n,out):
+    """green roof -> snow"""
+    a=np.array(DEC[n]['fr'][0]).astype(np.float32);r,g,b=a[...,0],a[...,1],a[...,2];m=(g>r+8)&(g>b)&(a[...,3]>0);l=(.3*r+.59*g+.11*b)[...,None]/90
+    c=np.array([150,178,214])+(np.array([250,253,255])-np.array([150,178,214]))*np.clip(l*1.15-.25,0,1);a[...,:3]=np.where(m[...,None],c,a[...,:3]);DEC[out]=dict(fr=[Image.fromarray(np.clip(a,0,255).astype(np.uint8))])
+snowy('cs_log','cs_nev')
+OB=LR+'Objects/';OF=OB+'Furniture/';OS=OB+'Small Items/'
+deco('poste',OF+'Lighting, Outdoors.png',(0,0,32,96));deco('arvnat',OF+'Christmas Tree.png',(0,0,96,128),anim=2)
+for k,b in enumerate(((0,0,30,30),(32,0,64,34),(64,0,84,32),(96,0,128,32),(0,32,30,62),(32,32,64,64),(96,32,128,64),(128,0,160,32))):deco('pres%d'%k,OS+'Presents.png',b)
+for k,b in enumerate(((0,32,32,96),(32,32,64,96),(32,0,64,96),(64,0,96,96),(96,0,128,34),(128,0,160,34),(96,34,128,96),(128,34,160,96))):deco('vaso%d'%k,OF+'Planter.png',b)
+deco('feno',OS+'Hay & Straw.png',(0,0,64,96));deco('feno2',OS+'Hay & Straw.png',(64,0,128,96));deco('barrig',OF+'Barrel.png',(0,0,32,64));deco('barrim',OF+'Barrel.png',(92,0,160,64))
+deco('cocho',OF+'Trough.png',(192,192,256,256));deco('cesto',OS+'Baskets A.png',(64,0,96,32));deco('ossos',OS+'Skeletons A.png',(0,0,64,64),3);deco('esq',OS+'Skeletons A.png',(64,0,96,64))
+deco('lenha',OS+'Lumber.png',(128,0,160,32));deco('lenha2',OS+'Lumber.png',(0,62,64,96));deco('banco',JG+'furniture/chairs/chair_bench.png',(0,0)+im(JG+'furniture/chairs/chair_bench.png').size);deco('r_pil',P+'pillar_ruin.png',(0,0,32,64));deco('r_est',P+'statue_ruin.png',(0,0,32,64));deco('chaf',P+'fountain.png',(0,0,64,64))
+_c=im(OF+'Cauldron.png');_f=[_c.crop((0,32*k,32,32*k+32)) for k in range(1,5)];DEC['cald']=dict(fr=_f)
+_c=im(OS+'Fire, Camp.png');_f=[_c.crop((32*k,32,32*k+32,64)) for k in range(4)];_u=None
+for q in _f:
+    b=q.getbbox();_u=b if _u is None else (min(_u[0],b[0]),min(_u[1],b[1]),max(_u[2],b[2]),max(_u[3],b[3]))
+DEC['fogo2']=dict(fr=[q.crop(_u) for q in _f])
+_c=im(LR+'Structure/Fences/Plain Fence A.png');DEC['cercah']=dict(fr=[(lambda q:q.crop(q.getbbox()))(_c.crop((0,96,96,128)))]);DEC['cercav']=dict(fr=[(lambda q:q.crop(q.getbbox()))(_c.crop((96,0,128,64)))])
+# wooden bridge, walked from top to bottom: ends + repeated planks
+_c=im(LR+'Structure/Bridges/Wood Bridge A - Rails.png').crop((0,96,96,176));_h=_c.size[1];_b=Image.new('RGBA',(96,176),(0,0,0,0));_b.paste(_c.crop((0,0,96,56)),(0,0));_b.paste(_c.crop((0,24,96,56)),(0,56));_b.paste(_c.crop((0,24,96,56)),(0,88));_b.paste(_c.crop((0,24,96,_h)),(0,120));DEC['ponte']=dict(fr=[_b.crop(_b.getbbox())])
 # ---------------- pack ----------------
 def packpng(ims,W):
     order=sorted(range(len(ims)),key=lambda i:-ims[i].size[1]);x=y=rh=0;pos={}
@@ -154,7 +179,7 @@ if __name__=='__main__':
     open('../src/mapdata.js','w').write(js);print('tiles',len(TILES),ts,tb,'colors',tc,'| deco',len(D),ds,db,'colors',dc,'| js',len(js))
     # preview
     from PIL import ImageDraw
-    O=Image.new('RGBA',(1100,1500),(96,130,96,255));dr=ImageDraw.Draw(O);x=y=0;rh=0
+    O=Image.new('RGBA',(1100,2600),(96,130,96,255));dr=ImageDraw.Draw(O);x=y=0;rh=0
     for n,d in DEC.items():
         f=d['fr'][0];w=max(f.size[0],26)+6
         if x+w>1100:x=0;y+=rh+12;rh=0

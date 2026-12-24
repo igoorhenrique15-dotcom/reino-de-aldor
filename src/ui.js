@@ -4,7 +4,8 @@ function hideAll(){document.querySelectorAll('.ov').forEach(o=>o.classList.remov
 function openOv(id){hideAll();const o=$(id);o.classList.add('on');bindPortraits(o)}
 const money=()=>fmtN(save.gold)+' ouro · '+fmtN(save.po)+' pó';
 const pbar=(v,c)=>`<div class="bar ${c||''}"><i style="width:${Math.max(0,Math.min(100,v*100))}%"></i></div>`;
-document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>showMenu());
+document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>TOWN?backTown():showMenu());
+$('tmenu').onclick=()=>showMenu();
 function syncBtns(){$('ab').classList.toggle('on',!!save.auto);$('gb').classList.toggle('on',!!save.autoGame);$('sb').textContent=save.spd2?'2x':'1x';$('sb').classList.toggle('on',!!save.spd2);const st=save.mute?2:save.music===false?1:0;$('mb').textContent=['♪','SFX','✕'][st];$('mb').style.fontSize=st===1?'11px':'16px';$('mb').classList.toggle('on',st===0);$('mb').setAttribute('aria-label',['Som e música','Só efeitos','Mudo'][st])}
 $('sb').onclick=()=>{save.spd2=!save.spd2;persist();syncBtns()};
 $('mb').onclick=()=>{const st=save.mute?2:save.music===false?1:0,n=(st+1)%3;save.mute=n===2;save.music=n===0;persist();syncBtns();if(G)banner(['Som e música','Só efeitos sonoros','Sem som'][n])};
@@ -43,7 +44,7 @@ function jobCountdown(){if(jobTimer)clearInterval(jobTimer);let n=6;const tick=(
 // ----- menu -----
 const CK=Object.keys(CLASSES);
 function heroPow(cls){const p=mkPlayer(cls),H=Math.min(1,p.crit);let ms=0;for(const id of hLd(cls).sk)ms+=msDmg(id)-1;return Math.round((p.dmgMul*(1+ms/6)/p.cdMul*(1+H*(p.critD-1))*Math.pow(p.area,.8)*55+p.maxHp/(1-p.dr)*.22+p.regen*7+p.armor*5+p.esq*90+p.roubo*14)+Object.keys(p.uq).length*25)}
-function showMenu(){G=null;showHud(false);if(hatTick().length)persist();const cls=save.sel,C=CLASSES[cls],H=hOf(cls);
+function showMenu(){G=null;showHud(false);leaveTown();if(hatTick().length)persist();const cls=save.sel,C=CLASSES[cls],H=hOf(cls);
  $('mcur').innerHTML=`<span>${img('x:ouro')}${fmtN(save.gold)}</span><span class="dust">${img('x:po')}${fmtN(save.po)}</span>`;
  $('mhero').dataset.p='hero:'+cls+':';$('hname').style.setProperty('--cc',C.cor);$('hname').innerHTML=`<b>${C.nome}</b><small>${C.tipo} · ${C.desc}</small>`;
  $('faces').innerHTML=CK.map(k=>`<button data-c="${k}" class="${k===cls?'on':''}" aria-label="${CLASSES[k].nome}">${img('cls:'+k)}</button>`).join('');
@@ -53,7 +54,7 @@ function showMenu(){G=null;showHud(false);if(hatTick().length)persist();const cl
  const nx=save.maxMap<MAPS.length-1?`Derrote ${BOSS[MAPS[save.maxMap].bosses[BUNLOCK]].n} em ${MAPS[save.maxMap].nome} para liberar o próximo mapa`:'Todos os mapas liberados';$('mbest').textContent='Melhor tempo: '+fmt(save.best)+(save.vit?' · Vitórias: '+save.vit:'')+' · '+nx;
  const rs=loadRunSnap(),cb=$('bcontrun');if(rs){cb.style.display='';cb.innerHTML='Continuar partida<small>'+(rs.p.job?JOBS[rs.p.job].nome:CLASSES[rs.p.cls].nome)+' · Nv '+rs.p.lv+' · '+fmt(rs.t)+' · '+MAPS[rs.map].nome+'</small>';cb.onclick=()=>resumeRun(rs)}else cb.style.display='none';
  const y=$('menu').scrollTop;openOv('menu');$('menu').scrollTop=y}
-$('bplay').onclick=()=>newRun(save.sel);
+$('bplay').onclick=()=>{save.town=false;newRun(save.sel)};$('btown').onclick=()=>enterTown();
 $('maps').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;save.map=+b.dataset.m;persist();showMenu()});
 const selHero=k=>{save.sel=k;persist();sfx('coin');showMenu()};
 $('faces').addEventListener('click',e=>{const b=e.target.closest('button');if(b)selHero(b.dataset.c)});
@@ -206,7 +207,7 @@ function endRun(){
  $('bendc').textContent='Equipar melhores';$('lvl').classList.remove('on');$('win').classList.remove('on');showHud(false);$('end').classList.add('on')}
 $('endi').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.it)showItem(+b.dataset.it)});
 $('bendc').onclick=()=>{const c=save.sel,a=heroPow(c);equipBest(c);const d=heroPow(c)-a;sfx('evo');$('bendc').textContent=d>0?'Equipado! +'+fmtN(d)+' de poder':'Já está com os melhores'};
-$('bagain').onclick=()=>newRun(save.sel);$('bmenu').onclick=showMenu;
+$('bagain').onclick=()=>newRun(save.sel);$('bmenu').onclick=()=>save.town?enterTown([0,-6.4]):showMenu();
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&!G.over){storeRun();if(!G.paused&&!G.modal)togglePause()}});
 addEventListener('pagehide',()=>{if(G&&!G.over)storeRun()});
 
