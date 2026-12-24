@@ -299,7 +299,7 @@ const MAPS=[
 const SLOTS={arma:'Arma',escudo:'Escudo',elmo:'Cabeça',armadura:'Armadura',capa:'Capa',botas:'Botas',acess1:'Acessório 1',acess2:'Acessório 2'};
 const ISLOTS=['arma','escudo','elmo','armadura','capa','botas','acess'];
 const RARS=[{n:'Comum',c:'#b8c0d0',k:1,l:1,des:5,po:1},{n:'Raro',c:'#4f9bff',k:1.6,l:2,des:15,po:3},{n:'Épico',c:'#b45cff',k:2.4,l:3,des:40,po:8},{n:'Lendário',c:'#ffa21a',k:3.5,l:4,des:100,po:20},{n:'Mítico',c:'#ff4a6a',k:5,l:5,des:260,po:55}];
-const STATS={dmg:{n:'Dano',u:'%',b:5},cd:{n:'Recarga',u:'%',b:2.6},hp:{n:'Vida',u:'%',b:7},spd:{n:'Velocidade',u:'%',b:2.6},crit:{n:'Crítico',u:'%',b:2.2},critd:{n:'Dano crítico',u:'%',b:8},area:{n:'Área',u:'%',b:3},arm:{n:'Armadura',u:'',b:1},def:{n:'Defesa',u:'%',b:1.6},esq:{n:'Esquiva',u:'%',b:1.4},reg:{n:'Regeneração',u:'/s',b:.3},roubo:{n:'Roubo de vida',u:'%',b:.25},petd:{n:'Dano de pets',u:'%',b:9},chefe:{n:'Dano em chefes',u:'%',b:6},ouro:{n:'Ouro',u:'%',b:6},xp:{n:'Experiência',u:'%',b:5},sorte:{n:'Sorte',u:'%',b:5},ima:{n:'Coleta',u:'%',b:10}};
+const STATS={dmg:{n:'Dano',u:'%',b:5},cd:{n:'Recarga',u:'%',b:2.6,neg:1},hp:{n:'Vida',u:'%',b:7},spd:{n:'Velocidade',u:'%',b:2.6},crit:{n:'Crítico',u:'%',b:2.2},critd:{n:'Dano crítico',u:'%',b:8},area:{n:'Área',u:'%',b:3},arm:{n:'Armadura',u:'',b:1},def:{n:'Defesa',u:'%',b:1.6},esq:{n:'Esquiva',u:'%',b:1.4},reg:{n:'Regeneração',u:'/s',b:.3},roubo:{n:'Roubo de vida',u:'%',b:.25},petd:{n:'Dano de pets',u:'%',b:9},chefe:{n:'Dano em chefes',u:'%',b:6},ouro:{n:'Ouro',u:'%',b:6},xp:{n:'Experiência',u:'%',b:5},sorte:{n:'Sorte',u:'%',b:5},ima:{n:'Coleta',u:'%',b:10}};
 const DEC1={reg:1,roubo:2};
 // base items: s slot · m main stat · x likely extra stats · n names by rarity
 const BASES={
@@ -395,7 +395,7 @@ const CARDOLD={gota:'gosma',abelha:'morcego',lobo:'javali',esqueleto:'lagarto',e
 const ST=k=>save.st[k]||0,STK=k=>(save.st.k||{})[k]||0,STB=k=>(save.st.b||{})[k]||0;
 const TOTB=()=>Object.values(save.st.b||{}).reduce((a,b)=>a+b,0);
 const ACH=[];
-function fam(cat,id,nome,desc,ic,val,goals,rw){goals.forEach((g,i)=>ACH.push({id:id+i,cat,nome:nome+(goals.length>1?' '+['I','II','III','IV','V','VI','VII','VIII'][i]:''),desc:desc.replace('#',g.toLocaleString('pt-BR')),ic,val,need:g,rw:rw[i],prev:i?id+(i-1):null}))}
+function fam(cat,id,nome,desc,ic,val,goals,rw){goals.forEach((g,i)=>ACH.push({id:id+i,cat,nome:nome+(goals.length>1?' '+['I','II','III','IV','V','VI','VII','VIII'][i]:''),desc:(g===1?desc.replace(/# (chefe|elite|vez|pet|magia|altar|baú|monstro|carta|classe)(es|s)?( diferentes)?/,'1 $1').replace('# vezes','1 vez').replace('# portais secretos','1 portal secreto').replace('# Duendes','1 Duende'):desc).replace('#',g.toLocaleString('pt-BR')),ic,val,need:g,rw:rw[i],prev:i?id+(i-1):null}))}
 {const g=(ouro,po,x)=>Object.assign({ouro,po},x||{});
  fam('Caçada','kill','Exterminador','Mate # monstros','x:caveira',()=>ST('kills'),[100,1000,10000,50000,250000,1000000,5000000],[g(100,5),g(300,10),g(900,25),g(2500,60,{item:2}),g(8000,150,{item:3}),g(25000,400,{item:3}),g(90000,1200,{item:4})]);
  fam('Caçada','elite','Caça-Elites','Derrote # elites','x:estrela',()=>ST('elite'),[10,100,500,2500],[g(200,8),g(900,30),g(3000,90,{item:2}),g(12000,250,{item:3})]);

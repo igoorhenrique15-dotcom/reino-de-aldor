@@ -17,6 +17,7 @@ function glowTex(col,core){const k=col+(core?'1':'0');let c=GLOWC[k];if(c)return
  g.fillStyle=gr;g.fillRect(0,0,64,64);return GLOWC[k]=c}
 function glow(x,y,r,col,a,core){if(r<=0||a<=0)return;ctx.imageSmoothingEnabled=true;ctx.globalAlpha=a>1?1:a;ctx.drawImage(glowTex(col,core),x-r,y-r,r*2,r*2);ctx.globalAlpha=1}
 function ringGlow(x,y,R,col,a,w){if(R<=0||a<=0)return;for(const[c,lw,al]of[[col,w*2.2,.22],[col,w,.6],['#ffffff',Math.max(1,w*.3),.95]]){ctx.strokeStyle=rgba(c,al*a);ctx.lineWidth=lw;ctx.beginPath();ctx.arc(x,y,R,0,6.2832);ctx.stroke()}}
+function gfl(c1,c2,y0,y1){const g=ctx.createLinearGradient(0,y0,0,y1);g.addColorStop(0,c1);g.addColorStop(1,c2);ctx.fillStyle=g;ctx.fill();ctx.lineWidth=1.6;ctx.strokeStyle=OUT;ctx.stroke()}
 let SHADOW=null;
 function shadowTex(){if(SHADOW)return SHADOW;const c=mkCanvas(64,32),g=c.getContext('2d'),gr=g.createRadialGradient(32,16,0,32,16,32);gr.addColorStop(0,'rgba(5,5,20,.55)');gr.addColorStop(.6,'rgba(5,5,20,.3)');gr.addColorStop(1,'rgba(5,5,20,0)');g.setTransform(1,0,0,.5,0,0);g.fillStyle=gr;g.fillRect(0,0,64,64);return SHADOW=c}
 function shadow(x,y,w){ctx.imageSmoothingEnabled=true;ctx.drawImage(shadowTex(),x-w,y-w*.45,w*2,w*.9)}
@@ -74,11 +75,11 @@ const wpick=(l,r)=>{let v=r*l.t;for(const[k,w]of l)if((v-=w)<0)return k;return l
 const seqW=(p,a,b,w,o)=>{o=o||{};for(let i=a;i<=b;i++)o[p+i]=w;return o};
 // t trees · g small things on the top terrain · d on bare ground · w on water · r big rocks · s rare set pieces · nt/ng: how many
 const DM=[
- {t:W_({ts00:3,ts01:3,ts02:2,ts10:3,ts13:2,ts20:1,ts22:1,tp10:1.6,tp11:1.2,tp13:1,cip0:2,cip1:2}),g:W_(Object.assign(seqW('gs',0,5,3),seqW('fl',0,8,1.1),seqW('fm',0,8,1.4),seqW('fs',0,8,2),{bs0:2,bs1:1.6,ls0:1.6,ls1:1.6,ls2:1.4,ls3:1.4,cg0:.7,cg1:.7,rc5:1,rc9:2,rc4:.8,toco:.5})),d:W_({rc9:3,rc5:2,rc4:1,gs0:2,gs1:2,cg4:1,rc8:.6}),w:W_({vit0:3,vit1:3,vit2:2}),r:W_({rc1:1,rc2:1,rc0:.5,rc3:1,rc6:1,rc7:1}),s:['poco','fonte','bau0'],nt:3.4,ng:15},
+ {t:W_({ts00:3,ts01:3,ts02:2,ts10:3,ts13:2,ts20:1,ts22:1,tp10:1.6,tp11:1.2,tp13:1,cip0:2,cip1:2}),g:W_(Object.assign(seqW('gs',0,5,3),seqW('fl',0,8,1.1),seqW('fm',0,8,1.4),seqW('fs',0,8,2),{bs0:2,bs1:1.6,ls0:1.6,ls1:1.6,ls2:1.4,ls3:1.4,cg0:.7,cg1:.7,rc5:1,rc9:2,rc4:.8,toco:.5})),d:W_({rc9:3,rc5:2,rc4:1,gs0:2,gs1:2,cg4:1,rc8:.6}),w:W_({vit0:3,vit1:3,vit2:2}),r:W_({rc1:1,rc2:1,rc0:.5,rc3:1,rc6:1,rc7:1}),s:['poco','fonte'],nt:2.3,ng:15},
  {t:W_({palma:5,cacto:4,seca:1}),g:W_({ra5:1,ra9:3,ra4:1,go0:1}),d:W_({ra9:4,ra5:2,ra4:1.4,ra8:1,go0:1.6,go1:1.6,go3:1.2,cacto:1.2,col6:.3}),w:W_({vit0:1,vit1:1}),r:W_({ra1:1,ra2:1,ra0:.6,ra3:1,ra6:1,ra7:1}),s:['col1','col2','col3','col5','sarc','est3','poco'],nt:1.8,ng:8},
  {t:W_({cristal:2,est0:1,est1:1,est2:1,est4:1,est6:1,est7:1,sarc:2,col1:1.4,col3:1.4,col5:1.4,barris:1}),g:W_({}),d:W_({rg9:4,rg5:2,rg4:1.4,cg6:1.4,cg7:1.2,cg8:1.4,cg11:1.2,col4:1,col6:1}),w:W_({}),r:W_({rg3:1,rg8:1}),s:['est5','est3'],nt:1.5,ng:6},
- {t:W_({twn0:4,twn1:3,twn3:2,tw00:1,tw01:1,tw02:1}),g:W_(Object.assign(seqW('gw',0,5,2),{bw0:2,bw1:2,rg9:1.6,rg5:1,cg2:.5,cg5:.6})),d:W_({rg9:3,rg5:2,rg4:1.2,gw0:1.5}),w:W_({}),r:W_({rg0:.6,rg1:1,rg2:1,rg3:1,rg6:1,rg7:1}),s:['cristal','cristal','est1'],nt:3,ng:10},
- {t:W_({to00:3,to01:3,to02:2,to10:3,to11:2,to13:1.6,to20:2,to22:1.4,ton1:.7,salgueiro:1.2,coggig:1}),g:W_(Object.assign(seqW('go',0,5,3),seqW('cg',0,14,1),{bo0:2,bo1:2,lo0:2,lo1:2,lo2:2,lo3:2,rc9:1.6,rc5:1,toco:.9})),d:W_(Object.assign(seqW('cg',0,5,1.2),{rc9:3,rc5:2,go0:2,go1:2,lo2:1.4})),w:W_({vit0:2,vit1:2}),r:W_({rc1:1,rc2:1,rc3:1,rc6:1,rv2:.6}),s:['poco','est4','fogueira'],nt:3.6,ng:15},
+ {t:W_({twn0:4,twn1:3,twn3:2,tw00:1,tw01:1,tw02:1}),g:W_(Object.assign(seqW('gw',0,5,2),{bw0:2,bw1:2,rg9:1.6,rg5:1,cg2:.5,cg5:.6})),d:W_({rg9:3,rg5:2,rg4:1.2,gw0:1.5}),w:W_({}),r:W_({rg0:.6,rg1:1,rg2:1,rg3:1,rg6:1,rg7:1}),s:['cristal','cristal','est1'],nt:2.1,ng:10},
+ {t:W_({to00:3,to01:3,to02:2,to10:3,to11:2,to13:1.6,to20:2,to22:1.4,ton1:.7,salgueiro:1.2,coggig:1}),g:W_(Object.assign(seqW('go',0,5,3),seqW('cg',0,14,1),{bo0:2,bo1:2,lo0:2,lo1:2,lo2:2,lo3:2,rc9:1.6,rc5:1,toco:.9})),d:W_(Object.assign(seqW('cg',0,5,1.2),{rc9:3,rc5:2,go0:2,go1:2,lo2:1.4})),w:W_({vit0:2,vit1:2}),r:W_({rc1:1,rc2:1,rc3:1,rc6:1,rv2:.6}),s:['poco','est4','fogueira'],nt:2.4,ng:15},
  {t:W_({seca:3,ro0:2,ro1:2,ro2:2,est5:.6,braseiro:1}),g:W_({}),d:W_({ro9:4,ro5:3,ro4:2,ro8:1.2,rv9:1}),w:W_({}),r:W_({ro3:1,ro6:1,ro7:1}),s:['est5','est1','cristal','col3'],nt:1.9,ng:8}];
 const DGLOW={braseiro:['#ffa040',62,-34],cristal:['#6fd8ff',52,-14],fogueira:['#ff9a3a',72,-10],cg6:['#7f8aff',26,-6],cg7:['#ff9a5a',22,-6],cg8:['#7f9aff',24,-6],cg11:['#a08aff',22,-6],portal:['#c070ff',110,-44],est5:['#ff5a3a',34,-18]};
 const DANIM={braseiro:8,cristal:5,fogueira:10,portal:9};
@@ -168,7 +169,7 @@ function drawPlayer(){const p=G.p,col=CLASSES[p.cls].cor,n=heroSpr(p.cls,p.job),
  if(p.urso>0){add(1);glow(p.x,p.y-26,52+Math.sin(G.t*9)*4,'#ff9a4a',.5);add(0)}
  for(const k in p.buff)if(p.buff[k]>0){const c=k==='forca'?'#ff6a4a':'#c8a0ff';add(1);ctx.save();ctx.translate(p.x,fy);ctx.scale(1,.36);ringGlow(0,0,34,c,.8*Math.min(1,p.buff[k]),2.5);ctx.restore();add(0)}
  const cast=p.cast>0,dir=cast?(Math.abs(Math.cos(p.castA))>Math.abs(Math.sin(p.castA))*.85?1:Math.sin(p.castA)>0?0:2):(p.mdir||0),flip=dir===1&&(cast?Math.cos(p.castA)<0:p.face<0),A=d.A,W1=A.w[dir],T1=A.t[dir],wf=p.moving?1+Math.floor(p.anim)%8:0,al=p.inv>0&&G.t>1&&Math.floor(p.inv*20)%2?.5:null,fl=p.hitT>0?.7:0,y=fy+(wet?7:0)-(p.moving||wet?0:Math.sin(G.t*2.6)>.2?1.5:0),cut=wet?-6:null,ub=p.urso>0?qk(elK()):1;
- if(!p.moving&&!cast){sprDraw(n,null,0,W1[0],p.x,fy+(wet?7:0),flip,ub,al,fl,-19,cut);sprDraw(n,null,0,W1[0],p.x,y,flip,ub,al,fl,null,-19)}
+ if(!p.moving&&!cast){sprDraw(n,null,0,W1[0],p.x,fy+(wet?7:0),flip,ub,al,fl,-19,cut);sprDraw(n,null,0,W1[0],p.x,y,flip,ub,al,fl,null,-18)}
  else if(cast){const tf=T1[Math.min(T1.length-1,Math.floor((1-p.cast/.3)*T1.length))];if(p.moving){sprDraw(n,null,0,W1[wf],p.x,y,flip,ub,al,fl,-19,cut);sprDraw(n,null,0,tf,p.x,y,flip,ub,al,fl,null,-19)}else sprDraw(n,null,0,tf,p.x,fy+(wet?7:0),flip,ub,al,fl,null,cut)}
  else sprDraw(n,null,0,W1[wf],p.x,y,flip,ub,al,fl,null,cut);
  if(wet){ctx.strokeStyle='rgba(235,250,255,.7)';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(p.x,fy-1,15+Math.sin(G.t*5)*1.5,5,0,0,7);ctx.stroke()}

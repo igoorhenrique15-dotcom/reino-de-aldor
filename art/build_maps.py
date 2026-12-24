@@ -42,7 +42,9 @@ LV=LO+'Sharm/lava/';SETS['lava']=auto(LV+'lava.png',0,2,1,0,[(0,5),(1,5),(2,5)])
 rk=[tile(LV+'lavarock.png',x,5) for x in (0,1,2)]
 def tone(t,m,a=(0,0,0)):
     x=np.array(t).astype(np.float32);x[...,:3]=np.clip(x[...,:3]*m+np.array(a),0,255);return Image.fromarray(x.astype(np.uint8))
-SETS['rocha']={'f':[addt(tone(t,1.15,(16,6,6))) for t in rk]}
+def soft(t,k):
+    x=np.array(t).astype(np.float32);m=x[...,:3].reshape(-1,3).mean(0);x[...,:3]=m+(x[...,:3]-m)*k;return Image.fromarray(np.clip(x,0,255).astype(np.uint8))
+SETS['rocha']={'f':[addt(tone(soft(q,.62),1.35,(30,14,14))) for t in rk for q in (t,t.transpose(Image.FLIP_LEFT_RIGHT),t.transpose(Image.FLIP_TOP_BOTTOM))]}
 # crypt: studded stone floor + carpet
 FT=LR+'Structure/Floor/Tile C.png'
 SETS['laje']={'f':[addt(tile(FT,x,y)) for x,y in ((0,6),(1,6),(0,7),(1,7))]}

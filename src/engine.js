@@ -18,11 +18,11 @@ const TER=[
  {base:'laje',l1:null,l2:'tapete',t1:9,t2:9,liq:null},
  {base:'pedragelo',l1:'neve',l2:'gelo',t1:-.38,t2:.44,liq:'gelo'},
  {base:'terra',l1:'gramao',l2:'agua_gramao',t1:-.3,t2:.56,liq:'agua'},
- {base:'rocha',l1:null,l2:'lava',t1:9,t2:.46,liq:'lava'}];
+ {base:'rocha',l1:null,l2:'lava',t1:9,t2:.36,liq:'lava'}];
 let WSEED=0;
 function terLiq(mi,i,j){const T=TER[mi];if(mi===2){const a=((i%22)+22)%22,b=((j%30)+30)%30;return(a>8&&a<13)||(b>13&&b<17)}
  const r=Math.hypot(i,j);if(r<7)return false;return vnoise((i+WSEED)*.1,j*.1,mi*3+7)+.4*vnoise((i+WSEED)*.23,j*.23,mi*3+8)>T.t2+(r<11?.35:0)}
-function terTop(mi,i,j){const T=TER[mi];if(!T.l1)return false;if(mi===1){for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)if(terLiq(mi,i+a,j+b))return false}else for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)if(terLiq(mi,i+a,j+b))return true;
+function terTop(mi,i,j){const T=TER[mi];if(!T.l1)return false;for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)if(terLiq(mi,i+a,j+b))return true;
  return vnoise((i+WSEED)*.12,j*.12,mi*3+1)+.45*vnoise((i+WSEED)*.31,j*.31,mi*3+2)>T.t1}
 function liqAt(x,y){const mi=G?G.map:save.map||0,T=TER[mi];if(!T.liq)return null;return terLiq(mi,Math.round(x/TILE),Math.round(y/TILE))?T.liq:null}
 
@@ -56,7 +56,7 @@ function genItem(rar,o){o=o||{};const tier=o.tier!=null?o.tier:G?G.map:save.maxM
 function rollRar(w){let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<w.length;i++){if((r-=w[i])<0)return i}return 0}
 function lootW(b){const L=MAPS[G.map].loot*(G.endless?1.5:1)*G.p.luck;return[b[0]/L,b[1],b[2]*L,b[3]*L*Math.sqrt(L),(b[4]||0)*L*L]}
 function itVal(it,k){return rdec(it.st[k]*(1+it.ref*.1),k)}
-const fmtSt=(k,v)=>STATS[k].n+' +'+(DEC1[k]?(+v).toLocaleString('pt-BR',{maximumFractionDigits:DEC1[k]}):Math.round(v))+STATS[k].u;
+const fmtSt=(k,v)=>STATS[k].n+(STATS[k].neg?' -':' +')+(DEC1[k]?(+v).toLocaleString('pt-BR',{maximumFractionDigits:DEC1[k]}):Math.round(v))+STATS[k].u;
 function itLine(it){return Object.keys(it.st).map(k=>fmtSt(k,itVal(it,k))).join(' · ')}
 function itName(it){return it.nome+(it.cj?' '+CONJ[it.cj].n:'')+(it.ref?' +'+it.ref:'')}
 function itPow(it,cls){let s=0;for(const k in it.st)s+=itVal(it,k)/STATS[k].b;return Math.round(s*10*(cls&&CLASSES[cls].af.includes(it.base)?1.3:1)+(it.uq?30:0)+(it.cj?6:0))}
@@ -104,8 +104,9 @@ function achTick(){if(!G)return;for(const a of ACH){if(save.ach[a.id]||G.ach[a.i
 
 // ================= RUN =================
 let G=null;
-function newRun(cls){
- const c=CLASSES[cls],H=hOf(cls),A=H.at,E=eqTotals(cls),T=E.T,CT=cardTotals();for(const k in CT)T[k]=(T[k]||0)+CT[k];const g=k=>T[k]||0;hash.clear();save.sel=cls;
+// all permanent bonuses of a class turned into run stats (also used by the character screen)
+function mkPlayer(cls){
+ const c=CLASSES[cls],H=hOf(cls),A=H.at,E=eqTotals(cls),T=E.T,CT=cardTotals();for(const k in CT)T[k]=(T[k]||0)+CT[k];const g=k=>T[k]||0;
  const p={x:0,y:0,r:13,cls,job:null,baseHp:c.hp*(1+upv('hp')),maxHpMul:1+g('hp')/100+A.vit*.02+(H.lv-1)*.01,maxHp:0,hp:0,
   spd:c.spd,spdMul:1+upv('spd')+Math.min(60,g('spd'))/100+A.agi*.004,dmgMul:1+upv('dmg')+g('dmg')/100+A.for*.02+(H.lv-1)*.01,
   cdMul:(1-upv('cd'))*(1-Math.min(60,g('cd'))/100)*(1-soft(A.agi*.3+A.int*.5,35,60)/100),magMul:1+upv('ima')+g('ima')/100,xpMul:1+upv('xp')+g('xp')/100,
@@ -113,9 +114,10 @@ function newRun(cls){
   dr:1-(1-upv('def'))*(1-Math.min(65,g('def'))/100),bossMul:1+upv('chefe')+g('chefe')/100+A.des*.01,goldMul:g('ouro')/100+A.sor*.01,luck:1+upv('sorte')+g('sorte')/100+A.sor*.01,
   area:1+upv('area')+Math.min(120,g('area'))/100+soft(A.int*.8,60,60)/100,petMul:1+upv('pet')+g('petd')/100,esq:Math.min(.5,(g('esq')+A.agi*.2)/100),roubo:Math.min(6,g('roubo')),uq:E.uq,
   inv:0,fx:0,fy:1,face:1,dir:0,lv:1,xp:0,next:5,weapons:{},passives:{},revives:save.up.rev||0,fenix:E.uq.fenix?1:0,reroll:3,moving:false,anim:0,cast:0,castA:Math.PI/2,ut:0,slowT:0,buff:{}};
- p.xpj=E.uq.projetil?1:0;p.petCd=E.uq.matilha?1/1.4:1;p.maxHp=Math.round(p.baseHp*p.maxHpMul);p.hp=p.maxHp;
+ p.xpj=E.uq.projetil?1:0;p.petCd=E.uq.matilha?1/1.4:1;p.maxHp=Math.round(p.baseHp*p.maxHpMul);p.hp=p.maxHp;return p}
+function newRun(cls){hash.clear();save.sel=cls;const c=CLASSES[cls],p=mkPlayer(cls);
  WSEED=Math.floor(Math.random()*4000)*9;
- G={map:save.map,seed:WSEED,p,t:0,enemies:[],proj:[],eproj:[],gems:[],items:[],fx:[],nums:[],parts:[],zones:[],ez:[],hz:[],traps:[],meteors:[],shields:[],smites:[],rings:[],allies:[],corpses:[],shrines:[],later:[],angel:null,falcon:null,orbA:{},ms:{},
+ G={map:save.map,seed:WSEED,p,t:0,enemies:[],proj:[],eproj:[],gems:[],items:[],fx:[],nums:[],parts:[],zones:[],ez:[],hz:[],traps:[],meteors:[],shields:[],smites:[],rings:[],allies:[],cursed:[],corpses:[],shrines:[],later:[],angel:null,falcon:null,orbA:{},ms:{},
   kills:0,gold:0,spawnAcc:0,bossIdx:0,boss:null,bossK:0,over:false,paused:false,modal:null,queue:[],eliteT:45,pets:[],cards:[],eggs:[],evo:0,ls:0,cmb:[0],cmbT:0,cmbS:0,propT:3,shT:35,duT:110,mimT:25,achT:1,toasts:[],ach:{},
   hint:save.runs<3?8:0,magT:0,hurt:0,shake:0,flash:0,banner:null,swarm:60,dmgBy:{},loot:[],showDmg:false,endless:false,won:false,nextBoss:0,cycle:0,portal:null,petK:0};
  for(const id in SK)G.ms[id]=msDmg(id);for(const a of ACH)if(!save.ach[a.id]&&achDone(a))G.ach[a.id]=1;
@@ -225,7 +227,7 @@ function killBoss(e){const p=G.p;
  if(e.bi===BUNLOCK&&!e.sec&&!G.endless&&save.maxMap<G.map+1&&G.map<MAPS.length-1){save.maxMap=G.map+1;persist();G.later.push({t:2.7,f(){banner('Novo mapa liberado!')}})}}
 function dropGem(x,y,v){if(G.gems.length>170){let b=G.gems[0],bd=1e12;for(let i=0;i<12;i++){const g=G.gems[Math.floor(Math.random()*G.gems.length)],d=(g.x-x)**2+(g.y-y)**2;if(d<bd){bd=d;b=g}}b.v+=v;return}G.gems.push({x,y,v,mag:false,tw:Math.random()*6})}
 function hurtPlayer(raw){
- const p=G.p;if(p.inv>0||G.over)return;
+ const p=G.p;if(p.inv>0||G.over||G.dying>0)return;
  if(p.esq>0&&Math.random()<p.esq){p.inv=.3;addNum(p.x,p.y-62,'Esquiva',false,'esq');return}
  let v=Math.max(1,Math.round((raw-p.armor*(1+G.map*.35))*(1-p.dr)*(p.urso>0?.65:1)*(G.pets.some(P=>P.ab==='nova'&&P.evo)?.9:1)));
  if(p.barrier>0){const ab=Math.min(p.barrier,v);p.barrier-=ab;v-=ab;fx('bhit',p.x,p.y,34,.25,'#cfeeff');if(p.barrier<=0)barrierPop();if(v<=0){p.inv=.3;return}}
@@ -233,7 +235,7 @@ function hurtPlayer(raw){
  if(p.hp<=0){
   if(p.fenix>0||p.revives>0){const f=p.fenix>0;if(f)p.fenix--;else p.revives--;p.hp=p.maxHp*(f?.6:.5);p.inv=2.5;banner(f?'Renascido como fênix!':'Segunda chance!');G.flash=.5;
    near(p.x,p.y,260,e=>{if(!e.boss&&!e.prop)hitEnemy(e,99999/p.dmgMul,0,0,0,null)});fx('ring',p.x,p.y,260,.5,f?'#ffb04a':'#ffffff')}
-  else{p.hp=0;endRun()}}
+  else{p.hp=0;p.inv=9;G.dying=1.2;G.shake=.5;sfx('boom')}}
 }
 function giveBarrier(v,t,R,D){const p=G.p;p.barrier=Math.max(p.barrier||0,v);p.barMax=p.barrier;p.barT=Math.max(p.barT||0,t||5);p.barR=R||p.barR||110;p.barD=D||p.barD||20;fx('ring',p.x,p.y,60,.4,'#bfe8ff')}
 function barrierPop(){const p=G.p,R=p.barR||120;p.barrier=0;p.barT=0;fx('ring',p.x,p.y,R,.5,'#bfe8ff');fx('boom',p.x,p.y,R*.35,.3,'#9fd8ff');stars(p.x,p.y-10,'#e8f6ff',5,160);fxs('fx12',p.x,p.y-24,{s:.9,life:.45,max:.45,tint:'#9fd8ff'});sfx('holy');
@@ -428,7 +430,8 @@ const jend=e=>{if(e.pointerId===joy.id)joy.on=false};cv.addEventListener('pointe
 
 // ================= UPDATE =================
 function update(dt){
- const p=G.p;G.t+=dt;let mx=0,my=0;
+ const p=G.p;if(G.dying>0){G.dying-=dt;for(const f of G.fx)f.life-=dt;for(const q of G.parts){q.life-=dt;q.x+=q.vx*dt;q.y+=q.vy*dt}cLife(G.fx);cLife(G.parts);G.shake=Math.max(0,G.shake-dt);G.hurt=Math.max(0,G.hurt-dt);if(G.dying<=0)endRun();return}
+ G.t+=dt;let mx=0,my=0;
  if(keys.w||keys.arrowup)my-=1;if(keys.s||keys.arrowdown)my+=1;if(keys.a||keys.arrowleft)mx-=1;if(keys.d||keys.arrowright)mx+=1;
  if(joy.on){const dx=joy.x-joy.ox,dy=joy.y-joy.oy,d=Math.hypot(dx,dy);if(d>6){const m=Math.min(1,d/45);mx=dx/d*m;my=dy/d*m}}
  buildHash();
@@ -462,13 +465,13 @@ function update(dt){
   if(e.boss)bossAI(e,dt,dx,dy,d);
   else if(e.stun>0){e.stun-=dt;e.z=0;e.x+=e.vx*dt;e.y+=e.vy*dt;e.vx*=damp;e.vy*=damp;continue}
   else{moveEnemy(e,dt,dx,dy,d,damp);if(d>far){const[x,y]=ringPos();e.x=x;e.y=y}}
-  if(d<e.r+p.r-2&&!e.bur&&!(e.z>30)){if(e.boss){if(p.inv<=0){hurtPlayer(e.dmg);e.at=Math.max(e.at,.35);if(!G.over){p.inv=Math.max(p.inv,.9);p.x+=dx/d*64;p.y+=dy/d*64}}}else if(e.dmg&&!(e.charm>0)){if(p.inv<=0)e.at=Math.max(e.at,.3);hurtPlayer(e.dmg*(1+G.t/1000))}if(G.over)return}
+  if(d<e.r+p.r-2&&!e.bur&&!(e.z>30)){if(e.boss){if(p.inv<=0){hurtPlayer(e.dmg);e.at=Math.max(e.at,.35);if(!(G.dying>0)){p.inv=Math.max(p.inv,.9);p.x+=dx/d*64;p.y+=dy/d*64}}}else if(e.dmg&&!(e.charm>0)){if(p.inv<=0)e.at=Math.max(e.at,.3);hurtPlayer(e.dmg*(1+G.t/1000))}if(G.over||G.dying>0)return}
  }
  G.fr=(G.fr||0)+1;
  for(const a of hash.values()){if(a.length<2)continue;const n=Math.min(a.length,14);
   for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const A=a[i],B=a[j];if(A.b==='ghost'&&B.b!=='ghost')continue;const dx=B.x-A.x,dy=B.y-A.y,d=Math.hypot(dx,dy)||.1,m=A.r+B.r;
    if(d<m){const push=(m-d)/2,ux=dx/d,uy=dy/d;if(!A.boss&&!A.prop){A.x-=ux*push;A.y-=uy*push}if(!B.boss&&!B.prop){B.x+=ux*push;B.y+=uy*push}}}}
- updProj(dt);updZones(dt);updHazards(dt);if(G.over)return;
+ updProj(dt);updZones(dt);updHazards(dt);if(G.over||G.dying>0)return;
  // gems and items
  const mag=70*p.magMul;if(G.magT>0)G.magT=Math.max(0,G.magT-dt);
  for(const g of G.gems){const dx=p.x-g.x,dy=p.y-g.y,d=Math.hypot(dx,dy)||1;if(d<mag||G.magT>0)g.mag=true;if(g.mag){const s=Math.max(380,d*5);g.x+=dx/d*s*dt;g.y+=dy/d*s*dt}if(d<p.r+8){g.got=true;sfx('gem');gainXp(g.v)}}

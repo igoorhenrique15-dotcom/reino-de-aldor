@@ -199,8 +199,8 @@ function drawShrine(s){const c=ALTN[s.k][2],al=s.used?Math.max(0,Math.min(1,s.li
 function drawPortal(){const Q=G.portal;if(!Q||(!Q.on)||(Q.used&&!(Q.cl>0)))return;const l=DECS.portal,k=Q.used?Q.cl/2:1,r=l[Math.floor(G.t*9)%l.length],S=qk(1.35)*PX*Math.max(.05,k);add(1);glow(Q.x,Q.y-44,96+Math.sin(G.t*2.4)*8,'#a04aff',.65*k);ell(Q.x,Q.y+4,.42,()=>{ringGlow(0,0,50,'#d090ff',.9*k,3);ctx.rotate(G.t);ctx.setLineDash([8,10]);ctx.strokeStyle=rgba('#ffffff',.7*k);ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,42,0,7);ctx.stroke();ctx.setLineDash([]);if(Q.k>0){ctx.rotate(-G.t);ctx.strokeStyle='#ffffff';ctx.lineWidth=6;ctx.beginPath();ctx.arc(0,0,50,-Math.PI/2,-Math.PI/2+TAU*Math.min(1,Q.k/1.7));ctx.stroke()}});add(0);ctx.imageSmoothingEnabled=false;ctx.drawImage(IMG.d,r[0],r[1],r[2],r[3],Q.x-r[2]*S/2,Q.y-r[3]*S,r[2]*S,r[3]*S);if(!LOW&&Math.random()<.3)part({k:'mote',x:Q.x+rnd(-46,46),y:Q.y+rnd(-20,6),vx:0,vy:-46,life:.9,max:.9,col:Math.random()<.5?'#e0b0ff':'#a060ff',r:3.4})}
 
 // ================= LIGHTING =================
-const DAY=[['#d3d9ea',0],['#e6e8ee',130],['#e2dcd6',300],['#dba48e',430],['#8b86bc',540],['#7682bb',640],['#7a86c0',800],['#c0a8c4',900]];
-const AMBF=[c=>c,c=>mix(c,'#ffd8a0',.22),()=>'#807aac',c=>mix(c,'#a9c4f0',.3),c=>mix(c,'#e0a890',.2),()=>'#93747e'];
+const DAY=[['#dfe4f0',0],['#eceef2',130],['#e8e2dc',300],['#e2b49e',430],['#a39ecf',540],['#929fd6',640],['#96a2da',800],['#cdb8d2',900]];
+const AMBF=[c=>c,c=>mix(c,'#ffd8a0',.22),()=>'#938cbf',c=>mix(c,'#a9c4f0',.3),c=>mix(c,'#e0a890',.2),()=>'#c2a3a2'];
 function ambCol(mi,t){t=t%900;let i=0;while(i<DAY.length-2&&DAY[i+1][1]<=t)i++;const A=DAY[i],B=DAY[i+1],k=clamp((t-A[1])/(B[1]-A[1]),0,1);return AMBF[mi](mix(A[0],B[0],Math.round(k*40)/40))}
 const LTC={};
 function lightTex(col){let c=LTC[col];if(c)return c;c=mkCanvas(64,64);const g=c.getContext('2d'),gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,rgba(col,1));gr.addColorStop(.45,rgba(col,.5));gr.addColorStop(1,rgba(col,0));g.fillStyle=gr;g.fillRect(0,0,64,64);return LTC[col]=c}

@@ -1,13 +1,16 @@
-import re,sys
+# Joins src/ into one offline index.html (and a debug copy in /tmp for the automated tests)
+import base64
 src='src/'
 head=open(src+'head.html').read()
-import base64
 def ff(fam,w,f):return "@font-face{font-family:'%s';font-style:normal;font-weight:%s;font-display:swap;src:url(data:font/woff2;base64,%s) format('woff2')}"%(fam,w,base64.b64encode(open('fonts/'+f,'rb').read()).decode())
 head=head.replace('<!--FONTS-->','<style>'+ff('Lilita One',400,'lilita-one-latin-400-normal.woff2')+ff('Nunito','100 1000','nunito-latin-800-normal.woff2')+'</style>')
-js=''.join(open(src+f).read()+'\n' for f in ['core.js','spritedata.js','rbsdata.js','gfx.js','ui.js'])
+FILES=['core.js','data.js','spritedata.js','rbsdata.js','sprites.js','mapdata.js','icondata.js','engine.js','skills.js','world.js','fx.js','hud.js','ui.js']
+js=''.join(open(src+f).read()+'\n' for f in FILES)
 html=head+'\n<script>\n{\n'+js+'}\n</script>\n</body>\n</html>\n'
 open('index.html','w').write(html)
 open('/tmp/g.js','w').write('{\n'+js+'}\n')
-dbg=html.replace("resize();showMenu();","resize();showMenu();window.__dbg={get G(){return G},newRun,update,spawnBoss,genItem,save,showMenu,showForge,showEquip,showAlbum,showPets,persist,endRun,processQueue,icon,render};")
-open('/tmp/test.html','w').write(dbg)
+MARK='resize();\nfunction boot()'
+assert MARK in html
+HOOK='window.__dbg={get G(){return G},get LOW(){return LOW},setLow(v){LOW=v},newRun,update,spawnBoss,genItem,save,showMenu,showForge,showChar,showShop,showAlbum,showPets,showAch,showItem,persist,endRun,processQueue,icon,render,equipBest,mkEnemy,addWeapon,applyJob,FIRE,BM,CLASS_SK,JOBS,CLASSES,BOSS,MAPS,PETS,mkPet,ACH,buildChunk,resumeRun,snapRun,eshot,hzC,ALTARS,SK,EVO,PASSIVES,MON,heroPow,drawPortraits,CARDS,get CHK(){return CHK}};'
+open('/tmp/test.html','w').write(html.replace(MARK,'resize();'+HOOK+'\nfunction boot()'))
 print(len(html),'bytes')

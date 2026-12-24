@@ -1,160 +1,207 @@
 // ================= UI =================
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function hideAll(){document.querySelectorAll('.ov').forEach(o=>o.classList.remove('on'))}
+function openOv(id){hideAll();const o=$(id);o.classList.add('on');bindPortraits(o)}
+const money=()=>fmtN(save.gold)+' ouro · '+fmtN(save.po)+' pó';
+const pbar=(v,c)=>`<div class="bar ${c||''}"><i style="width:${Math.max(0,Math.min(100,v*100))}%"></i></div>`;
+document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>showMenu());
 function syncBtns(){$('ab').classList.toggle('on',!!save.auto);$('gb').classList.toggle('on',!!save.autoGame);$('sb').textContent=save.spd2?'2x':'1x';$('sb').classList.toggle('on',!!save.spd2);const st=save.mute?2:save.music===false?1:0;$('mb').textContent=['♪','SFX','✕'][st];$('mb').style.fontSize=st===1?'11px':'16px';$('mb').classList.toggle('on',st===0);$('mb').setAttribute('aria-label',['Som e música','Só efeitos','Mudo'][st])}
 $('sb').onclick=()=>{save.spd2=!save.spd2;persist();syncBtns()};
 $('mb').onclick=()=>{const st=save.mute?2:save.music===false?1:0,n=(st+1)%3;save.mute=n===2;save.music=n===0;persist();syncBtns();if(G)banner(['Som e música','Só efeitos sonoros','Sem som'][n])};
 $('db').onclick=()=>{if(!G)return;G.showDmg=!G.showDmg;$('db').classList.toggle('on',G.showDmg)};
 $('gb').onclick=()=>{save.autoGame=!save.autoGame;persist();syncBtns();if(G){banner(save.autoGame?'Auto jogo ligado':'Auto jogo desligado');if(save.autoGame&&!G.modal)processQueue();if(save.autoGame&&G.modal==='job')jobCountdown()}};
 $('ab').onclick=()=>{save.auto=!save.auto;persist();syncBtns();if(G){banner(save.auto?'AUTO ligado: escolhe sozinho':'AUTO desligado');if(save.auto&&!G.modal)processQueue()}};
-function itHtml(it,attr,sel){const R=RARS[it.rar];return`<button class="it${sel?' sel':''}" style="border-color:${R.c};--rc:${R.c}55" ${attr||''}><img alt="" src="${itemIcon(it).url}"><span><b style="color:${R.c}">${esc(it.nome)}${it.ref?' +'+it.ref:''}</b><small>${R.n} · ${it.slot==='acess'?'Acessório':SLOTS[it.slot]}</small><small>${itLine(it)}</small></span></button>`}
 
 // ----- level up -----
 function optHtml(o,i){
- if(o.k==='cura')return`<button class="opt" data-i="${i}"><img alt="" src="${icon('x:cura').url}"><span><b>Poção</b><small>Recupera toda a vida</small></span></button>`;
- if(o.k==='ouro')return`<button class="opt" data-i="${i}"><img alt="" src="${icon('x:ouro').url}"><span><b>Saco de ouro</b><small>+25 de ouro</small></span></button>`;
- if(o.k==='evo'){const E=EVO[o.id];return`<button class="opt evo" data-i="${i}"><img alt="" src="${icon('sk:'+o.id).url}"><span><b>${E.nome}<span class="tag">EVOLUÇÃO</span></b><small>${E.desc}</small></span></button>`}
- const D=o.k==='w'?SK[o.id]:PASSIVES[o.id],ic=o.k==='w'?'sk:'+o.id:'ps:'+o.id;let hint='';
- if(o.k==='w'&&o.lv===WMAX&&EVO[o.id])hint=' · evolui com '+PASSIVES[EVO[o.id].p].nome;
- return`<button class="opt" data-i="${i}"><img alt="" src="${icon(ic).url}"><span><b>${D.nome}<span class="tag">${o.lv===1?'NOVO':'Nv '+o.lv}</span></b><small>${D.desc}${hint}</small></span></button>`}
+ if(o.k==='cura')return`<button class="opt" data-i="${i}">${img('x:cura')}<span><b>Poção</b><small>Recupera toda a vida</small></span></button>`;
+ if(o.k==='ouro')return`<button class="opt" data-i="${i}">${img('x:ouro')}<span><b>Saco de ouro</b><small>+25 de ouro</small></span></button>`;
+ if(o.k==='evo'){const E=EVO[o.id];return`<button class="opt evo" data-i="${i}">${img('sk:'+o.id)}<span><b>${E.nome}<span class="tag">EVOLUÇÃO</span></b><small>${E.desc}</small></span></button>`}
+ const D=o.k==='w'?SK[o.id]:PASSIVES[o.id];let hint='';
+ if(o.k==='w'&&o.lv>=WMAX-2&&EVO[o.id])hint=' · evolui com '+PASSIVES[EVO[o.id].p].nome;
+ if(o.k==='p'){const e=Object.keys(G.p.weapons).filter(id=>EVO[id]&&EVO[id].p===o.id&&!G.p.weapons[id].evo);if(e.length)hint=' · evolui '+e.map(id=>SK[id].nome).join(' e ')}
+ return`<button class="opt" data-i="${i}">${img((o.k==='w'?'sk:':'ps:')+o.id)}<span><b>${D.nome}<span class="tag">${o.lv===1?'NOVO':'Nv '+o.lv}</span></b><small>${D.desc}${hint}</small></span></button>`}
+function drawOpts(){const opts=rollOptions(),box=$('lvlo');box.innerHTML=opts.map(optHtml).join('')+`<div class="row" style="margin-top:0"><button class="autob" data-re="1" ${G.p.reroll>0?'':'disabled'}>Trocar opções (${G.p.reroll})</button><button class="autob" data-auto="1">AUTO: escolher sozinho</button></div>`;box._opts=opts}
 function processQueue(){
  while((save.auto||save.autoGame)&&!G.modal&&!G.over&&G.queue.length&&G.queue[0]!=='job'){G.queue.shift();autoPick()}
- if(G.modal||G.over||!G.queue.length)return;const q=G.queue.shift();G.modal=q;const box=$('lvlo');$('lvln').textContent='Nv '+G.p.lv;
- if(q==='job'){const c=CLASSES[G.p.cls];$('lvlt').textContent='Mudança de classe!';$('lvls').textContent='Escolha sua nova classe';
-  box.innerHTML=c.jobs.map(j=>`<button class="opt evo" data-j="${j}"><canvas width="104" height="104" data-h="${j}"></canvas><span><b>${JOBS[j].nome}</b><small>${JOBS[j].desc}</small></span></button>`).join('');
-  box.querySelectorAll('canvas').forEach(cn=>heroPortrait(cn,G.p.cls,cn.dataset.h,1.2));if(save.autoGame)jobCountdown()}
- else{const opts=rollOptions();$('lvlt').textContent=q==='bau'?'Baú do tesouro!':'Subiu de nível!';$('lvls').textContent='Escolha uma melhoria';box.innerHTML=opts.map(optHtml).join('')+'<button class="autob" data-auto="1">AUTO: escolher sempre a melhor sozinho</button>';box._opts=opts;}
- $('lvl').classList.add('on');sfx(q==='job'?'evo':'lvl');
+ if(G.modal||G.over||!G.queue.length)return;const q=G.queue.shift();G.modal=q;$('lvln').textContent='Nv '+G.p.lv;
+ if(q==='job'){const c=CLASSES[G.p.cls];$('lvlt').textContent='Mudança de classe!';$('lvls').textContent='Escolha sua nova classe';$('lvlo').innerHTML=c.jobs.map(j=>`<button class="opt evo" data-j="${j}"><canvas data-p="hero:${G.p.cls}:${j}"></canvas><span><b>${JOBS[j].nome}</b><small>${JOBS[j].desc}</small></span></button>`).join('')}
+ else{$('lvlt').textContent=q==='bau'?'Baú do tesouro!':'Subiu de nível!';$('lvls').textContent='Escolha uma melhoria';drawOpts()}
+ $('lvl').classList.add('on');bindPortraits($('lvl'));sfx(q==='job'?'evo':'lvl');if(q==='job'&&save.autoGame)jobCountdown();
 }
-$('lvlo').addEventListener('click',e=>{
- const b=e.target.closest('button');if(!b||!G||!G.modal)return;const p=G.p;
+$('lvlo').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled||!G||!G.modal)return;
+ if(b.dataset.re){G.p.reroll--;sfx('coin');drawOpts();return}
  if(b.dataset.auto){save.auto=true;persist();syncBtns();$('lvl').classList.remove('on');G.modal=null;autoPick();processQueue();return}
- if(b.dataset.j)applyJob(b.dataset.j);
- else{const o=$('lvlo')._opts[+b.dataset.i];
-  if(o.k==='w')addWeapon(o.id);else if(o.k==='p'){p.passives[o.id]=o.lv;PASSIVES[o.id].fx(p);recalcHp()}
-  else if(o.k==='evo'){p.weapons[o.id].evo=true;banner(EVO[o.id].nome+'!');sfx('evo');G.flash=.4;G.fx.push({k:'ring',x:p.x,y:p.y,R:210,life:.7,max:.7,col:'#ffd24a'})}
-  else if(o.k==='cura')p.hp=p.maxHp;else if(o.k==='ouro')G.gold+=25;}
- $('lvl').classList.remove('on');G.modal=null;processQueue();
-});
-
-function applyJob(j){const p=G.p,J=JOBS[j];p.job=j;J.fx(p);recalcHp();addWeapon(J.arma);banner('Agora você é '+J.nome+'!');G.fx.push({k:'ring',x:p.x,y:p.y,R:170,life:.7,max:.7,col:'#ffd24a'});G.flash=.4}
-const AUTOJOB={espadachim:'paladino',mago:'feiticeiro',arqueiro:'patrulheiro',novico:'sacerdote',lanceiro:'dragao',duelista:'real'};
+ if(b.dataset.j)applyJob(b.dataset.j);else applyOpt($('lvlo')._opts[+b.dataset.i]);
+ $('lvl').classList.remove('on');G.modal=null;processQueue()});
+function applyJob(j){const p=G.p,J=JOBS[j];p.job=j;J.fx(p);recalcHp();addWeapon(J.arma);banner('Agora você é '+J.nome+'!');fx('ring',p.x,p.y,170,.7,'#ffd24a');fx('pillar',p.x,p.y,34,.9,'#ffe9a0');stars(p.x,p.y-20,'#ffe9a0',16,220);G.flash=.4}
 let jobTimer=null;
-function jobCountdown(){if(jobTimer)clearInterval(jobTimer);let n=8;const tick=()=>{if(!G||G.modal!=='job'||!save.autoGame){clearInterval(jobTimer);jobTimer=null;if(G&&G.modal==='job')$('lvls').textContent='Escolha sua nova classe';return}
+function jobCountdown(){if(jobTimer)clearInterval(jobTimer);let n=6;const tick=()=>{if(!G||G.modal!=='job'||!save.autoGame){clearInterval(jobTimer);jobTimer=null;if(G&&G.modal==='job')$('lvls').textContent='Escolha sua nova classe';return}
   if(n<=0){clearInterval(jobTimer);jobTimer=null;applyJob(AUTOJOB[G.p.cls]);$('lvl').classList.remove('on');G.modal=null;processQueue();return}
   $('lvls').textContent='Escolha sua nova classe · automático em '+n+'s';n--};tick();jobTimer=setInterval(tick,1000)}
+
 // ----- menu -----
-function showMenu(){
- hideAll();for(const b of['pb','sb','db','mb','ab','gb'])$(b).style.display='none';G=null;
- if(save.map>save.maxMap)save.map=0;
- $('maps').innerHTML=MAPS.map((m,i)=>`<button data-m="${i}" class="${i===save.map?'on':''}" ${i>save.maxMap?'disabled':''}>${m.nome}<small>${i>save.maxMap?'Bloqueado':i?'Dificuldade x'+m.mult:'Normal'}</small></button>`).join('');
- const cl=$('classes');cl.innerHTML=Object.entries(CLASSES).map(([k,c])=>`<button class="card solo" data-c="${k}" style="--cc:${c.cor}"><canvas width="108" height="128" data-i="${k}"></canvas><span><b>${c.nome}</b><small>${c.desc}</small><small>HP ${c.hp} · ${CLASS_SK[k].length} magias · ${BOSSES.length} chefes</small></span><i class="play">Jogar</i></button>`).join('');
- cl.querySelectorAll('canvas').forEach(c=>heroPortrait(c,c.dataset.i,null,1.25));
- $('mgold').textContent=save.gold+' de ouro';
- const nxt=save.maxMap<MAPS.length-1?' · Derrote o '+BOSSES[BUNLOCK].nome+' para liberar o próximo mapa':'';
- $('mbest').textContent='Melhor tempo: '+fmt(save.best)+(save.vit?' · Vitórias: '+save.vit:'')+nxt;
- const rs=loadRunSnap(),cb=$('bcontrun');if(rs){cb.style.display='';cb.innerHTML='Continuar partida<small>'+CLASSES[rs.p.cls].nome+' · Nv '+rs.p.lv+' · '+fmt(rs.t)+' · '+MAPS[rs.map].nome+'</small>';cb.onclick=()=>resumeRun(rs)}else cb.style.display='none';
- $('menu').classList.add('on');
-}
+const CK=Object.keys(CLASSES);
+function heroPow(cls){const p=mkPlayer(cls),H=Math.min(1,p.crit);let ms=0;for(const id of hLd(cls).sk)ms+=msDmg(id)-1;return Math.round((p.dmgMul*(1+ms/6)/p.cdMul*(1+H*(p.critD-1))*Math.pow(p.area,.8)*55+p.maxHp/(1-p.dr)*.22+p.regen*7+p.armor*5+p.esq*90+p.roubo*14)+Object.keys(p.uq).length*25)}
+function showMenu(){G=null;showHud(false);const cls=save.sel,C=CLASSES[cls],H=hOf(cls);
+ $('mcur').innerHTML=`<span>${img('x:ouro')}${fmtN(save.gold)}</span><span class="dust">${img('x:po')}${fmtN(save.po)}</span>`;
+ $('mhero').dataset.p='hero:'+cls+':';$('hname').style.setProperty('--cc',C.cor);$('hname').innerHTML=`<b>${C.nome}</b><small>${C.tipo} · ${C.desc}</small>`;
+ $('faces').innerHTML=CK.map(k=>`<button data-c="${k}" class="${k===cls?'on':''}" aria-label="${CLASSES[k].nome}">${img('cls:'+k)}</button>`).join('');
+ $('hlv').innerHTML=`<b>Nv ${H.lv}</b>${pbar(H.xp/hNeed(H.lv),'b')}<span>Poder</span><b>${fmtN(heroPow(cls))}</b>${H.pt?`<span class="up">+${H.pt} pontos</span>`:''}`;
+ $('maps').innerHTML=MAPS.map((m,i)=>`<button data-m="${i}" class="${i===save.map?'on':''}" ${i>save.maxMap?'disabled':''}>${img('map:'+i)}<span>${m.nome}<small>${i>save.maxMap?'Bloqueado':i?'Dificuldade x'+m.mult.toLocaleString('pt-BR'):'Normal'}</small></span></button>`).join('');
+ const n=achOpen().length;$('mnav').innerHTML=[['char','cls:'+cls,'Personagem',H.pt],['shop','x:ouro','Loja'],['forge','x:forja','Forja'],['petso',save.pet?'pet:'+save.pet:'pet:gosmo','Pets'],['acho','x:coroa','Conquistas',n],['albumo','x:carta','Álbum']].map(([k,ic,t,b])=>`<button data-o="${k}">${img(ic)}${t}${b?`<span class="bdg">${b}</span>`:''}</button>`).join('');
+ const nx=save.maxMap<MAPS.length-1?`Derrote ${BOSS[MAPS[save.maxMap].bosses[BUNLOCK]].n} em ${MAPS[save.maxMap].nome} para liberar o próximo mapa`:'Todos os mapas liberados';$('mbest').textContent='Melhor tempo: '+fmt(save.best)+(save.vit?' · Vitórias: '+save.vit:'')+' · '+nx;
+ const rs=loadRunSnap(),cb=$('bcontrun');if(rs){cb.style.display='';cb.innerHTML='Continuar partida<small>'+(rs.p.job?JOBS[rs.p.job].nome:CLASSES[rs.p.cls].nome)+' · Nv '+rs.p.lv+' · '+fmt(rs.t)+' · '+MAPS[rs.map].nome+'</small>';cb.onclick=()=>resumeRun(rs)}else cb.style.display='none';
+ const y=$('menu').scrollTop;openOv('menu');$('menu').scrollTop=y}
+$('bplay').onclick=()=>newRun(save.sel);
 $('maps').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;save.map=+b.dataset.m;persist();showMenu()});
-$('classes').addEventListener('click',e=>{const b=e.target.closest('button');if(b)newRun(b.dataset.c)});
+const selHero=k=>{save.sel=k;persist();sfx('coin');showMenu()};
+$('faces').addEventListener('click',e=>{const b=e.target.closest('button');if(b)selHero(b.dataset.c)});
+document.querySelectorAll('.stage .arr').forEach(b=>b.onclick=()=>selHero(CK[(CK.indexOf(save.sel)+ +b.dataset.h+CK.length)%CK.length]));
+$('mnav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)({char:showChar,shop:showShop,forge:()=>{fsel=[];showForge()},petso:showPets,acho:showAch,albumo:showAlbum})[b.dataset.o]()});
+$('bcred').onclick=()=>{$('credt').innerHTML=CREDT;openOv('credo')};
+const CREDT=`<p><b>Personagens e monstros em estilo LPC</b> (licenças CC-BY-SA 3.0, OGA-BY 3.0 e GPL 3.0): projeto Liberated Pixel Cup e Universal LPC Spritesheet Character Generator. Autores principais: Stephen Challener (Redshrike), Johannes Sjölund (wulax), Matthew Krohn (makrohn), David Conway Jr. (JaidynReiman), bluecarrot16, Eliza Wyatt (ElizaWy), Marcel van de Steeg (MadMarcel), Michael Whitlock (bigbeargames), Joe White, Nila122, Thane Brimhall (pennomi), Daniel Eddeland (daneeklu), JaidynReiman, castelonia, Benjamin K. Smith (BenCreating), Lanea Zimmerman (Sharm), Luke Mehl, Manuel Riecke (MrBeast), Charles Sanchez (CharlesGabriel) e outros. Criaturas encomendadas por William Thompson. A lista completa, arquivo por arquivo, está em CREDITS.csv no repositório do jogo.</p><p><b>Terrenos e árvores</b> (CC-BY 3.0, OGA-BY 3.0): LPC Revised, de Eliza Wyatt, Lanea Zimmerman (Sharm), Hyptosis, bluecarrot16, Daniel Armstrong (HughSpectrum), William Thompson e Demetrius.</p><p><b>Ícones, itens e efeitos</b> (CC0): Dungeon Crawl Stone Soup. <b>Adereços e pets</b> (CC0): JaiGod. <b>Chefes, monstros e explosões</b> (CC0): Pixel-boy, Sparklin Labs.</p><p>Os desenhos LPC deste jogo, incluindo as misturas feitas aqui, seguem a licença CC-BY-SA 3.0. Reino de Aldor é um jogo original de fã, sem ligação com nenhuma outra marca.</p>`;
 
 // ----- shop -----
-function drawShop(){
- $('sgold').textContent=fmtN(save.gold)+' de ouro';
- $('shopl').innerHTML=SHOP.map(s=>{const l=save.up[s.id]||0,c=s.custo(l);return`<div class="shopi"><img alt="" src="${icon(s.ic).url}"><div><b>${s.nome}</b><span class="tag">Nv ${l}</span><small>${s.desc}</small><small class="nx">${s.val(l)} <i>→ ${s.val(l+1)}</i></small></div><button data-s="${s.id}" class="${save.gold<c?'':'pri'}" ${save.gold<c?'disabled':''}>${fmtN(c)}<small>ouro</small></button></div>`}).join('');
-}
-function showShop(){drawShop();hideAll();$('shop').classList.add('on')}
-$('bshop').onclick=showShop;$('bshopx').onclick=showMenu;
+function drawShop(){$('sgold').textContent=fmtN(save.gold)+' de ouro';
+ $('shopl').innerHTML=SHOP.map(s=>{const l=save.up[s.id]||0,c=s.custo(l);return`<div class="shopi">${img(s.ic)}<div><b>${s.nome}</b><span class="tag">Nv ${l}</span><small>${s.desc}</small><small class="nx">${s.val(l)} <i>→ ${s.val(l+1)}</i></small></div><button data-s="${s.id}" class="${save.gold<c?'':'pri'}" ${save.gold<c?'disabled':''}>${fmtN(c)}<small>ouro</small></button></div>`}).join('')}
+function showShop(){drawShop();openOv('shop')}
 $('shopl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const s=SHOP.find(x=>x.id===b.dataset.s),l=save.up[s.id]||0,c=s.custo(l);if(save.gold>=c){save.gold-=c;save.up[s.id]=l+1;persist();sfx('coin');drawShop()}});
 
-// ----- equipment -----
-function totalsLine(T){return Object.keys(T).map(k=>STATS[k].n+' +'+(k==='reg'?(+T[k]).toFixed(1):T[k])+STATS[k].u).join(' · ')}
-function showEquip(){
- $('eslots').innerHTML=Object.entries(SLOTS).map(([sl,n])=>{const it=findIt(save.eq[sl]);if(!it)return`<div class="slot">${n}<br><small>vazio</small></div>`;const R=RARS[it.rar];return`<button class="it eqs" style="border-color:${R.c};--rc:${R.c}55" data-u="${sl}"><img alt="" src="${itemIcon(it).url}"><span><b style="color:${R.c}">${esc(it.nome)}${it.ref?' +'+it.ref:''}</b><small>${n} · toque para tirar</small></span></button>`}).join('');
- const T=eqTotals();$('etot').textContent=Object.keys(T).length?'Total: '+totalsLine(T):'Toque num item para equipar. Toque num equipado para tirar.';
- const inv=save.inv.filter(i=>!isEq(i.id)).sort((a,b)=>b.rar-a.rar||b.ref-a.ref);
- $('einv').innerHTML=inv.length?inv.map(i=>itHtml(i,'data-e="'+i.id+'"')).join(''):'<p class="note">Sem itens. Derrote elites (brilho dourado) e chefes para conseguir equipamentos.</p>';
- hideAll();$('equip').classList.add('on');
-}
-$('equip').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.u){delete save.eq[b.dataset.u];persist();showEquip()}
- else if(b.dataset.e){const it=findIt(+b.dataset.e);let sl=it.slot;if(sl==='acess')sl=!save.eq.acess1?'acess1':!save.eq.acess2?'acess2':'acess1';save.eq[sl]=it.id;persist();sfx('item');showEquip()}});
-$('bequip').onclick=showEquip;$('bequipx').onclick=showMenu;
+// ----- character -----
+let ctab='it',cflt='',cmsg='';
+const SLOTR=['arma','escudo','acess1','acess2'],SLOTL=['elmo','armadura','capa','botas'];
+const cell=(it,o)=>{o=o||{};return`<button class="ic${o.sel?' sel':''}" ${o.at}><img alt="${esc(itName(it))}" src="${itemIcon(it).url}">${it.ref?`<i>+${it.ref}</i>`:''}${o.eq?'<u>E</u>':''}${it.lk?'<u class="lk">T</u>':''}${it.cj?`<em style="background:${CONJ[it.cj].c}"></em>`:''}</button>`};
+const invSort=(a,b)=>b.rar-a.rar||itPow(b)-itPow(a);
+function totHtml(T){const k=Object.keys(T).filter(s=>STATS[s]);return k.length?'<div class="tot">'+k.sort((a,b)=>Object.keys(STATS).indexOf(a)-Object.keys(STATS).indexOf(b)).map(s=>`<span>${fmtSt(s,Math.min(T[s],STCAP[s]||1e9))}</span>`).join('')+'</div>':''}
+function cjHtml(cj,uq){let h='';for(const c in cj){if(cj[c]<2)continue;const C=CONJ[c];h+=`<div style="color:${C.c}">Conjunto ${C.n} (${cj[c]})</div>`+C.b.map((b,i)=>`<div class="${cj[c]>=(i+1)*2?'up':'off'}">${(i+1)*2} peças: ${b[0]}</div>`).join('')}for(const u in uq||{})h+=`<div class="gold">${UNIQ[u][0]}: ${UNIQ[u][1]}</div>`;return h?'<div class="cjs">'+h+'</div>':''}
+function showChar(t){if(t)ctab=t;const cls=save.sel,C=CLASSES[cls],L=hLd(cls),H=hOf(cls),y=$('char').scrollTop;
+ $('chd').innerHTML=`<button class="sm" style="width:44px" data-h="-1">‹</button><span style="text-align:center;flex:1;color:${C.cor}">${C.nome} <span class="tag">Nv ${H.lv}</span></span><button class="sm" style="width:44px" data-h="1">›</button>`;
+ $('cfoco').innerHTML=Object.keys(FOCO).map(k=>`<button data-f="${k}" class="${L.foco===k?'on':''}">${img(FOCO[k].ic)}${FOCO[k].n}</button>`).join('');
+ document.querySelectorAll('#ctabs button').forEach(b=>{b.classList.toggle('on',b.dataset.t===ctab);b.innerHTML=({it:'Itens',sk:'Magias',at:'Atributos',bd:'Builds'})[b.dataset.t]+(b.dataset.t==='at'&&H.pt?`<span class="bdg">${H.pt}</span>`:'')});
+ const msg=cmsg?`<p class="sub up">${cmsg}</p>`:'';cmsg='';let h='';
+ if(ctab==='it'){const its=eqItems(cls),E=sumItems(cls,its),sl=k=>{const it=its[k];return it?`<button class="sl f" data-it="${it.id}"><img alt="${esc(itName(it))}" src="${itemIcon(it).url}">${it.ref?`<i>+${it.ref}</i>`:''}</button>`:`<button class="sl" data-fl="${k.startsWith('acess')?'acess':k}">${SLOTS[k].replace(' 1','').replace(' 2','')}</button>`};
+  h+='<div class="doll">'+`<div class="mid"><canvas data-p="hero:${cls}:"></canvas><div class="pw">Poder ${fmtN(heroPow(cls))}</div></div>`+SLOTL.map((k,i)=>`<div style="grid-column:1;grid-row:${i+1}">${sl(k)}</div>`).join('')+SLOTR.map((k,i)=>`<div style="grid-column:3;grid-row:${i+1}">${sl(k)}</div>`).join('')+'</div>'+totHtml(E.T)+cjHtml(E.cj,E.uq);
+  const inv=save.inv.filter(i=>!cflt||i.slot===cflt).sort(invSort),on=new Set(Object.values(L.eq));
+  h+='<div class="chips" id="cflt">'+[['','Tudo'],['arma','Armas'],['escudo','Escudos'],['elmo','Cabeça'],['armadura','Armaduras'],['capa','Capas'],['botas','Botas'],['acess','Acessórios']].map(([k,n])=>`<button data-fl="${k}" class="${cflt===k?'on':''}">${n}</button>`).join('')+'</div>';
+  h+=inv.length?'<div class="inv">'+inv.slice(0,140).map(i=>cell(i,{at:'data-it="'+i.id+'"',eq:on.has(i.id)})).join('')+'</div><p class="note">Toque num item para equipar, refinar, encantar ou desmanchar.</p>':'<p class="note">Sem itens aqui. Elites (brilho dourado), chefes, mímicos e o duende deixam equipamentos.</p>'}
+ else if(ctab==='sk'){const J=C.jobs,n=L.sk.length;h+=`<p class="sub">Magias equipadas: <b class="gold">${n}/${WCAP}</b>. Só as equipadas aparecem na partida. Melhorar uma magia aumenta o dano dela para sempre.</p><button id="bbsk" class="sm" style="margin-bottom:6px">Escolher as melhores magias</button>`;
+  h+=CLASS_SK[cls].concat(J.map(j=>JOBS[j].arma)).map(id=>{const S=SK[id],jb=J.find(j=>JOBS[j].arma===id),on=L.sk.includes(id),st=id===C.arma,l=save.ms[id]||0,c=msCost(l),ok=save.gold>=c.ouro&&save.po>=c.po;return`<div class="shopi">${img('sk:'+id)}<div><b>${S.nome}</b>${l?`<span class="tag">+${l*6}%</span>`:''}<small>${S.desc}</small>${jb?`<small class="gold">Vem com ${JOBS[jb].nome} no nível 12</small>`:EVO[id]?`<small>Evolui com ${PASSIVES[EVO[id].p].nome}</small>`:''}</div><div class="col">${jb?'':`<button data-eqs="${id}" class="${on?'on':''}" ${st||(!on&&n>=WCAP)?'disabled':''}>${st?'Inicial':on?'Equipada':'Equipar'}</button>`}<button data-ms="${id}" ${ok?'':'disabled'}>${fmtN(c.ouro)} ouro<br>${c.po} pó</button></div></div>`}).join('')}
+ else if(ctab==='at'){const p=mkPlayer(cls);h+=`<p class="sub">Nível ${H.lv} · ${fmtN(H.xp)}/${fmtN(hNeed(H.lv))} de experiência. Cada nível dá 3 pontos, +1% de dano e +1% de vida.</p>${pbar(H.xp/hNeed(H.lv),'b')}<p class="gold" style="font:18px 'Lilita One',sans-serif;margin:4px 0">Pontos livres: ${H.pt}</p>`;
+  h+=Object.keys(ATTR).map(k=>`<div class="att"><b>${ATTR[k][0]}</b><small>${ATTR[k][1]}<br>${ATTR[k][2]}</small><em>${H.at[k]}</em><button data-at="${k}" class="${H.pt?'pri':''}" ${H.pt?'':'disabled'}>+</button></div>`).join('')+`<div class="row"><button class="sm" id="batt" ${H.pt?'':'disabled'}>Distribuir sozinho</button><button class="sm" id="brst">Zerar pontos</button></div><h3>Status em jogo</h3>`+statGrid(p)}
+ else{h+=`<p class="sub">Escolha um estilo: o jogo monta itens, magias e atributos para ele. Ou salve a montagem atual num espaço.</p>`+Object.keys(FOCO).map(k=>`<div class="bcard">${img(FOCO[k].ic)}<div><b>${FOCO[k].n}</b><small>${FOCO[k].d}</small></div><button data-bf="${k}" class="${L.foco===k?'on':''}">${L.foco===k?'Em uso':'Montar'}</button></div>`).join('')+'<h3>Minhas builds</h3>'+L.b.map((b,i)=>`<div class="bcard">${img(b?FOCO[b.foco].ic:'x:mochila')}<div><b>${b?'Build '+(i+1)+': '+FOCO[b.foco].n:'Espaço '+(i+1)}</b><small>${b?Object.values(b.eq).filter(findIt).length+' itens · '+b.sk.map(id=>SK[id].nome).slice(0,3).join(', ')+'...':'vazio'}</small></div><button class="sm" data-bs="${i}">Salvar</button>${b?`<button class="sm pri" data-bu="${i}">Usar</button>`:''}</div>`).join('')}
+ $('cbody').innerHTML=msg+h;if(!$('char').classList.contains('on'))openOv('char');else{bindPortraits($('char'));$('char').scrollTop=y}}
+function statGrid(p){const r=[['Vida',fmtN(p.maxHp)],['Dano',Math.round(p.dmgMul*100)+'%'],['Recarga',Math.round(p.cdMul*100)+'%'],['Área',Math.round(p.area*100)+'%'],['Crítico',Math.round(p.crit*100)+'%'],['Dano crítico',Math.round(p.critD*100)+'%'],['Armadura',Math.round(p.armor)],['Defesa',Math.round(p.dr*100)+'%'],['Esquiva',Math.round(p.esq*100)+'%'],['Regeneração',p.regen.toFixed(1)+'/s'],['Roubo de vida',p.roubo.toFixed(1)+'%'],['Velocidade',Math.round(p.spd*p.spdMul)],['Pets e invocações',Math.round(p.petMul*100)+'%'],['Dano em chefes',Math.round(p.bossMul*100)+'%'],['Sorte',Math.round(p.luck*100)+'%'],['Experiência',Math.round(p.xpMul*100)+'%'],['Coleta',Math.round(p.magMul*100)+'%'],['Ouro',Math.round((1+upv('ouro')+p.goldMul)*100)+'%']];return'<div class="grid tight">'+r.map(x=>`<div class="stat"><span>${x[0]}</span><b>${x[1]}</b></div>`).join('')+'</div>'}
+$('chd').addEventListener('click',e=>{const b=e.target.closest('button');if(b){save.sel=CK[(CK.indexOf(save.sel)+ +b.dataset.h+CK.length)%CK.length];persist();showChar()}});
+$('ctabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showChar(b.dataset.t)});
+$('cfoco').addEventListener('click',e=>{const b=e.target.closest('button');if(b){hLd(save.sel).foco=b.dataset.f;persist();cmsg='Foco: '+FOCO[b.dataset.f].d+'. Toque em "Equipar tudo sozinho" para montar.';showChar()}});
+$('bauto').onclick=()=>{const c=save.sel,a=heroPow(c);equipBest(c);const d=heroPow(c)-a;sfx('evo');cmsg='Pronto! Montado para '+FOCO[hLd(c).foco].n+(d?' ('+(d>0?'+':'')+fmtN(d).replace('-','-')+' de poder)':'')+'.';showChar()};
+$('cbody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const D=b.dataset,cls=save.sel,L=hLd(cls),H=hOf(cls);
+ if(D.it)return showItem(+D.it);if(D.fl!=null){cflt=D.fl;return showChar()}
+ if(D.eqs){const i=L.sk.indexOf(D.eqs);if(i>=0)L.sk.splice(i,1);else if(L.sk.length<WCAP)L.sk.push(D.eqs);sfx('item')}
+ else if(D.ms){const l=save.ms[D.ms]||0,c=msCost(l);if(save.gold<c.ouro||save.po<c.po)return;save.gold-=c.ouro;save.po-=c.po;save.ms[D.ms]=l+1;sfx('lvl')}
+ else if(b.id==='bbsk'){L.sk=bestSpells(cls,L.foco);cmsg='Magias escolhidas para '+FOCO[L.foco].n+'.';sfx('evo')}
+ else if(D.at){if(H.pt>0){H.at[D.at]++;H.pt--;sfx('gem')}}
+ else if(b.id==='batt'){autoAttr(cls);sfx('lvl')}
+ else if(b.id==='brst'){for(const k in H.at){H.pt+=H.at[k];H.at[k]=0}sfx('coin')}
+ else if(D.bf){L.foco=D.bf;for(const k in H.at){H.pt+=H.at[k];H.at[k]=0}equipBest(cls);cmsg='Build de '+FOCO[D.bf].n+' montada!';sfx('evo')}
+ else if(D.bs){L.b[+D.bs]={foco:L.foco,eq:Object.assign({},L.eq),sk:L.sk.slice(),at:Object.assign({},H.at)};cmsg='Build salva no espaço '+(+D.bs+1)+'.';sfx('item')}
+ else if(D.bu){const B=L.b[+D.bu];L.foco=B.foco;L.eq={};for(const s in B.eq)if(findIt(B.eq[s]))L.eq[s]=B.eq[s];L.sk=B.sk.filter(id=>CLASS_SK[cls].includes(id));let tot=H.pt;for(const k in H.at)tot+=H.at[k];for(const k in H.at){const v=Math.min(tot,B.at[k]||0);H.at[k]=v;tot-=v}H.pt=tot;cmsg='Usando a build '+(+D.bu+1)+'.';sfx('evo')}
+ persist();showChar()});
+
+// ----- item sheet -----
+let shId=0,shMsg='',shFrom='char';
+const refCost=it=>Math.round(20*(it.ref+1)*(it.rar+1)*(1+(it.tier||0)*.3)*(it.ref>9?Math.pow(1.25,it.ref-9):1)/5)*5,refCh=it=>it.ref<REFCH.length?REFCH[it.ref]:Math.max(12,25-(it.ref-9)*3);
+const encCost=it=>4+it.rar*5;const desVal=it=>({ouro:Math.round(RARS[it.rar].des*(1+it.ref)*(1+(it.tier||0)*.4)),po:Math.round(RARS[it.rar].po*(1+it.ref*.25)*(1+(it.tier||0)*.2))});
+function showItem(id,msg){const it=findIt(id);if(!it){$('sheet').classList.remove('on');return}shId=id;const cls=save.sel,L=hLd(cls),R=RARS[it.rar],on=Object.keys(L.eq).find(s=>L.eq[s]===id),its=eqItems(cls),cur=on?null:its[it.slot==='acess'?(its.acess1&&its.acess2?(itPow(its.acess1,cls)<=itPow(its.acess2,cls)?'acess1':'acess2'):'')||'':it.slot],af=CLASSES[cls].af.includes(it.base),d=cur?itPow(it,cls)-itPow(cur,cls):0,oth=!on&&isEq(id);
+ const c=refCost(it),dv=desVal(it),S=sumItems(cls,its);
+ $('shb').innerHTML=`<div class="ish"><img alt="" src="${itemIcon(it).url}"><div><b style="color:${R.c}">${esc(itName(it))}</b><small>${R.n} · ${it.slot==='acess'?'Acessório':SLOTS[it.slot]} · ${MAPS[it.tier||0].nome}</small><small>Poder ${itPow(it,cls)}${cur?` <span class="${d>=0?'up':'dn'}">(${d>=0?'+':''}${d} que o atual)</span>`:''}${af?` <span class="up">· combina com ${CLASSES[cls].nome} (+30%)</span>`:''}</small></div></div>`+(msg?`<p class="sub gold" style="margin:8px 0 0">${msg}</p>`:'')+
+  '<div class="stl">'+Object.keys(it.st).map(k=>`<div><span>${STATS[k].n}${k===it.mn?' ★':''}</span><span>${STATS[k].neg?'-':'+'}${itVal(it,k).toLocaleString('pt-BR')}${STATS[k].u}</span></div>`).join('')+'</div>'+(it.uq?`<p class="sub gold" style="margin:4px 0">${UNIQ[it.uq][0]}: ${UNIQ[it.uq][1]}</p>`:'')+(it.cj?'<div class="cjs"><div style="color:'+CONJ[it.cj].c+'">Conjunto '+CONJ[it.cj].n+' ('+(S.cj[it.cj]||0)+' equipadas)</div>'+CONJ[it.cj].b.map((b,i)=>`<div class="${(S.cj[it.cj]||0)>=(i+1)*2?'up':'off'}">${(i+1)*2} peças: ${b[0]}</div>`).join('')+'</div>':'')+
+  `<div class="row"><button class="pri" data-x="eq">${on?'Tirar':'Equipar'}</button><button data-x="ref" ${save.gold>=c?'':'disabled'}>Refinar +${it.ref+1}<br><small>${fmtN(c)} ouro · ${refCh(it)}%</small></button></div>
+  <div class="row"><button class="sm" data-x="enc" ${save.po>=encCost(it)&&Object.keys(it.st).length>1?'':'disabled'}>Encantar<br><small>troca os bônus · ${encCost(it)} pó</small></button><button class="sm" data-x="lk">${it.lk?'Destravar':'Travar'}</button><button class="sm bad" data-x="des" ${it.lk||on||oth?'disabled':''}>Desmanchar<br><small>+${dv.po} pó, +${dv.ouro} ouro</small></button></div>${oth?'<p class="note">Em uso por outra classe.</p>':''}<div class="row"><button class="sm" data-x="x">Fechar · ${money()}</button></div>`;$('sheet').classList.add('on')}
+function closeSheet(){$('sheet').classList.remove('on');if($('char').classList.contains('on'))showChar();else if($('forge').classList.contains('on'))showForge()}
+$('sheet').addEventListener('click',e=>{if(e.target===$('sheet'))return closeSheet();const b=e.target.closest('button');if(!b||b.disabled)return;const it=findIt(shId),L=hLd(save.sel);if(!it)return closeSheet();
+ switch(b.dataset.x){
+  case'eq':{const on=Object.keys(L.eq).find(s=>L.eq[s]===it.id);if(on)delete L.eq[on];else{let sl=it.slot;if(sl==='acess'){const a=findIt(L.eq.acess1),c=findIt(L.eq.acess2);sl=!a?'acess1':!c?'acess2':itPow(a,save.sel)<=itPow(c,save.sel)?'acess1':'acess2'}L.eq[sl]=it.id;stMax('conj6',Object.values(eqTotals(save.sel).cj).some(n=>n>=6)?1:0)}sfx('item');persist();closeSheet();break}
+  case'ref':{const c=refCost(it);if(save.gold<c)return;save.gold-=c;let m;if(Math.random()*100<refCh(it)){it.ref++;m='Sucesso! Agora é +'+it.ref;sfx('evo')}else{m='Falhou. O item continua igual.';sfx('hurt')}persist();showItem(it.id,m);break}
+  case'enc':{const c=encCost(it);if(save.po<c)return;save.po-=c;const n=Object.keys(it.st).length,mn=it.mn||Object.keys(it.st)[0],st={[mn]:it.st[mn]},pool=BASES[it.base].x.concat(BASES[it.base].x,Object.keys(STATS));while(Object.keys(st).length<n){const k=pick(pool);if(!(k in st))st[k]=rollStat(k,it.rar,it.tier||0,false)}it.st=st;it.mn=mn;sfx('evo');persist();showItem(it.id,'Bônus trocados!');break}
+  case'lk':it.lk=it.lk?0:1;persist();sfx('coin');showItem(it.id);break;
+  case'des':{const v=desVal(it);save.gold+=v.ouro;save.po+=v.po;save.inv=save.inv.filter(i=>i!==it);persist();sfx('coin');closeSheet();break}
+  default:closeSheet()}});
 
 // ----- forge -----
 let ftab='ref',fsel=[];
-function showForge(msg){
- $('fgold').textContent=save.gold+' de ouro';document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===ftab));
- let items=save.inv.slice().sort((a,b)=>b.rar-a.rar||b.ref-a.ref),help='',go='Selecione',ok=false;
- if(ftab==='ref'){help='Refino: +10% em todos os atributos por nível (máx. +10). Se falhar, você perde só o ouro.';items=items.filter(i=>i.ref<10);
-  const it=findIt(fsel[0]);if(it){const c=20*(it.ref+1)*(it.rar+1);go=`Refinar +${it.ref+1} · ${c} ouro · ${REFCH[it.ref]}%`;ok=save.gold>=c}}
- else if(ftab==='fun'){help='Fusão: 3 itens da mesma raridade (não equipados) viram 1 da raridade acima.';items=items.filter(i=>i.rar<3&&!isEq(i.id));
-  const sel=fsel.map(findIt).filter(Boolean);go=`Fundir (${sel.length}/3)`;ok=sel.length===3&&sel.every(i=>i.rar===sel[0].rar)}
- else{help='Desmanchar: transforma itens não equipados em ouro.';items=items.filter(i=>!isEq(i.id));
-  const sel=fsel.map(findIt).filter(Boolean),v=sel.reduce((a,i)=>a+RARS[i.rar].des*(1+i.ref),0);go=sel.length?`Desmanchar ${sel.length} · +${v} ouro`:'Selecione';ok=sel.length>0}
- $('fhelp').textContent=msg||help;
- $('flist').innerHTML=items.length?items.map(i=>itHtml(i,'data-f="'+i.id+'"',fsel.includes(i.id))).join(''):'<p class="note">Nenhum item disponível aqui.</p>';
- $('fgo').textContent=go;$('fgo').disabled=!ok;hideAll();$('forge').classList.add('on');
-}
-document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){ftab=b.dataset.t;fsel=[];showForge()}});
-$('flist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!b.dataset.f)return;const id=+b.dataset.f;
- if(ftab==='ref')fsel=[id];else if(fsel.includes(id))fsel=fsel.filter(x=>x!==id);else if(ftab!=='fun'||fsel.length<3)fsel.push(id);showForge()});
-$('fgo').onclick=()=>{
- if(ftab==='ref'){const it=findIt(fsel[0]);if(!it)return;const c=20*(it.ref+1)*(it.rar+1);if(save.gold<c)return;save.gold-=c;let m;
-  if(Math.random()*100<REFCH[it.ref]){it.ref++;m='Sucesso! '+it.nome+' agora é +'+it.ref;sfx('item')}else{m='Falhou... o item continua +'+it.ref;sfx('hurt')}persist();if(it.ref>=10)fsel=[];showForge(m);return}
- if(ftab==='fun'){const r=findIt(fsel[0]).rar;save.inv=save.inv.filter(i=>!fsel.includes(i.id));const ni=genItem(r+1);save.inv.push(ni);fsel=[];persist();sfx('evo');showForge('Você forjou: '+ni.nome+' ('+RARS[ni.rar].n+')');return}
- const sel=fsel.map(findIt).filter(Boolean),v=sel.reduce((a,i)=>a+RARS[i.rar].des*(1+i.ref),0);save.gold+=v;save.inv=save.inv.filter(i=>!fsel.includes(i.id));fsel=[];persist();sfx('coin');showForge('+'+v+' de ouro');};
-$('bforge').onclick=()=>{fsel=[];showForge()};$('bforgex').onclick=showMenu;
+function showForge(msg){$('fgold').textContent=money();document.querySelectorAll('#ftabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===ftab));
+ let items=save.inv.slice().sort(invSort),help='',go='Selecione',ok=false,q='',s2='';const sel=fsel.map(findIt).filter(Boolean);
+ if(ftab==='ref'){help='Refinar dá +10% em todos os atributos por nível, sem limite. Se falhar, você perde só o ouro.';const it=sel[0];if(it){const c=refCost(it);go=`Refinar +${it.ref+1} · ${fmtN(c)} ouro · ${refCh(it)}%`;ok=save.gold>=c;s2=itName(it)+' · '+itLine(it)}}
+ else if(ftab==='fun'){help='Três itens da mesma raridade viram um da raridade acima. Se forem do mesmo tipo, o resultado também será.';items=items.filter(i=>i.rar<4&&!isEq(i.id)&&!i.lk&&(!sel.length||i.rar===sel[0].rar));go=`Fundir (${sel.length}/3)`;ok=sel.length===3;q='<button data-q="auto">Fundir todos os comuns e raros</button>'}
+ else{help='Desmanchar transforma itens em pó mágico e ouro. O pó melhora magias e encanta itens.';items=items.filter(i=>!isEq(i.id)&&!i.lk).reverse();let g=0,p=0;for(const i of sel){const v=desVal(i);g+=v.ouro;p+=v.po}go=sel.length?`Desmanchar ${sel.length} · +${fmtN(p)} pó, +${fmtN(g)} ouro`:'Selecione';ok=sel.length>0;q=[0,1,2].map(r=>`<button data-q="${r}">Marcar ${['comuns','raros','épicos'][r]}</button>`).join('')+'<button data-q="n">Limpar</button>'}
+ $('fhelp').textContent=msg||help;$('fquick').innerHTML=q;$('fsel').textContent=s2;
+ $('flist').innerHTML=items.length?items.slice(0,200).map(i=>cell(i,{at:'data-f="'+i.id+'"',sel:fsel.includes(i.id),eq:isEq(i.id)})).join(''):'<p class="note" style="grid-column:1/-1">Nenhum item disponível aqui.</p>';
+ $('fgo').textContent=go;$('fgo').disabled=!ok;if(!$('forge').classList.contains('on'))openOv('forge')}
+function fuse(a){const r=a[0].rar,sl=a.every(i=>i.slot===a[0].slot)?a[0].slot:null,cj=a.every(i=>i.cj&&i.cj===a[0].cj)?a[0].cj:null,tier=Math.max(...a.map(i=>i.tier||0));save.inv=save.inv.filter(i=>!a.includes(i));const ni=genItem(r+1,{slot:sl,cj,tier,cls:save.sel});save.inv.push(ni);return ni}
+$('ftabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){ftab=b.dataset.t;fsel=[];showForge()}});
+$('fquick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const q=b.dataset.q;if(q==='auto'){let n=0;for(let r=0;r<2;r++)for(;;){const l=save.inv.filter(i=>i.rar===r&&!isEq(i.id)&&!i.lk);if(l.length<3)break;l.sort((a,b)=>itPow(a)-itPow(b));fuse(l.slice(0,3));n++}persist();fsel=[];sfx(n?'evo':'hurt');showForge(n?n+' fusões feitas!':'Faltam itens: são 3 da mesma raridade.');return}
+ if(q==='n')fsel=[];else fsel=[...new Set(fsel.concat(save.inv.filter(i=>i.rar===+q&&!isEq(i.id)&&!i.lk).map(i=>i.id)))];showForge()});
+$('flist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!b.dataset.f)return;const id=+b.dataset.f;if(ftab==='ref')fsel=[id];else if(fsel.includes(id))fsel=fsel.filter(x=>x!==id);else if(ftab!=='fun'||fsel.length<3)fsel.push(id);showForge()});
+$('fgo').onclick=()=>{const sel=fsel.map(findIt).filter(Boolean);if(!sel.length)return;
+ if(ftab==='ref'){const it=sel[0],c=refCost(it);if(save.gold<c)return;save.gold-=c;let m;if(Math.random()*100<refCh(it)){it.ref++;m='Sucesso! '+itName(it);sfx('evo')}else{m='Falhou... o item continua +'+it.ref;sfx('hurt')}persist();showForge(m);return}
+ if(ftab==='fun'){if(sel.length<3)return;const ni=fuse(sel);fsel=[];persist();sfx('evo');showForge('Você forjou: '+itName(ni)+' ('+RARS[ni.rar].n+')');showItem(ni.id,'Item novo!');return}
+ let g=0,p=0;for(const i of sel){const v=desVal(i);g+=v.ouro;p+=v.po}save.gold+=g;save.po+=p;save.inv=save.inv.filter(i=>!fsel.includes(i.id));fsel=[];persist();sfx('coin');showForge('+'+fmtN(p)+' pó e +'+fmtN(g)+' de ouro')};
 
 // ----- album -----
-function showAlbum(){
- const keys=Object.keys(CARDS),got=keys.filter(k=>cardLv(k)).length;$('acount').textContent=got+'/'+keys.length;
- const T=cardTotals();$('atot').textContent=Object.keys(T).length?'Bônus do álbum: '+totalsLine(T):'Cartas caem raramente de monstros, mais de elites e muito de chefes. Cartas repetidas sobem de nível (1, 3 e 6 cópias).';
- $('alist').innerHTML=keys.map(k=>{const[n,st,v]=CARDS[k],l=cardLv(k),c=save.cards[k]||0;return`<div class="cardx${l?'':' off'}"><canvas width="120" height="120" data-k="${k}"></canvas><b>${l?n:'???'}</b><span>${STATS[st].n} +${v*(l||1)}${STATS[st].u}</span><span>${l?'Nv '+l+(l<3?' · '+c+'/'+CNEED[l+1]:' · MAX'):'não encontrada'}</span></div>`}).join('');
- $('alist').querySelectorAll('canvas').forEach(c=>monPortrait(c,c.dataset.k,c.dataset.k==='rei'?'#7fe06a':c.dataset.k==='drag'?'#e0483a':null));
- hideAll();$('albumo').classList.add('on');
-}
-$('balbum').onclick=showAlbum;$('balbumx').onclick=showMenu;
+function showAlbum(){const keys=Object.keys(CARDS),got=keys.filter(k=>cardLv(k)).length;$('acount').textContent=got+'/'+keys.length;const T=cardTotals();$('atot').textContent=Object.keys(T).length?'Bônus: '+Object.keys(T).map(k=>fmtSt(k,T[k])).join(' · '):'Cartas caem raramente de monstros, mais de elites e muito de chefes. Repetidas sobem de nível (1, 3 e 6 cópias).';
+ $('alist').innerHTML=keys.map(k=>{const[n,st,v]=CARDS[k],l=cardLv(k),c=save.cards[k]||0;return`<div class="cardx${l?'':' off'}">${img((BOSS[k]?'boss:':'mon:')+k)}<b>${l||!(BOSS[k]&&BOSS[k].sec)?n:'???'}</b><span>${fmtSt(st,+(v*(l||1)).toFixed(1))}</span><span>${l?'Nv '+l+(l<3?' · '+c+'/'+CNEED[l+1]:' · MAX'):'não achada'}</span></div>`}).join('');openOv('albumo')}
 
 // ----- pets -----
-function showPets(){
- $('pgold').textContent=save.gold+' de ouro';
- $('plist').innerHTML=Object.entries(PETS).map(([k,P])=>{const own=save.pets[k],on=save.pet===k;return`<div class="pet"><canvas width="104" height="104" data-k="${k}"></canvas><div><b>${P.nome}</b><small>${P.desc}</small></div>${own?`<button data-pe="${k}" class="${on?'on':''}">${on?'Com você':'Levar'}</button>`:`<button data-pb="${k}" class="pri" ${save.gold<P.custo?'disabled':''}>${P.custo} ouro</button>`}</div>`}).join('');
- $('plist').querySelectorAll('canvas').forEach(c=>monPortrait(c,'p_'+c.dataset.k,null));
- hideAll();$('petso').classList.add('on');
-}
-$('plist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.pb){const P=PETS[b.dataset.pb];if(save.gold>=P.custo){save.gold-=P.custo;save.pets[b.dataset.pb]=true;save.pet=b.dataset.pb;persist();sfx('item')}}
- else if(b.dataset.pe){save.pet=save.pet===b.dataset.pe?null:b.dataset.pe;persist()}showPets()});
-$('bpets').onclick=showPets;$('bpetsx').onclick=showMenu;
+function showPets(){$('pgold').textContent=fmtN(save.gold)+' de ouro';const n=Object.keys(save.pt).length,sl=petSlots();
+ $('phelp').textContent='Pets lutam ao seu lado, ganham experiência nas partidas e evoluem no nível '+PETEVO+'. '+(sl>1?'Você pode levar 2 de uma vez.':'Tenha 4 pets para levar 2 de uma vez.')+' Os ovos caem de chefes.';
+ const from=id=>Object.keys(EGGS).filter(b=>EGGS[b]===id).map(b=>BOSS[b].sec?'chefe secreto de '+MAPS.find(m=>m.sec===b).nome:BOSS[b].n);
+ $('plist').innerHTML=Object.entries(PETS).map(([k,P])=>{const S=save.pt[k],on=save.pet===k||save.pet2===k,f=S&&PETFOOD(S.lv);
+  return S?`<div class="petc${on?' on':''}"><canvas data-p="pet:${k}"></canvas><b>${P.nome}</b><span class="gold">Nv ${S.lv}${S.lv>=PETEVO?' · evoluído':''}</span>${pbar(S.xp/petXpNeed(S.lv),'g')}<p>${P.desc}${S.lv>=PETEVO?'. '+P.evo:'<br><i style="opacity:.6">Nv '+PETEVO+': '+P.evo+'</i>'}</p><div class="row"><button data-pe="${k}" class="${on?'on':''}">${on?'Com você':'Levar'}</button><button data-pf="${k}" ${save.gold<f?'disabled':''}>Alimentar<br>${fmtN(f)}</button></div></div>`
+   :`<div class="petc"><canvas data-p="pet:${k}" data-dark="1" data-still="1"></canvas><b>${P.ovo?(P.sec?'???':P.nome):P.nome}</b><p>${P.ovo?'Ovo cai de: '+from(k).slice(0,2).join(' ou '):P.desc}</p>${P.custo?`<button data-pb="${k}" class="pri" ${save.gold<P.custo?'disabled':''}>${fmtN(P.custo)} ouro</button>`:''}</div>`}).join('');openOv('petso')}
+$('plist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const D=b.dataset,y=$('petso').scrollTop;
+ if(D.pb){const P=PETS[D.pb];if(save.gold<P.custo)return;save.gold-=P.custo;gainPet(D.pb);sfx('evo')}
+ else if(D.pf){const S=save.pt[D.pf],c=PETFOOD(S.lv);if(save.gold<c)return;save.gold-=c;const up=petXp(D.pf,Math.max(20,petXpNeed(S.lv)*.34));sfx(up?'lvl':'heal')}
+ else if(D.pe){const k=D.pe;if(save.pet===k){save.pet=save.pet2;save.pet2=null}else if(save.pet2===k)save.pet2=null;else if(!save.pet)save.pet=k;else if(petSlots()>1&&!save.pet2)save.pet2=k;else if(petSlots()>1){save.pet=save.pet2;save.pet2=k}else save.pet=k;sfx('item')}
+ persist();showPets();$('petso').scrollTop=y});
+
+// ----- achievements -----
+let acat='';
+const rwTxt=r=>[r.ouro?fmtN(r.ouro)+' ouro':'',r.po?r.po+' pó':'',r.item!=null?'item '+RARS[r.item].n.toLowerCase():''].filter(Boolean).join('<br>');
+function showAch(msg){const open=achOpen(),done=Object.keys(save.ach).length;$('achc').textContent=done+'/'+ACH.length;$('achall').textContent=typeof msg==='string'?msg:open.length?'Resgatar tudo ('+open.length+')':'Nada para resgatar ainda';$('achall').disabled=!open.length;
+ if(!acat)acat=open.length?open[0].cat:ACHCATS[0];$('achcat').innerHTML=ACHCATS.map(c=>{const n=open.filter(a=>a.cat===c).length;return`<button data-c="${c}" class="${c===acat?'on':''}">${c}${n?' ('+n+')':''}</button>`}).join('');
+ const L=ACH.filter(a=>a.cat===acat&&(!a.prev||save.ach[a.prev])),key=a=>save.ach[a.id]?2:achDone(a)?0:1;L.sort((a,b)=>key(a)-key(b));
+ $('achl').innerHTML=L.map(a=>{const v=a.val(),c=save.ach[a.id],ok=achDone(a),sec=a.cat==='Segredos'&&a.ic.startsWith('boss:')&&!ok;return`<div class="achi${c?' done':''}">${img(sec?'x:portal':a.ic)}<div class="t"><b>${a.nome}</b><small>${a.desc}</small>${c?'':pbar(v/a.need,ok?'g':'')+`<small>${fmtN(Math.min(v,a.need))} / ${fmtN(a.need)}</small>`}</div>${c?'<span class="rw">Resgatada</span>':ok?`<button class="pri" data-a="${a.id}">Resgatar<br><small>${rwTxt(a.rw)}</small></button>`:`<span class="rw">${rwTxt(a.rw)}</span>`}</div>`}).join('');
+ const y=$('acho').scrollTop,was=$('acho').classList.contains('on');if(!was)openOv('acho');else $('acho').scrollTop=y}
+$('achcat').addEventListener('click',e=>{const b=e.target.closest('button');if(b){acat=b.dataset.c;showAch()}});
+$('achl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=ACH.find(x=>x.id===b.dataset.a),it=achClaim(a);persist();sfx('ach');showAch();if(it)showItem(it.id,'Prêmio da conquista!')});
+$('achall').onclick=()=>{let n=0,it=0;for(let k=0;k<9;k++){const l=achOpen();if(!l.length)break;for(const a of l){if(achClaim(a))it++;n++}}if(!n)return;persist();sfx('evo');showAch(n+' resgatadas'+(it?' · '+it+' itens na mochila':'')+'!')};
 
 // ----- pause / end -----
-function buildHtml(){const p=G.p;return'<div class="build">'+Object.entries(p.weapons).map(([k,w])=>`<span><img alt="" src="${icon('sk:'+k).url}">${wName(k)} ${w.evo?'★':w.lv}</span>`).join('')+Object.entries(p.passives).map(([k,l])=>`<span><img alt="" src="${icon('ps:'+k).url}">${PASSIVES[k].nome} ${l}</span>`).join('')+'</div>'}
-function dmgHtml(){const ent=Object.entries(G.dmgBy).sort((a,b)=>b[1]-a[1]);if(!ent.length)return'';const mx=ent[0][1];
- return'<h3>Dano por habilidade</h3>'+ent.map(([k,v])=>`<div class="dl"><span>${wName(k)}</span><span>${fmtN(v)} · ${fmtN(v/Math.max(1,G.t))}/s</span></div><div class="bar"><i style="width:${v/mx*100}%;background:${wCol(k)}"></i></div>`).join('')}
-function statusHtml(){const p=G.p,rows=[['Dano',Math.round(p.dmgMul*100)+'%'],['Recarga',Math.round(p.cdMul*100)+'%'],['Crítico',Math.round(p.crit*100)+'%'],['Velocidade',Math.round(p.spd*p.spdMul)],['Dano crítico',Math.round((p.critD||2)*100)+'%'],['Armadura',p.armor],['Defesa',Math.round((p.dr||0)*100)+'%'],['Regeneração',p.regen.toFixed(1)+'/s'],['Coleta',Math.round(p.magMul*100)+'%'],['Experiência',Math.round(p.xpMul*100)+'%']];
- return'<h3>Status</h3><div class="grid tight">'+rows.map(r=>`<div class="stat"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')+'</div>'}
-function togglePause(){
- if(!G||G.over||G.modal)return;G.paused=!G.paused;
- if(G.paused){const p=G.p;storeRun();$('bgfx').textContent='Gráficos: '+(LOW?'leves':'completos');$('pinfo').innerHTML=`<div class="stat"><span>Mapa</span><b>${MAPS[G.map].nome}</b></div><div class="stat"><span>Tempo</span><b>${fmt(G.t)}</b></div><div class="stat"><span>Vida</span><b>${Math.ceil(p.hp)}/${p.maxHp}</b></div>`+statusHtml()+'<h3>Habilidades</h3>'+buildHtml()+dmgHtml();$('pause').classList.add('on')}
- else $('pause').classList.remove('on');
-}
+function buildHtml(){const p=G.p;return'<div class="build">'+Object.entries(p.weapons).map(([k,w])=>`<span>${img('sk:'+k)}${wName(k)} ${w.evo?'★':w.lv}</span>`).join('')+Object.entries(p.passives).map(([k,l])=>`<span>${img('ps:'+k)}${PASSIVES[k].nome} ${l}</span>`).join('')+'</div>'}
+function dmgHtml(){const ent=Object.entries(G.dmgBy).sort((a,b)=>b[1]-a[1]);if(!ent.length)return'';const mx=ent[0][1];return'<h3>Dano por habilidade</h3>'+ent.map(([k,v])=>`<div class="dl"><span>${wName(k)}</span><span>${fmtN(v)} · ${fmtN(v/Math.max(1,G.t))}/s</span></div><div class="bar"><i style="width:${v/mx*100}%;background:${wCol(k)}"></i></div>`).join('')}
+function togglePause(){if(!G||G.over||G.modal||G.dying>0)return;G.paused=!G.paused;
+ if(G.paused){const p=G.p;storeRun();$('bgfx').textContent='Gráficos: '+(LOW?'leves':'completos');$('pinfo').innerHTML=`<div class="stat"><span>Mapa</span><b>${MAPS[G.map].nome}</b></div><div class="stat"><span>Tempo</span><b>${fmt(G.t)}</b></div><div class="stat"><span>Vida</span><b>${Math.ceil(p.hp)}/${p.maxHp}</b></div><h3>Magias</h3>${buildHtml()}<h3>Status</h3>${statGrid(p)}${dmgHtml()}`;$('pause').classList.add('on')}
+ else $('pause').classList.remove('on')}
 $('pb').onclick=togglePause;$('bres').onclick=togglePause;
 $('bgfx').onclick=()=>{LOW=!LOW;save.lowfx=LOW;persist();$('bgfx').textContent='Gráficos: '+(LOW?'leves':'completos')};
 $('bquit').onclick=()=>{$('pause').classList.remove('on');G.paused=false;endRun()};
 $('bcont').onclick=()=>{$('win').classList.remove('on');G.endless=true;G.nextBoss=G.t+60;G.modal=null;banner('Modo infinito!')};
 $('bstop').onclick=()=>{$('win').classList.remove('on');G.modal=null;endRun()};
+function trimInv(){let v=null;if(save.inv.length<=260)return v;const l=save.inv.filter(i=>!i.lk&&!isEq(i.id)&&i.rar<3).sort((a,b)=>a.rar-b.rar||itPow(a)-itPow(b)),out=new Set(l.slice(0,save.inv.length-240));v={n:out.size,po:0,ouro:0};for(const i of out){const d=desVal(i);v.po+=d.po;v.ouro+=d.ouro}save.inv=save.inv.filter(i=>!out.has(i));save.po+=v.po;save.gold+=v.ouro;return v}
 function endRun(){
- if(!G||G.over)return;G.over=true;clearRun();const win=G.won,M=MAPS[G.map];
- const earned=Math.round((G.gold+Math.floor(G.kills/40))*(1+upv('ouro')+G.p.goldMul)*(win?1.5:1)*(1+(M.loot-1)*.5));
- for(const it of G.loot)save.inv.push(it);for(const c of G.cards)save.cards[c]=(save.cards[c]||0)+1;save.gold+=earned;save.best=Math.max(save.best,G.t);if(win)save.vit++;persist();
+ if(!G||G.over)return;G.over=true;G.dying=0;clearRun();const win=G.won,M=MAPS[G.map],p=G.p,cls=p.cls;
+ const gold=Math.round((G.gold+Math.floor(G.kills/40))*(1+upv('ouro')+p.goldMul+(G.pets.some(P=>P.id==='dragaoouro'&&P.evo)?.25:0))*(win?1.5:1)*(1+(M.loot-1)*.5)),po=Math.round((G.kills/350+G.bossK*3)*(1+G.map*.3)),hx=Math.round((G.kills*.15+G.t*.5+G.bossK*40)*(1+G.map*.5));
+ for(const it of G.loot)save.inv.push(it);for(const c of G.cards)save.cards[c]=(save.cards[c]||0)+1;const eggs=G.eggs.map(id=>[id,gainPet(id)]);save.gold+=gold;save.po+=po;stAdd('ouro',gold);save.best=Math.max(save.best,G.t);if(win)save.vit=(save.vit||0)+1;
+ const h0=hOf(cls).lv,up=heroXp(cls,hx),H=hOf(cls),pl=G.pets.map(P=>{const v=Math.round((G.kills*.05+G.petK*.12+G.bossK*18)*(1+G.map*.4)),u=petXp(P.id,v);return`<div class="stat"><span>${PETS[P.id].nome}</span><b>+${fmtN(v)} exp${u?' · <span class="up">Nv '+save.pt[P.id].lv+'</span>':''}</b></div>`}).join(''),tr=trimInv(),na=achOpen().length;persist();
  $('endt').textContent=win?(G.endless?'Fim do modo infinito':'Vitória!'):'Você caiu...';
- $('endi').innerHTML=`<div class="stat"><span>Mapa</span><b>${M.nome}</b></div><div class="stat"><span>Tempo</span><b>${fmt(G.t)}</b></div><div class="stat"><span>Nível</span><b>${G.p.lv}</b></div><div class="stat"><span>Abates</span><b>${G.kills}</b></div><div class="stat"><span>Ouro ganho</span><b class="gold">+${earned}</b></div>`+
-  (G.cards.length?'<h3>Cartas</h3><div class="build">'+G.cards.map(c=>'<span>Carta '+CARDS[c][0]+'</span>').join('')+'</div>':'')+(G.loot.length?'<h3>Itens encontrados</h3>'+G.loot.map(i=>itHtml(i)).join(''):'')+dmgHtml()+'<h3>Habilidades</h3>'+buildHtml();
- $('lvl').classList.remove('on');for(const b of['pb','sb','db','mb','ab','gb'])$(b).style.display='none';$('end').classList.add('on');
-}
-$('bmenu').onclick=showMenu;
+ $('endi').innerHTML=`<div class="grid tight"><div class="stat"><span>Tempo</span><b>${fmt(G.t)}</b></div><div class="stat"><span>Nível</span><b>${p.lv}</b></div><div class="stat"><span>Abates</span><b>${fmtN(G.kills)}</b></div><div class="stat"><span>Chefes</span><b>${G.bossK}</b></div><div class="stat"><span>Ouro</span><b class="gold">+${fmtN(gold)}</b></div><div class="stat"><span>Pó mágico</span><b style="color:#c8f0ff">+${fmtN(po)}</b></div></div><h3>${CLASSES[cls].nome}: Nv ${H.lv}${up?` <span class="up">subiu ${up}! +${up*3} pontos</span>`:''}</h3>${pbar(H.xp/hNeed(H.lv),'b')}${pl}`+
+  (na?`<p class="sub gold" style="margin-top:10px">${na} conquista${na>1?'s':''} para resgatar no menu!</p>`:'')+(eggs.length?'<h3>Ovos</h3><div class="build">'+eggs.map(([id,n])=>`<span>${img('pet:'+id)}${PETS[id].nome}${n?' nasceu!':' ganhou experiência'}</span>`).join('')+'</div>':'')+(G.cards.length?'<h3>Cartas</h3><div class="build">'+G.cards.map(c=>`<span>${img((BOSS[c]?'boss:':'mon:')+c)}${CARDS[c][0]}</span>`).join('')+'</div>':'')+(G.loot.length?'<h3>Itens encontrados ('+G.loot.length+')</h3><div class="inv">'+G.loot.slice().sort(invSort).map(i=>findIt(i.id)?cell(i,{at:'data-it="'+i.id+'"'}):'').join('')+'</div>':'')+(tr?`<p class="note">Mochila cheia: ${tr.n} itens fracos viraram ${fmtN(tr.po)} pó.</p>`:'')+dmgHtml()+'<h3>Magias</h3>'+buildHtml();
+ $('bendc').textContent='Equipar melhores';$('lvl').classList.remove('on');$('win').classList.remove('on');showHud(false);$('end').classList.add('on')}
+$('endi').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.it)showItem(+b.dataset.it)});
+$('bendc').onclick=()=>{const c=save.sel,a=heroPow(c);equipBest(c);const d=heroPow(c)-a;sfx('evo');$('bendc').textContent=d>0?'Equipado! +'+fmtN(d)+' de poder':'Já está com os melhores'};
+$('bagain').onclick=()=>newRun(save.sel);$('bmenu').onclick=showMenu;
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&!G.over){storeRun();if(!G.paused&&!G.modal)togglePause()}});
 addEventListener('pagehide',()=>{if(G&&!G.over)storeRun()});
 
@@ -164,9 +211,9 @@ function loop(now){const raw=(now-last)/1000,dt=Math.min(.05,raw);last=now;
  if(G&&!G.paused&&!G.modal&&!G.over){update(dt);if(save.spd2&&!G.modal&&!G.over)update(dt);
   if(raw<.2){FT.acc+=raw;FT.n++;FT.q=(FT.q||0)+raw;FT.qn=(FT.qn||0)+1;if(FT.qn>=30){const qa=FT.q/FT.qn;FT.q=0;FT.qn=0;if(qa>1/48)PQ=Math.max(.3,PQ-.12);else if(qa<1/57)PQ=Math.min(1,PQ+.04)}if(FT.n>=90){const avg=FT.acc/FT.n;FT.acc=0;FT.n=0;if(avg>1/34){if(++FT.bad>=3&&!LOW){LOW=true;save.lowfx=true;persist();banner('Modo leve ativado')}}else FT.bad=0}}
   if((storeT+=raw)>4){storeT=0;storeRun()}}
- render(dt);requestAnimationFrame(loop)}
-resize();showMenu();
-{const hot=window.claude&&window.claude.hot;try{if(hot&&hot.snapshot)hot.snapshot(()=>({run:snapRun()}));if(hot&&hot.ready)hot.ready(d=>{if(d&&d.run&&d.run.v===1&&!G)resumeRun(d.run)})}catch(e){}}
-if(document.fonts&&document.fonts.load)document.fonts.load('20px "Lilita One"').then(()=>{if(!G)showMenu()}).catch(()=>{});
-if(typeof Image!=='undefined')rbsLoad(()=>{if(!G)showMenu()});
+ render(dt);if(!G||G.modal)drawPortraits(now/1000);requestAnimationFrame(loop)}
+resize();
+function boot(){const l=$('load');if(l)l.remove();showMenu();const hot=window.claude&&window.claude.hot;try{if(hot&&hot.snapshot)hot.snapshot(()=>({run:snapRun()}));if(hot&&hot.ready)hot.ready(d=>{if(d&&d.run&&d.run.v===2&&!G)resumeRun(d.run)})}catch(e){}}
+if(document.fonts&&document.fonts.load)document.fonts.load('20px "Lilita One"').catch(()=>{});
+if(typeof Image!=='undefined')loadArt(k=>{const b=$('loadb');if(b)b.style.width=Math.round(k*100)+'%'},boot);else boot();
 requestAnimationFrame(loop);
