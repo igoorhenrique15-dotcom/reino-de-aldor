@@ -87,8 +87,9 @@ function gainPet(id){if(save.pt[id]){petXp(id,petXpNeed(save.pt[id].lv)*.6);save
 if(OLDSAVE){const o=OLDSAVE,mb=it=>it.slot==='arma'?({'Lâmina':'espada',Cajado:'cajado',Arco:'arco'}[(it.nome||'').split(' ')[0]]||'maca'):it.slot==='armadura'?(/Manto/.test(it.nome)?'manto':'cota'):it.slot==='elmo'?(/Elmo/.test(it.nome)?'elmo':'chapeu'):/Amuleto/.test(it.nome)?'amuleto':/Broche/.test(it.nome)?'broche':'anel';
  save.inv=(o.inv||[]).map(it=>{const b=it.base||mb(it),st={};for(const k in it.st||{})if(STATS[k])st[k]=it.st[k];return{id:it.id,base:b,slot:BASES[b].s,rar:it.rar||0,tier:it.tier||0,nome:BASES[b].n[it.rar||0],st,mn:Object.keys(st)[0],ref:it.ref||0}});
  const cd={};for(const k in o.cards||{}){const n=CARDOLD[k]||(CARDS[k]?k:null);if(n)cd[n]=Math.max(cd[n]||0,o.cards[k])}save.cards=cd;
- for(const k in o.pets||{})if(PETOLD[k])save.pt[PETOLD[k]]={lv:3,xp:0};save.pet=PETOLD[o.pet]||null;save.v=2;save.st.kills=save.st.kills||0;
+ for(const k in o.pets||{})if(PETOLD[k])save.pt[PETOLD[k]]={lv:3,xp:0};save.pet=PETOLD[o.pet]||null;save.v=2;try{localStorage.removeItem('aldor_run_v1')}catch(e){}save.st.kills=save.st.kills||0;
  if(save.inv.length)for(const c in CLASSES)hLd(c).eq=bestEquip(c,'dano');persist()}
+for(const c in save.hero){const h=save.hero[c];if(!CLASSES[c]||!h){delete save.hero[c];continue}h.lv=Math.max(1,h.lv|0);h.xp=+h.xp||0;h.pt=Math.max(0,h.pt|0);h.at=h.at||{};for(const k in ATTR)h.at[k]=Math.max(0,h.at[k]|0)}
 for(const k of['pet','pet2'])if(save[k]&&!save.pt[save[k]])save[k]=null;
 if(!CLASSES[save.sel])save.sel='guerreiro';if(!(save.map<=save.maxMap))save.map=0;
 
@@ -174,7 +175,7 @@ function glyphs(x,y,k,col,n,sp){if(LOW)n=Math.ceil(n/2);for(let i=0;i<n;i++){con
 const FL=['xflame1','xflame2','xflame3'];
 function sprp(n,x,y,o){if(LOW&&!(o&&o.must))return;part(Object.assign({k:'sprp',n,x,y,vx:0,vy:0,life:.4,max:.4,s:1,rot:0},o||{}))}
 function flame(x,y,s,vy,life,tint){sprp(FL[Math.floor(Math.random()*3)],x,y,{vx:(Math.random()-.5)*30,vy:vy==null?-40-Math.random()*40:vy,life:life||.38,max:life||.38,s:s||.8,loop:1,tint})}
-function fxs(n,x,y,o){if(LOW&&o&&o.opt)return;G.fx.push(Object.assign({k:'spr',n,x,y,s:1,rot:0,life:.4,max:.4},o||{}))}
+function fxs(n,x,y,o){if(LOW&&o&&o.opt)return;const f=Object.assign({k:'spr',n,x,y,s:1,rot:0,life:.4,max:.4,al:n==='xwave'?.45:1},o||{});if(n==='fx12'&&!f.tint){f.tint='!#ffdc82';f.add=1;f.al=.7}G.fx.push(f)}
 function fx(k,x,y,R,life,col,o){G.fx.push(Object.assign({k,x,y,R,life,max:life,col},o||{}))}
 function shakeIt(v){G.shake=Math.max(G.shake,v)}
 function cracksN(n){const c=[];for(let i=0;i<n;i++)c.push(Math.random()*TAU);return c}
@@ -186,7 +187,8 @@ function hitEnemy(e,d,kx,ky,kb,src){
  if(e.zz)wakeMimic(e);
  const holy=HOLYSRC[src]&&e.und;if(holy)d*=1.5;if(p.rage>0)d*=p.rageK||1.3;if(p.song>0)d*=p.songK||1.2;if(p.buff.forca>0)d*=1.5;if(e.boss||e.elite)d*=p.bossMul;if(G.ms[src])d*=G.ms[src];if(SUMSRC[src])d*=p.petMul;
  if(e.charm>0)d*=e.charmK||1.3;if(p.uq.executor&&e.hp<e.max*.35)d*=1.5;if(p.uq.furia&&p.hp<p.maxHp*.4)d*=1.6;
- const crit=Math.random()<p.crit,v=Math.max(1,Math.round(d*p.dmgMul*(crit?p.critD+Math.max(0,p.crit-1):1)));
+ const crit=Math.random()<p.crit;let v=Math.max(1,Math.round(d*p.dmgMul*(crit?p.critD+Math.max(0,p.crit-1):1)));
+ if(e.boss){const over=v-e.bud;if(over>0)v=Math.max(1,Math.round(Math.max(0,e.bud)+over*.08));e.bud=Math.max(0,e.bud-v)}
  if(src){const re=Math.min(v,Math.max(0,e.hp));G.dmgBy[src]=(G.dmgBy[src]||0)+re;if(p.roubo)G.ls+=re*p.roubo/100}
  e.hp-=v;e.flash=.07;e.sq=.12;if(kb&&!e.boss){const m=e.elite?.4:e.r>17?.55:1;e.vx+=kx*kb*m;e.vy+=ky*kb*m}
  if(p.uq.gelo&&Math.random()<.1)e.slow=Math.max(e.slow,1.5);
@@ -251,12 +253,12 @@ function ringPos(extra){const p=G.p,a=Math.random()*TAU,d=Math.hypot(VW,VH)+44+(
 const mapTint=ty=>{const t=MAPS[G.map].tint;return t&&ty in t?t[ty]:MON[ty].c||null};
 const MCOLS={gosma:'#7fe06a',abelha:'#ffd23f',cogumelo:'#ff5a4a',goblin:'#7fa84a',javali:'#c88a4a',lobo:'#a9acb8',planta:'#ffb84a',orc:'#6a9a4a',golem:'#9aa6b0',cobra:'#d05a6a',minhoca:'#e0a878',salamandra:'#ff8a3a',mumia:'#e8dcb8',lagarto:'#7fc06a',minotauro:'#a8744a',morcego:'#9a6ad8',esqueleto:'#e8e4d8',esqarq:'#e8e4d8',zumbi:'#7fa06a',fantasma:'#d8f0d0',olho:'#d04a4a',mimico:'#c88a3a',vampiro:'#c02a3a',bruxagelo:'#9fe0ff',imp:'#d04a3a',troll:'#7fa8c8',aranha:'#8a6a9a',espantalho:'#e0a840',goblinxama:'#7fa84a',lobisomem:'#8a7a6a',cultista:'#a02a3a',demonio:'#d03a2a'};
 function mkEnemy(ty,x,y){const B=MON[ty],M=MAPS[G.map],k=(1+G.t/260+(G.t/650)**2)*(1+(M.mult-1)*Math.min(1,.35+G.t/600))*(G.endless?1+G.cycle*.6:1);
- return{type:ty,s:B.s,c:mapTint(ty),k:B.k||1,b:B.b||'',x,y,hp:B.hp*k,max:B.hp*k,spd:B.spd*(.9+Math.random()*.2),dmg:B.dmg*(1+(M.mult-1)*.4),r:B.r,xp:B.xp,col:MCOLS[B.s]||'#fff',und:B.e||0,fly:B.fly||0,z:0,vx:0,vy:0,flash:0,slow:0,ph:Math.random()*6,at:0,sq:0,dir:0,face:1,dT:0,bt:Math.random()*2.5,bm:0}}
+ return{type:ty,s:B.s,c:mapTint(ty),k:B.k||1,b:B.b||'',x,y,hp:B.hp*k,max:B.hp*k,spd:B.spd*(.9+Math.random()*.2),dmg:B.dmg*M.dm,r:B.r,xp:B.xp,col:MCOLS[B.s]||'#fff',und:B.e||0,fly:B.fly||0,z:0,vx:0,vy:0,flash:0,slow:0,ph:Math.random()*6,at:0,sq:0,dir:0,face:1,dT:0,bt:Math.random()*2.5,bm:0}}
 function avail(){return MAPS[G.map].en.filter(d=>G.t>=d[1])}
 function spawnEnemy(){const pool=avail().slice(-3),[x,y]=ringPos();G.enemies.push(mkEnemy(pick(pool)[0],x,y))}
 function spawnElite(){const pool=avail().slice(-2),[x,y]=ringPos(),e=mkEnemy(pick(pool)[0],x,y);e.elite=true;e.hp*=8;e.max*=8;e.r=Math.round(e.r*1.4);e.xp*=8;e.spd*=.9;e.dmg*=1.5;G.enemies.push(e)}
-function spawnBoss(key,bi,hpMul,o){const B=BOSS[key],[x,y]=o&&o.x!=null?[o.x,o.y]:ringPos(-20),M=MAPS[G.map].mult,hp=B.hp*M*hpMul,tier=B.sec?5.5:bi,mf=(1+(M-1)*.45)*(G.endless?1+G.cycle*.28:1);
- G.boss={boss:true,type:key,def:B,bi,tier,sec:B.sec||0,fin:o&&o.fin,nome:B.n+(G.endless&&!B.sec?' +'+G.cycle:''),s:B.s,c:B.c||null,k:1,up:B.up||0,x,y,hp,max:hp,spd:B.spd,r:B.r,col:B.cor,dmg:(16+tier*8)*mf,sd:(11+tier*5.5)*mf,und:B.e||0,fly:B.fly||0,z:0,vx:0,vy:0,flash:0,slow:0,ph:0,at:0,sq:0,dir:0,face:1,dT:0,mode:'walk',st:2.2,mi:0,clean:true,ent:1};
+function spawnBoss(key,bi,hpMul,o){const B=BOSS[key],[x,y]=o&&o.x!=null?[o.x,o.y]:ringPos(-20),M=MAPS[G.map].mult,hp=B.hp*M*hpMul,tier=B.sec?5.5:bi,mf=MAPS[G.map].dm*(G.endless?1+G.cycle*.28:1);
+ G.boss={boss:true,type:key,def:B,bi,tier,sec:B.sec||0,fin:o&&o.fin,nome:B.n+(G.endless&&!B.sec?' +'+G.cycle:''),s:B.s,c:B.c||null,k:1,up:B.up||0,x,y,hp,max:hp,spd:B.spd,r:B.r,col:B.cor,dmg:(16+tier*8)*mf,sd:(11+tier*5.5)*mf,und:B.e||0,fly:B.fly||0,z:0,vx:0,vy:0,flash:0,slow:0,ph:0,at:0,sq:0,dir:0,face:1,dT:0,mode:'walk',st:2.2,mi:0,clean:true,bud:hp*.04};
  G.enemies.push(G.boss);banner(B.sec?'CHEFE SECRETO: '+B.n:G.boss.nome+' apareceu!');sfx('boss');shakeIt(.4)}
 function breakProp(e){e.dead=true;shards(e.x,e.y-10,'#a8744a',9,190);puff(e.x,e.y-8,'#d8b080',26,.35);sfx('hit');const r=Math.random();
  if(r<.5)for(let i=0;i<3;i++)G.items.push({x:e.x+rnd(-18,18),y:e.y+rnd(-12,12),k:'moeda',v:2+G.map});else if(r<.8)G.items.push({x:e.x,y:e.y,k:'carne'});else if(r<.87)G.items.push({x:e.x,y:e.y,k:'ima'});else if(r<.9)G.items.push({x:e.x,y:e.y,k:'bomba'});else for(let i=0;i<4;i++)dropGem(e.x+rnd(-20,20),e.y+rnd(-14,14),4+Math.floor(G.t/90))}
@@ -336,7 +338,7 @@ const BM={
 };
 function bossAI(e,dt,dx,dy,d){const p=G.p;
  if(!e.rg&&e.hp<e.max*.35){e.rg=true;e.spd*=1.18;banner(e.nome+' está furioso!');fx('ring',e.x,e.y,150,.6,'#ff4a3a');shakeIt(.3)}
- if(e.imm>0)e.imm-=dt;e.st-=dt;
+ if(e.imm>0)e.imm-=dt;e.st-=dt;e.bud=Math.min(e.max*.08,e.bud+e.max*.055*dt);
  if(e.mode==='walk'){const s=e.spd*(e.slow>0?.75:1);if(d>e.r+p.r-6){e.x+=dx/d*s*dt;e.y+=dy/d*s*dt}faceTo(e,dx,dy,dt);
   if(e.st<=0&&d<560){const mv=e.def.mv[e.mi%e.def.mv.length].split(':');e.mi++;const M=BM[mv[0]];e.m=mv[0];e.arg=mv[1];e.rep=M.rep||0;e.tlq=M.tl*(e.rg?.82:1);e.mode='tele';e.st=e.tlq;if(M.pre)M.pre(e)}}
  else{const M=BM[e.m];if(e.mode==='tele'){faceTo(e,dx,dy,dt);if(e.st<=0){e.mode='act';e.st=e.dur=M.dur;M.go(e,e.arg)}}

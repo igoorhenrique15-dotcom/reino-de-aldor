@@ -1,0 +1,56 @@
+# Lists every LPC file used by the game with its authors, licences and links -> CREDITS.csv, CREDITS.md, src/credits.js
+import json,csv,re
+L='/home/claude/liberatedpixelcup/universal-lpc-spritesheet-character-generator/'
+used=json.load(open('lpc_used.json'));rows={}
+for r in csv.reader(open(L+'CREDITS.csv',newline='',encoding='utf-8'),skipinitialspace=True):
+    if len(r)>=5: rows[r[0].strip().strip('"')]=[x.strip().strip('"') for x in r]
+out=[];miss=[];A={}
+def split(a):
+    return [x for x in (re.sub(r'^(walk and down by|Original by|by) ','',y.strip()) for y in re.split(r'[,;/](?![^(]*\))',a)) if x]
+def key(n):
+    m=re.search(r'\(([^)]+)\)',n);return re.sub(r'[^a-z0-9]','',(m.group(1) if m else n).lower()).replace('thomsponj','thompsonj')
+for u in used:
+    r=rows.get(u)
+    if not r:
+        # some sheets are credited by folder
+        d=u.rsplit('/',1)[0];c=[rows[d+'.png']] if d+'.png' in rows else [v for k,v in rows.items() if k.rsplit('/',1)[0]==d]
+        while not c and '/' in d: d=d.rsplit('/',1)[0];c=[rows[d+'.png']] if d+'.png' in rows else [v for k,v in rows.items() if k.startswith(d+'/')]
+        r=[u]+c[0][1:] if c else None
+    if not r: miss.append(u);continue
+    out.append(['Universal LPC Character Generator: '+u]+r[1:5])
+    for n in split(r[2]):
+        k=key(n)
+        if k not in A or len(n)>len(A[k][0]):A[k]=[n,A.get(k,[0,0])[1]]
+        A[k][1]+=1
+names=[v[0].replace('Thomsponj','Thompsonj') for v in sorted(A.values(),key=lambda v:-v[1])]
+# "Name (handle)" and a lone real name can be the same person: keep the longer form
+full=' '.join(n.lower() for n in names if '(' in n);names=[n for n in names if '(' in n or n.lower() not in full]
+# ---- the other packs: authors read from the credit file that ships with each one
+X='/home/claude/ext/';extra=[]
+def sections(path):
+    t=open(path,encoding='utf-8').read();d={}
+    for m in re.finditer(r'^([^\n]+)\n-{5,}\n(.*?)(?=^[^\n]+\n-{5,}\n|\Z)',t,re.S|re.M):
+        b=m.group(2);g=lambda k:[x.strip() for x in re.findall(r'^\s*'+k+r':\s*(.+)$',b,re.M)]
+        d[m.group(1).strip()]=(', '.join(g(r'ARTIST\(S\)')),', '.join(g('LICENSE')),', '.join(g('SOURCE')),' '.join(g('DETAILS')))
+    return d
+def lr(folder,sec,files):
+    a,l,u,n=sections(X+'LPC-revised/'+folder+'/Credits.txt')[sec];assert a and l,(folder,sec)
+    for f in files: extra.append(['LPC Revised: '+folder+'/'+f,n,a,l,u or 'https://github.com/ElizaWy/LPC'])
+SE=('spring','summer','autumn','winter')
+lr('Terrain','Terrain (all seasons)',['terrain_%s.png'%k for k in SE+('winter_ice',)]);lr('Terrain','Trees (all seasons)',['trees_%s.png'%k for k in SE]);lr('Terrain','Plants (all seasons)',['plants_%s.png'%k for k in SE])
+lr('Terrain','Flowers',['flowers.png']);lr('Terrain','Mushrooms',['mushrooms.png']);lr('Terrain','Rocks',['Rocks, Grasslands.png','Rocks, Cliffs.png'])
+lr('Structure/Floor','Tile C',['Tile C.png']);lr('Structure/Floor','Geometric Carpet A',['Geometric Carpet A.png']);lr('Structure/Misc','Fountain A',['Fountain A.png']);lr('Structure/Pillars','Stone Pillar A',['Stone Pillar A.png'])
+LP='CC-BY-SA 3.0,GPL 3.0';LPU='https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles'
+for f in ('lava/lava.png','lava/lavarock.png','object/barrel.png','object/chests.png'): extra.append(['Liberated Pixel Cup: tileset/Sharm/'+f,'','Lanea Zimmerman (Sharm)',LP,LPU])
+for f in ('bat','bee','small_worm','big_worm','eyeball','ghost','man_eater_flower','pumpking'): extra.append(['Liberated Pixel Cup: sprite/CharlesGabriel/'+f+'.png','','Charles Sanchez (CharlesGabriel)',LP,LPU])
+for f,u in (('golem','24436'),('spider','21036'),('goblin','49430'),('imp','20926'),('wolf','20830')): extra.append(['Liberated Pixel Cup: sprite/Redshrike/'+f,'Encomendado por William Thompson (William.Thompsonj)','Stephen Challener (Redshrike)','OGA-BY 3.0,CC-BY 3.0,GPL 3.0,GPL 2.0','https://opengameart.org/node/'+u])
+extra+=[['Dungeon Crawl Stone Soup (icones de itens, magias e efeitos)','so arquivos liberados em CC0','Dungeon Crawl Stone Soup artists','CC0','https://github.com/crawl/tiles'],
+ ['RPG Pixel Pack (deserto, aderecos e pets)','','Jaineil Rana (JaKing)','CC0','https://github.com/jaigod/rpg-pixel-pack'],
+ ['Superpowers Asset Packs: rpg-battle-system (chefes, monstros e explosoes)','','Pixel-boy / Sparklin Labs','CC0','https://github.com/sparklinlabs/superpowers-asset-packs']]
+out+=extra
+with open('../CREDITS.csv','w',newline='',encoding='utf-8') as f:
+    w=csv.writer(f);w.writerow(['arquivo','notas','autores','licencas','links']);w.writerows(out)
+lic=sorted({l.strip() for r in out for l in r[3].split(',')})
+print(len(used),'arquivos',len(out),'com credito; faltando',miss[:10]);print(len(names),names);print(lic)
+json.dump(names,open('/tmp/lpc_names.json','w'),ensure_ascii=False)
+open('../src/credits.js','w',encoding='utf-8').write('const LPCA='+json.dumps(', '.join(names),ensure_ascii=False)+';\n')
