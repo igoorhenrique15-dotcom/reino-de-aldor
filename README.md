@@ -41,6 +41,15 @@ Abra `index.html` no navegador.
 | `art/webp.py` | Rode depois de qualquer script de `art/`: troca os PNG embutidos por WebP sem perda, para o arquivo ficar menor |
 | `build.py` | Junta tudo em `index.html`: rode `python3 build.py` |
 
+## Jogar com amigo
+
+No site, com a conta de cada um: um cria a sala e manda o link ou o código, o outro entra, e os dois jogam a mesma partida (`src/net.js`).
+
+- Os aparelhos se ligam direto um ao outro (WebRTC). A Neon só guarda o convite por alguns minutos (tabela `salas`). Por ser direto, cada aparelho conhece o endereço de internet do outro.
+- Quem cria a sala comanda os monstros. Cada um controla o próprio herói, as magias, os itens e o ouro.
+- Quem cai pode ser revivido. Se um sair, o outro continua a partida.
+- Algumas redes de celular bloqueiam a ligação direta; nesse caso o jogo avisa.
+
 ## Conta
 
 No site, é preciso criar uma conta com e-mail e senha para jogar. O progresso é o mesmo no celular e no PC. Quem já entrou no aparelho continua jogando se a internet cair. Abrindo o `index.html` fora do site, o jogo roda sem conta.

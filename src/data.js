@@ -389,8 +389,10 @@ const BOSS={
  s_palhaco:{n:'Palhaço do Pesadelo',s:'s_palhaco',up:3,hp:29000,r:32,spd:104,cor:'#ff6ad8',sec:1,mv:['pulo','moedas','piscar','espiral','chuva:bomba']},
  s_zero:{n:'Unidade Zero',s:'s_zero',up:3,hp:36000,r:30,spd:98,cor:'#ff8af0',sec:1,mv:['cruz','investida3','laser','piscar','anel2']},
  s_caido:{n:'Anjo Caído',s:'s_caido',up:2,hp:46000,r:32,spd:96,cor:'#ff4a4a',sec:1,mv:['cruz','foices','chuva:sangue','investida3','espiral']},
+ // appears at 40 minutes, in every place
+ mega:{n:'Vorath, o Fim dos Reinos',s:'b_sombra',up:3,e:1,hp:60000,r:70,spd:84,cor:'#b06aff',mega:1,mv:['cruz','chuva:raio','investida3','espiral','sopro','perseguidor','laser','onda','manada:demonio','chuva:sangue','anel2','pulo']},
 };
-const BTIMES=[150,300,450,600,750,900],BUNLOCK=3;
+const MEGAT=2400,BTIMES=[150,300,450,600,750,900],BUNLOCK=3;
 // ================= MAPS =================
 // en: [monster, second it starts appearing]
 // ids never change (old saves use them); the journey order and the strength of each map come from MORD
@@ -574,6 +576,7 @@ function fam(cat,id,nome,desc,ic,val,goals,rw){goals.forEach((g,i)=>ACH.push({id
  fam('Pets','pet','Melhor Amigo','Tenha # pets','pet:lobo',()=>Object.keys(save.pt).length,[1,3,8,18,30],[g(150,8),g(600,25),g(4000,120),g(20000,500,{item:4}),g(100000,2200,{item:4})]);
  fam('Pets','petlv','Treinador','Tenha um pet no nível #','pet:javali',()=>Math.max(0,...Object.values(save.pt).map(x=>x.lv||1)),[10,25,50],[g(500,25),g(3000,90),g(15000,350,{item:3})]);
  fam('Pets','petk','Dupla Imbatível','Seus pets matam # monstros','pet:dragao',()=>ST('petk'),[100,2000,20000],[g(200,8),g(1500,45),g(8000,180,{item:3})]);
+ fam('Desafios','mega','O Fim do Fim','Derrote # vez Vorath, o chefe dos 40 minutos','boss:mega',()=>ST('mega'),[1,5,25],[g(40000,1200,{item:4}),g(150000,3500,{item:4}),g(600000,9000,{item:4})]);
  fam('Desafios','semdano','Intocável','Derrote um chefe sem levar dano','x:escudo',()=>ST('semdano'),[1,10],[g(800,30),g(5000,150,{item:3})]);
  fam('Desafios','perto','Por um Fio','Derrote um chefe com menos de 10% da vida','x:cura',()=>ST('perto'),[1],[g(800,30)]);
  fam('Desafios','combo','Massacre','Mate # monstros em 10 segundos','x:caveira',()=>ST('combo'),[100,300,600],[g(300,12),g(1500,45),g(6000,150,{item:3})]);

@@ -28,7 +28,7 @@ function processQueue(){
  if(G.modal||G.over||!G.queue.length)return;const q=G.queue.shift();G.modal=q;$('lvln').textContent='Nv '+G.p.lv;
  if(q==='job'){const c=CLASSES[G.p.cls];$('lvlt').textContent='Mudança de classe!';$('lvls').textContent='Escolha sua nova classe';$('lvlo').innerHTML=c.jobs.map(j=>`<button class="opt evo" data-j="${j}"><canvas data-p="hero:${G.p.cls}:${j}"></canvas><span><b>${JOBS[j].nome}</b><small>${JOBS[j].desc}</small></span></button>`).join('')}
  else{$('lvlt').textContent=q==='bau'?'Baú do tesouro!':'Subiu de nível!';$('lvls').textContent='Escolha uma melhoria';drawOpts()}
- $('lvl').classList.add('on');bindPortraits($('lvl'));sfx(q==='job'?'evo':'lvl');if(q==='job'&&save.autoGame)jobCountdown();
+ $('lvl').classList.toggle('mp',!!(NET&&NET.run));if(NET&&NET.run){NET.pick=q==='job'?12:9;NET.pickS=-1}$('lvl').classList.add('on');bindPortraits($('lvl'));sfx(q==='job'?'evo':'lvl');if(q==='job'&&save.autoGame&&!(NET&&NET.run))jobCountdown();
 }
 $('lvlo').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled||!G||!G.modal)return;
  if(b.dataset.re){G.p.reroll--;sfx('coin');drawOpts();return}
@@ -53,8 +53,8 @@ function showMenu(){G=null;showHud(false);leaveTown();if(hatTick().length)persis
  const n=achOpen().length;$('mnav').innerHTML=[['char','cls:'+cls,'Personagem',H.pt||hatNew()],['shop','x:ouro','Loja'],['forge','x:forja','Forja'],['petso',save.pet?'pet:'+save.pet:'pet:gosmo','Pets'],['acho','x:coroa','Conquistas',n],['albumo','x:carta','Álbum']].map(([k,ic,t,b])=>`<button data-o="${k}">${img(ic)}${t}${b?`<span class="bdg">${b}</span>`:''}</button>`).join('');
  const lk=MORD.find(id=>!save.mapU[id]),nx=lk!=null?`Próximo lugar: ${MAPS[lk].nome}`:'Todos os lugares abertos';$('mbest').textContent='Melhor tempo: '+fmt(save.best)+(save.vit?' · Vitórias: '+save.vit:'')+' · '+nx;
  const rs=loadRunSnap(),cb=$('bcontrun');if(rs){cb.style.display='';cb.innerHTML='Continuar partida<small>'+(rs.p.job?JOBS[rs.p.job].nome:CLASSES[rs.p.cls].nome)+' · Nv '+rs.p.lv+' · '+fmt(rs.t)+' · '+MAPS[rs.map].nome+(rs.dif?' · '+difOf(rs.dif).n:'')+'</small>';cb.onclick=()=>resumeRun(rs)}else cb.style.display='none';
- const y=$('menu').scrollTop;openOv('menu');$('menu').scrollTop=y;ctPorta()}
-$('bplay').onclick=()=>{save.town=false;newRun(save.sel)};$('btown').onclick=()=>enterTown();
+ const y=$('menu').scrollTop;$('bsala').style.display=nBotao();openOv('menu');$('menu').scrollTop=y;ctPorta();nInvite()}
+$('bplay').onclick=()=>{if(NET)nClose();save.town=false;newRun(save.sel)};$('btown').onclick=()=>enterTown();
 $('maps').addEventListener('click',e=>{if(e.target.closest('button'))showMap()});
 const selHero=k=>{save.sel=k;persist();sfx('coin');showMenu()};
 $('faces').addEventListener('click',e=>{const b=e.target.closest('button');if(b)selHero(b.dataset.c)});
@@ -197,22 +197,22 @@ function togglePause(){if(!G||G.over||G.modal||G.dying>0)return;G.paused=!G.paus
  else $('pause').classList.remove('on')}
 $('pb').onclick=togglePause;$('bres').onclick=togglePause;
 $('bgfx').onclick=()=>{LOW=!LOW;save.lowfx=LOW;persist();resize();$('bgfx').textContent='Gráficos: '+(LOW?'leves':'completos')};
-$('bquit').onclick=()=>{$('pause').classList.remove('on');G.paused=false;endRun()};
-$('bcont').onclick=()=>{$('win').classList.remove('on');G.endless=true;G.nextBoss=G.t+60;G.modal=null;banner('Modo infinito!')};
-$('bstop').onclick=()=>{$('win').classList.remove('on');G.modal=null;endRun()};
+$('bquit').onclick=()=>{$('pause').classList.remove('on');G.paused=false;if(NET&&NET.run){nR(['bye']);nClose0(NET)}endRun()};
+$('bcont').onclick=()=>{$('win').classList.remove('on');G.endless=true;G.nextBoss=G.t+60;G.modal=null;banner('Modo infinito!');if(NET&&NET.run)nR(['go']);processQueue()};
+$('bstop').onclick=()=>{$('win').classList.remove('on');G.modal=null;if(NET&&NET.run)nR(['fim']);endRun()};
 function trimInv(){let v=null;if(save.inv.length<=260)return v;const l=save.inv.filter(i=>!i.lk&&!isEq(i.id)&&i.rar<3).sort((a,b)=>a.rar-b.rar||itPow(a)-itPow(b)),out=new Set(l.slice(0,save.inv.length-240));v={n:out.size,po:0,ouro:0};for(const i of out){const d=desVal(i);v.po+=d.po;v.ouro+=d.ouro}save.inv=save.inv.filter(i=>!out.has(i));save.po+=v.po;save.gold+=v.ouro;return v}
 function endRun(){
- if(!G||G.over)return;G.over=true;G.dying=0;clearRun();const win=G.won,M=MAPS[G.map],p=G.p,cls=p.cls;
+ if(!G||G.over)return;G.over=true;G.dying=0;if(!G.co)clearRun();nEndRun();const win=G.won,M=MAPS[G.map],p=G.p,cls=p.cls;
  const gold=Math.round((G.gold+Math.floor(G.kills/40))*(1+upv('ouro')+p.goldMul+(G.pets.some(P=>P.id==='dragaoouro'&&P.evo)?.25:0))*(win?1.5:1)*Math.pow(M.loot,1.2)*G.D.gn),po=Math.round((G.kills/350+G.bossK*3)*(1+M.lv*.3)*G.D.gn),hx=Math.round((G.kills*.15+G.t*.5+G.bossK*40)*(1+M.lv*.5)*G.D.gn);
  for(const it of G.loot)save.inv.push(it);for(const c of G.cards)save.cards[c]=(save.cards[c]||0)+1;const eggs=G.eggs.map(id=>[id,gainPet(id)]);save.gold+=gold;save.po+=po;stAdd('ouro',gold);save.best=Math.max(save.best,G.t);if(win)save.vit=(save.vit||0)+1;
  const h0=hOf(cls).lv,up=heroXp(cls,hx),H=hOf(cls),pl=G.pets.map(P=>{const v=Math.round((G.kills*.05+G.petK*.12+G.bossK*18)*(1+M.lv*.4)*G.D.gn),u=petXp(P.id,v);return`<div class="stat"><span>${PETS[P.id].nome}</span><b>+${fmtN(v)} exp${u?' · <span class="up">Nv '+save.pt[P.id].lv+'</span>':''}</b></div>`}).join(''),tr=trimInv(),na=achOpen().length;persist();
  $('endt').textContent=win?(G.endless?'Fim do modo infinito':'Vitória!'):'Você caiu...';
  $('endi').innerHTML=(G.newMap!=null?`<p class="sub gold">Lugar novo aberto: ${MAPS[G.newMap].nome}!</p>`:'')+(G.newDif!=null?`<p class="sub" style="color:${difOf(G.newDif).c}">${difOf(G.newDif).n} liberado em ${M.nome}!</p>`:'')+`<p class="sub">${M.nome} · <b style="color:${G.D.c}">${G.D.n}</b></p><div class="grid tight"><div class="stat"><span>Tempo</span><b>${fmt(G.t)}</b></div><div class="stat"><span>Nível</span><b>${p.lv}</b></div><div class="stat"><span>Abates</span><b>${fmtN(G.kills)}</b></div><div class="stat"><span>Chefes</span><b>${G.bossK}</b></div><div class="stat"><span>Ouro</span><b class="gold">+${fmtN(gold)}</b></div><div class="stat"><span>Pó mágico</span><b style="color:#c8f0ff">+${fmtN(po)}</b></div></div><h3>${CLASSES[cls].nome}: Nv ${H.lv}${up?` <span class="up">subiu ${up}! +${up*3} pontos</span>`:''}</h3>${pbar(H.xp/hNeed(H.lv),'b')}${pl}`+
   (na?`<p class="sub gold" style="margin-top:10px">${na} conquista${na>1?'s':''} para resgatar no menu!</p>`:'')+(eggs.length?'<h3>Ovos</h3><div class="build">'+eggs.map(([id,n])=>`<span>${img('pet:'+id)}${PETS[id].nome}${n?' nasceu!':' ganhou experiência'}</span>`).join('')+'</div>':'')+(G.cards.length?'<h3>Cartas</h3><div class="build">'+G.cards.map(c=>`<span>${img((BOSS[c]?'boss:':'mon:')+c)}${CARDS[c][0]}</span>`).join('')+'</div>':'')+(G.loot.length?'<h3>Itens encontrados ('+G.loot.length+')</h3><div class="inv">'+G.loot.slice().sort(invSort).map(i=>findIt(i.id)?cell(i,{at:'data-it="'+i.id+'"'}):'').join('')+'</div>':'')+(tr?`<p class="note">Mochila cheia: ${tr.n} itens fracos viraram ${fmtN(tr.po)} pó.</p>`:'')+dmgHtml()+'<h3>Magias</h3>'+buildHtml();
- $('bemap').innerHTML='Mapa do Reino'+(save.mapN!=null?'<span class="bdg">novo</span>':'');$('bendc').textContent='Equipar melhores';$('bmenu').textContent=save.town?'Voltar à vila':'Menu';$('lvl').classList.remove('on');$('win').classList.remove('on');showHud(false);$('end').classList.add('on')}
+ $('bagain').textContent=NET&&NET.up?'Voltar ao grupo':'Jogar de novo';$('bemap').innerHTML='Mapa do Reino'+(save.mapN!=null?'<span class="bdg">novo</span>':'');$('bendc').textContent='Equipar melhores';$('bmenu').textContent=save.town?'Voltar à vila':'Menu';$('lvl').classList.remove('on');$('win').classList.remove('on');showHud(false);$('end').classList.add('on')}
 $('endi').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.it)showItem(+b.dataset.it)});
 $('bendc').onclick=()=>{const c=save.sel,a=heroPow(c);equipBest(c);const d=heroPow(c)-a;sfx('evo');$('bendc').textContent=d>0?'Equipado! +'+fmtN(d)+' de poder':'Já está com os melhores'};
-$('bagain').onclick=()=>{if(!ctPorta())newRun(save.sel)};const leaveEnd=()=>save.town?enterTown([0,-6.4]):showMenu();$('bmenu').onclick=leaveEnd;$('bemap').onclick=()=>{leaveEnd();showMap()};
+$('bagain').onclick=()=>{if(NET&&NET.up)return nView('grupo');if(!ctPorta())newRun(save.sel)};const leaveEnd=()=>save.town?enterTown([0,-6.4]):showMenu();$('bmenu').onclick=leaveEnd;$('bemap').onclick=()=>{leaveEnd();showMap()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&!G.over){storeRun();if(!G.paused&&!G.modal)togglePause()}});
 addEventListener('pagehide',()=>{if(G&&!G.over)storeRun()});
 
@@ -221,10 +221,10 @@ let last=performance.now(),storeT=0;const FT={acc:0,n:0,bad:0};
 // one bad frame must never freeze the game: note it, clean the canvas and go on
 let ERRN=0;
 function loop(now){requestAnimationFrame(loop);const raw=(now-last)/1000,dt=Math.min(.05,raw);last=now;try{
- if(G&&!G.paused&&!G.modal&&!G.over){update(dt);if(save.spd2&&!G.modal&&!G.over)update(dt);
+ if(G&&!G.paused&&!G.over&&(!G.modal||NET&&NET.run&&G.modal!=='win')&&!nHalt()){update(dt);if(save.spd2&&!NET&&G&&!G.modal&&!G.over)update(dt);
   if(raw<.2){FT.acc+=raw;FT.n++;FT.q=(FT.q||0)+raw;FT.qn=(FT.qn||0)+1;if(FT.qn>=30){const qa=FT.q/FT.qn;FT.q=0;FT.qn=0;if(qa>1/48)PQ=Math.max(.3,PQ-.12);else if(qa<1/57)PQ=Math.min(1,PQ+.04)}if(FT.n>=90){const avg=FT.acc/FT.n;FT.acc=0;FT.n=0;if(avg>1/34){if(++FT.bad>=3&&!LOW){LOW=true;save.lowfx=true;persist();resize();banner('Modo leve ativado')}}else FT.bad=0}}
   if((storeT+=raw)>4){storeT=0;storeRun()}}
- render(dt);if(!G||G.modal)drawPortraits(now/1000);}catch(e){if(ERRN++<5)console.error(e);try{if(ctx.reset)ctx.reset()}catch(_){}}}
+ render(dt);if(NET)nPauseState();if(!G||G.modal)drawPortraits(now/1000);}catch(e){if(ERRN++<5)console.error(e);try{if(ctx.reset)ctx.reset()}catch(_){}}}
 resize();
 function boot(){const l=$('load');if(l)l.remove();showMenu();ctInicio();const hot=window.claude&&window.claude.hot;try{if(hot&&hot.snapshot)hot.snapshot(()=>({run:snapRun()}));if(hot&&hot.ready)hot.ready(d=>{if(d&&d.run&&d.run.v===2&&!G)resumeRun(d.run)})}catch(e){}}
 if(document.fonts&&document.fonts.load)document.fonts.load('20px "Lilita One"').catch(()=>{});

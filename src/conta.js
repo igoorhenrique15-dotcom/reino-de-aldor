@@ -10,7 +10,7 @@ let CT={uid:null,email:'',base:0,sujo:0,fp:0,em:0,on:0};
 try{CT=Object.assign(CT,JSON.parse(localStorage.getItem(CTK))||{})}catch(e){}
 let CU=null,CST='',CTM=0,CJ=null,CBUSY=false,CTN=0,CROW=null,CV='entrar',CMSG='',CERR=false,CTOK='',CMAIL='',CTRY=0,CTL=false,CT0=null;
 const ctSave=()=>{try{localStorage.setItem(CTK,JSON.stringify(CT))}catch(e){}};
-const ctRun=()=>!!(G&&!G.over);
+const ctRun=()=>!!(G&&!G.over)||!!(typeof NET!=='undefined'&&NET);
 // on the site, without an account, only the account screens open
 const ctTrava=()=>CONTA_ON&&!CU&&!CT.on;
 function ctPorta(){if(!ctTrava())return false;ctAbre('inicio');return true}
@@ -105,7 +105,7 @@ function ctTela(){const v=CTV[CV];$('ctt').textContent=v[0];$('ctb').innerHTML='
 function ctVai(v,msg,er){const e=$('cte');if(e)CMAIL=e.value.trim().toLowerCase();CV=v;CMSG=msg||'';CERR=!!er;ctTela();$('conta').scrollTop=0}
 function ctAbre(v,msg,er){if(TOWN)leaveTown();CV=v;CMSG=msg||'';CERR=!!er;ctTela();openOv('conta')}
 function ctFalha(m){CMSG=m;CERR=true;const f=$('ctb').querySelector('.ctf'),p=f.querySelector('.ctmsg');if(p){p.className='ctmsg er';p.textContent=m}else f.insertAdjacentHTML('afterbegin','<p class="ctmsg er" role="alert">'+esc(m)+'</p>');$('conta').scrollTop=0;sfx('hurt')}
-async function ctEntrou(u,msg){CU={id:u.id,email:u.email};CJ=null;CST='salvando';CT.on=1;ctSave();ctPill();sfx('evo');ctVai('logado',msg);CTL=true;try{await ctSync()}finally{CTL=false}if(CU&&!CROW&&CTR>0&&CV==='logado'&&$('conta').classList.contains('on')){showMenu();ctNota(msg)}}
+async function ctEntrou(u,msg){CU={id:u.id,email:u.email};CJ=null;CST='salvando';CT.on=1;ctSave();ctPill();sfx('evo');ctVai('logado',msg);CTL=true;try{await ctSync()}finally{CTL=false}if(CU&&!CROW&&CTR>0&&CV==='logado'&&$('conta').classList.contains('on')){showMenu();ctNota(msg);nInvite()}}
 async function ctEnvia(){const g=i=>{const e=$(i);return e?e.value:''},m=g('cte').trim().toLowerCase(),s=g('cts'),n=g('ctn');if($('cte')){CMAIL=m;if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m))return'Confira o e-mail.'}
  if($('cts')&&!s)return CV==='trocar'?'Escreva a senha atual.':'Escreva a senha.';if((CV==='criar'&&s.length<8)||($('ctn')&&n.length<8))return CERRO.PASSWORD_TOO_SHORT;let r;
  switch(CV){
@@ -138,7 +138,7 @@ async function ctInicio(quieto){if(!CONTA_ON)return;if(!CTR){CTR=1;SJ=JSON.strin
   const q=new URLSearchParams(location.search);if(q.get('conta')==='senha'){CTOK=q.get('token')||'';history.replaceState(null,'',location.pathname);if(CTOK)ctAbre('nova');else ctAbre('esqueci',CERRO.INVALID_TOKEN,1);return}
   if(CT.on&&CT.uid){CU={id:CT.uid,email:CT.email};CST='salvando';ctPill();if(tela){ctAbre('logado',tela);tela=''}}}
  const vez=(async()=>{const s=await capi('get-session'),u=s.ok&&s.j&&s.j.user;
-  if(u){CU={id:u.id,email:u.email};if(!CT.on){CT.on=1;ctSave()}CST='salvando';ctPill();if($('conta').classList.contains('on')&&/inicio|entrar|criar/.test(CV))showMenu();await ctSync();return}
+  if(u){CU={id:u.id,email:u.email};if(!CT.on){CT.on=1;ctSave()}CST='salvando';ctPill();if($('conta').classList.contains('on')&&/inicio|entrar|criar/.test(CV))showMenu();await ctSync();if($('menu').classList.contains('on')&&CTR>0)nInvite();return}
   if(s.ok||s.st===401){if(CU||CT.on)ctCaiu();return}
   if(CU)ctEstado('offline')})();
  if(CT.on&&!quieto){CT0=vez;vez.finally(()=>{CT0=null})}

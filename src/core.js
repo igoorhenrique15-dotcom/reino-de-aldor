@@ -56,7 +56,7 @@ function musStart(){const a=ac();if(!a||MUS.timer)return;try{MUS.bus=a.createGai
 let LOW=!!save.lowfx;
 function tone(f,d,type,vol,slide){const a=ac();if(!a||save.mute)return;try{const t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
 const sfxT={},SFXGAP={hit:70,gem:45,coin:60,boom:90,zap:90,holy:110,shield:100,heal:400,nota:80,dark:120,leaf:110,drum:120};
-function sfx(k){const n=performance.now();if(sfxT[k]&&n-sfxT[k]<(SFXGAP[k]||0))return;sfxT[k]=n;
+function sfx(k){if(COS)return;const n=performance.now();if(sfxT[k]&&n-sfxT[k]<(SFXGAP[k]||0))return;sfxT[k]=n;
  if(k==='hit')tone(240+Math.random()*80,.05,'square',.018,120);
  else if(k==='gem')tone(900+Math.random()*300,.05,'sine',.022);
  else if(k==='coin')tone(1300,.07,'square',.022,1800);

@@ -8,7 +8,7 @@ function explodeFx(k,x,y,R){const E=EXC[k]||EXC.fogo;fx('boom',x,y,R,.35,E[0]);f
  if(k==='fogo'||k==='abob')for(let i=0;i<(LOW?2:5);i++)flame(x+(Math.random()-.5)*R,y+(Math.random()-.5)*R*.6,.7+Math.random()*.5,-50-Math.random()*50,.45);else if(k==='nota')glyphs(x,y,'nota','#ffd0f0',5,110);else motes(x,y,R*.7,E[3],LOW?2:6);
  sparks(x,y,E[3],6,240);for(let i=0;i<(LOW?2:4);i++){const a=Math.random()*TAU,d=Math.random()*R*.5;puff(x+Math.cos(a)*d,y+Math.sin(a)*d,i%2?E[4]:E[3],R*.45,.45)}sfx(k==='nota'?'nota':'boom')}
 // lingering damage (curse, poison, burn)
-function curse(e,t,dps,src,col,spread){if(e.prop||e.dead)return;if(e.maldT>0&&e.maldD>dps){e.maldT=Math.max(e.maldT,t);return}if(!(e.maldT>0))G.cursed.push(e);e.maldT=t;e.maldD=dps;e.maldS=src;e.maldC=col;e.maldJ=spread;e.mt=.45}
+function curse(e,t,dps,src,col,spread){if(COS||e.prop||e.dead)return;if(e.maldT>0&&e.maldD>dps){e.maldT=Math.max(e.maldT,t);return}if(!(e.maldT>0))G.cursed.push(e);e.maldT=t;e.maldD=dps;e.maldS=src;e.maldC=col;e.maldJ=spread;e.mt=.45}
 function updCurse(dt){const L=G.cursed||(G.cursed=[]);let j=0;for(let i=0;i<L.length;i++){const e=L[i];if(e.dead||!(e.maldT>0)){continue}e.maldT-=dt;e.mt-=dt;if(e.mt<=0){e.mt=.45;hitEnemy(e,e.maldD*.45,0,0,0,e.maldS);if(!LOW&&Math.random()<.4)part({k:'mote',x:e.x+rnd(-8,8),y:e.y-12,vx:0,vy:-34,life:.6,max:.6,col:e.maldC,r:3})}L[j++]=e}L.length=j}
 function curseJump(e){if(!e.maldJ)return;const b=(()=>{let r=null,bd=170*170;near(e.x,e.y,170,q=>{if(!tgOk(q)||q===e||q.maldT>0)return;const d=(q.x-e.x)**2+(q.y-e.y)**2;if(d<bd){bd=d;r=q}});return r})();if(b){curse(b,Math.max(2.4,e.maldT),e.maldD,e.maldS,e.maldC,e.maldJ);if(!LOW)fx('tether',e.x,e.y-10,0,.28,e.maldC,{x2:b.x,y2:b.y-10})}}
 const FIRE={
@@ -108,7 +108,7 @@ const ORB={laminas:l=>({n:Math.min(6,2+Math.floor(l/2)),R:84+l*6,dmg:16+l*7,spd:
 const ORBC={laminas:'#9fd6ff',esferas:'#ff8a2a',orbe:'#ffe680',folhas:'#8fe07a',orbenotas:'#ff9ad0'};
 function orbInfo(id){const w=G.p.weapons[id];if(!w)return null;const o=ORB[id](w.lv);o.dmg*=1.55;if(w.evo){o.n+=id==='esferas'||id==='orbe'?2:3;o.dmg*=id==='esferas'||id==='orbe'?1.5:1.4;o.R+=15}o.n+=XP();o.R*=Math.sqrt(G.p.area);return o}
 function updOrbs(dt){const p=G.p;for(const id in ORB){const o=orbInfo(id);if(!o)continue;G.orbA[id]=(G.orbA[id]||0)+dt*o.spd;const key='oc_'+id,hr=16*Math.sqrt(p.area);
- for(let i=0;i<o.n;i++){const a=G.orbA[id]+i*TAU/o.n,x=p.x+Math.cos(a)*o.R,y=p.y-6+Math.sin(a)*o.R;if(id==='esferas'&&Math.random()<.3)flame(x,y,.55,-25,.28);
+ for(let i=0;i<o.n;i++){const a=G.orbA[id]+i*TAU/o.n,x=p.x+Math.cos(a)*o.R,y=p.y-6+Math.sin(a)*o.R;if(id==='esferas'&&Math.random()<.3)flame(x,y,.55,-25,.28);if(COS)continue;
   near(x,y,hr,e=>{if((e[key]||0)<=G.t&&Math.hypot(e.x-x,e.y-y)<hr+e.r){e[key]=G.t+.32;const d=Math.hypot(e.x-p.x,e.y-p.y)||1;hitEnemy(e,o.dmg,(e.x-p.x)/d,(e.y-p.y)/d,110,id);if(id==='esferas')sparks(x,y,'#ffb347',3,200);else if(id==='folhas')part({k:'leaf',x,y,vx:rnd(-60,60),vy:rnd(-60,20),life:.5,max:.5,col:'#8fe07a',r:3,rot:Math.random()*6,vr:8});else if(id==='orbenotas')sfx('nota')}})}}}
 
 // ================= COMPANIONS: falcon, angel, summoned allies =================
@@ -201,7 +201,8 @@ function updZones(dt){const p=G.p;
    else if(z.k==='solo'){z.a+=.3;for(let i=0;i<3;i++)lineHit(p.x,p.y,z.a+i*TAU/3,z.R,15,z.dmg,z.src,50)}
    else if(z.k==='garras'){z.n++;const a=z.n%2?aimAngle(z.R,.9):Math.random()*TAU;fx('claw',p.x+Math.cos(a)*z.R*.5,p.y-8+Math.sin(a)*z.R*.42,z.R*.7,.3,'#ffb06a',{a});hitArea(p.x,p.y,z.R,z.dmg,z.src,z.kb);p.cast=.3;sfx('hit')}
    else{let n=0;near(z.x,z.y,z.R,e=>{const d=Math.hypot(e.x-z.x,e.y-z.y)||1;if(d<z.R+e.r){n++;if(z.slow)e.slow=Math.max(e.slow,z.slow);hitEnemy(e,z.dmg,(e.x-z.x)/d,(e.y-z.y)/d,z.kb||0,z.src);if(z.root&&!e.dead){e.slow=Math.max(e.slow,.8);stunE(e,.2)}}});if(z.hl&&n)heal(z.hl*Math.min(3,n))}
-   if(z.heal&&Math.hypot(p.x-z.x,p.y-z.y)<z.R+6&&p.hp<p.maxHp){const h=Math.min(z.heal,p.maxHp-p.hp);p.hp+=h;z.hacc+=h;if(z.hacc>=4){addNum(p.x,p.y-66,'+'+Math.round(z.hacc),false,'heal');z.hacc=0}for(let i=0;i<2;i++)part({k:'plus',x:p.x+rnd(-15,15),y:p.y-16+rnd(-10,10),vx:0,vy:-55,life:.7,max:.7,col:'#9dffb0',r:3.5})}}
+   if(COS&&z.heal){const m=nMe();if(!m.down&&m.hp<m.maxHp&&Math.hypot(m.x-z.x,m.y-z.y)<z.R+6){m.hp=Math.min(m.maxHp,m.hp+z.heal);NET.hac+=z.heal}}
+   if(!COS&&!p.down&&z.heal&&Math.hypot(p.x-z.x,p.y-z.y)<z.R+6&&p.hp<p.maxHp){const h=Math.min(z.heal,p.maxHp-p.hp);p.hp+=h;z.hacc+=h;if(z.hacc>=4){addNum(p.x,p.y-66,'+'+Math.round(z.hacc),false,'heal');z.hacc=0}for(let i=0;i<2;i++)part({k:'plus',x:p.x+rnd(-15,15),y:p.y-16+rnd(-10,10),vx:0,vy:-55,life:.7,max:.7,col:'#9dffb0',r:3.5})}}
   if(z.k==='sanct'&&Math.random()<(LOW?.3:.75))motes(z.x,z.y,z.R*.95,Math.random()<.5?'#fff3b0':'#b8ffcc',1);
   if(z.k==='rain')for(let i=0;i<2;i++){const a=Math.random()*TAU,d=Math.sqrt(Math.random())*z.R;fx('fall',z.x+Math.cos(a)*d,z.y+Math.sin(a)*d,0,.22,'#c8ff6a')}}
  cLife(G.zones);

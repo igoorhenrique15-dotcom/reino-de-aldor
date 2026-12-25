@@ -105,6 +105,11 @@ canvas:not(#c){image-rendering:pixelated}
 .ctf .lnk{background:none;border:0;box-shadow:none;color:#a9d4ff;text-decoration:underline;min-height:42px;padding:4px}
 .ctmsg{padding:9px 12px;border-radius:10px;font-weight:800;background:rgba(60,170,90,.2);border:1.5px solid #5fe08a;color:#c8ffd6}.ctmsg.er{background:rgba(190,50,60,.24);border-color:#ff7a80;color:#ffd6d6}
 .ctm1{font-size:17px;word-break:break-all}.ctst{font-weight:800;font-size:14px;color:#9dffb4}.ctst.salvando{color:#ffe08a}.ctst.offline{color:#c3cbee}
+#lvl.mp{background:none;align-items:flex-end;pointer-events:none;overflow:hidden}#lvl.mp .box{pointer-events:auto;max-height:62vh;overflow:auto;margin:0}#lvl.mp .hd{padding-top:5px;padding-bottom:5px}#lvl.mp .opt{margin-bottom:6px;padding:4px 8px}
+div.scod{font:46px 'Lilita One',sans-serif;letter-spacing:8px;text-align:center;color:var(--gold);user-select:text;-webkit-user-select:text}#scod{text-align:center;text-transform:uppercase;letter-spacing:6px;font-size:24px}
+.sduo{display:grid;grid-template-columns:1fr 1fr;gap:10px}.scard{border:2px solid #5466b8;border-radius:14px;padding:8px;text-align:center;background:rgba(10,14,42,.6);min-width:0}.scard canvas{width:100%;height:96px;display:block}.scard b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.scard small{font-weight:700;color:#dfe6ff}
+.sfaces{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}.sfaces button{padding:2px;min-height:0;aspect-ratio:1;min-width:0}.sfaces img{width:100%;height:100%;display:block}.sfaces .on{outline:3px solid var(--gold)}
+.spick{display:grid;grid-template-columns:50px 1fr 50px;align-items:center;text-align:center;gap:8px}
 #ctnota{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translate(-50%,250%);z-index:30;max-width:min(92vw,420px);width:max-content;padding:10px 16px;border-radius:14px;border:2px solid #5466b8;background:#141a45;color:#fff;font:800 15px Nunito,sans-serif;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.45);transition:transform .25s;pointer-events:none}#ctnota.on{transform:translate(-50%,0)}
 .ctc{border:2px solid #5466b8;border-radius:14px;padding:10px 12px;background:rgba(10,14,42,.6)}.ctc b{font:19px 'Lilita One',sans-serif;color:var(--gold)}.ctc small{display:block;margin:2px 0 9px;font-size:14px;font-weight:700;color:#dfe6ff}
 /* character screen */
@@ -143,6 +148,7 @@ canvas:not(#c){image-rendering:pixelated}
   <div class="hlv" id="hlv"></div>
   <button class="pri big" id="bplay">Jogar</button>
   <button class="cont" id="bcontrun" style="display:none">Continuar partida</button>
+  <button class="cont" id="bsala" style="display:none">Jogar com amigo<small>dois heróis na mesma partida</small></button>
   <button class="cont" id="btown">Passear na Vila de Yngvar<small>fale com os moradores para usar loja, forja e pets</small></button>
   <div class="maps" id="maps"></div>
   <div class="mnav" id="mnav"></div>
@@ -155,6 +161,7 @@ canvas:not(#c){image-rendering:pixelated}
 <div class="ov" id="mapo"><div class="box"><div class="hd"><button data-back>‹ Voltar</button><span>Mapa do Reino</span><span id="mapn"></span></div><div id="wlist"></div><div id="wsel"></div></div></div>
 <div class="ov low" id="talk"><div class="box"><div class="bd"><div class="hsel" id="tkh"></div><div id="tkb"></div><div class="row"><button data-back>Até logo</button></div></div></div></div>
 
+<div class="ov" id="sala"><div class="box"><div class="hd"><span id="salat">Jogar com amigo</span></div><div class="bd"><div id="salab"></div><div class="row"><button id="salav">Voltar</button></div></div></div></div>
 <div class="ov" id="conta"><div class="box"><div class="hd"><span id="ctt">Conta</span></div><div class="bd"><div id="ctb"></div><div class="row" id="ctvolta"><button id="ctv">Voltar</button></div></div></div></div>
 
 <div class="ov" id="shop"><div class="box"><div class="hd"><span>Loja do Acampamento</span><span id="sgold"></span></div><div class="bd">
