@@ -224,11 +224,13 @@ function shakeIt(v){if(NET&&NET.nw&&!COS)NET.ev.push(['sh',v]);G.shake=Math.max(
 function cracksN(n){const c=[];for(let i=0;i<n;i++)c.push(Math.random()*TAU);return c}
 
 // ================= COMBAT =================
+// late-game class balance: fades in between levels 10 and 45
+const CLK={paladino:1.1,sacerdote:.85,druida:.95,mago:.34,guerreiro:2,arqueiro:1.4,bardo:1.35,bruxo:.95},clK=p=>1+((CLK[p.cls]||1)-1)*clamp((p.lv-10)/35,0,1);
 function hitEnemy(e,d,kx,ky,kb,src){
  if(COS){if(!e.dead&&!e.prop&&!e.zz&&!(e.imm>0)){e.flash=.06;if(kb&&NET.host&&!e.boss){const m=e.elite?.4:e.r>17?.55:1;e.vx+=kx*kb*m;e.vy+=ky*kb*m}}return 0}
  if(e.dead||e.imm>0)return 0;const p=G.p;
  if(e.prop){if((e.ph2||0)>G.t)return 0;e.ph2=G.t+.12;e.hp--;e.flash=.08;if(e.hp<=0){nKilled(e);breakProp(e)}return 0}
- if(e.zz)wakeMimic(e);
+ if(e.zz)wakeMimic(e);d*=clK(p);
  const holy=HOLYSRC[src]&&e.und;if(holy)d*=1.5;if(p.rage>0)d*=p.rageK||1.3;if(p.song>0)d*=p.songK||1.2;if(p.buff.forca>0)d*=1.5;if(p.bk)d*=1+p.bk*.1;if(e.boss||e.elite)d*=p.bossMul;if(G.ms[src])d*=G.ms[src];if(SUMSRC[src])d*=p.petMul;
  if(e.arm)d*=e.arm;if(e.charm>0)d*=e.charmK||1.3;if(p.uq.executor&&e.hp<e.max*.35)d*=1.5;if(p.uq.furia&&p.hp<p.maxHp*.4)d*=1.6;
  if(p.ca)d*=caMul(p,e);
