@@ -10,9 +10,9 @@ addEventListener('resize',resize);
 // ================= SAVE =================
 const SKEY='aldor_save_v1';
 const UP0={hp:0,dmg:0,spd:0,ima:0,ouro:0,rev:0,xp:0,critd:0,crit:0,chefe:0,cd:0,def:0,reg:0,sorte:0,area:0,pet:0};
-let save={v:2,gold:0,po:0,up:Object.assign({},UP0),best:0,vit:0,inv:[],nid:1,spd2:false,mute:false,maxMap:0,map:0,cards:{},pt:{},pet:null,pet2:null,music:true,lowfx:false,runs:0,auto:false,autoGame:false,sel:'guerreiro',hero:{},ld:{},ms:{},ach:{},st:{},hats:{},hat:{}};
+let save={v:2,gold:0,po:0,up:Object.assign({},UP0),best:0,vit:0,inv:[],nid:1,spd2:false,mute:false,maxMap:0,map:0,cards:{},pt:{},pet:null,pet2:null,music:true,lowfx:false,runs:0,auto:false,autoGame:false,sel:'guerreiro',hero:{},ld:{},ms:{},ach:{},st:{},hats:{},hat:{},mapU:{},dw:{},dif:0};
 let OLDSAVE=null;
-try{const s=JSON.parse(localStorage.getItem(SKEY));if(s){if(!s.v)OLDSAVE=s;save=Object.assign(save,s);save.up=Object.assign({},UP0,s.up||{});for(const k of['inv'])save[k]=s[k]||[];for(const k of['cards','pt','hero','ld','ms','ach','st','hats','hat'])save[k]=s[k]||{}}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem(SKEY));if(s){if(!s.v)OLDSAVE=s;save=Object.assign(save,s);save.up=Object.assign({},UP0,s.up||{});for(const k of['inv'])save[k]=s[k]||[];for(const k of['cards','pt','hero','ld','ms','ach','st','hats','hat','mapU','dw'])save[k]=s[k]||{}}}catch(e){}
 function persist(){try{localStorage.setItem(SKEY,JSON.stringify(save))}catch(e){}}
 
 // ================= SOUND =================
@@ -30,7 +30,14 @@ const SONGS=[
  {bpm:104,ch:[[52,55,59,62],[53,57,60,64],[52,55,59,62],[50,54,57,60]],lead:'sine',drums:1},
  {bpm:132,ch:[[57,60,64],[57,60,64],[53,57,60],[55,59,62]],lead:'square',drums:1},
  {bpm:146,ch:[[50,53,57],[51,55,58],[50,53,57],[49,53,56]],lead:'sawtooth',drums:1},
- {bpm:90,ch:[[60,64,67,72],[55,59,62,67],[57,60,64,69],[53,57,60,65]],lead:'triangle'}];
+ {bpm:90,ch:[[60,64,67,72],[55,59,62,67],[57,60,64,69],[53,57,60,65]],lead:'triangle'},
+ // coast, cherry valley, swamp, castle gardens, clockwork fortress, celestial temple
+ {bpm:98,ch:[[60,64,67,72],[65,69,72,77],[62,65,69,74],[55,62,67,71]],lead:'triangle'},
+ {bpm:80,ch:[[62,67,69,74],[63,67,70,75],[62,69,70,74],[58,62,67,70]],lead:'triangle'},
+ {bpm:70,ch:[[50,53,56,62],[49,53,56,61],[48,51,55,60],[50,53,57,62]],lead:'sine'},
+ {bpm:90,ch:[[57,60,64,69],[56,59,64,68],[53,57,60,65],[52,56,59,64]],lead:'triangle'},
+ {bpm:112,ch:[[45,52,57,60],[45,51,57,60],[43,50,55,58],[46,53,58,62]],lead:'square',drums:1},
+ {bpm:76,ch:[[60,67,71,76],[65,69,72,76],[62,69,72,77],[67,71,74,79]],lead:'sine'}];
 const SONGBOSS=6,SONGSEC=7;
 const ARP=[0,1,2,3,2,1,2,3];
 function nt(type,midi,t,dur,vol){const a=AC,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=440*Math.pow(2,(midi-69)/12);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(MUS.bus);o.start(t);o.stop(t+dur+.05)}

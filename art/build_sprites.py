@@ -4,7 +4,7 @@ sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from PIL import Image
 from lpclib import *
-import heroes_lpc,mobs_lpc
+import heroes_lpc,mobs_lpc,mobs2_lpc,dcss
 from px import pixelate,quant,outline
 OGA='/home/claude/ext/LiberatedPixelCup/sprite/original/'
 RBS='/home/claude/sparklinlabs/superpowers-asset-packs/rpg-battle-system/monster/'
@@ -125,6 +125,28 @@ def static(name,file,scale,colors=28):
 def jaig(name,path,s=32):
     e=Ent(name,1);S=Image.open(JG+path).convert('RGBA');row=lambda r,n:[e.add(S.crop((c*s,r*s,c*s+s,r*s+s)),s//2,s-2) for c in range(n)]
     e.A={'w':[[],row(1,4),[]],'i':row(0,4),'t':[[],row(2,4),[]],'h':row(3,2)};return e.fin()
+def dc(name,tile,kind,k=1,flip=False,shadow=True,lo=.45):
+    """one static CC0 tile -> clean, enlarged and animated by code"""
+    e=Ent(name,1);im=dcss.clean(tile,flip,shadow,1,lo)
+    if kind in('wheel','spin','orb','blades'):  # rotating things: centre of mass in the middle
+        a=np.array(im);m=a[...,3]>0
+        if kind=='wheel': m=m&(np.arange(a.shape[0])[:,None]>a.shape[0]*.2)
+        ys,xs=np.where(m);cy=(ys.min()+ys.max())/2 if kind!='spin' else ys.mean();cx=(xs.min()+xs.max())/2 if kind!='spin' else xs.mean();r=int(max(cx,cy,a.shape[1]-1-cx,a.shape[0]-1-cy))+1
+        q=np.zeros((2*r+1,2*r+1,4),np.uint8);oy=int(round(r-cy));ox=int(round(r-cx));q[oy:oy+a.shape[0],ox:ox+a.shape[1]]=a;im=Image.fromarray(q)
+    im=dcss.grow(im,k);base=np.array(im);h,wd=base.shape[:2];ys=np.where(base[...,3]>0)[0];feet=int(ys.max())+1;xs=np.where(base[int(h*.6):,:,3]>0)[1];ax=wd/2 if kind in('wheel','spin','orb','blades','winged','flutter','insect') else (xs.min()+xs.max()+1)/2
+    W,T,m=dcss.frames(im,kind);A=[e.add(Image.fromarray(f),int(round(ax))+m,feet+m) for f in W];B=[e.add(Image.fromarray(f),int(round(ax))+m,feet+m) for f in T]
+    e.A={'w':[[],A,[]],'t':[[],B,[]]};return e.fin()
+def jrec(name,path,s=32,f=None):
+    """RPG Pixel Pack side monster with new colours"""
+    e=Ent(name,1);S=Image.open(JG+path).convert('RGBA')
+    if f:
+        a=np.array(S).astype(np.float32);a[...,:3]=np.clip(f(a[...,:3]),0,255);S=Image.fromarray(a.astype(np.uint8))
+    row=lambda r,n:[e.add(S.crop((c*s,r*s,c*s+s,r*s+s)),s//2,s-2) for c in range(n)]
+    e.A={'w':[[],row(1,4),[]],'t':[[],row(2,4),[]],'h':row(3,2)};return e.fin()
+def jhum(name,path,k=1):
+    """RPG Pixel Pack walker: down / up / side rows"""
+    e=Ent(name);S=Image.open(JG+path).convert('RGBA');g=lambda r,n:[e.add(dcss.grow(S.crop((c*32,r*32,c*32+32,r*32+32)),k),int(16*k),int(31*k)) for c in range(n)]
+    e.A={'w':[g(3,6),g(5,6),g(4,6)],'t':[g(9,4),g(11,4),g(10,4)],'d':g(17,3)};return e.fin()
 if __name__=='__main__':
     t0=time.time();tot=0
     def do(n,f,*a,**k):
@@ -147,6 +169,19 @@ if __name__=='__main__':
     do('b_gosma',battle,'b_gosma','slime',.95);do('b_javali',battle,'b_javali','boar',.62);do('b_cogumelo',battle,'b_cogumelo','mushroom',.8);do('b_gigante',battle,'b_gigante','giant',.6);do('b_mimico',battle,'b_mimico','mimic',.75);do('b_cobra',battle,'b_cobra','snake',1.0);do('b_salamandra',battle,'b_salamandra','dino',.8)
     do('b_kraken',static,'b_kraken','octopus.png',.75);do('b_yeti',static,'b_yeti','yeti.png',.78)
     do('dragaozinho',jaig,'dragaozinho','dragons/dragon_red.png');do('fogofatuo',jaig,'fogofatuo','shadow_creatures/shadow_wisp.png')
+    # ---- the six newer maps
+    for k in mobs2_lpc.M2: do(k,humanoid,mobs2_lpc.M2,k,False)
+    for n,t,kd,k,fl in [('caranguejo','fire_crab','crab',1,0),('tartaruga','snapping_turtle','quad',1,1),('enguia','electric_eel','snake',1,1),('sereia','siren_water','swim',1.5,1),('tubarao','shark','swim',1.5,1),('b_tubarao','shark','swim',1,1),('b_sereia','merfolk_avatar_water','swim',1,1),('b_tartaruga','alligator_snapping_turtle','quad',1,1),
+        ('borboleta','butterfly10','flutter',1,1),('mariposa','ghost_moth','flutter',1,1),('tengu','tengu_warrior','biped',1.5,1),('b_tengu','tengu_reaver','biped',1,1),('raiju','raiju','quad',1,1),('b_seda','quicksilver_dragon','snake',1.5,1),
+        ('sapo','giant_frog','frog',1,1),('sapoesp','spiny_frog','frog',1,1),('sanguessuga','giant_leech','worm',1,0),('mosquito','vampire_mosquito','insect',1,1),('brejo','bog_body','biped',1.5,0),('trepadeira','vine_stalker','biped',1.5,0),('vermepant','swamp_worm','worm',1,1),('b_basilisco','basilisk','quad',1,1),('b_ente','treant','biped',1,0),('b_hidra','hydra5','hydra',1.5,1),('s_rosa','thorn_hunter','vines',1,0),
+        ('caveira','flying_skull','float',1,1),('espada','spectral_sbl','spin',1,0),('cao','hell_hound','quad',1.5,1),('b_cao','hell_hound','quad',1,1),('b_banshee','silent_spectre','ghost',1,1),('b_carrasco','executioner','blades',1,0),('s_palhaco','killer_klown_red','biped',1,0),
+        ('golemferro','iron_golem','biped',1.5,0),('golemraio','electric_golem','biped',1.5,0),('b_golemraio','electric_golem','biped',1,0),('b_jugger','juggernaut','biped',1,0),
+        ('querubim','cherub','winged',1,0),('harpia','harpy','winged',1.5,0),('vento','air_elemental','ghost',1.5,1),('grifo','griffon','quad',1.5,1),('ofanim','ophan','wheel',1,0),('raioglobo','ball_lightning','orb',1,0),('guardiao','guardian_golem','biped',1.5,0),('b_hipogrifo','hippogriff','quad',1,1),('b_esfinge','sphinx','quad',1,1),('b_tita','titan','biped',1,0),('b_serafim','seraph','winged',1,0)]: do(n,dc,n,t,kd,k,bool(fl))
+    for n,p in (('gosmazul','slimes/slime_blue'),('aguaviva','aliens/alien_jelly'),('gosmaven','slimes/slime_poison'),('morcegosom','shadow_creatures/shadow_bat'),('espectro','shadow_creatures/shadow_specter'),('esfera','robots/robot_sphere'),('aranhamec','robots/robot_spider'),('drone','robots/robot_drone'),('torreta','robots/robot_turret'),('gosmametal','slimes/slime_metal')): do(n,jrec,n,p+'.png')
+    sea=lambda c:np.stack([c[...,0]*.35+c[...,1]*.12,c[...,1]*.78+c[...,0]*.18,c[...,2]*.74+20],-1)
+    do('b_leviata',jrec,'b_leviata','bosses/boss_frost_wyrm.png',64,sea)
+    do('s_abismo',jrec,'s_abismo','bosses/boss_overmind.png',64);do('b_sombra',jrec,'b_sombra','bosses/boss_shadow_lord.png',64,lambda c:c*1.0+np.where(c.sum(-1,keepdims=True)<150,np.array([18,10,34]),0));do('b_titamec',jrec,'b_titamec','bosses/boss_mech_titan.png',64,lambda c:c*1.12+6)
+    do('s_zero',jhum,'s_zero','robots/robot_android.png',1)
     js='const SPRI='+json.dumps(['data:image/png;base64,'+b for b in IMGS])+';\nconst SPR='+json.dumps(OUT,separators=(',',':'))+';\n'
     open('../src/sprites.js','w').write(js)
     json.dump([u for u in sorted(USED)],open('lpc_used.json','w'))

@@ -28,8 +28,8 @@ const upv=id=>UPV[id](save.up[id]||0);
 // pref: distance the auto game keeps from the nearest enemy; mel: fights inside the crowd
 const CLASSES={
  paladino:{nome:'Paladino',hp:155,spd:150,arma:'martelo',armor:3,regen:.4,pref:58,mel:1,desc:'Martelos sagrados, escudo e luz',tipo:'Tanque sagrado',jobs:['cruzado','templario'],cor:'#5a9bff',af:['maca','espada','escudo']},
- sacerdote:{nome:'Sacerdote',hp:120,spd:150,arma:'raiosanto',armor:1,regen:1,pref:120,desc:'Raios de luz, anjo e curas',tipo:'Cura e luz',jobs:['arcebispo','exorcista'],cor:'#ffd86a',af:['cajado','maca','grimorio']},
- druida:{nome:'Druida',hp:130,spd:154,arma:'espinhos',armor:1,regen:.6,pref:105,desc:'Espinhos, lobos e forças da natureza',tipo:'Natureza e feras',jobs:['guardiao','xama'],cor:'#5fd86a',af:['cajado','foice','adaga']},
+ sacerdote:{nome:'Sacerdote',hp:120,spd:150,arma:'raiosanto',armor:1,regen:1,pref:120,desc:'Raios de luz, anjo e curas',tipo:'Cura e luz',jobs:['arcebispo','exorcista'],cor:'#ffd86a',af:['cajado','maca']},
+ druida:{nome:'Druida',hp:130,spd:154,arma:'espinhos',armor:1,regen:.6,pref:105,desc:'Espinhos, lobos e forças da natureza',tipo:'Natureza e feras',jobs:['guardiao','xama'],cor:'#5fd86a',af:['cajado']},
  mago:{nome:'Mago',hp:92,spd:146,arma:'fogo',armor:0,pref:150,desc:'Fogo, gelo, raio e arcano',tipo:'Dano em área',jobs:['feiticeiro','arcanista'],cor:'#6fa8ff',af:['cajado','grimorio']},
  guerreiro:{nome:'Guerreiro',hp:165,spd:154,arma:'espada',armor:2,pref:50,mel:1,desc:'Espada, machado e força bruta',tipo:'Corpo a corpo',jobs:['lorde','berserker'],cor:'#ff6a5a',af:['espada','machado','escudo']},
  arqueiro:{nome:'Arqueiro',hp:112,spd:168,arma:'flecha',armor:0,pref:150,desc:'Flechas, armadilhas e precisão',tipo:'Distância e crítico',jobs:['cacador','patrulheiro'],cor:'#8fe06a',af:['arco','adaga']},
@@ -235,6 +235,65 @@ const MON={
  golemlava:{n:'Golem de Lava',s:'golem',c:[170,2.6,1.05],hp:340,spd:44,dmg:23,r:20,xp:13,b:'slam'},
  demonio:{n:'Demônio',s:'demonio',hp:260,spd:76,dmg:22,r:16,xp:12,b:'charge'},
  duende:{n:'Duende do Tesouro',s:'goblin',c:[-45,1.6,1.15],hp:260,spd:150,dmg:0,r:13,xp:30,b:'flee'},
+ // Costa dos Naufrágios
+ gosmazul:{n:'Gosma Marinha',s:'gosmazul',hp:13,spd:64,dmg:8,r:12,xp:1,b:'hop'},
+ caranguejo:{n:'Caranguejo',s:'caranguejo',hp:26,spd:78,dmg:9,r:14,xp:1,b:'weave'},
+ aguaviva:{n:'Água-viva',s:'aguaviva',hp:24,spd:70,dmg:10,r:11,xp:2,b:'fly',fly:16},
+ tartaruga:{n:'Tartaruga',s:'tartaruga',hp:98,spd:42,dmg:12,r:15,xp:4,b:'charge'},
+ pirata:{n:'Pirata Afogado',s:'pirata',hp:80,spd:72,dmg:14,r:13,xp:4,b:'lunge',e:1},
+ sereia:{n:'Sereia',s:'sereia',hp:70,spd:60,dmg:12,r:15,xp:6,b:'shoot',shot:'bolha'},
+ tubarao:{n:'Tubarão da Areia',s:'tubarao',hp:140,spd:80,dmg:18,r:17,xp:8,b:'burrow'},
+ bucaneiro:{n:'Bucaneiro',s:'bucaneiro',hp:98,spd:58,dmg:14,r:13,xp:7,b:'shoot',shot:'flecha'},
+ enguia:{n:'Enguia Elétrica',s:'enguia',hp:170,spd:88,dmg:18,r:15,xp:9,b:'shoot',shot:'eletrico'},
+ // Vale das Cerejeiras
+ borboleta:{n:'Borboleta',s:'borboleta',hp:10,spd:102,dmg:6,r:11,xp:1,b:'fly',fly:20},
+ gosmarosa:{n:'Gosma de Pétala',s:'gosma',c:[-168,1.2,1.32],hp:20,spd:66,dmg:9,r:12,xp:1,b:'hop'},
+ tengu:{n:'Tengu',s:'tengu',hp:72,spd:88,dmg:13,r:15,xp:4,b:'lunge'},
+ ninja:{n:'Ninja',s:'ninja',hp:70,spd:100,dmg:14,r:13,xp:5,b:'blink'},
+ raiju:{n:'Raiju',s:'raiju',hp:88,spd:114,dmg:14,r:14,xp:5,b:'lunge'},
+ mariposa:{n:'Mariposa Lunar',s:'mariposa',hp:76,spd:64,dmg:13,r:14,xp:6,b:'shoot',shot:'petala',fly:20},
+ samurai:{n:'Samurai',s:'samurai',hp:160,spd:72,dmg:18,r:14,xp:9,b:'charge'},
+ kitsune:{n:'Kitsune',s:'kitsune',hp:110,spd:66,dmg:15,r:13,xp:9,b:'shoot',shot:'fatuo'},
+ oni:{n:'Oni',s:'oni',hp:290,spd:62,dmg:22,r:17,xp:12,b:'slam'},
+ // Pântano Sombrio
+ sapo:{n:'Sapo Gigante',s:'sapo',hp:22,spd:70,dmg:9,r:13,xp:1,b:'hop'},
+ mosquito:{n:'Mosquito Vampiro',s:'mosquito',hp:14,spd:112,dmg:7,r:11,xp:1,b:'fly',fly:18},
+ sanguessuga:{n:'Sanguessuga',s:'sanguessuga',hp:44,spd:62,dmg:11,r:13,xp:3,b:'weave'},
+ gosmaven:{n:'Gosma Venenosa',s:'gosmaven',hp:62,spd:60,dmg:12,r:13,xp:3,b:'spore'},
+ sapoesp:{n:'Sapo Espinhento',s:'sapoesp',hp:84,spd:58,dmg:13,r:14,xp:5,b:'shoot',shot:'espinho'},
+ lanceiro:{n:'Lanceiro do Brejo',s:'lanceiro',hp:118,spd:80,dmg:16,r:14,xp:7,b:'lunge'},
+ brejo:{n:'Corpo do Brejo',s:'brejo',hp:210,spd:46,dmg:19,r:16,xp:8,e:1},
+ bruxapant:{n:'Bruxa do Brejo',s:'bruxapant',hp:104,spd:56,dmg:15,r:13,xp:9,b:'shoot',shot:'feitico'},
+ trepadeira:{n:'Homem-Raiz',s:'trepadeira',hp:190,spd:84,dmg:19,r:15,xp:10,b:'charge'},
+ vermepant:{n:'Verme do Pântano',s:'vermepant',hp:250,spd:60,dmg:21,r:15,xp:11,b:'burrow'},
+ // Jardins do Castelo
+ morcegosom:{n:'Morcego das Sombras',s:'morcegosom',hp:15,spd:114,dmg:8,r:11,xp:1,b:'fly',fly:22},
+ caveira:{n:'Caveira Voadora',s:'caveira',hp:28,spd:92,dmg:10,r:12,xp:2,b:'ghost',fly:16,e:1},
+ espectro:{n:'Espectro',s:'espectro',hp:70,spd:74,dmg:13,r:13,xp:4,b:'ghost',fly:8,e:1},
+ cao:{n:'Cão Infernal',s:'cao',hp:92,spd:112,dmg:15,r:15,xp:5,b:'lunge'},
+ espada:{n:'Espada Espectral',s:'espada',hp:80,spd:106,dmg:16,r:13,xp:6,b:'charge',fly:18},
+ necro:{n:'Necromante',s:'necro',hp:104,spd:54,dmg:15,r:13,xp:9,b:'shoot',shot:'alma',e:1},
+ armadura:{n:'Armadura Viva',s:'armadura',hp:250,spd:60,dmg:20,r:15,xp:11,b:'slam'},
+ vampira:{n:'Dama Vampira',s:'vampira',hp:190,spd:90,dmg:20,r:13,xp:11,b:'blink',e:1},
+ // Fortaleza de Engrenagens
+ gosmametal:{n:'Gosma de Metal',s:'gosmametal',hp:30,spd:58,dmg:10,r:13,xp:1,b:'hop'},
+ esfera:{n:'Esfera Rolante',s:'esfera',hp:36,spd:86,dmg:12,r:12,xp:2,b:'charge'},
+ drone:{n:'Drone',s:'drone',hp:48,spd:78,dmg:12,r:12,xp:4,b:'shoot',shot:'laser',fly:26},
+ aranhamec:{n:'Aranha de Aço',s:'aranhamec',hp:80,spd:100,dmg:14,r:13,xp:4,b:'lunge'},
+ torreta:{n:'Torreta',s:'torreta',hp:140,spd:26,dmg:15,r:15,xp:7,b:'shoot',shot:'laser'},
+ automato:{n:'Autômato de Latão',s:'automato',hp:180,spd:70,dmg:18,r:14,xp:8,b:'charge'},
+ golemferro:{n:'Golem de Ferro',s:'golemferro',hp:340,spd:46,dmg:23,r:19,xp:13,b:'slam'},
+ golemraio:{n:'Golem Voltaico',s:'golemraio',hp:270,spd:78,dmg:21,r:16,xp:13,b:'shoot',shot:'eletrico'},
+ // Templo Celestial
+ querubim:{n:'Querubim',s:'querubim',hp:30,spd:92,dmg:10,r:13,xp:1,b:'fly',fly:18},
+ raioglobo:{n:'Raio Globular',s:'raioglobo',k:.75,hp:34,spd:108,dmg:12,r:11,xp:2,b:'fly',fly:14},
+ harpia:{n:'Harpia',s:'harpia',hp:78,spd:104,dmg:14,r:15,xp:4,b:'lunge',fly:14},
+ vento:{n:'Espírito do Vento',s:'vento',hp:92,spd:86,dmg:14,r:14,xp:5,b:'ghost',fly:10},
+ ofanim:{n:'Ofanim',s:'ofanim',hp:110,spd:66,dmg:15,r:14,xp:8,b:'shoot',shot:'luz',fly:18},
+ anjo:{n:'Anjo Guerreiro',s:'anjo',hp:170,spd:84,dmg:19,r:14,xp:9,b:'lunge'},
+ grifo:{n:'Grifo',s:'grifo',hp:240,spd:88,dmg:21,r:18,xp:11,b:'charge'},
+ valquiria:{n:'Valquíria',s:'valquiria',hp:250,spd:92,dmg:22,r:14,xp:13,b:'charge'},
+ guardiao:{n:'Guardião de Mármore',s:'guardiao',hp:380,spd:46,dmg:24,r:19,xp:14,b:'slam'},
 };
 // ================= BOSSES =================
 // up: how many times the art is doubled · mv: attack list (see bossAI)
@@ -282,18 +341,86 @@ const BOSS={
  s_yeti:{n:'Yeti Ancestral',s:'b_yeti',hp:28000,r:46,spd:66,cor:'#bfe8ff',sec:1,mv:['pulo','pedras','chuva:gelo','terremoto']},
  s_abobora:{n:'Rei Abóbora',s:'abobora',up:3,hp:30000,r:42,spd:74,cor:'#ff9a2a',sec:1,mv:['pulo','chuva:fogo','manada:espantalho','anel2','espiral']},
  s_dragao:{n:'Dragão Dourado',s:'dragao',hp:42000,r:46,spd:78,cor:'#ffe04a',sec:1,mv:['sopro','laser','chuva:fogo','investida3','anel2']},
+ // Costa dos Naufrágios
+ b_caranguejo:{n:'Caranguejo-Rei',s:'caranguejo',up:3,hp:1750,r:36,spd:84,cor:'#ff7a5a',mv:['investida','leque','manada:caranguejo']},
+ b_sereia:{n:'Rainha das Sereias',s:'b_sereia',up:3,hp:3400,r:34,spd:62,cor:'#5fe0d0',mv:['chuva:agua','leque','onda','manada:sereia']},
+ b_tartaruga:{n:'Tartaruga Ancestral',s:'b_tartaruga',up:3,hp:4900,r:42,spd:46,cor:'#c8a04a',mv:['pulo','terremoto','investida','pedras']},
+ b_capitao:{n:'Capitão Caveira',s:'b_capitao',up:2,hp:7600,r:28,spd:82,cor:'#ffd24a',e:1,mv:['investida3','moedas','manada:pirata','chuva:bomba']},
+ b_tubarao:{n:'Tubarão Branco',s:'b_tubarao',up:3,hp:10200,r:38,spd:92,cor:'#7fb8ff',mv:['enterrar','investida3','onda']},
+ b_leviata:{n:'Leviatã',s:'b_leviata',up:2,hp:21500,r:52,spd:54,cor:'#4ae0d8',mv:['onda','sopro','tentaculos','anel2','chuva:agua']},
+ // Vale das Cerejeiras
+ b_mariposa:{n:'Rainha Mariposa',s:'mariposa',up:3,hp:1950,r:34,spd:86,cor:'#ff7af0',fly:28,mv:['leque','manada:borboleta','chuva:petala']},
+ b_raiju:{n:'Raiju do Trovão',s:'raiju',up:3,hp:3700,r:36,spd:112,cor:'#6fe8ff',mv:['investida3','chuva:raio','anel']},
+ b_tengu:{n:'Mestre Tengu',s:'b_tengu',up:3,hp:5400,r:32,spd:86,cor:'#ff8a5a',mv:['piscar','leque','onda','manada:tengu']},
+ b_oni:{n:'Rei Oni',s:'b_oni',up:2,hp:8200,r:32,spd:74,cor:'#7fb0ff',mv:['terremoto','investida','pulo','manada:oni']},
+ b_shogun:{n:'Xogum Imortal',s:'b_shogun',up:2,hp:11200,r:30,spd:86,cor:'#ff5a3a',e:1,mv:['investida3','cruz','manada:samurai','piscar']},
+ b_seda:{n:'Dragão de Jade',s:'b_seda',c:[-70,.9,1.05],up:3,hp:22500,r:50,spd:70,cor:'#7affc0',fly:22,mv:['chuva:raio','espiral','sopro','onda','anel2']},
+ // Pântano Sombrio
+ b_sapo:{n:'Sapo-Rei',s:'sapo',up:3,hp:2150,r:36,spd:66,cor:'#8aff5a',coroa:1,mv:['pulo','anel','manada:sapo']},
+ b_sanguessuga:{n:'Mãe Sanguessuga',s:'sanguessuga',up:3,hp:4000,r:34,spd:70,cor:'#ff6a7a',mv:['enterrar','manada:sanguessuga','leque']},
+ b_basilisco:{n:'Basilisco',s:'b_basilisco',up:3,hp:5800,r:36,spd:76,cor:'#ffe05a',mv:['laser','investida','poca']},
+ b_bruxapant:{n:'Mãe das Bruxas',s:'b_bruxapant',up:2,hp:8800,r:28,spd:60,cor:'#a8ff5a',mv:['perseguidor','poca','piscar','manada:bruxapant']},
+ b_ente:{n:'Ente Corrompido',s:'b_ente',up:3,hp:12400,r:42,spd:48,cor:'#7ac85a',mv:['terremoto','chuva:semente','teia','manada:trepadeira']},
+ b_hidra:{n:'Hidra do Pântano',s:'b_hidra',up:3,hp:23500,r:52,spd:52,cor:'#5affa0',mv:['leque','sopro','poca','espiral','chuva:veneno']},
+ // Jardins do Castelo
+ b_cao:{n:'Cérbero',s:'b_cao',up:3,hp:2350,r:36,spd:114,cor:'#ff5a2a',mv:['investida3','sopro','manada:cao']},
+ b_banshee:{n:'Banshee',s:'b_banshee',up:3,hp:4400,r:32,spd:74,cor:'#a88aff',e:1,fly:16,mv:['anel','perseguidor','piscar']},
+ b_carrasco:{n:'O Carrasco',s:'b_carrasco',up:3,hp:6900,r:36,spd:80,cor:'#ff9a9a',fly:14,mv:['foices','investida','espiral']},
+ b_morte:{n:'Cavaleiro da Morte',s:'b_morte',up:2,hp:9400,r:30,spd:82,cor:'#5ab8ff',e:1,mv:['investida3','cruz','manada:armadura','pulo']},
+ b_condessa:{n:'Condessa Sangrenta',s:'b_condessa',up:2,hp:14200,r:28,spd:84,cor:'#ff3a5a',e:1,fly:10,mv:['piscar','leque','manada:morcegosom','chuva:sangue','perseguidor']},
+ b_sombra:{n:'Lorde das Sombras',s:'b_sombra',up:2,hp:25000,r:42,spd:60,cor:'#9a5aff',e:1,mv:['foices','cruz','chuva:alma','piscar','anel2']},
+ // Fortaleza de Engrenagens
+ b_esfera:{n:'Demolidora',s:'esfera',c:[150,3,1],up:3,hp:2800,r:34,spd:90,cor:'#ff8a6a',mv:['investida3','pulo','anel']},
+ b_aranhamec:{n:'Matriarca de Aço',s:'aranhamec',c:[30,2.4,1],up:3,hp:4900,r:34,spd:92,cor:'#ffc05a',mv:['teia','manada:aranhamec','laser']},
+ b_engenheiro:{n:'Engenheiro Maluco',s:'b_engenheiro',up:2,hp:8000,r:28,spd:80,cor:'#ffa83a',mv:['chuva:bomba','manada:torreta','moedas','pulo']},
+ b_golemraio:{n:'Tempestade Viva',s:'b_golemraio',up:3,hp:10600,r:34,spd:76,cor:'#7af0ff',mv:['chuva:raio','cruz','investida','anel']},
+ b_jugger:{n:'Destruidor',s:'b_jugger',up:3,hp:15800,r:42,spd:70,cor:'#9ac0a8',mv:['terremoto','investida3','pulo','pedras']},
+ b_titamec:{n:'Titã Mecânico',s:'b_titamec',up:2,hp:27500,r:52,spd:52,cor:'#ff5a4a',mv:['laser','chuva:bomba','cruz','manada:drone','anel2']},
+ // Templo Celestial
+ b_hipogrifo:{n:'Hipogrifo Solar',s:'b_hipogrifo',up:3,hp:3100,r:38,spd:104,cor:'#ffb04a',mv:['investida3','chuva:fogo','leque']},
+ b_ofanim:{n:'Grande Ofanim',s:'ofanim',up:3,hp:5300,r:36,spd:60,cor:'#ffe88a',fly:22,mv:['espiral','cruz','anel']},
+ b_esfinge:{n:'Esfinge',s:'b_esfinge',up:3,hp:8600,r:40,spd:68,cor:'#e0c8ff',mv:['perseguidor','laser','pulo','manada:harpia']},
+ b_tita:{n:'Titã dos Raios',s:'b_tita',up:3,hp:11800,r:40,spd:64,cor:'#9ad8ff',mv:['chuva:raio','terremoto','pedras','onda']},
+ b_arcanjo:{n:'Arcanjo',s:'b_arcanjo',up:2,hp:17000,r:30,spd:92,cor:'#ffe27a',mv:['investida3','chuva:luz','piscar','cruz']},
+ b_serafim:{n:'Serafim Supremo',s:'b_serafim',up:3,hp:31000,r:46,spd:64,cor:'#fff0a0',fly:18,mv:['cruz','chuva:luz','espiral','laser','manada:anjo','anel2']},
+ s_abismo:{n:'Mente do Abismo',s:'s_abismo',up:2,hp:17500,r:46,spd:46,cor:'#ff5af0',sec:1,mv:['tentaculos','laser','perseguidor','espiral','onda']},
+ s_raposa:{n:'Raposa de Nove Caudas',s:'s_raposa',up:2,hp:22000,r:34,spd:88,cor:'#ffb06a',sec:1,mv:['piscar','perseguidor','chuva:petala','espiral','investida3']},
+ s_rosa:{n:'Rosa Sangrenta',s:'s_rosa',up:3,hp:26000,r:44,spd:40,cor:'#ff4a6a',sec:1,mv:['tentaculos','chuva:petala','teia','anel2','poca']},
+ s_palhaco:{n:'Palhaço do Pesadelo',s:'s_palhaco',up:3,hp:29000,r:32,spd:104,cor:'#ff6ad8',sec:1,mv:['pulo','moedas','piscar','espiral','chuva:bomba']},
+ s_zero:{n:'Unidade Zero',s:'s_zero',up:3,hp:36000,r:30,spd:98,cor:'#ff8af0',sec:1,mv:['cruz','investida3','laser','piscar','anel2']},
+ s_caido:{n:'Anjo Caído',s:'s_caido',up:2,hp:46000,r:32,spd:96,cor:'#ff4a4a',sec:1,mv:['cruz','foices','chuva:sangue','investida3','espiral']},
 };
 const BTIMES=[150,300,450,600,750,900],BUNLOCK=3;
 // ================= MAPS =================
-// ter: ground layers · en: [monster, second it starts appearing]
+// en: [monster, second it starts appearing]
+// ids never change (old saves use them); the journey order and the strength of each map come from MORD
 const MAPS=[
- {nome:'Campos de Aldor',song:0,mult:1,dm:1,loot:1,en:[['gosma',0],['abelha',40],['goblin',90],['cogumelo',150],['lobo',240],['javali',340],['planta',430],['orc',540],['golem',690]],bosses:['b_javali','b_gosma','b_abelha','b_orc','b_golem','b_dragao'],sec:'s_coelho'},
- {nome:'Dunas de Sarum',song:1,mult:1.9,dm:1.45,loot:1.6,en:[['cobra',0],['minhoca',40],['abelha',90],['salamandra',150],['mumia',240],['lagarto',360],['golem',500],['minotauro',640]],bosses:['b_cobra','b_salamandra','b_minhocao','b_farao','b_minotauro','b_lagarto'],sec:'s_kraken',tint:{golem:[-160,1.6,1],abelha:null}},
- {nome:'Cripta Esquecida',song:2,mult:3.6,dm:2.1,loot:2.4,en:[['morcego',0],['zumbi',40],['esqueleto',110],['fantasma',190],['esqarq',280],['olho',380],['mumia',480],['vampiro',620]],bosses:['b_morcego','b_mimico','b_cavaleiro','b_olho','b_vampiro','b_lich'],sec:'s_ceifador',mimic:1},
- {nome:'Pico Congelado',song:3,mult:6,dm:2.9,loot:3.2,en:[['gosma',0],['morcego',40],['lobobranco',110],['impazul',200],['bruxagelo',300],['esqgelo',390],['troll',520],['golemgelo',650]],bosses:['b_loboalfa','b_gosmagelo','b_gigante','b_troll','b_bruxagelo','b_dragaogelo'],sec:'s_yeti',tint:{gosma:[20,1,1.2],morcego:[-60,1,1.3]}},
- {nome:'Bosque Rubro',song:4,mult:11,dm:3.9,loot:4,en:[['aranha',0],['morcego',40],['cogroxo',100],['espantalho',180],['goblinxama',280],['lobo',360],['fantasma',450],['lobisomem',560],['orc',680]],bosses:['b_aranha','b_cogumelo','b_lobisomem','b_planta','b_espantalho','b_dragaonegro'],sec:'s_abobora'},
- {nome:'Fenda Vulcânica',song:5,mult:19,dm:5.2,loot:5,en:[['morcegofogo',0],['aranhafogo',40],['gosma',100],['imp',180],['cultista',280],['salamandra',360],['demonio',500],['golemlava',640]],bosses:['b_salafogo','b_aranhafogo','b_golemlava','b_cultista','b_imp','b_demonio'],sec:'s_dragao',tint:{gosma:[170,1.4,1],salamandra:[-14,1.3,.9]}},
+ {nome:'Campos de Aldor',song:0,d:'Colinas verdes na porta da vila. O começo de toda lenda.',en:[['gosma',0],['abelha',40],['goblin',90],['cogumelo',150],['lobo',240],['javali',340],['planta',430],['orc',540],['golem',690]],bosses:['b_javali','b_gosma','b_abelha','b_orc','b_golem','b_dragao'],sec:'s_coelho'},
+ {nome:'Dunas de Sarum',song:1,d:'Areia, oásis e tumbas de um império esquecido.',en:[['cobra',0],['minhoca',40],['abelha',90],['salamandra',150],['mumia',240],['lagarto',360],['golem',500],['minotauro',640]],bosses:['b_cobra','b_salamandra','b_minhocao','b_farao','b_minotauro','b_lagarto'],sec:'s_kraken',tint:{golem:[-160,1.6,1],abelha:null}},
+ {nome:'Cripta Esquecida',song:2,d:'Corredores de pedra onde os baús às vezes mordem.',en:[['morcego',0],['zumbi',40],['esqueleto',110],['fantasma',190],['esqarq',280],['olho',380],['mumia',480],['vampiro',620]],bosses:['b_morcego','b_mimico','b_cavaleiro','b_olho','b_vampiro','b_lich'],sec:'s_ceifador',mimic:1},
+ {nome:'Pico Congelado',song:3,d:'Neve sem fim e lagos de gelo que escondem gigantes.',en:[['gosma',0],['morcego',40],['lobobranco',110],['impazul',200],['bruxagelo',300],['esqgelo',390],['troll',520],['golemgelo',650]],bosses:['b_loboalfa','b_gosmagelo','b_gigante','b_troll','b_bruxagelo','b_dragaogelo'],sec:'s_yeti',tint:{gosma:[20,1,1.2],morcego:[-60,1,1.3]}},
+ {nome:'Bosque Rubro',song:4,d:'O outono nunca termina e as árvores observam.',en:[['aranha',0],['morcego',40],['cogroxo',100],['espantalho',180],['goblinxama',280],['lobo',360],['fantasma',450],['lobisomem',560],['orc',680]],bosses:['b_aranha','b_cogumelo','b_lobisomem','b_planta','b_espantalho','b_dragaonegro'],sec:'s_abobora'},
+ {nome:'Fenda Vulcânica',song:5,d:'Rios de lava guardados pelo Rei Demônio.',en:[['morcegofogo',0],['aranhafogo',40],['gosma',100],['imp',180],['cultista',280],['salamandra',360],['demonio',500],['golemlava',640]],bosses:['b_salafogo','b_aranhafogo','b_golemlava','b_cultista','b_imp','b_demonio'],sec:'s_dragao',tint:{gosma:[170,1.4,1],salamandra:[-14,1.3,.9]}},
+ {nome:'Costa dos Naufrágios',song:9,d:'Praias claras, corais e os piratas que nunca foram embora.',en:[['gosmazul',0],['caranguejo',40],['aguaviva',100],['tartaruga',170],['pirata',250],['sereia',340],['tubarao',440],['bucaneiro',550],['enguia',680]],bosses:['b_caranguejo','b_sereia','b_tartaruga','b_capitao','b_tubarao','b_leviata'],sec:'s_abismo'},
+ {nome:'Vale das Cerejeiras',song:10,d:'Pétalas ao vento, lanternas acesas e lâminas afiadas.',en:[['borboleta',0],['gosmarosa',40],['tengu',110],['ninja',200],['raiju',290],['mariposa',380],['samurai',480],['kitsune',580],['oni',690]],bosses:['b_mariposa','b_raiju','b_tengu','b_oni','b_shogun','b_seda'],sec:'s_raposa'},
+ {nome:'Pântano Sombrio',song:11,d:'Água parada, cogumelos que brilham e bruxas com fome.',en:[['sapo',0],['mosquito',40],['sanguessuga',100],['gosmaven',180],['sapoesp',270],['lanceiro',360],['brejo',450],['bruxapant',540],['trepadeira',620],['vermepant',710]],bosses:['b_sapo','b_sanguessuga','b_basilisco','b_bruxapant','b_ente','b_hidra'],sec:'s_rosa'},
+ {nome:'Jardins do Castelo',song:12,d:'Lápides, lampiões e uma festa de mil anos no salão.',en:[['morcegosom',0],['caveira',40],['espectro',120],['cao',200],['espada',290],['necro',380],['armadura',490],['vampira',610]],bosses:['b_cao','b_banshee','b_carrasco','b_morte','b_condessa','b_sombra'],sec:'s_palhaco',mimic:1},
+ {nome:'Fortaleza de Engrenagens',song:13,d:'Vapor, ácido e máquinas que aprenderam a odiar.',en:[['gosmametal',0],['esfera',40],['drone',110],['aranhamec',190],['torreta',280],['automato',370],['golemferro',490],['golemraio',620]],bosses:['b_esfera','b_aranhamec','b_engenheiro','b_golemraio','b_jugger','b_titamec'],sec:'s_zero'},
+ {nome:'Templo Celestial',song:14,d:'Mármore e ouro acima das nuvens. Os anjos não querem visitas.',en:[['querubim',0],['raioglobo',40],['harpia',110],['vento',200],['ofanim',290],['anjo',380],['grifo',480],['valquiria',580],['guardiao',690]],bosses:['b_hipogrifo','b_ofanim','b_esfinge','b_tita','b_arcanjo','b_serafim'],sec:'s_caido'},
 ];
+const MORD=[0,6,1,7,2,8,3,9,4,10,5,11];
+{const mu=[1,1.4,1.9,2.6,3.6,4.7,6,8.2,11,14.5,19,26],dm=[1,1.2,1.45,1.75,2.1,2.5,2.9,3.4,3.9,4.5,5.2,6],lo=[1,1.3,1.6,2,2.4,2.8,3.2,3.6,4,4.5,5,5.6];MORD.forEach((id,i)=>Object.assign(MAPS[id],{id,pos:i,lv:i/2,mult:mu[i],dm:dm[i],loot:lo[i]}))}
+// ================= DIFFICULTY =================
+// hp/dm: monsters · loot: item quality · gn: gold, dust, hero and pet experience · lv: extra item level · el: time between elites · af: powers of each elite
+const DIFS=[
+ {n:'Normal',c:'#7dff9a',hp:1,dm:1,loot:1,gn:1,lv:0,el:1,af:0,sp:1,d:'A aventura como ela é.'},
+ {n:'Difícil',c:'#ffd84a',hp:2.3,dm:1.45,loot:1.45,gn:1.6,lv:1,el:.8,af:1,sp:1.12,d:'Elites ganham um poder e as hordas crescem.'},
+ {n:'Pesadelo',c:'#ff9a3a',hp:5.5,dm:2.1,loot:2.1,gn:2.5,lv:2.2,el:.68,af:2,sp:1.22,d:'Elites com dois poderes. Chefes aprendem um ataque novo.'},
+ {n:'Inferno',c:'#ff4a4a',hp:14,dm:3,loot:3,gn:4,lv:3.6,el:.58,af:2,sp:1.32,d:'Chefes chegam com guarda-costas e ficam furiosos mais cedo.'}];
+const DTOR=4;// from here on: Tormento 1, 2, 3... without end
+function difOf(n){if(n<DTOR)return DIFS[Math.max(0,n)];const k=n-DTOR;return{n:'Tormento '+(k+1),c:'#c86aff',hp:34*Math.pow(1.75,k),dm:4.1*Math.pow(1.16,k),loot:4*Math.pow(1.2,k),gn:6*Math.pow(1.3,k),lv:5.2+k,el:.5,af:3,sp:1.4,d:'Elites com três poderes. Cada nível é mais forte que o anterior, sem fim.'}}
+// powers of the elites from Difícil on
+const POD={veloz:['Veloz','#7fe6ff'],blindado:['Blindado','#b8c8dc'],explosivo:['Explosivo','#ff8a3a'],regen:['Regenerador','#7dff7a'],gelido:['Gélido','#a8f0ff'],invocador:['Invocador','#c08aff'],atirador:['Atirador','#ffd84a'],gigante:['Gigante','#ff7a8a']};
 
 // ================= ITEMS =================
 const SLOTS={arma:'Arma',escudo:'Escudo',elmo:'Cabeça',armadura:'Armadura',capa:'Capa',botas:'Botas',acess1:'Acessório 1',acess2:'Acessório 2'};
@@ -372,6 +499,18 @@ const PETS={
  yeti:{nome:'Yetizinho',s:'b_yeti',k:.44,cor:'#bfe8ff',ab:'nova',desc:'Nova de gelo que congela em volta',evo:'Você recebe 10% menos dano com ele',ovo:1,sec:1},
  abobora:{nome:'Aboborinha',s:'abobora',k:.8,cor:'#ff9a2a',ab:'bomba',desc:'Joga bombas de abóbora na horda',evo:'As bombas deixam fogo no chão',ovo:1,sec:1},
  dragaoouro:{nome:'Dragãozinho Dourado',s:'dragaozinho',c:[48,1.4,1.5],k:1.25,cor:'#ffe04a',fly:12,ab:'fogo',desc:'Fogo dourado duas vezes mais forte',evo:'Também dá +25% de ouro',ovo:1,sec:1,mul:2},
+ siri:{nome:'Sirizinho',s:'caranguejo',k:.75,cor:'#ff8a6a',ab:'corte',desc:'Tesouradas rápidas em tudo que chega perto',evo:'Faz cada corte acertar duas vezes',ovo:1,mul:.8},
+ raijuzinho:{nome:'Raijuzinho',s:'raiju',k:.85,cor:'#6fe8ff',ab:'raio',desc:'Late trovões que saltam entre os inimigos',evo:'Dá barreira para você a cada 12 s',ovo:1,mul:1.3},
+ sapinho:{nome:'Sapinho',s:'sapo',k:.72,cor:'#8aff5a',ab:'veneno',desc:'Língua venenosa que corrói por segundos',evo:'O veneno se espalha para quem está perto',ovo:1,mul:1.4},
+ caveirinha:{nome:'Caveirinha',s:'caveira',k:.82,cor:'#e8e8ff',fly:14,ab:'vampiro',desc:'Morde inimigos e devolve vida para você',evo:'Cura também a cada 6 inimigos mortos',ovo:1,mul:1.6},
+ dronezinho:{nome:'Dronezinho',s:'drone',k:.85,cor:'#8ab0d8',fly:22,ab:'bolafogo',desc:'Lança foguetes que explodem',evo:'Atira 2 foguetes maiores',ovo:1,mul:1.5},
+ grifinho:{nome:'Grifinho',s:'grifo',k:.62,cor:'#ffc88a',ab:'investida',desc:'Investe do alto e empurra a horda',evo:'A investida atordoa e atravessa',ovo:1,mul:2},
+ olhinho:{nome:'Olhinho do Abismo',s:'s_abismo',k:.5,cor:'#ff5af0',fly:8,ab:'tentaculo',desc:'Tentáculos do fundo do mar brotam sob os inimigos',evo:'Mais dois tentáculos por ataque',ovo:1,sec:1,mul:1.4},
+ raposinha:{nome:'Raposinha de Nove Caudas',s:'s_raposa',k:.72,cor:'#ffb06a',ab:'bolafogo',desc:'Fogo de raposa que explode na horda',evo:'Atira 2 chamas maiores',ovo:1,sec:1,mul:1.9},
+ rosinha:{nome:'Rosinha',s:'s_rosa',k:.9,cor:'#ff4a6a',ab:'esporos',desc:'Perfume venenoso que toma a tela',evo:'O perfume também cura você',ovo:1,sec:1,mul:1.9},
+ palhacinho:{nome:'Palhacinho',s:'s_palhaco',k:1,cor:'#ff6ad8',ab:'bomba',desc:'Bombas de confete. São bombas mesmo',evo:'As bombas deixam fogo no chão',ovo:1,sec:1,mul:1.7},
+ robozinho:{nome:'Robozinho Zero',s:'s_zero',k:1,cor:'#ff8af0',ab:'raio',desc:'Descarga elétrica com mira perfeita',evo:'Dá barreira para você a cada 12 s',ovo:1,sec:1,mul:2},
+ anjinho:{nome:'Anjinho Rebelde',s:'s_caido',k:.72,cor:'#ff6a6a',fly:6,ab:'foice',desc:'Lâminas vermelhas que atravessam a horda',evo:'Elimina na hora inimigos comuns muito feridos',ovo:1,sec:1,mul:2.1},
 };
 const PETEVO=10,PETMAX2=25;
 const petXpNeed=l=>Math.round(40*Math.pow(1.17,l-1)+l*20);
@@ -379,7 +518,9 @@ const PETFOOD=l=>Math.round((60+l*l*7)/5)*5;
 const PETOLD={gosmo:'gosmo',lobinho:'javali',morceguinho:'morcego'};
 // which eggs each boss may drop
 const EGGS={b_dragao:'dragao',b_minhocao:'cobra',b_cobra:'cobra',b_lagarto:'cobra',b_morcego:'fantasma',b_lich:'fantasma',b_mimico:'mimico',b_olho:'fatuo',b_dragaogelo:'dragao',b_aranha:'fatuo',b_dragaonegro:'dragao',b_espantalho:'fatuo',b_imp:'imp',b_demonio:'imp',b_cultista:'imp',
- s_coelho:'coelho',s_kraken:'kraken',s_ceifador:'ceifador',s_yeti:'yeti',s_abobora:'abobora',s_dragao:'dragaoouro'};
+ s_coelho:'coelho',s_kraken:'kraken',s_ceifador:'ceifador',s_yeti:'yeti',s_abobora:'abobora',s_dragao:'dragaoouro',
+ b_caranguejo:'siri',b_tartaruga:'siri',b_raiju:'raijuzinho',b_seda:'raijuzinho',b_sapo:'sapinho',b_hidra:'sapinho',b_banshee:'caveirinha',b_sombra:'caveirinha',b_engenheiro:'dronezinho',b_titamec:'dronezinho',b_hipogrifo:'grifinho',b_serafim:'grifinho',
+ s_abismo:'olhinho',s_raposa:'raposinha',s_rosa:'rosinha',s_palhaco:'palhacinho',s_zero:'robozinho',s_caido:'anjinho'};
 
 // ================= CARDS =================
 const CARDS={};
@@ -400,9 +541,9 @@ function fam(cat,id,nome,desc,ic,val,goals,rw){goals.forEach((g,i)=>ACH.push({id
  fam('Caçada','kill','Exterminador','Mate # monstros','x:caveira',()=>ST('kills'),[100,1000,10000,50000,250000,1000000,5000000],[g(100,5),g(300,10),g(900,25),g(2500,60,{item:2}),g(8000,150,{item:3}),g(25000,400,{item:3}),g(90000,1200,{item:4})]);
  fam('Caçada','elite','Caça-Elites','Derrote # elites','x:estrela',()=>ST('elite'),[10,100,500,2500],[g(200,8),g(900,30),g(3000,90,{item:2}),g(12000,250,{item:3})]);
  fam('Caçada','boss','Matador de Chefes','Derrote # chefes','x:coroa',TOTB,[1,10,50,200,1000],[g(200,10),g(900,40,{item:1}),g(3500,120,{item:2}),g(12000,350,{item:3}),g(50000,1000,{item:4})]);
- for(const[k,n,t]of[['gosma','Limpador de Gosma',[200,2000,20000]],['goblin','Terror dos Goblins',[200,2000]],['lobo','Domador de Lobos',[200,2000]],['esqueleto','Quebra-Ossos',[300,3000]],['aranha','Inseticida',[300,3000]],['morcego','Caçador Noturno',[300,3000]],['golem','Quebra-Pedras',[50,500]],['demonio','Flagelo dos Demônios',[50,500]],['mimico','Isso Não Era um Baú',[5,50]],['vampiro','Estaca no Coração',[50,500]]])
-  fam('Caçada','m_'+k,n,'Mate # '+({gosma:'gosmas',goblin:'goblins',lobo:'lobos',esqueleto:'esqueletos',aranha:'aranhas',morcego:'morcegos',golem:'golems',demonio:'demônios',mimico:'mímicos',vampiro:'vampiros'})[k],'mon:'+k,()=>STK(k),t,t.map((_,i)=>g(150*Math.pow(4,i),8*Math.pow(3,i))));
- for(const[k,n]of[['s_coelho','Não Era um Coelhinho'],['s_kraken','Sushi Gigante'],['s_ceifador','Enganei a Morte'],['s_yeti','Pé-Grande Existe'],['s_abobora','Doces ou Travessuras'],['s_dragao','Escamas de Ouro']])
+ for(const[k,n,t]of[['gosma','Limpador de Gosma',[200,2000,20000]],['goblin','Terror dos Goblins',[200,2000]],['lobo','Domador de Lobos',[200,2000]],['esqueleto','Quebra-Ossos',[300,3000]],['aranha','Inseticida',[300,3000]],['morcego','Caçador Noturno',[300,3000]],['golem','Quebra-Pedras',[50,500]],['demonio','Flagelo dos Demônios',[50,500]],['mimico','Isso Não Era um Baú',[5,50]],['vampiro','Estaca no Coração',[50,500]],['pirata','Terror dos Sete Mares',[200,2000]],['samurai','Mil Duelos',[100,1000]],['sapo','Engoli Muitos Sapos',[200,2000]],['armadura','Lata Velha',[100,1000]],['drone','Derruba-Drones',[200,2000]],['anjo','Sem Vaga no Céu',[100,1000]]])
+  fam('Caçada','m_'+k,n,'Mate # '+({gosma:'gosmas',goblin:'goblins',lobo:'lobos',esqueleto:'esqueletos',aranha:'aranhas',morcego:'morcegos',golem:'golems',demonio:'demônios',mimico:'mímicos',vampiro:'vampiros',pirata:'piratas afogados',samurai:'samurais',sapo:'sapos gigantes',armadura:'armaduras vivas',drone:'drones',anjo:'anjos guerreiros'})[k],'mon:'+k,()=>STK(k),t,t.map((_,i)=>g(150*Math.pow(4,i),8*Math.pow(3,i))));
+ for(const[k,n]of[['s_coelho','Não Era um Coelhinho'],['s_kraken','Sushi Gigante'],['s_ceifador','Enganei a Morte'],['s_yeti','Pé-Grande Existe'],['s_abobora','Doces ou Travessuras'],['s_dragao','Escamas de Ouro'],['s_abismo','Encarei o Abismo'],['s_raposa','Contei as Nove Caudas'],['s_rosa','Nem Tudo São Flores'],['s_palhaco','Fim do Espetáculo'],['s_zero','Desligar da Tomada'],['s_caido','Queda Livre']])
   fam('Segredos',k,n,'Ache o portal secreto e derrote: '+BOSS[k].n,'boss:'+k,()=>STB(k),[1],[g(1500,60,{item:3})]);
  fam('Segredos','portal','Explorador do Oculto','Encontre # portais secretos','x:portal',()=>ST('portal'),[1,5,20],[g(300,15),g(1500,50),g(6000,150,{item:3})]);
  fam('Segredos','duende','Pega Ladrão','Pegue # Duendes do Tesouro','mon:duende',()=>ST('duende'),[1,10,50],[g(300,10),g(1500,40),g(7000,150,{item:3})]);
@@ -411,7 +552,13 @@ function fam(cat,id,nome,desc,ic,val,goals,rw){goals.forEach((g,i)=>ACH.push({id
  fam('Jornada','tempo','Sobrevivente','Sobreviva # minutos numa partida','x:tempo',()=>Math.floor(save.best/60),[5,10,15,20,30,45],[g(100,5),g(300,12),g(900,30),g(2000,60,{item:2}),g(6000,160,{item:3}),g(20000,400,{item:4})]);
  fam('Jornada','nivel','Lenda Viva','Chegue ao nível # numa partida','x:estrela',()=>ST('maxlv'),[20,50,80,120,200],[g(150,6),g(500,20),g(1500,50),g(4000,120,{item:3}),g(15000,300,{item:4})]);
  fam('Jornada','vit','Campeão de Aldor','Vença # vezes','x:coroa',()=>save.vit||0,[1,5,25,100],[g(500,25,{item:2}),g(2000,70),g(8000,200,{item:3}),g(40000,700,{item:4})]);
- MAPS.forEach((m,i)=>fam('Jornada','map'+i,'Conquistador: '+m.nome,'Vença em '+m.nome,'map:'+i,()=>(save.st.vm||{})[i]||0,[1],[g(600*(i+1),25*(i+1),{item:Math.min(3,2+(i>2?1:0))})]));
+ MAPS.forEach((m,i)=>fam('Jornada','map'+i,'Conquistador: '+m.nome,'Vença em '+m.nome,'map:'+i,()=>(save.st.vm||{})[i]||0,[1],[g(Math.round(600*(m.lv+1)/10)*10,Math.round(25*(m.lv+1)),{item:m.lv>2?3:2})]));
+ const VD=n=>Object.values(save.dw||{}).filter(v=>v>n).length;
+ fam('Jornada','reino','Dono do Reino','Vença em # lugares diferentes','x:portal',()=>MAPS.filter((m,i)=>(save.st.vm||{})[i]>0).length,[3,6,12],[g(1200,50,{item:2}),g(6000,180,{item:3}),g(40000,900,{item:4})]);
+ fam('Jornada','dif1','Casca Grossa','Vença em # lugares no Difícil','x:escudo',()=>VD(1),[1,6,12],[g(1500,60,{item:3}),g(9000,250,{item:3}),g(45000,900,{item:4})]);
+ fam('Jornada','dif2','Não Durmo Mais','Vença em # lugares no Pesadelo','x:caveira',()=>VD(2),[1,6,12],[g(4000,150,{item:3}),g(25000,600,{item:4}),g(120000,2500,{item:4})]);
+ fam('Jornada','dif3','Mais Quente que o Inferno','Vença em # lugares no Inferno','x:altf',()=>VD(3),[1,6,12],[g(12000,400,{item:4}),g(70000,1500,{item:4}),g(300000,6000,{item:4})]);
+ fam('Jornada','torm','Rei do Tormento','Vença no Tormento #','x:infinito',()=>ST('torm'),[1,3,6,10],[g(30000,900,{item:4}),g(90000,2200,{item:4}),g(300000,6000,{item:4}),g(1000000,20000,{item:4})]);
  for(const c in CLASSES)fam('Heróis','c_'+c,'Mestre '+CLASSES[c].nome,'Vença # vez com '+CLASSES[c].nome,'cls:'+c,()=>(save.st.vc||{})[c]||0,[1],[g(800,40,{item:2})]);
  fam('Heróis','heroi','Veterano','Tenha um herói no nível #','x:heroi',()=>Math.max(0,...Object.values(save.hero).map(h=>h.lv||1)),[5,15,30,60],[g(300,15),g(1500,50),g(6000,150,{item:3}),g(25000,500,{item:4})]);
  fam('Heróis','todos','Elenco Completo','Jogue com # classes diferentes','x:heroi',()=>Object.keys(save.st.pc||{}).length,[3,8],[g(300,15),g(2500,80,{item:3})]);
@@ -422,8 +569,8 @@ function fam(cat,id,nome,desc,ic,val,goals,rw){goals.forEach((g,i)=>ACH.push({id
  fam('Tesouro','ref','Ferreiro','Refine um item até +#','x:forja',()=>Math.max(0,...save.inv.map(i=>i.ref||0)),[5,10,15],[g(400,20),g(2500,80),g(12000,300,{item:4})]);
  fam('Tesouro','mit','Item Mítico','Tenha # item mítico','it:espada:4',()=>save.inv.filter(i=>i.rar===4).length,[1,5],[g(1500,60),g(9000,250)]);
  fam('Tesouro','conj','Conjunto Completo','Equipe 6 peças do mesmo conjunto','x:conj',()=>ST('conj6'),[1],[g(3000,120,{item:3})]);
- fam('Tesouro','carta','Colecionador','Descubra # cartas','x:carta',()=>Object.keys(CARDS).filter(k=>save.cards[k]>0).length,[5,20,50,80],[g(300,15),g(1500,50),g(8000,200,{item:3}),g(30000,600,{item:4})]);
- fam('Pets','pet','Melhor Amigo','Tenha # pets','pet:lobo',()=>Object.keys(save.pt).length,[1,3,8,18],[g(150,8),g(600,25),g(4000,120),g(20000,500,{item:4})]);
+ fam('Tesouro','carta','Colecionador','Descubra # cartas','x:carta',()=>Object.keys(CARDS).filter(k=>save.cards[k]>0).length,[5,20,50,80,140],[g(300,15),g(1500,50),g(8000,200,{item:3}),g(30000,600,{item:4}),g(120000,2500,{item:4})]);
+ fam('Pets','pet','Melhor Amigo','Tenha # pets','pet:lobo',()=>Object.keys(save.pt).length,[1,3,8,18,30],[g(150,8),g(600,25),g(4000,120),g(20000,500,{item:4}),g(100000,2200,{item:4})]);
  fam('Pets','petlv','Treinador','Tenha um pet no nível #','pet:javali',()=>Math.max(0,...Object.values(save.pt).map(x=>x.lv||1)),[10,25,50],[g(500,25),g(3000,90),g(15000,350,{item:3})]);
  fam('Pets','petk','Dupla Imbatível','Seus pets matam # monstros','pet:dragao',()=>ST('petk'),[100,2000,20000],[g(200,8),g(1500,45),g(8000,180,{item:3})]);
  fam('Desafios','semdano','Intocável','Derrote um chefe sem levar dano','x:escudo',()=>ST('semdano'),[1,10],[g(800,30),g(5000,150,{item:3})]);
@@ -467,5 +614,5 @@ const HATS={
  pirata:{n:'Chapéu de Capitão',st:['ouro',20],how:'Abra 50 baús',val:()=>ST('bau'),need:50},
  coco:{n:'Chapéu-Coco',st:['chefe',8],how:'Junte 10.000 de ouro no total',val:()=>ST('ouro'),need:10000},
  cartola:{n:'Cartola',st:['sorte',15],how:'Junte 100.000 de ouro no total',val:()=>ST('ouro'),need:100000},
- coroa:{n:'Coroa Real',st:['dmg',10],how:'Vença nos 6 mapas',val:()=>MAPS.filter((m,i)=>VM(i)).length,need:6}
+ coroa:{n:'Coroa Real',st:['dmg',10],how:'Vença em 6 lugares diferentes',val:()=>MAPS.filter((m,i)=>VM(i)).length,need:6}
 };

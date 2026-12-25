@@ -53,6 +53,130 @@ GC=LR+'Structure/Floor/Geometric Carpet A.png'
 SETS['praca']={'f':[addt(tile(FT,x,y)) for x,y in ((0,1),(1,1),(1,1),(0,1),(0,0),(1,0))]}
 SETS['pracab']={'f':[addt(tile(FT,x,y)) for x,y in ((0,3),(1,3),(1,3),(0,3),(0,2),(1,2))]}
 SETS['tapete']=auto(GC,2*7+1,4*3,2*7+4,4*3,[(2*7+2,4*3+1)])
+# ---------------- six newer maps ----------------
+def lum(c): return c[...,:1]*.3+c[...,1:2]*.59+c[...,2:3]*.11
+def ramp(l,stops):
+    """luminance -> colour, linear between (value, rgb) stops"""
+    x=np.array([v for v,_ in stops],np.float32);C_=np.array([c for _,c in stops],np.float32);return np.stack([np.interp(l[...,0],x,C_[:,k]) for k in range(3)],-1)
+def rec(t,f):
+    a=np.array(t).astype(np.float32);a[...,:3]=np.clip(f(a[...,:3]),0,255);return Image.fromarray(a.round().astype(np.uint8))
+def rset(S0,f):
+    """same auto-tile set with other colours"""
+    return {k:[addt(rec(TILES[i],f)) if i>=0 else -1 for i in v] for k,v in S0.items()}
+isg=lambda c:((c[...,1:2]>c[...,0:1]+6)&(c[...,1:2]>c[...,2:3]+6))
+isw=lambda c:(c[...,2:3]>c[...,0:1]+24)
+iss=lambda c:((c[...,0:1]>c[...,2:3]+24)&(c[...,0:1]>c[...,1:2]))
+# coast: pale sand, turquoise shallows, deep blue
+def sand(c): return np.where(iss(c),c+(np.array([255,240,204])-c)*.5,c)
+def sea(c):
+    l=lum(c);w=ramp(l,[(30,(12,60,120)),(50,(20,84,150)),(75,(22,118,176)),(105,(34,158,196)),(118,(44,172,204)),(150,(90,206,220)),(205,(196,246,244)),(230,(236,255,252))]);return np.where(isw(c)|((c[...,2:3]>c[...,0:1]+8)&(l>120)),w,sand(c))
+PS=T+'terrain_summer.png'
+SETS['praia']=rset(SETS['areia'],sand);SETS['dunap']=rset(SETS['duna'],sand)
+SETS['mar']=rset(auto(PS,5,20,8,20,[(1,21),(1,21),(12,16),(13,17),(12,17),(13,16)]),sea)
+def deepf(c): l=lum(c);return ramp(l,[(90,(18,86,152)),(108,(24,100,166)),(115,(26,104,170))])
+SETS['fundo']=rset(auto(PS,0,23,3,23,[(1,24)]),sea);SETS['fundo']['f']=[addt(rec(tile(PS,x,y),deepf)) for x,y in ((1,21),(1,21),(12,16),(13,17))]
+# full deep tile and the inside of the edge tiles must share one colour
+_d=np.array(TILES[SETS['fundo']['m'][1]]);_e=np.array(rec(tile(PS,1,24),sea))[0,0,:3];_f=np.array(TILES[SETS['fundo']['f'][0]])[0,0,:3]
+def fixd(c): return np.where((np.abs(c-_e.astype(np.float32)).sum(-1,keepdims=True)<4),_f.astype(np.float32),c)
+SETS['fundo']['m']=[addt(rec(TILES[i],fixd)) if i>=0 else -1 for i in SETS['fundo']['m']]
+# swamp: dark moss, mud and murky water
+def swamp(c):
+    l=lum(c);return np.where(isg(c),ramp(l,[(20,(10,20,18)),(60,(26,46,34)),(95,(44,68,40)),(115,(58,84,44)),(150,(98,120,58))]),np.where(isw(c),ramp(l,[(40,(16,34,30)),(95,(38,62,46)),(112,(50,78,50)),(150,(90,120,72))]),ramp(l,[(20,(14,12,14)),(60,(44,34,28)),(110,(78,66,48)),(160,(110,96,70))])))
+SETS['lama']=rset(SETS['terra'],lambda c:ramp(lum(c),[(90,(48,42,34)),(112,(66,58,44)),(135,(82,72,54)),(150,(96,84,62))]));SETS['gramab']=rset(SETS['grama'],swamp);SETS['agua_b']=rset(SETS['agua_grama'],swamp)
+# castle gardens at night: violet grass, dark water, cobblestones
+def night(c):
+    l=lum(c);return np.where(isg(c),ramp(l,[(20,(14,12,32)),(60,(34,32,66)),(95,(54,56,100)),(115,(66,70,118)),(150,(108,116,172))]),np.where(isw(c),ramp(l,[(40,(16,10,40)),(95,(42,28,84)),(112,(54,36,102)),(150,(112,84,170))]),ramp(l,[(20,(14,10,22)),(60,(46,36,56)),(110,(84,72,96)),(160,(120,108,132))])))
+SETS['gramac']=rset(SETS['grama'],night);SETS['agua_c']=rset(SETS['agua_grama'],night)
+def cobble(seed):
+    """rounded paving stones; the pattern repeats every 32 px so tiles match on all sides"""
+    import random;rd=random.Random(5);pts=[]
+    for j in range(4):
+        for i in range(4): pts.append((i*8+4*(j%2)+4+rd.uniform(-1.6,1.6),j*8+4+rd.uniform(-1.4,1.4),rd.random()))
+    r2=random.Random(seed);tn=[r2.uniform(-1,1) for _ in pts];o=np.zeros((32,32,4),np.uint8);K=[(38,34,54),(62,60,84),(80,80,104),(98,98,122),(120,120,144)]
+    for y in range(32):
+        for x in range(32):
+            ds=sorted((math.hypot(((x-px+16)%32)-16,((y-py+16)%32)-16),n,((x-px+16)%32)-16,((y-py+16)%32)-16) for n,(px,py,_) in enumerate(pts));d,n,dx,dy=ds[0];g=ds[1][0]-d
+            k=0 if g<1.15 else 2+(1 if tn[n]>.35 else -1 if tn[n]<-.6 else 0)+(1 if dx+dy<-2.6 else -1 if dx+dy>4.4 else 0);o[y,x]=(*K[max(0,min(4,k))],255)
+    return Image.fromarray(o)
+import math
+SETS['calc']={'f':[addt(cobble(q)) for q in range(6)]}
+# clockwork fortress: riveted plates, walkways with warning stripes, glowing acid
+def plate(kind):
+    o=np.zeros((32,32,4),np.uint8);K=[(28,32,46),(44,50,68),(58,66,86),(70,80,102),(86,98,120),(128,142,160)];rg=np.random.RandomState(kind+3)
+    for y in range(32):
+        for x in range(32):
+            k=3 if (y*3+rg.randint(0,2))%7 else 2
+            if x in(0,31) or y in(0,31): k=0
+            elif x==1 or y==1: k=4
+            elif x==30 or y==30: k=1
+            if kind==1 and 8<=x<=23 and 9<=y<=22: k=0 if (y-9)%4 in(0,1) else 4 if (y-9)%4==2 else 2
+            if kind==2 and 4<=x<=27 and 4<=y<=27: q=((x+y)%8,(x-y)%8);k=4 if (q[0]==0 and (x//4+y//4)%2==0) or (q[1]==0 and (x//4+y//4)%2==1) else 3
+            if kind==3 and (x in(15,16) or y in(15,16)) and k not in(0,): k=1 if x==15 or y==15 else 4
+            o[y,x]=(*K[k],255)
+    for a,b in ((4,4),(27,4),(4,27),(27,27)): o[b,a]=(*K[5],255);o[b,a+1]=(*K[4],255);o[b+1,a]=(*K[4],255);o[b+1,a+1]=(*K[0],255)
+    return Image.fromarray(o)
+SETS['metal']={'f':[addt(plate(k)) for k in (0,0,3,0,2,1)]}
+def presence(m,x,y): return bool(m>>((1 if x>=16 else 0)+(2 if y>=16 else 0))&1)
+def walk(m):
+    o=np.zeros((32,32,4),np.uint8);K=[(40,26,22),(74,50,38),(100,70,48),(124,90,60),(156,118,78),(204,166,112)]
+    for y in range(32):
+        for x in range(32):
+            if not presence(m,x,y): continue
+            d=99
+            for yy in range(max(0,y-7),min(32,y+8)):
+                for xx in range(max(0,x-7),min(32,x+8)):
+                    if not presence(m,xx,yy): d=min(d,max(abs(xx-x),abs(yy-y)))
+            if d==1: c=(22,18,24)
+            elif d<=5: c=((236,184,48) if (x+y)%8<4 else (40,36,44)) if d>2 else ((255,220,110) if (x+y)%8<4 else (66,60,70))
+            elif d==6: c=(22,18,24)
+            else:
+                a,b=x%16,y%16;k=2
+                if a==0 or b==0: k=0
+                elif a==1 or b==1: k=3
+                elif (a in(4,12) and b in(4,12)): k=4
+                elif (a+b)%8==0 and 3<a<14 and 3<b<14: k=3
+                c=K[k]
+            o[y,x]=(*c,255)
+    return Image.fromarray(o)
+SETS['grade']={'m':[-1]+[addt(walk(m)) for m in range(1,15)]+[-1],'f':[addt(walk(15))]}
+def acid(c): l=lum(c);return np.where(l<34,c*.9,ramp(l,[(34,(12,44,40)),(70,(16,92,62)),(110,(40,168,72)),(140,(96,220,78)),(175,(190,250,110)),(210,(240,255,190))]))
+SETS['acido']=rset(SETS['lava'],acid)
+# celestial temple: open sky, clouds with puffy edges, gold-trimmed marble
+def skyt(k):
+    o=np.zeros((32,32,4),np.uint8);o[...]=(118,176,238,255);rg=np.random.RandomState(k)
+    if k:
+        for _ in range(2+k%2):
+            y=rg.randint(4,28);x=rg.randint(3,14);w=rg.randint(8,14);o[y,x:x+w]=(142,194,246,255);o[y+1,x+3:x+w-2]=(132,186,242,255)
+    return Image.fromarray(o)
+SETS['ceu']={'f':[addt(skyt(k)) for k in (0,0,1,2,3)]}
+CW_=[(136,170,222),(188,212,244),(220,233,251),(240,247,255)]
+def cfield(m,x,y):
+    P=[(0,0,19.5,1),(32,0,19.5,2),(0,32,19.5,4),(32,32,19.5,8)];v=-99
+    for px,py,r,b in P:
+        if m&b: v=max(v,r-math.hypot(x-px,y-py))
+    for (px,py,r,b) in ((16,0,15,3),(16,32,15,12),(0,16,15,5),(32,16,15,10)):
+        if m&b==b: v=max(v,r-math.hypot(x-px,y-py))
+    if bin(m).count('1')>=3: v=max(v,12-math.hypot(x-16,y-16))
+    return v
+def cl(m):
+    o=np.zeros((32,32,4),np.uint8)
+    for y in range(32):
+        for x in range(32):
+            v=cfield(m,x+.5,y+.5)
+            if v<=0: continue
+            w=min(v,cfield(m,x+.5,y+4.5)+1.2);k=0 if v<1.3 else 1 if w<3.2 else 2 if w<6.4 else 3;o[y,x]=(*CW_[k],255)
+    return Image.fromarray(o)
+def clf(k):
+    o=np.zeros((32,32,4),np.uint8);o[...]=(*CW_[3],255);rg=np.random.RandomState(k+11)
+    for _ in range((0,1,2,2)[k%4]):
+        cx,cy,r=rg.randint(10,22),rg.randint(12,22),rg.randint(5,9)
+        for a in range(200,345,3): x=cx+r*math.cos(math.radians(a));y=cy+r*.8*math.sin(math.radians(a));o[int(y),int(x)]=(*CW_[2],255);o[int(y)+1,int(x)]=(*CW_[2],255) if a%2 else o[int(y)+1,int(x)]
+    return Image.fromarray(o)
+SETS['nuvem']={'m':[-1]+[addt(cl(m)) for m in range(1,15)]+[-1],'f':[addt(clf(k)) for k in (0,0,1,2,3)]}
+FA=LR+'Structure/Floor/Floral Carpet A.png';_m=auto(FA,1,0,4,0,[(2,1)])
+def marble(c):
+    l=lum(c);au=(c[...,0:1]>c[...,2:3]+58);return np.where(au,c*np.array([1.03,1.05,1.0]),ramp(l,[(90,(150,166,206)),(150,(186,199,230)),(190,(206,216,240)),(215,(226,233,249)),(235,(238,243,254))]))
+SETS['marmore']=rset(_m,marble)
 # ---------------- decorations ----------------
 DEC={}
 def largest(a,keep=1,grow=1):
@@ -150,6 +274,45 @@ DEC['fogo2']=dict(fr=[q.crop(_u) for q in _f])
 _c=im(LR+'Structure/Fences/Plain Fence A.png');DEC['cercah']=dict(fr=[(lambda q:q.crop(q.getbbox()))(_c.crop((0,96,96,128)))]);DEC['cercav']=dict(fr=[(lambda q:q.crop(q.getbbox()))(_c.crop((96,0,128,64)))])
 # wooden bridge, walked from top to bottom: ends + repeated planks
 _c=im(LR+'Structure/Bridges/Wood Bridge A - Rails.png').crop((0,96,96,176));_h=_c.size[1];_b=Image.new('RGBA',(96,176),(0,0,0,0));_b.paste(_c.crop((0,0,96,56)),(0,0));_b.paste(_c.crop((0,24,96,56)),(0,56));_b.paste(_c.crop((0,24,96,56)),(0,88));_b.paste(_c.crop((0,24,96,_h)),(0,120));DEC['ponte']=dict(fr=[_b.crop(_b.getbbox())])
+# ---------------- scenery of the newer maps ----------------
+import deco_new,dcss
+for n,f in deco_new.D.items(): DEC[n]=dict(fr=f if isinstance(f,list) else [f])
+_g=lambda q:q.crop(q.getbbox())
+for k in range(3): DEC['mangue%d'%k]=dict(fr=[dcss.grow(_g(dcss.unshadow(im(DC+'dngn/trees/mangrove%d.png'%(k+1)).copy(),.3)),2)])
+def recs(n,out,f): DEC[out]=dict(fr=[recol(q,f) for q in DEC[n]['fr']])
+murk=lambda c:swamp(c) if False else c*np.array([.62,.72,.56])+np.array([4,8,8])
+recs('salgueiro','salgb',lambda c:c*np.array([.7,.78,.62])+np.array([0,4,8]));recs('ts20','tb0',murk);recs('ts22','tb2',murk);recs('tw01','retor',lambda c:c*np.array([.8,.8,.78]));recs('cs_pal','cs_bru',lambda c:c*np.array([.56,.66,.5])+np.array([4,8,6]))
+recs('seca','secan',lambda c:lum(c)*np.array([.62,.56,.82])+np.array([4,2,14]));recs('tw01','retorn',lambda c:lum(c)*np.array([.66,.58,.86])+np.array([4,2,14]));recs('tsn0','pinn',lambda c:lum(c)*np.array([.7,.72,1.15])+np.array([2,2,14]));recs('tsn3','pinn3',lambda c:lum(c)*np.array([.7,.72,1.15])+np.array([2,2,14]))
+for k in range(4): recs('ls%d'%k,'lb%d'%k,murk);recs('ls%d'%k,'ln%d'%k,lambda c:lum(c)*np.array([.75,.78,1.2])+np.array([4,2,18]))
+for k in range(6): recs('gs%d'%k,'gb%d'%k,murk);recs('gs%d'%k,'gn%d'%k,lambda c:lum(c)*np.array([.72,.76,1.15])+np.array([4,2,18]))
+for k in range(2): recs('jun%d'%k,'junb%d'%k,murk)
+for k in (0,1,2): recs('vit%d'%k,'vitb%d'%k,murk)
+glowc=lambda a,b:(lambda c:np.where(c[...,0:1]>c[...,2:3]+18,ramp(lum(c),[(0,(10,20,20)),(60,a),(150,b),(230,(240,255,240))]),c))
+for k,(a,b) in enumerate((((20,130,110),(120,255,200)),((70,150,40),(200,255,110)),((40,90,190),(130,210,255)))): DEC['cgv%d'%k]=dict(fr=[dcss.grow(recol(DEC['cg%d'%(0,3,9)[k]]['fr'][0],glowc(a,b)),1)])
+DEC['palma1']=dict(fr=[dcss.grow(DEC['palma']['fr'][0],1.5)])
+# castle
+_c=im(LR+'Structure/Fences/Ornamental Fence B.png');DEC['ferro']=dict(fr=[_g(_c.crop((0,96,70,128)))])
+_c=im(OF+'Lighting, Floor.png');deco('candel',OF+'Lighting, Floor.png',(58,0,94,64),1,1,0)
+deco('relog',OF+'Clock, Grandfather.png',(0,0,32,96))
+for k,b in enumerate(((0,0,64,64),(64,64,128,128))): deco('lobop%d'%k,OF+'Wolf Stone.png',b)
+# fortress
+deco('forja',LR+'Objects/Furniture/Smithing/Forge A.png',(256,128,384,256));_c=im(LR+'Objects/Furniture/Smithing/Forge A.png');_f=[_c.crop((256+128*k,128,384+128*k,256)) for k in range(2)];_u=_f[0].getbbox();DEC['forja']=dict(fr=[q.crop(_u) for q in _f])
+for k,b in enumerate(((0,0,120,56),(130,0,250,56),(255,0,320,56))): deco('carv%d'%k,LR+'Objects/Furniture/Smithing/Coal Piles.png',b)
+for k,b in enumerate(((0,32,32,64),(32,32,64,64),(64,32,96,64),(0,0,32,32))): deco('caixa%d'%k,OF+'Crate.png',b)
+FU=JG+'furniture/'
+for n,f in (('barrilt','barrels/barrel_toxic'),('barrilo','barrels/barrel_oil'),('barrilf','barrels/barrel_fire'),('antena','../environments/props/antenna'),('tanque','../environments/props/specimen_tank'),('reator','consoles/console_reactor'),('painel','consoles/console_control'),('bigorna','decorations/anvil')): b=im(FU+f+'.png');deco(n,FU+f+'.png',(0,0)+b.size,3)
+# temple
+for k,x in enumerate((0,32,96,128)): deco('pilc%d'%k,LR+'Structure/Pillars/Stone Pillar A.png',(x,0,x+32,96))
+for k,x in enumerate((0,96,224)): deco('pilf%d'%k,LR+'Structure/Pillars/Floral Pillar A.png',(x,0,x+32,128))
+for k,b in enumerate(((0,0,32,64),(32,0,64,64),(32,130,64,192))): deco('anfo%d'%k,OF+'Vase-Studies.png',b)
+def gold(n,out,k=1.5):
+    q=dcss.unshadow(DEC[n]['fr'][0].copy(),.35);a=np.array(q).astype(np.float32);l=lum(a);a[...,:3]=ramp(l,[(0,(40,20,20)),(50,(110,64,20)),(110,(196,130,34)),(170,(250,200,80)),(225,(255,244,190)),(255,(255,255,240))]);DEC[out]=dict(fr=[dcss.grow(Image.fromarray(a.astype(np.uint8)),k)])
+gold('est0','esto0',2);gold('est3','esto1',2);gold('est7','esto2',2)
+_c=dcss.unshadow(DEC['est0']['fr'][0].copy(),.35);DEC['estb0']=dict(fr=[dcss.grow(recol(_c,lambda c:lum(c)*np.array([.9,.94,1.02])*1.25+np.array([10,16,30])),2)]);_c=dcss.unshadow(DEC['est3']['fr'][0].copy(),.35);DEC['estb1']=dict(fr=[dcss.grow(recol(_c,lambda c:lum(c)*np.array([.9,.94,1.02])*1.25+np.array([10,16,30])),2)])
+recs('cristal','cristo',lambda c:ramp(lum(c),[(0,(60,30,20)),(70,(170,100,30)),(150,(250,200,80)),(230,(255,250,210))]))
+deco('portalc',A+'portals/portal_scifi.png',(0,0,64,64),anim=8)
+# spring
+deco('cerej',P+'tree_cherry.png',(0,0,64,64));recs('tp13','tq13',lambda c:np.where(c[...,0:1]>c[...,1:2]+40,c+(np.array([255,214,228])-c)*np.clip((lum(c)-90)/220,0,.62),c));recs('tp10','tq10',lambda c:np.where(c[...,0:1]>c[...,1:2]+40,c+(np.array([255,214,228])-c)*np.clip((lum(c)-90)/220,0,.62),c));recs('tp11','tq11',lambda c:np.where(c[...,0:1]>c[...,1:2]+40,c+(np.array([255,214,228])-c)*np.clip((lum(c)-90)/220,0,.62),c))
 # ---------------- pack ----------------
 def packpng(ims,W):
     order=sorted(range(len(ims)),key=lambda i:-ims[i].size[1]);x=y=rh=0;pos={}
@@ -166,6 +329,9 @@ def packpng(ims,W):
         b=io.BytesIO();Image.fromarray(a).save(b,'PNG',optimize=True)
     return 'data:image/png;base64,'+base64.b64encode(b.getvalue()).decode(),pos,A.size,len(b.getvalue()),len(u)
 if __name__=='__main__':
+    use=sorted({i for S0 in SETS.values() for v in S0.values() for i in v if i>=0});mp={o:n for n,o in enumerate(use)};TILES[:]=[TILES[i] for i in use]
+    for S0 in SETS.values():
+        for k in S0: S0[k]=[mp[i] if i>=0 else -1 for i in S0[k]]
     W=16;Tm=Image.new('RGBA',(W*32,((len(TILES)+W-1)//W)*32),(0,0,0,0))
     for i,t in enumerate(TILES):Tm.paste(t,((i%W)*32,(i//W)*32))
     ti,_,ts,tb,tc=packpng([Tm],W*32)
@@ -179,7 +345,7 @@ if __name__=='__main__':
     open('../src/mapdata.js','w').write(js);print('tiles',len(TILES),ts,tb,'colors',tc,'| deco',len(D),ds,db,'colors',dc,'| js',len(js))
     # preview
     from PIL import ImageDraw
-    O=Image.new('RGBA',(1100,2600),(96,130,96,255));dr=ImageDraw.Draw(O);x=y=0;rh=0
+    O=Image.new('RGBA',(1100,3800),(96,130,96,255));dr=ImageDraw.Draw(O);x=y=0;rh=0
     for n,d in DEC.items():
         f=d['fr'][0];w=max(f.size[0],26)+6
         if x+w>1100:x=0;y+=rh+12;rh=0

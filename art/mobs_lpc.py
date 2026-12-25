@@ -1,5 +1,6 @@
 # Humanoid monsters and bosses made of LPC pieces.
 from lpclib import *
+from heroes_lpc import druidx
 M={}
 def add(n,body,att,items,extra=None): M[n]=(body,att,items,extra)
 B='body'
@@ -12,7 +13,7 @@ add('vampiro','male','spellcast',[(B,'lavender'),('heads_vampire',['lavender','r
 add('bruxagelo','female','thrust',[(B,'light'),('heads_human_female',['light','blue']),('hair_xlong_wavy','white'),('eyebrows_thin','white'),('legs_skirts_plain','sky'),('torso_clothes_longsleeve2','sky'),('belt_sash','white'),('feet_boots_basic','sky',{'z':12}),('shoulders_mantal','white'),('cape_solid','white'),('hat_magic_wizard','sky'),('weapon_magic_simple','simple'),('weapon_magic_crystal','blue')])
 add('lobisomem','muscular','slash',[(B,'fur_brown'),('heads_wolf_male','fur_brown'),('tail_wolf_fluffy','brown'),('legs_pants','walnut'),('belt_leather','brown'),('feet_hoofs','fur_brown')])
 add('espantalho','male','slash',[(B,'fur_gold'),('heads_jack','jack'),('legs_pants','walnut'),('feet_boots_fold','brown'),('torso_clothes_longsleeve','brown'),('cape_tattered','orange'),('neck_scarf','orange'),('weapon_polearm_scythe','scythe')])
-add('goblinxama','male','thrust',[(B,'bright_green'),('heads_goblin','bright_green'),('legs_skirts_plain','maroon'),('torso_clothes_sleeveless1','maroon'),('shoulders_mantal','red'),('neck_necklace_beaded_large','white'),('hat_hood_cloth','maroon'),('weapon_magic_gnarled','dark')])
+add('goblinxama','male','thrust',[(B,'bright_green'),('heads_goblin','bright_green'),('legs_skirts_plain','maroon'),('torso_clothes_sleeveless1','maroon'),('shoulders_mantal','red'),('neck_necklace_beaded_large','white'),('hat_hood_cloth','maroon')],(200,druidx('pena','goblin')))
 add('troll','muscular','slash',[(B,'bluegray' if False else 'blue'),('heads_troll','blue'),('hair_mop','white'),('legs_pants','walnut'),('belt_leather','brown'),('arms_bracers','bronze'),('weapon_blunt_club','club')])
 add('cultista','male','thrust',[(B,'light'),('heads_human_male_gaunt',['light','red']),('legs_skirts_plain','maroon'),('feet_boots_basic','black',{'z':12}),('torso_clothes_longsleeve2','maroon'),('belt_sash','black'),('shoulders_mantal','red'),('hat_hood_cloth','red'),('facial_mask_plain','black'),('weapon_magic_s','gold')])
 add('demonio','muscular','thrust',[(B,'black'),('heads_minotaur','black'),('wings_bat','red'),('legs_armour','copper'),('feet_hoofs','black'),('shoulders_pauldrons','copper'),('weapon_polearm_trident','red')])

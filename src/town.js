@@ -1,6 +1,6 @@
 // ================= VILLAGE =================
 // A town to walk around: the people in it open every menu. It uses the same terrain, sprites and joystick as the matches.
-const TMAP=6,TT=48;// map index · size of a tile in world units
+const TT=48;// size of a tile in world units
 const XMAS=(()=>{const d=new Date(),m=d.getMonth()+1;return m===12||(m===1&&d.getDate()<7)})();
 let TOWN=null;
 for(const k in NPCD){const d=NPCD[k];SPRI.push(NPCI[d.i]);d.i=SPRI.length-1;SPR['npc_'+k]=d}
@@ -38,7 +38,7 @@ function townChunk(cx,cy,g,tall,gl,shd,R){const i0=cx*8,j0=cy*8,X=x=>x*TT,has=(x
  {const b=DECS.ponte[0],px=Math.round((-1.5-i0)*32),py=Math.round((8.35-j0)*32);if(px>-96&&px<256&&py>-b[3]&&py<256)g.drawImage(IMG.d,b[0],b[1],b[2],b[3],px,py,b[2],b[3])}
  for(const[n,x,y,o]of TBYC.get(cx+','+cy)||[]){const f=DECS[n]&&DECS[n][0];if(!f)continue;if(!o.f&&!n.startsWith('cs_'))shd((x-i0)*32,(y-j0)*32-3,Math.min(38,f[2]*.44));const big=n.startsWith('cs_'),bk=big?BK:1;tall.push({n,x:X(x),y:X(y),w:f[2]*PX*bk,h:f[3]*PX*bk,sw:/^(t[sp]|cip)/.test(n)&&f[3]>50?1:0,ph:R()*6,an:n==='arvnat'?2:n==='cald'?6:0,gl:null,big});for(const l of o.g||[])gl.push([X(x)+l[0]*PX,X(y)+l[1]*PX,l[2],l[3]])}
  // forest: dense outside the walls
- for(let q=0;q<26;q++){const x=i0+.6+R()*6.8,y=j0+.8+R()*7,out=x<-14.4||x>14.4||y<-11.8||y>22.3;if(!out||townLiq(Math.round(x),Math.round(y))||(Math.abs(x)<4.8&&y<0&&y>-19))continue;if(tall.some(t=>Math.hypot(t.x-X(x),(t.y-X(y))*1.4)<52))continue;const n=wpick(DM[6].t,R()),f=DECS[n][0];shd((x-i0)*32,(y-j0)*32-2,Math.min(38,f[2]*.44));tall.push({n,x:X(x),y:X(y),w:f[2]*PX,h:f[3]*PX,sw:f[3]>50?1:0,ph:R()*6,an:0,gl:null})}}
+ for(let q=0;q<26;q++){const x=i0+.6+R()*6.8,y=j0+.8+R()*7,out=x<-14.4||x>14.4||y<-11.8||y>22.3;if(!out||townLiq(Math.round(x),Math.round(y))||(Math.abs(x)<4.8&&y<0&&y>-19))continue;if(tall.some(t=>Math.hypot(t.x-X(x),(t.y-X(y))*1.4)<52))continue;const n=wpick(DM[TMAP].t,R()),f=DECS[n][0];shd((x-i0)*32,(y-j0)*32-2,Math.min(38,f[2]*.44));tall.push({n,x:X(x),y:X(y),w:f[2]*PX,h:f[3]*PX,sw:f[3]>50?1:0,ph:R()*6,an:0,gl:null})}}
 
 // ---- people ----
 const NPCS=[
@@ -72,9 +72,9 @@ function leaveTown(){TOWN=null;$('thud').style.display='none'}
 function townHud(){if(!TOWN)return;$('thud').style.display='block';$('tcur').innerHTML=`<span>${img('x:ouro')}${fmtN(save.gold)}</span><span class="dust">${img('x:po')}${fmtN(save.po)}</span>`;TOWN.near=undefined;
  const own=[save.pet,save.pet2].filter(k=>k&&save.pt[k]);if(own.join()!==TOWN.pets.map(p=>p.id).join())TOWN.pets=own.map((id,i)=>tPet(id,TOWN.x-30-i*24,TOWN.y+8))}
 function backTown(){hideAll();townHud()}
-function talk(n){const T=TOWN;if(!T||!n)return;T.near=null;$('tkh').innerHTML=`<canvas data-p="npc:${n.id}" data-still="1"></canvas><div><b>${n.n}</b><small>${n.t}</small></div>`;
- $('tkb').innerHTML=n.go==='maps'?'<div class="maps">'+MAPS.map((m,i)=>`<button data-m="${i}" ${i>save.maxMap?'disabled':''}>${img('map:'+i)}<span>${m.nome}<small>${i>save.maxMap?'Bloqueado':i?'Dificuldade x'+m.mult.toLocaleString('pt-BR'):'Normal'}</small></span></button>`).join('')+'</div>':`<button class="pri" id="tkgo">${n.b}</button>`;
- $('thud').style.display='none';openOv('talk');sfx('item');const go=$('tkgo');if(go)go.onclick=()=>{sfx('coin');n.f()};for(const b of $('tkb').querySelectorAll('[data-m]'))b.onclick=()=>{save.map=+b.dataset.m;persist();leaveTown();newRun(save.sel)}}
+function talk(n){const T=TOWN;if(!T||!n)return;T.near=null;if(n.go==='maps'){$('thud').style.display='none';sfx('item');showMap();return}$('tkh').innerHTML=`<canvas data-p="npc:${n.id}" data-still="1"></canvas><div><b>${n.n}</b><small>${n.t}</small></div>`;
+ $('tkb').innerHTML=`<button class="pri" id="tkgo">${n.b}</button>`;
+ $('thud').style.display='none';openOv('talk');sfx('item');const go=$('tkgo');if(go)go.onclick=()=>{sfx('coin');n.f()};}
 function updTown(dt){const T=TOWN;T.t+=dt;T.fade=Math.max(0,T.fade-dt*2.2);const busy=openAny();let mx=0,my=0;
  if(!busy){if(keys.w||keys.arrowup)my-=1;if(keys.s||keys.arrowdown)my+=1;if(keys.a||keys.arrowleft)mx-=1;if(keys.d||keys.arrowright)mx+=1;if(joy.on){const dx=joy.x-joy.ox,dy=joy.y-joy.oy,d=Math.hypot(dx,dy);if(d>6){const m=Math.min(1,d/45);mx=dx/d*m;my=dy/d*m}}}
  const ml=Math.min(1,Math.hypot(mx,my));T.moving=ml>.05;if(T.moving){const l=Math.hypot(mx,my),sp=205*dt*ml,ux=mx/l,uy=my/l,nx=T.x+ux*sp,ny=T.y+uy*sp;if(!townSolid(nx,T.y))T.x=nx;if(!townSolid(T.x,ny))T.y=ny;if(Math.abs(ux)>.15)T.face=ux>0?1:-1;T.mdir=Math.abs(ux)>Math.abs(uy)*.85?1:uy>0?0:2;T.anim+=dt*13*ml}
