@@ -24,20 +24,21 @@ function optHtml(o,i){
  return`<button class="opt" data-i="${i}">${img((o.k==='w'?'sk:':'ps:')+o.id)}<span><b>${D.nome}<span class="tag">${o.lv===1?'NOVO':'Nv '+o.lv}</span></b><small>${D.desc}${hint}</small></span></button>`}
 function drawOpts(){const opts=rollOptions(),box=$('lvlo');box.innerHTML=opts.map(optHtml).join('')+`<div class="row" style="margin-top:0"><button class="autob" data-re="1" ${G.p.reroll>0?'':'disabled'}>Trocar opções (${G.p.reroll})</button><button class="autob" data-auto="1">AUTO: escolher sozinho</button></div>`+(G.p.disc>0?`<button class="autob" data-ds="1" style="margin-top:6px">Descartar uma opção (${G.p.disc})</button>`:'');box._opts=opts;box._ds=0}
 function processQueue(){
- while((save.auto||save.autoGame)&&!G.modal&&!G.over&&G.queue.length&&G.queue[0]!=='job'){G.queue.shift();autoPick()}
+ evQueue();while((save.auto||save.autoGame)&&!G.modal&&!G.over&&G.queue.length&&G.queue[0]!=='job'){G.queue.shift();autoPick();evQueue()}
  if(G.modal||G.over||!G.queue.length)return;const q=G.queue.shift();G.modal=q;$('lvln').textContent='Nv '+G.p.lv;
  if(q==='job'){const c=CLASSES[G.p.cls];$('lvlt').textContent='Mudança de classe!';$('lvls').textContent='Escolha sua nova classe';$('lvlo').innerHTML=c.jobs.map(j=>`<button class="opt evo" data-j="${j}"><canvas data-p="hero:${G.p.cls}:${j}"></canvas><span><b>${JOBS[j].nome}</b><small>${JOBS[j].desc}</small></span></button>`).join('')}
+ else if(q==='job2')evPanel();
  else{$('lvlt').textContent=q==='bau'?'Baú do tesouro!':'Subiu de nível!';$('lvls').textContent='Escolha uma melhoria';drawOpts()}
- $('lvl').classList.toggle('pc',PCK);$('lvl').classList.toggle('mp',!!(NET&&NET.run));if(NET&&NET.run){NET.pick=q==='job'?12:9;NET.pickS=-1}$('lvl').classList.add('on');bindPortraits($('lvl'));sfx(q==='job'?'evo':'lvl');if(q==='job'&&save.autoGame&&!(NET&&NET.run))jobCountdown();
+ $('lvl').classList.toggle('pc',PCK);$('lvl').classList.toggle('mp',!!(NET&&NET.run));if(NET&&NET.run){NET.pick=q==='job'||q==='job2'?12:9;NET.pickS=-1}$('lvl').classList.add('on');bindPortraits($('lvl'));sfx(q==='job'||q==='job2'?'evo':'lvl');if(q==='job'&&save.autoGame&&!(NET&&NET.run))jobCountdown();
 }
 $('lvlo').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled||!G||!G.modal)return;
  if(b.dataset.ds){const L=$('lvlo');L._ds=L._ds?0:1;b.textContent=L._ds?'Toque na opção que não quer mais ver':'Descartar uma opção ('+G.p.disc+')';b.classList.toggle('on',!!L._ds);return}
  if($('lvlo')._ds&&b.dataset.i!=null){const o=$('lvlo')._opts[+b.dataset.i];if(o&&o.id&&o.k!=='evo'){(G.p.ban=G.p.ban||{})[o.k+o.id]=1;G.p.disc--;sfx('coin');drawOpts()}return}
  if(b.dataset.re){G.p.reroll--;sfx('coin');drawOpts();return}
  if(b.dataset.auto){save.auto=true;persist();syncBtns();$('lvl').classList.remove('on');G.modal=null;autoPick();processQueue();return}
- if(b.dataset.j)applyJob(b.dataset.j);else applyOpt($('lvlo')._opts[+b.dataset.i]);
+ if(b.dataset.j)applyJob(b.dataset.j);else if(b.dataset.pk)applyPerk(+b.dataset.pk);else applyOpt($('lvlo')._opts[+b.dataset.i]);
  $('lvl').classList.remove('on');G.modal=null;processQueue()});
-function applyJob(j){const p=G.p,J=JOBS[j];p.job=j;J.fx(p);recalcHp();addWeapon(J.arma);banner('Agora você é '+J.nome+'!');fx('ring',p.x,p.y,170,.7,'#ffd24a');fx('pillar',p.x,p.y,34,.9,'#ffe9a0');stars(p.x,p.y-20,'#ffe9a0',16,220);G.flash=.4}
+function applyJob(j){const p=G.p,J=JOBS[j];p.job=j;p.jt=1;J.fx(p);recalcHp();addWeapon(J.arma);banner('Agora você é '+J.nome+'!');fx('ring',p.x,p.y,170,.7,'#ffd24a');fx('pillar',p.x,p.y,34,.9,'#ffe9a0');stars(p.x,p.y-20,'#ffe9a0',16,220);G.flash=.4;evCheck()}
 let jobTimer=null;
 function jobCountdown(){if(jobTimer)clearInterval(jobTimer);let n=6;const tick=()=>{if(!G||G.modal!=='job'||!save.autoGame){clearInterval(jobTimer);jobTimer=null;if(G&&G.modal==='job')$('lvls').textContent='Escolha sua nova classe';return}
   if(n<=0){clearInterval(jobTimer);jobTimer=null;applyJob(AUTOJOB[G.p.cls]);$('lvl').classList.remove('on');G.modal=null;processQueue();return}
@@ -54,7 +55,7 @@ function showMenu(){G=null;showHud(false);leaveTown();if(hatTick().length)persis
  $('maps').innerHTML=mapCard(save.map,{at:'data-m',on:0,sub:`<i style="color:${difOf(save.dif).c}">${difOf(save.dif).n}</i> · toque para trocar`});bindScenes($('maps'));
  const n=achOpen().length;$('mnav').innerHTML=[['char','cls:'+cls,'Personagem',H.pt||hatNew()],['shop','x:ouro','Loja'],['forge','x:forja','Forja'],['petso',save.pet?'pet:'+save.pet:'pet:gosmo','Pets'],['acho','x:coroa','Conquistas',n],['albumo','x:carta','Álbum']].map(([k,ic,t,b])=>`<button data-o="${k}">${img(ic)}${t}${b?`<span class="bdg">${b}</span>`:''}</button>`).join('');
  const lk=MORD.find(id=>!save.mapU[id]),nx=lk!=null?`Próximo lugar: ${MAPS[lk].nome}`:'Todos os lugares abertos';$('mbest').textContent='Melhor tempo: '+fmt(save.best)+(save.vit?' · Vitórias: '+save.vit:'')+' · '+nx;
- const rs=loadRunSnap(),cb=$('bcontrun');if(rs){cb.style.display='';cb.innerHTML='Continuar partida<small>'+(rs.p.job?JOBS[rs.p.job].nome:CLASSES[rs.p.cls].nome)+' · Nv '+rs.p.lv+' · '+fmt(rs.t)+' · '+MAPS[rs.map].nome+(rs.dif?' · '+difOf(rs.dif).n:'')+'</small>';cb.onclick=()=>resumeRun(rs)}else cb.style.display='none';
+ const rs=loadRunSnap(),cb=$('bcontrun');if(rs){cb.style.display='';cb.innerHTML='Continuar partida<small>'+evTit(rs.p)+' · Nv '+rs.p.lv+' · '+fmt(rs.t)+' · '+MAPS[rs.map].nome+(rs.dif?' · '+difOf(rs.dif).n:'')+'</small>';cb.onclick=()=>resumeRun(rs)}else cb.style.display='none';
  const y=$('menu').scrollTop;$('bsala').style.display=nBotao();openOv('menu');$('menu').scrollTop=y;ctPorta();nInvite()}
 $('bplay').onclick=()=>{if(NET)nClose();save.town=false;newRun(save.sel)};$('btown').onclick=()=>enterTown();
 $('maps').addEventListener('click',e=>{if(e.target.closest('button'))showMap()});
@@ -87,7 +88,7 @@ const hatNew=()=>Object.values(save.hats).filter(v=>v===1).length;
 function showChar(t){if(t){ctab=t;hsel=null}hatTick();const cls=save.sel,C=CLASSES[cls],L=hLd(cls),H=hOf(cls),y=$('char').scrollTop;
  $('chd').innerHTML=`<button class="sm" style="width:44px" data-h="-1">‹</button><span style="text-align:center;flex:1;color:${C.cor}">${C.nome} <span class="tag">Nv ${H.lv}</span></span><button class="sm" style="width:44px" data-h="1">›</button>`;
  $('cfoco').innerHTML=Object.keys(FOCO).map(k=>`<button data-f="${k}" class="${L.foco===k?'on':''}">${img(FOCO[k].ic)}${FOCO[k].n}</button>`).join('');
- document.querySelectorAll('#ctabs button').forEach(b=>{b.classList.toggle('on',b.dataset.t===ctab);b.innerHTML=({it:'Itens',sk:'Magias',ca:'Cartas',cj:'Conjuntos',at:'Atributos',bd:'Builds',vi:'Visual'})[b.dataset.t]+(b.dataset.t==='at'&&H.pt?`<span class="bdg">${H.pt}</span>`:b.dataset.t==='vi'&&hatNew()?`<span class="bdg">${hatNew()}</span>`:'')});
+ document.querySelectorAll('#ctabs button').forEach(b=>{b.classList.toggle('on',b.dataset.t===ctab);b.innerHTML=({it:'Itens',sk:'Magias',ca:'Cartas',cj:'Conjuntos',at:'Atributos',bd:'Builds',vi:'Visual',ev:'Evolução'})[b.dataset.t]+(b.dataset.t==='at'&&H.pt?`<span class="bdg">${H.pt}</span>`:b.dataset.t==='vi'&&hatNew()?`<span class="bdg">${hatNew()}</span>`:'')});
  const msg=cmsg?`<p class="sub up">${cmsg}</p>`:'';cmsg='';let h='';
  if(ctab==='it'){const its=eqItems(cls),E=eqTotals(cls),sl=k=>{const it=its[k];return it?`<button class="sl f" data-it="${it.id}"><img alt="${esc(itName(it))}" src="${itemIcon(it).url}">${it.ref?`<i>+${it.ref}</i>`:''}</button>`:`<button class="sl" data-fl="${k.startsWith('acess')?'acess':k}">${SLOTS[k].replace(' 1','').replace(' 2','')}</button>`};
   h+='<div class="doll">'+`<div class="mid"><canvas data-p="hero:${cls}:"></canvas><div class="pw">Poder ${fmtN(heroPow(cls))}</div><button class="sm" data-t="vi" style="margin-top:6px">Trocar chapéu</button></div>`+SLOTL.map((k,i)=>`<div style="grid-column:1;grid-row:${i+1}">${sl(k)}</div>`).join('')+SLOTR.map((k,i)=>`<div style="grid-column:3;grid-row:${i+1}">${sl(k)}</div>`).join('')+'</div>'+totHtml(E.T)+cjHtml(E.cj,E.uq);
@@ -100,6 +101,7 @@ function showChar(t){if(t){ctab=t;hsel=null}hatTick();const cls=save.sel,C=CLASS
  else if(ctab==='ca')h+=caTela(cls);
  else if(ctab==='at'){const p=mkPlayer(cls);h+=`<p class="sub">Nível ${H.lv} · ${fmtN(H.xp)}/${fmtN(hNeed(H.lv))} de experiência. Cada nível dá 3 pontos, +1% de dano e +1% de vida.</p>${pbar(H.xp/hNeed(H.lv),'b')}<p class="gold" style="font:18px 'Lilita One',sans-serif;margin:4px 0">Pontos livres: ${H.pt}</p>`;
   h+=Object.keys(ATTR).map(k=>`<div class="att"><b>${ATTR[k][0]}</b><small>${ATTR[k][1]}<br>${ATTR[k][2]}</small><em>${H.at[k]}</em><button data-at="${k}" class="${H.pt?'pri':''}" ${H.pt?'':'disabled'}>+</button></div>`).join('')+`<div class="row"><button class="sm" id="batt" ${H.pt?'':'disabled'}>Distribuir sozinho</button><button class="sm" id="brst">Zerar pontos</button></div><h3>Status em jogo</h3>`+statGrid(p)}
+ else if(ctab==='ev')h+=evTab(cls);
  else if(ctab==='vi'){const cur=hatOf(cls),s=hsel===null?cur||'':hsel,S=HATS[s],ok=!s||save.hats[s],v=S?Math.min(S.need,S.val()):0,A=Object.keys(HATS).sort((a,b)=>(save.hats[b]?1:0)-(save.hats[a]?1:0)),n=A.filter(k=>save.hats[k]).length;
   h+=`<div class="hsel"><canvas data-p="hero:${cls}::${s}"></canvas><div><b>${S?S.n:'Visual da classe'}</b>${S?`<small class="${ok?'up':''}">${fmtSt(S.st[0],S.st[1])} para quem usar</small>`:'<small>O chapéu original do personagem, sem bônus</small>'}${ok?`<small>${(cur||'')===s?'Em uso':''}</small>`:`<small>${S.how}</small>${S.need>1?pbar(v/S.need,'b')+`<small>${fmtN(v)} / ${fmtN(S.need)}</small>`:''}`}</div></div><p class="sub">Chapéus: <b class="gold">${n}/${A.length}</b>. Toque para usar. Cada personagem guarda o seu.</p>`;
   h+='<div class="hats">'+[''].concat(A).map(k=>`<button data-hat="${k}" class="${save.hats[k]||!k?'':'lk'}${k===s?' sel':''}">${img(k?'hat:'+k:'cls:'+cls)}<span>${k?HATS[k].n:'Original'}</span>${save.hats[k]===1?'<span class="bdg">novo</span>':''}</button>`).join('')+'</div>';for(const k in save.hats)save.hats[k]=2;persist()}
