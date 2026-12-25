@@ -206,7 +206,7 @@ function castShow(id){const p=G.p,S=SK[id],cd=S.cd(1);if(cd>=2.8&&!(G.sayT>0)){G
 function updMood(dt){const p=G.p;G.sayT-=dt;if(p.say&&(p.say.l-=dt)<=0)p.say=null;if(p.circ>0)p.circ-=dt;for(const e of G.emo)e.l-=dt;if(G.emo.length)G.emo=G.emo.filter(e=>e.l>0&&!e.o.dead);
  G.emoH-=dt;if(p.hp<p.maxHp*.3&&G.emoH<=0){G.emoH=8;emote(p,'gota')}if(!p.moving){if((G.idT+=dt)>7){G.idT=-14;emote(p,'pontos',2.4)}}else G.idT=0;
  if((G.emoP-=dt)<=0){G.emoP=11+Math.random()*12;const P=G.pets[Math.floor(Math.random()*G.pets.length)];if(P)emote(P,['nota','coracao','riso'][Math.floor(Math.random()*3)])}}
-function part(o){const p=nMe();if(Math.abs(o.x-p.x)>VW+90||Math.abs(o.y-p.y)>VH+110)return;const cap=Math.max(100,(LOW?150:460)*PQ);if(G.parts.length>=cap){if(Math.random()<.6)return;G.parts.splice(0,G.parts.length-cap+24)}G.parts.push(o)}
+function part(o){if(MG===2)return;const p=nMe();if(Math.abs(o.x-p.x)>VW+90||Math.abs(o.y-p.y)>VH+110)return;const cap=Math.max(100,(LOW?150:460)*PQ);if(G.parts.length>=cap){if(Math.random()<.6)return;G.parts.splice(0,G.parts.length-cap+24)}G.parts.push(o)}
 function sparks(x,y,col,n,sp,dir){if(LOW)n=Math.ceil(n/2);for(let i=0;i<n;i++){const a=dir!=null?dir+(Math.random()-.5)*1.5:Math.random()*TAU,s=(sp||220)*(.4+Math.random()*.8);part({k:'spark',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.32,max:.32,col,w:2})}}
 function shards(x,y,col,n,sp){for(let i=0;i<n;i++){const a=Math.random()*TAU,s=(sp||130)*(.4+Math.random()*.9);part({k:'shard',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.55,max:.55,col,r:2+Math.random()*3,rot:Math.random()*6,vr:(Math.random()-.5)*14})}}
 function puff(x,y,col,r,life){part({k:'puff',x,y,vx:0,vy:0,life:life||.35,max:life||.35,col,r})}

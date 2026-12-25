@@ -26,7 +26,7 @@ button.sm{min-height:40px;padding:6px 10px;font-size:13px}
 button.bad{background:linear-gradient(#8a2c3a,#4a1420);border-color:#d06a7a}
 button:disabled{opacity:.45;box-shadow:none}
 .hb{position:fixed;top:84px;z-index:4;width:42px;height:42px;min-height:0;padding:0;display:none;border-radius:50%;font:16px 'Lilita One',sans-serif;color:#fff;background:radial-gradient(circle at 35% 30%,#4a5ca8,#141a3c 72%);border:2px solid #8090d8;box-shadow:0 3px 0 #05081a,0 0 12px rgba(120,150,255,.4)}
-#pb{right:10px}#sb{right:58px}#db{right:106px;font-size:12px}#mb{right:154px}#ab{right:202px;font-size:11px}#gb{right:250px;color:#fff}#gb svg{display:block;margin:auto}#gb.on{color:#3a2200;animation:gbp 1.6s ease-in-out infinite}@keyframes gbp{50%{box-shadow:0 3px 0 #05081a,0 0 22px rgba(255,210,90,.95)}}
+#pb{right:10px}#sb{right:58px}#db{right:106px;font-size:12px}#mb{right:154px}#ab{right:202px;font-size:11px}#gb{right:250px;color:#fff}#gb svg{display:block;margin:auto}#fb{right:106px;top:132px}#fb svg{display:block;margin:auto}#fb .s3{display:none}#fb[data-m='1'] .s2,#fb[data-m='2'] .s2{display:none}#fb[data-m='2'] .s1{opacity:.45}#fb[data-m='2'] .s3{display:block}#gb.on{color:#3a2200;animation:gbp 1.6s ease-in-out infinite}@keyframes gbp{50%{box-shadow:0 3px 0 #05081a,0 0 22px rgba(255,210,90,.95)}}
 .hb.on{background:radial-gradient(circle at 35% 30%,#fff2b8,#e9a630 72%);color:#3a2200;border-color:#fff2c0}
 .ov{position:fixed;inset:0;display:none;align-items:flex-start;justify-content:center;padding:14px 12px;background:radial-gradient(ellipse at 50% 35%,rgba(12,16,46,.55),rgba(4,6,18,.88));z-index:5;overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
 .ov.on{display:flex}.ov.low .box{margin:auto auto 4px}.ov.low{align-items:flex-end;background:linear-gradient(rgba(4,6,18,0) 25%,rgba(4,6,18,.8))}.ov.low .hsel{grid-template-columns:96px 1fr}.ov.low .hsel canvas{width:96px;height:124px}
@@ -186,6 +186,7 @@ small.ef,.cbx small.ef{color:#9dffb4!important}.cael{margin:4px 0 8px;padding-le
 <button class="hb" id="pb" aria-label="Pausar">II</button>
 <button class="hb" id="sb" aria-label="Velocidade">1x</button>
 <button class="hb" id="db" aria-label="Painel de dano">DMG</button>
+<button class="hb" id="fb" aria-label="Magias completas"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path class="s1" fill="currentColor" d="M11 2l2.4 6.6L20 11l-6.6 2.4L11 20l-2.4-6.6L2 11l6.6-2.4z"/><path class="s2" fill="currentColor" d="M19 15l1 2.6 2.5.9-2.5 1L19 22l-1-2.5-2.5-1 2.5-.9zM19.500 1.500l.7 1.800 1.800.7-1.800.7-.7 1.800-.7-1.800-1.800-.7 1.800-.7z"/><path class="s3" stroke="#ff6a5a" stroke-width="3" stroke-linecap="round" d="M3 3l18 18"/></svg></button>
 <button class="hb" id="mb" aria-label="Som">♪</button>
 <button class="hb" id="ab" aria-label="Escolha automática">AUTO</button>
 <button class="hb" id="gb" aria-label="Auto jogo"><svg viewBox="0 0 32 24" width="26" height="20" aria-hidden="true"><path fill="currentColor" d="M9 3h14c4.4 0 7.6 3.2 8.4 8.2l.6 5c.4 3.4-1.4 5.8-4.2 5.8-2 0-3.2-1.2-4.4-3L21.6 17H10.4l-1.8 2c-1.2 1.8-2.4 3-4.4 3C1.4 22-.4 19.6 0 16.2l.6-5C1.4 6.2 4.6 3 9 3z"/><path fill="#1a2350" d="M7 9h3V6h2v3h3v2h-3v3h-2v-3H7z"/><circle cx="22.6" cy="8.6" r="1.9" fill="#1a2350"/><circle cx="25.8" cy="12.2" r="1.9" fill="#1a2350"/></svg></button>
@@ -279,7 +280,7 @@ small.ef,.cbx small.ef{color:#9dffb4!important}.cael{margin:4px 0 8px;padding-le
 
 <div class="ov" id="pause"><div class="box"><div class="hd"><span>Pausado</span></div><div class="bd">
  <div id="pinfo" class="list"></div>
- <div class="row"><button id="bgfx">Gráficos: completos</button></div>
+ <div class="row"><button id="bgfx">Gráficos: completos</button><button id="bmg">Magias: completas</button></div>
  <div class="row"><button class="pri" id="bres">Continuar</button><button id="bquit">Desistir</button></div>
 </div></div></div>
 

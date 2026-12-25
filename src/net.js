@@ -108,7 +108,7 @@ function nShrines(dt){const p=G.p;for(const s of G.shrines){if(s.used){s.life-=d
 
 // ----- drawing the friend -----
 function nDrawGround(){if(nOn())nCos(drawGroundFX)}
-function nNodes(){if(!nOn())return;const A=NET.al;rnode(A.p.y,nDrawHero,null);for(const P of A.pets)rnode(P.y,drawPet,P);for(const a of A.allies)rnode(a.y,drawAlly,a);for(const z of A.fin)if(FN[z.k].md)rnode(z.y-(FN[z.k].bk||18),nFinNode,z)}
+function nNodes(){if(!nOn())return;const A=NET.al;rnode(A.p.y,nDrawHero,null);for(const P of A.pets)rnode(P.y,drawPet,P);for(const a of A.allies)rnode(a.y,drawAlly,a);if(!mgOff())for(const z of A.fin)if(FN[z.k].md)rnode(z.y-(FN[z.k].bk||18),nFinNode,z)}
 function nDrawHero(){nCos(drawPlayer)}
 function nDrawSky(){if(nOn())nCos(()=>{const p=G.p;drawFinSky();if(!p.down)drawOrbitals();drawSpins();drawTornados();drawSolo();drawRings();drawProjectiles();drawShields();drawFalcon();drawAngel();drawSkyFX();drawFX()})}
 function nTags(){if(!nOn())return;const q=NET.al.p,p=G.p;tag(NET.nm,q.x,q.y+34,'#9fe8ff',11);

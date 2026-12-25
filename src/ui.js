@@ -6,7 +6,7 @@ const money=()=>fmtN(save.gold)+' ouro · '+fmtN(save.po)+' pó';
 const pbar=(v,c)=>`<div class="bar ${c||''}"><i style="width:${Math.max(0,Math.min(100,v*100))}%"></i></div>`;
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>TOWN?backTown():showMenu());
 $('tmenu').onclick=()=>showMenu();
-function syncBtns(){$('ab').classList.toggle('on',!!save.auto);$('gb').classList.toggle('on',!!save.autoGame);$('sb').textContent=save.spd2?'2x':'1x';$('sb').classList.toggle('on',!!save.spd2);const st=save.mute?2:save.music===false?1:0;$('mb').textContent=['♪','SFX','✕'][st];$('mb').style.fontSize=st===1?'11px':'16px';$('mb').classList.toggle('on',st===0);$('mb').setAttribute('aria-label',['Som e música','Só efeitos','Mudo'][st])}
+function syncBtns(){$('ab').classList.toggle('on',!!save.auto);$('gb').classList.toggle('on',!!save.autoGame);$('sb').textContent=save.spd2?'2x':'1x';$('sb').classList.toggle('on',!!save.spd2);const st=save.mute?2:save.music===false?1:0;$('mb').textContent=['♪','SFX','✕'][st];$('mb').style.fontSize=st===1?'11px':'16px';$('mb').classList.toggle('on',st===0);$('mb').setAttribute('aria-label',['Som e música','Só efeitos','Mudo'][st]);$('fb').dataset.m=MG;$('fb').classList.toggle('on',MG===0);$('fb').setAttribute('aria-label','Magias '+['completas','leves','escondidas'][MG])}
 $('sb').onclick=()=>{save.spd2=!save.spd2;persist();syncBtns()};
 $('mb').onclick=()=>{const st=save.mute?2:save.music===false?1:0,n=(st+1)%3;save.mute=n===2;save.music=n===0;persist();syncBtns();if(G)banner(['Som e música','Só efeitos sonoros','Sem som'][n])};
 $('db').onclick=()=>{if(!G)return;G.showDmg=!G.showDmg;$('db').classList.toggle('on',G.showDmg)};
@@ -201,10 +201,13 @@ $('achall').onclick=()=>{let n=0,it=0;for(let k=0;k<9;k++){const l=achOpen();if(
 function buildHtml(){const p=G.p;return'<div class="build">'+Object.entries(p.weapons).map(([k,w])=>`<span>${img('sk:'+k)}${wName(k)} ${w.evo?'★':w.lv}</span>`).join('')+Object.entries(p.passives).map(([k,l])=>`<span>${img('ps:'+k)}${PASSIVES[k].nome} ${l}</span>`).join('')+'</div>'}
 function dmgHtml(){const ent=Object.entries(G.dmgBy).sort((a,b)=>b[1]-a[1]);if(!ent.length)return'';const mx=ent[0][1];return'<h3>Dano por habilidade</h3>'+ent.map(([k,v])=>`<div class="dl"><span>${wName(k)}</span><span>${fmtN(v)} · ${fmtN(v/Math.max(1,G.t))}/s</span></div><div class="bar"><i style="width:${v/mx*100}%;background:${wCol(k)}"></i></div>`).join('')}
 function togglePause(){if(!G||G.over||G.modal||G.dying>0)return;G.paused=!G.paused;
- if(G.paused){const p=G.p;storeRun();$('bgfx').textContent='Gráficos: '+(LOW?'leves':'completos');$('pinfo').innerHTML=`<div class="stat"><span>Mapa</span><b>${MAPS[G.map].nome}</b></div><div class="stat"><span>Dificuldade</span><b style="color:${G.D.c}">${G.D.n}</b></div><div class="stat"><span>Tempo</span><b>${fmt(G.t)}</b></div><div class="stat"><span>Vida</span><b>${Math.ceil(p.hp)}/${p.maxHp}</b></div><h3>Magias</h3>${buildHtml()}${caPausa()}<h3>Status</h3>${statGrid(p)}${dmgHtml()}`;$('pause').classList.add('on')}
+ if(G.paused){const p=G.p;storeRun();gfxTx();$('pinfo').innerHTML=`<div class="stat"><span>Mapa</span><b>${MAPS[G.map].nome}</b></div><div class="stat"><span>Dificuldade</span><b style="color:${G.D.c}">${G.D.n}</b></div><div class="stat"><span>Tempo</span><b>${fmt(G.t)}</b></div><div class="stat"><span>Vida</span><b>${Math.ceil(p.hp)}/${p.maxHp}</b></div><h3>Magias</h3>${buildHtml()}${caPausa()}<h3>Status</h3>${statGrid(p)}${dmgHtml()}`;$('pause').classList.add('on')}
  else $('pause').classList.remove('on')}
 $('pb').onclick=togglePause;$('bres').onclick=togglePause;
-$('bgfx').onclick=()=>{LOW=!LOW;save.lowfx=LOW;persist();resize();$('bgfx').textContent='Gráficos: '+(LOW?'leves':'completos')};
+const MGN=['completas','leves','escondidas'],gfxTx=()=>{$('bgfx').textContent='Gráficos: '+(save.lowfx?'leves':'completos');$('bmg').textContent='Magias: '+MGN[MG]};
+function setMg(v,auto){MG=v;save.mg=v;if(!auto)save.mgm=1;setGfx();FT.bad=0;PQ=1;persist();syncBtns();gfxTx()}
+$('bgfx').onclick=()=>{save.lowfx=!save.lowfx;setGfx();persist();gfxTx()};$('bmg').onclick=()=>setMg((MG+1)%3);
+$('fb').onclick=()=>{setMg((MG+1)%3);if(G)banner('Magias '+MGN[MG])};
 $('bquit').onclick=()=>{$('pause').classList.remove('on');G.paused=false;if(NET&&NET.run){nR(['bye']);nClose0(NET)}endRun()};
 $('bcont').onclick=()=>{$('win').classList.remove('on');G.endless=true;G.nextBoss=G.t+60;G.modal=null;banner('Modo infinito!');if(NET&&NET.run)nR(['go']);processQueue()};
 $('bstop').onclick=()=>{$('win').classList.remove('on');G.modal=null;if(NET&&NET.run)nR(['fim']);endRun()};
@@ -230,7 +233,7 @@ let last=performance.now(),storeT=0;const FT={acc:0,n:0,bad:0};
 let ERRN=0;
 function loop(now){requestAnimationFrame(loop);const raw=(now-last)/1000,dt=Math.min(.05,raw);last=now;try{
  if(G&&!G.paused&&!G.over&&(!G.modal||NET&&NET.run&&G.modal!=='win')&&!nHalt()){update(dt);if(save.spd2&&!NET&&G&&!G.modal&&!G.over)update(dt);
-  if(raw<.2){FT.acc+=raw;FT.n++;FT.q=(FT.q||0)+raw;FT.qn=(FT.qn||0)+1;if(FT.qn>=30){const qa=FT.q/FT.qn;FT.q=0;FT.qn=0;if(qa>1/48)PQ=Math.max(.3,PQ-.12);else if(qa<1/57)PQ=Math.min(1,PQ+.04)}if(FT.n>=90){const avg=FT.acc/FT.n;FT.acc=0;FT.n=0;if(avg>1/34){if(++FT.bad>=3&&!LOW){LOW=true;save.lowfx=true;persist();resize();banner('Modo leve ativado')}}else FT.bad=0}}
+  if(raw<.2){FT.acc+=raw;FT.n++;FT.q=(FT.q||0)+raw;FT.qn=(FT.qn||0)+1;if(FT.qn>=30){const qa=FT.q/FT.qn;FT.q=0;FT.qn=0;if(qa>1/48)PQ=Math.max(.3,PQ-.12);else if(qa<1/57)PQ=Math.min(1,PQ+.04)}if(FT.n>=90){const avg=FT.acc/FT.n;FT.acc=0;FT.n=0;if(avg>1/34){if(++FT.bad>=3){FT.bad=0;if(!save.lowfx){save.lowfx=true;setGfx();persist();banner('Modo leve ativado')}else if(!MG&&!save.mgm){setMg(1,1);banner('Magias leves ativadas')}}}else FT.bad=0}}
   if((storeT+=raw)>4){storeT=0;storeRun()}}
  render(dt);if(NET)nPauseState();if(!G||G.modal)drawPortraits(now/1000);}catch(e){if(ERRN++<5)console.error(e);try{if(ctx.reset)ctx.reset()}catch(_){}}}
 resize();
