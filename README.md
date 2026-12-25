@@ -29,6 +29,7 @@ Abra `index.html` no navegador.
 | `index.html` | O jogo pronto, em um arquivo só |
 | `src/data.js` | Tabelas do jogo: classes, magias, monstros, chefes, mapas, itens, pets, conquistas |
 | `src/engine.js` | Regras: herói, itens, inimigos, chefes, pets, conquistas, auto jogo |
+| `src/cartas.js` | Cartas equipadas: tabela de efeitos, combos, escolha automática, fragmentos e telas |
 | `src/skills.js` | Magias, aliados invocados e habilidades dos pets |
 | `src/world.js`, `src/fx.js`, `src/hud.js` | Desenho do mundo, dos efeitos e das informações na tela |
 | `src/town.js` | A vila: planta, moradores, conversas |
