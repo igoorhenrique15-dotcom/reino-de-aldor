@@ -9,7 +9,7 @@ const finEv=(z,a,b,s,f)=>{for(let k=Math.max(0,Math.floor((z.o-a)/s));a+k*s<=z.t
 const finHit=(z,x,y,R,m,kb,st)=>hitArea(x,y,R,z.D*m,z.id,kb||0,0,st||0);
 const finEnv=z=>Math.min(1,z.t/.45,(z.dur-z.t)/.6);
 // damage of one cast for each line, tuned by simulation (evosim.js)
-const FINK={cruzado:5.3,templario:4.9,arcebispo:4.3,exorcista:5.3,guardiao:11.9,xama:8.9,feiticeiro:6.8,arcanista:12.7,lorde:2.9,berserker:8.5,cacador:3.3,patrulheiro:4.5,trovador:2.9,maestro:3.3,necromante:2.8,demonologista:5.3};
+const FINK={cruzado:5.3,templario:4.9,arcebispo:4.3,exorcista:5.3,guardiao:14.9,xama:8.9,feiticeiro:6.8,arcanista:12.7,lorde:2.5,berserker:8.5,cacador:3.3,patrulheiro:5.6,trovador:2.9,maestro:3.3,necromante:2.8,demonologista:5.3};
 for(const j in EV)FIRE[finId(j)]=w=>{const p=G.p,t=sortedTargets();if(!t.length||t[0].dq>330*330)return false;const id=finId(j),c=SK[id].cd(w.lv)*p.cdMul,z={k:j,id,t:0,o:-1,dur:4.2,x:p.x,y:p.y,R:190*Math.min(1.5,Math.sqrt(p.area)),D:60*FINK[j]*(1+w.lv*.1)*p.area*Math.max(1,FINCD/c),s:Math.random()*99};G.fin.push(z);if(FN[j].st&&FN[j].st(z,t)===false){G.fin.pop();return false}p.circ=.7;p.circC=SK[id].cor;sfx('evo');return true};
 function updFin(dt){for(const z of G.fin){z.o=z.t||-1e-6;z.t+=dt;if(z.follow){z.x=G.p.x;z.y=G.p.y}const F=FN[z.k];if(F.up)F.up(z,dt);z.life=z.dur-z.t}cLife(G.fin)}
 function drawFinGround(){for(const z of G.fin)if(FN[z.k].gr){ctx.save();add(0);FN[z.k].gr(z,z.t);ctx.restore();ctx.globalAlpha=1}add(0)}
