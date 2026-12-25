@@ -8,7 +8,7 @@ function render(dt){
  ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
  if(!ARTOK){ctx.fillStyle='#0b0e24';ctx.fillRect(0,0,cv.width,cv.height);return}
  if(!G){if(TOWN)drawTown(dt);else renderDemo(dt);return}
- const p=G.p,mi=G.map,cy=p.y-12;beginWorld(p.x,cy);drawGround(mi,p.x,cy);drawDecoGlows();nDrawGround();drawGroundFX();drawItems();drawGems();
+ const p=G.p,mi=G.map,cy=p.y-12;beginWorld(p.x,cy);drawGround(mi,p.x,cy);drawDecoGlows();drawRift();nDrawGround();drawGroundFX();drawItems();drawGems();
  for(const c of G.corpses)if(vis(c.x,c.y,90))drawCorpse(c);
  RLIST.length=0;RN=0;const mx=VW+70,my=VH+90;
  for(const e of G.enemies){if(e.dead||Math.abs(e.x-p.x)>mx+e.r||Math.abs(e.y-p.y)>my+e.r)continue;if(!e.bur&&!(e.liq&&!e.fly))shadow(e.x,e.y+e.r*.55,e.r*(e.boss?1.3:1.05)*(e.z>40?.7:1));rnode(e.y,drawEnemy,e)}
@@ -52,6 +52,7 @@ function miniMap(x,y){const p=G.p,S=MMS,c=S/2,k=(c-7)/MMR;ctx.save();ctx.fillSty
  for(const s of G.shrines)if(!s.used){const q=at(s.x,s.y),r=DECS[s.k][0];dot(q,6,ALTN[s.k][2]);ctx.imageSmoothingEnabled=true;ctx.drawImage(IMG.d,r[0],r[1],r[2],r[3],q[0]-5,q[1]-6,10,11)}
  const Q=G.portal;if(Q&&Q.on&&!Q.used){const q=at(Q.x,Q.y);dot(q,5.5,'#b060ff');hudText('?',q[0],q[1]+4,11,'#ffffff','center')}
  if(nOn()){const q=NET.al.p;dot(at(q.x,q.y),4,q.down?'#ff5a4a':'#5fe0ff')}
+ const R=G.rift;if(R){const q=at(R.x,R.y);dot(q,6+Math.sin(G.t*8)*1.5,'#ff3a2a');hudText(Math.max(0,Math.ceil(R.t-G.t))+'',q[0],q[1]+4,10,'#ffffff','center')}
  const b=G.boss;if(b&&!b.dead){const q=at(b.x,b.y),u=1+Math.sin(G.t*7)*.14;dot(q,8*u,b.mega?'#c05aff':'#ff3a2a');skull(q[0],q[1],.62*u)}
  dot([x+c,y+c],3.6,'#ffffff');ctx.restore()}
 // on big screens the match information grows too
@@ -64,19 +65,21 @@ function hudIn(){const p=G.p,T=10,Y=nOn()?42:0,cls=CLASSES[p.cls],bx=48,bw=W-bx-
  hudText((G.endless?'∞ ':'')+fmt(G.t),bx,T+60,18,'#ffffff');{const cn=p.job?JOBS[p.job].nome:cls.nome,cx=bx+(G.endless?70:52);hudText(cn,cx,T+60,13,cls.cor);if(G.dif)hudText(G.D.n,cx+ctx.measureText(cn).width+9,T+60,13,G.D.c)}
  skull(W-22,T+33,1);hudText(fmtN(G.kills),W-36,T+39,17,'#ffffff','right');coin(W-22,T+54,7);hudText(fmtN(G.gold),W-36,T+60,17,'#ffe066','right');
  // active boosts
- const BF=[];if(p.bk)BF.push(['x:coroa',0,'+'+p.bk*10+'%']);if(G.bossK)BF.push(['x:caveira',0,G.bossK+'']);if(G.magT>0)BF.push(['ps:ima',G.magT]);if(p.rage>0)BF.push(['sk:grito',p.rage]);if(p.song>.35)BF.push(['sk:cancao',p.song]);if(p.urso>0)BF.push(['sk:urso',p.urso]);if(p.barrier>0&&p.barT>0)BF.push(['sk:barreira',p.barT]);for(const k in BUFI)if(p.buff[k]>0)BF.push([BUFI[k],p.buff[k]]);if(p.sp)BF.unshift(...cjBuf(p));
+ const BF=[];if(p.bk)BF.push(['x:coroa',0,'+'+p.bk*10+'%']);if(G.bossK)BF.push(['x:caveira',0,G.bossK+'']);if(G.magT>0)BF.push(['ps:ima',G.magT]);if(p.rage>0)BF.push(['sk:grito',p.rage]);if(p.song>.35)BF.push(['sk:cancao',p.song]);if(p.urso>0)BF.push(['sk:urso',p.urso]);if(p.barrier>0&&p.barT>0)BF.push(['sk:barreira',p.barT]);for(const k in BUFI)if(p.buff[k]>0)BF.push([BUFI[k],p.buff[k]]);
+ caHud(BF);if(p.sp)BF.unshift(...cjBuf(p));
  // first row beside the buttons, the others below them
  const n1=Math.max(0,Math.min(9,Math.floor((W-312)/33))),n2=Math.max(1,Math.min(9,Math.floor((W-MMS-26)/33))),bq=i=>i<n1?[i,0]:[(i-n1)%n2,1+Math.floor((i-n1)/n2)];BF.forEach(([ic,t,tx],i)=>{const[bx_,by_]=bq(i),x=12+bx_*33,y=by_?T+114+(by_-1)*40:T+68;ctx.imageSmoothingEnabled=true;ctx.drawImage(icon(ic),x,y,26,26);hudText(tx||Math.ceil(t)+'',x+13,y+36,11,tx?'#ffe08a':t<4&&Math.floor(G.t*4)%2?'#ff8a8a':'#ffffff','center')});const BY=T+116+(BF.length>n1?bq(BF.length-1)[1]*40:0);
  miniMap(W-MMS-10,T+116);
  if(G.autoMsg){const a=Math.min(1,G.autoMsg.life*2);ctx.globalAlpha=a;hudText(G.autoMsg.t,W/2,H-82-(1.6-G.autoMsg.life)*14,15,'#bfe6ff','center');ctx.globalAlpha=1}
- if(G.cmbS>=100)hudText('x'+G.cmbS+' em 10s',W-12,T+132+MMS,14,'#ffb04a','right');
- if(G.showDmg){const ent=Object.entries(G.dmgBy).sort((a,b)=>b[1]-a[1]).slice(0,9),pw=190,px=W-pw-10,py=T+128+MMS;ctx.fillStyle='rgba(10,12,34,.82)';rr(px,py,pw,30+Math.max(1,ent.length)*28,12);ctx.fill();ctx.strokeStyle='rgba(255,210,110,.6)';ctx.lineWidth=1.5;ctx.stroke();hudText('Dano · DPS',px+10,py+20,14,'#ffd36b');let yy=py+28;
+ if(G.cmbS>=100)hudText('x'+G.cmbS+' em 10s',W-12,T+148+MMS,14,'#ffb04a','right');
+ if(G.showDmg){const ent=Object.entries(G.dmgBy).sort((a,b)=>b[1]-a[1]).slice(0,9),pw=190,px=W-pw-10,py=T+144+MMS;ctx.fillStyle='rgba(10,12,34,.82)';rr(px,py,pw,30+Math.max(1,ent.length)*28,12);ctx.fill();ctx.strokeStyle='rgba(255,210,110,.6)';ctx.lineWidth=1.5;ctx.stroke();hudText('Dano · DPS',px+10,py+20,14,'#ffd36b');let yy=py+28;
   for(const[k,v]of ent){ctx.font='800 11px Nunito,sans-serif';ctx.textAlign='left';ctx.fillStyle='#e8ecff';ctx.fillText(wName(k),px+10,yy+10,100);ctx.textAlign='right';ctx.fillText(fmtN(v)+' · '+fmtN(v/Math.max(1,G.t))+'/s',px+pw-10,yy+10);ctx.fillStyle='rgba(255,255,255,.1)';rr(px+10,yy+14,pw-20,6,3);ctx.fill();ctx.fillStyle=wCol(k);rr(px+10,yy+14,(pw-20)*v/ent[0][1],6,3);ctx.fill();yy+=28}}
  const ws=Object.keys(p.weapons),n=ws.length,sz=Math.min(46,Math.floor((W-16-(n-1)*6)/n)),gap=6,hx=(W-n*(sz+gap)+gap)/2,hy=H-sz-16;
  ws.forEach((id,i)=>{const w=p.weapons[id],x=hx+i*(sz+gap);if(w.evo){add(1);glow(x+sz/2,hy+sz/2,sz*.9,'#ffd24a',.6);add(0)}ctx.imageSmoothingEnabled=true;ctx.drawImage(icon('sk:'+id),x,hy,sz,sz);
   if(w.cdMax>.35&&w.cd>0){const f=Math.min(1,w.cd/w.cdMax);ctx.save();rr(x+2,hy+2,sz-4,sz-4,9);ctx.clip();ctx.fillStyle='rgba(5,5,20,.6)';ctx.beginPath();ctx.moveTo(x+sz/2,hy+sz/2);ctx.arc(x+sz/2,hy+sz/2,sz,-Math.PI/2,-Math.PI/2+f*6.283);ctx.closePath();ctx.fill();ctx.restore()}
   hudText(w.evo?'★':w.lv>=WMAX?'MAX':w.lv+'',x+sz-4,hy+sz-4,w.lv>=WMAX&&!w.evo?11:13,w.evo?'#ffd24a':'#ffffff','right')});
- if(G.boss){const b=G.boss,ww=Math.min(W-30,400),x=(W-ww)/2,y=hy-40;ctx.fillStyle=b.sec?'rgba(26,6,40,.88)':'rgba(10,6,20,.85)';rr(x-4,y-20,ww+8,38,10);ctx.fill();ctx.strokeStyle=b.sec?'rgba(210,140,255,.9)':'rgba(255,90,70,.7)';ctx.lineWidth=1.5;ctx.stroke();skull(x+10,y-7,.8);hudText(b.nome,x+24,y-2,14,b.sec?'#e8c0ff':'#ffb0a0');hudText(Math.ceil(b.hp/b.max*100)+'%',x+ww-2,y-2,13,'#ffffff','right');gloss(x+4,y+4,ww-8,9,b.hp/b.max,b.sec?'#e0a0ff':b.rg?'#ffd06a':'#ff8a6a',b.sec?'#7a1ab0':b.rg?'#d04a0a':'#b0160a')}
+ if(G.boss){const b=G.boss,ww=Math.min(W-30,400),x=(W-ww)/2,y=hy-40;ctx.fillStyle=b.sec?'rgba(26,6,40,.88)':'rgba(10,6,20,.85)';rr(x-4,y-20,ww+8,38,10);ctx.fill();ctx.strokeStyle=b.sec?'rgba(210,140,255,.9)':'rgba(255,90,70,.7)';ctx.lineWidth=1.5;ctx.stroke();skull(x+10,y-7,.8);hudText(b.nome,x+24,y-2,14,b.sec?'#e8c0ff':'#ffb0a0');hudText(Math.ceil(b.hp/b.max*100)+'%',x+ww-2,y-2,13,'#ffffff','right');gloss(x+4,y+4,ww-8,9,b.hp/b.max,b.sec?'#e0a0ff':b.rg?'#ffd06a':'#ff8a6a',b.sec?'#7a1ab0':b.rg?'#d04a0a':'#b0160a');drawGuard(x+4,y+15,ww-8,b)}
+ else{const t=nextBossAt();if(t>G.t)hudText('Chefe em '+Math.floor((t-G.t)/60)+':'+String(Math.floor((t-G.t)%60)).padStart(2,'0'),W-10,T+116+MMS+15,12,t-G.t<20?'#ff9a8a':'#dfe6ff','right')}
  if(Q&&Q.on&&!Q.used&&Math.hypot(Q.x-p.x,Q.y-p.y)<60)hudText(Q.wait?'Derrote o chefe primeiro':'Fique aqui para invocar',W/2,H*.62,16,'#e8c0ff','center');
  if(G.toasts.length){const t=G.toasts[0],k=Math.min(1,(t.max-t.life)*5,t.life*3),w=Math.min(W-24-(W<560?MMS+10:0),300),x=W<560?12:(W-w)/2,y=Math.max(T+116,BY)+Y-(1-k)*20;ctx.globalAlpha=k;ctx.fillStyle='rgba(40,28,8,.94)';rr(x,y,w,52,14);ctx.fill();ctx.strokeStyle='#ffd86a';ctx.lineWidth=2;ctx.stroke();ctx.imageSmoothingEnabled=true;ctx.drawImage(icon(t.ic),x+7,y+6,40,40);hudText(t.h||'Conquista!',x+56,y+21,13,'#ffd86a');ctx.font='16px "Lilita One",sans-serif';ctx.textAlign='left';ctx.fillStyle='#fff';ctx.fillText(t.t,x+56,y+41,w-66);ctx.globalAlpha=1}
  if(G.banner){const B=G.banner,age=B.max-B.life,s=age<.18?.6+age*2.2:1,a=Math.min(1,B.life*2);ctx.save();ctx.globalAlpha=a;ctx.translate(W/2,H*.35);ctx.font='28px "Lilita One",sans-serif';const tw=ctx.measureText(B.t).width,fs=Math.min(1,(W-24)/Math.max(1,tw));ctx.scale(s*fs,s*fs);ctx.textAlign='center';ctx.lineJoin='round';ctx.lineWidth=7;ctx.strokeStyle='#2a1400';ctx.strokeText(B.t,0,0);const g=ctx.createLinearGradient(0,-24,0,4);g.addColorStop(0,'#fffbe0');g.addColorStop(.5,'#ffd36b');g.addColorStop(1,'#ff9a1a');ctx.fillStyle=g;ctx.fillText(B.t,0,0);ctx.restore()}

@@ -2,9 +2,11 @@
 // p.sp = {set: 1 (4 pieces) | 2 (6 pieces)} is plain data and travels to the friend, who only sees the aura.
 // Timers and counters live in G.cs, on the device of the hero. Everything the powers hit has the source 'set', which never wakes a power again.
 const CJV=[0,.15,.32];// how much a power is worth next to the rest of the equipment
+// with a card combo running the power acts at 40%, so that both together stay strong without multiplying out of control
+const cjCom=p=>p.ca&&p.ca.cb&&p.ca.cb.length?.4:1;
 const cjLv=n=>n>=6?2:n>=4?1:0;
 function cjPow(cj){let o=null;for(const k in cj)if(CONJ[k]&&cjLv(cj[k]))(o||(o={}))[k]=cjLv(cj[k]);return o}
-function cjPowK(p){let v=0;for(const k in p.sp||{})v+=CJV[p.sp[k]]*(CONJ[k].cls===p.cls?1.15:1);return v}
+function cjPowK(p){let v=0;for(const k in p.sp||{})v+=CJV[p.sp[k]]*(CONJ[k].cls===p.cls?1.15:1)*cjCom(p);return v}
 function cjWorth(cls,cj,foco){let v=0;for(const k in cj){const l=cjLv(cj[k]);if(l)v+=CJV[l]*(CONJ[k].cls===cls?1.25:1)*(FOCO[foco].s.includes(k)?1.2:.8)}return v}
 
 // ----- choosing equipment -----
@@ -31,21 +33,21 @@ function cjWhere(k){const F=cjFrom(k);return`<small>Cai mais em: ${F.m.join(', '
 
 // ================= POWERS =================
 const cjS=()=>G.cs||(G.cs={hd:0,hc:0,cc:0,hm:0,ju:0,al:0,fu:0,fuT:0,ve:0,rz:0});
-const cjD=(k,m)=>{const p=G.p;return m*(16+2.6*Math.min(p.lv,60))*(CONJ[k].cls===p.cls?1.25:1)};
+const cjD=(k,m)=>{const p=G.p;return m*cjCom(p)*(16+2.6*Math.min(p.lv,60))*(CONJ[k].cls===p.cls?1.25:1)};
 // one use at a time: every power has its own rest, shorter for heroes with fast spells
 function cjRdy(k,cd){const S=cjS(),p=G.p;if((S['t'+k]||0)>G.t&&S['t'+k]-G.t<30)return false;S['t'+k]=G.t+cd*Math.sqrt(p.cdMul);return true}
 function cjLater(f,t){if(G.later.length<60)G.later.push({t:t||.02,f})}
 function cjGroups(n,R){const a=G.p.castA,c=clusterPoints(n,R);G.p.castA=a;return c}
 function cjShots(k,n,m,o){const p=G.p,t=sortedTargets();if(!t.length)return false;const a0=Math.random()*TAU;for(let i=0;i<n;i++){const a=a0+i/n*TAU;proj(Object.assign({src:'set',x:p.x,y:p.y-16,vx:Math.cos(a)*260,vy:Math.sin(a)*260,r:7,dmg:cjD(k,m),life:2.6,home:t[(i*2)%Math.min(t.length,14)]},o))}return true}
 // against the boss of the 40 minutes the powers count half: it must fall to a strong hero, not to one lucky set
-function cjMul(e,src){const s=G.p.sp,S=cjS();let m=1;if(s.sangue)m+=S.fu*.01;if(G.p.barrier>0){if(s.muralha>1)m+=.25;if(s.juramento>1)m+=.3}if(s.cacada>1&&(e.boss||e.elite))m+=.25;return e.mega?(1+(m-1)*.5)*(src==='set'?.5:1):m}
-function cjHit(e,crit,src){if(!src||src==='set'||src==='uq'||src==='barreira')return;const p=G.p,s=p.sp,S=cjS();
+function cjMul(e,src){const s=G.p.sp,S=cjS();let m=1;if(s.sangue)m+=S.fu*.01;if(G.p.barrier>0){if(s.muralha>1)m+=.25;if(s.juramento>1)m+=.3}if(s.cacada>1&&(e.boss||e.elite))m+=.25;return e.mega?(1+(m-1)*.5*cjCom(G.p))*(src==='set'?.5:1):1+(m-1)*cjCom(G.p)}
+function cjHit(e,crit,src){if(!src||src==='set'||src==='uq'||src==='barreira'||CASRC[src])return;const p=G.p,s=p.sp,S=cjS();
  if(s.dragao&&++S.hd>=25&&cjRdy('dragao',1.5)){S.hd=0;const l=s.dragao;cjLater(()=>{const n=l>1?3:1,t=cjGroups(n,64);for(let i=0;i<n&&t.length;i++){const q=t[i%t.length],x=q.x+rnd(-14,14),y=q.y+rnd(-14,14),T=.55+i*.12,R=AR(66);G.meteors.push({x,y,t:T,max:T,R,dmg:cjD('dragao',l>1?.85:1.5),src:'set'});if(l>1)cjLater(()=>G.zones.push({k:'fogoP',x,y,R:R*.85,life:2,max:2,tick:.4,tt:.2,dmg:cjD('dragao',.15),src:'set'}),T+.05)}})}
  if(s.cacada&&++S.hc>=12&&cjRdy('cacada',1)){S.hc=0;const l=s.cacada;cjLater(()=>{cjShots('cacada',l>1?8:4,l>1?2.6:2.2,{k:'flecha',pierce:2,col:'#c8ff6a'});sfx('leaf')})}
  if(crit){if(s.relampago&&cjRdy('relampago',.45)){const l=s.relampago,x=e.x,y=e.y-20;cjLater(()=>{chain(x,y,200,l>1?9:4,cjD('relampago',l>1?4.2:3.2),'set','#6fc8ff');if(l>1)for(const id in p.weapons)p.weapons[id].cd-=.2})}
   if(s.sombras&&cjRdy('sombras',.9)){const l=s.sombras;cjLater(()=>{cjShots('sombras',l>1?5:3,l>1?3.2:2.8,{k:'sombra',r:9,pierce:3,col:'#a07aff'});sfx('dark')})}}
  if(s.sombras>1&&!e.dead&&!e.boss&&!e.elite&&!e.prop&&e.hp<e.max*.12){fx('nick',e.x,e.y-8,22,.25,'#c8a0ff',{a:Math.random()*6});hitEnemy(e,e.max*.2/p.dmgMul,0,0,0,'set')}}
-function cjKill(e,src){const p=G.p,s=p.sp,S=cjS();if(s.sangue){S.fu=Math.min(s.sangue>1?45:25,S.fu+1);S.fuT=4}if(src==='set')return;
+function cjKill(e,src){const p=G.p,s=p.sp,S=cjS();if(s.sangue){S.fu=Math.min(s.sangue>1?45:25,S.fu+1);S.fuT=4}if(src==='set'||CASRC[src])return;
  if(s.juramento&&++S.ju>=(s.juramento>1?12:20)&&cjRdy('juramento',3)){S.ju=0;const l=s.juramento;giveBarrier(p.maxHp*(l>1?.14:.08),4,AR(110),cjD('juramento',1));cjLater(()=>{const R=AR(l>1?150:125);fx('ring',p.x,p.y,R,.45,'#cfe0ff');fx('boom',p.x,p.y,R*.45,.35,'#fff0b0');stars(p.x,p.y-10,'#fff3c0',5,190);hitArea(p.x,p.y,R,cjD('juramento',l>1?3.4:2.6),'set',160);sfx('holy')})}
  if(s.almas&&++S.al>=10&&cjRdy('almas',1.3)){S.al=0;const l=s.almas;cjLater(()=>{cjShots('almas',l>1?6:3,l>1?3:2.8,{k:'skull',ex:'skull',r:9,aoe:AR(38),life:3});if(l>1)summon('alma',Math.min(3,G.allies.filter(a=>a.k==='alma').length+1),16,cjD('almas',1.4)*p.petMul,'set');sfx('dark')})}}
 function cjHurt(){const p=G.p,s=p.sp;if(s.muralha&&cjRdy('muralha',1.6)){const l=s.muralha,R=AR(l>1?165:135),x=p.x,y=p.y;cjLater(()=>{fx('ring',x,y,R,.45,'#9ab8ff');fx('boom',x,y,R*.4,.3,'#c8d8ff');shards(x,y,'#b8c8e8',LOW?4:9,240);shakeIt(.12);sfx('boom');hitArea(x,y,R,cjD('muralha',l>1?3.2:1.7)*Math.sqrt(clamp(p.maxHp/p.baseHp,1,6)),'set',260,0,.7)})}}
@@ -75,7 +77,7 @@ function cjTab(cls){const its=eqItems(cls),eq=eqTotals(cls).cj,ids=new Set(Objec
  for(const it of save.inv)if(it.cj&&CONJ[it.cj]&&canEq(it,cls)){const o=own[it.cj]||(own[it.cj]={});(o[it.slot]||(o[it.slot]=[])).push(it)}
  const row={};for(const k in CONJ){const o=own[k]||{};for(const s in o)o[s].sort((a,b)=>(ids.has(b.id)?1:0)-(ids.has(a.id)?1:0)||itPow(b,cls)-itPow(a,cls));row[k]=Object.keys(SLOTS).map(s=>s==='acess1'?(o.acess||[])[0]:s==='acess2'?(o.acess||[])[1]:(o[s]||[])[0])}
  const cnt=k=>row[k].filter(Boolean).length,K=Object.keys(CONJ).sort((a,b)=>cjLv(eq[b]||0)-cjLv(eq[a]||0)||(CONJ[b].cls===cls?1:0)-(CONJ[a].cls===cls?1:0)||cnt(b)-cnt(a)),act=K.filter(k=>cjLv(eq[k]||0));
- return`<p class="sub">${act.length?'Poder ligado: '+act.map(k=>`<b style="color:${CONJ[k].c}">${CONJ[k].pw[0]}</b>`).join(' e ')+'.':'Nenhum poder ligado ainda.'} Com 4 peças iguais o poder acorda, com 6 fica no máximo. Dá para usar 6 e 2, ou 4 e 4.</p>`+K.map(k=>{const C=CONJ[k],n=eq[k]||0,c=cnt(k),op=cjSel===k,L=cjLv(n);
+ return`<p class="sub">${act.length?'Poder ligado: '+act.map(k=>`<b style="color:${CONJ[k].c}">${CONJ[k].pw[0]}</b>`).join(' e ')+'.':'Nenhum poder ligado ainda.'} Com 4 peças iguais o poder acorda, com 6 fica no máximo. Dá para usar 6 e 2, ou 4 e 4. Com um combo de cartas ativo, o poder age com 40% da força.</p>`+K.map(k=>{const C=CONJ[k],n=eq[k]||0,c=cnt(k),op=cjSel===k,L=cjLv(n);
   return`<div class="cjc${L?' lig':''}" style="--c:${C.c}"><button class="cjh" data-cj="${k}" aria-expanded="${op}">${img('cj:'+k)}<span><b>${C.n[0].toUpperCase()+C.n.slice(1)}${C.cls?`<span class="tag">${CLASSES[C.cls].nome}</span>`:''}</b><small>${C.pw[0]}: ${C.pw[1]}</small></span><em class="${L?'ok':''}">${c}/8</em></button>`+
    (c||op?`<div class="cjp">${Object.keys(SLOTS).map((s,i)=>{const it=row[k][i];return it?`<button data-it="${it.id}" class="${ids.has(it.id)?'us':''}"><img alt="${esc(itName(it))}" src="${itemIcon(it).url}"></button>`:`<span title="${SLOTS[s]}">${({arma:'arma',escudo:'escu',elmo:'elmo',armadura:'arm.',capa:'capa',botas:'bota'})[s]||'aces'}</span>`}).join('')}</div>`:'')+
    (op?`<div class="cjd"><div class="cjs">${cjTiers(k,n)}${cjWhere(k)}</div><button class="pri" data-cjm="${k}" ${c?'':'disabled'}>${c?'Montar este conjunto':'Você ainda não tem peças'}</button><button class="sm" data-cjf="${k}" style="margin-top:7px">Transformar um item na forja</button></div>`:'')+'</div>'}).join('')}

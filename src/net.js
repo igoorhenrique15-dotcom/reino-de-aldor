@@ -20,7 +20,7 @@ function nRing(extra){const p=G.p,q=NET.al.p;let x,y;for(let i=0;i<8;i++){const 
 const nR=m=>{const c=NET&&NET.r;if(c&&c.readyState==='open')try{c.send(JSON.stringify(m))}catch(e){}};
 const nU=m=>{const c=NET&&NET.u;if(c&&c.readyState==='open'&&c.bufferedAmount<60000)try{c.send(typeof m==='string'||m instanceof ArrayBuffer?m:JSON.stringify(m))}catch(e){}};
 const nr1=v=>Math.round(v*10)/10,nr2=v=>Math.round(v*100)/100;
-const NVOL=new Set(['x','y','say','circ','cast','hitT','inv','hp','moving','anim','barrier','xp']);
+const NVOL=new Set(['x','y','say','circ','cast','hitT','inv','hp','moving','anim','barrier','xp','ca']);
 function nSheet(){const p=G.p,o={};for(const k in p)if(!NVOL.has(k))o[k]=p[k];o.hat=hatOf(p.cls);const w={};for(const k in p.weapons)w[k]={lv:p.weapons[k].lv,evo:p.weapons[k].evo?1:0};o.weapons=w;o.next=0;o.fx=0;o.fy=1;delete o.anim;delete o.ut;delete o.ur;delete o.castA;delete o.fx;delete o.fy;delete o.face;delete o.mdir;delete o.liq;delete o.lvT;delete o.rev;delete o.slowT;delete o.barT;for(const k of['rage','song','urso'])delete o[k];const b={};for(const k in p.buff)if(p.buff[k]>0)b[k]=1;o.buff=b;return{p:o,pets:G.pets.map(P=>({id:P.id,i:P.i,lv:P.lv,evo:P.evo}))}}
 function nWorld(){return{p:null,proj:[],eproj:[],hz:[],ez:[],fx:[],zones:[],traps:[],meteors:[],shields:[],smites:[],rings:[],allies:[],cursed:[],angel:null,falcon:null,orbA:{},pets:[],later:[],dmgBy:{},ms:{},ls:0,sayT:0,autoMsg:null,flash:0,shake:0,hurt:0,queue:[],magT:0,gold:0,gems:[],items:[],loot:[],boss:null,kills:0,petK:0,dying:0}}
 function nGotSheet(s){const p0=G.p;let A=NET.al;const first=!A;if(first){A=nWorld();A.p={x:p0.x+(NET.host?60:-60),y:p0.y,fx:0,fy:1,face:1,dir:0,moving:false,anim:0,cast:0,castA:1.57,ut:0,slowT:0,inv:0,hp:1,xp:0,hitT:0,barrier:0,down:0};A.p.tx=A.p.x;A.p.ty=A.p.y}
@@ -39,14 +39,14 @@ function nSendWorld(){const N=NET,ne=[];
  const go=[];for(const[id,e]of N.ids)if(e.dead){go.push(id,e.kd?1:0,Math.round(e.x),Math.round(e.y));N.ids.delete(id)}if(go.length)nR(['d',go]);
  for(const[k,L]of[['q',G.eproj],['t',G.hz],['g',G.ez],['s',G.shrines]]){const o=[];for(const q of L)if(!q._n&&!q.loc){q._n=1;o.push(nShot(q))}for(let i=0;i<o.length;i+=40)nR([k,o.slice(i,i+40)])}
  if(N.ev.length){nR(['v',N.ev]);N.ev=[]}
- const b=G.boss;if(b&&b.nid&&!b.dead)nU(['b',nr2(G.t),b.nid,nr1(b.x),nr1(b.y),nr1(b.z||0),Math.ceil(b.hp),nr2(b.at),b.mode,b.bur?1:0,b.beam||0,nr2(b.da||0),nr2(b.dv||0),b.rg?1:0,nr2(b.imm||0),b.dir,b.face,nr1(b.r)]);
+ const b=G.boss;if(b&&b.nid&&!b.dead)nU(['b',nr2(G.t),b.nid,nr1(b.x),nr1(b.y),nr1(b.z||0),Math.ceil(b.hp),nr2(b.at),b.mode,b.bur?1:0,b.beam||0,nr2(b.da||0),nr2(b.dv||0),b.rg?1:0,nr2(b.imm||0),b.dir,b.face,nr1(b.r),nr2(b.pst||0),nr2(b.brk||0)]);
  if((N.k2=!N.k2)){// positions of the crowd, 10 times per second
   const L=G.enemies.filter(e=>e.nid&&!e.dead&&!e.boss&&!e.prop),ox=N.al.p.x,oy=N.al.p.y;
   for(let i=0;i<L.length;i+=95){const n=Math.min(95,L.length-i),B=new DataView(new ArrayBuffer(14+n*11));B.setUint8(0,1);B.setUint8(1,n);B.setFloat32(2,G.t);B.setFloat32(6,ox);B.setFloat32(10,oy);
    for(let j=0;j<n;j++){const e=L[i+j],o=14+j*11;B.setUint16(o,e.nid);B.setInt16(o+2,clamp(Math.round((e.x-ox)*4),-32700,32700));B.setInt16(o+4,clamp(Math.round((e.y-oy)*4),-32700,32700));B.setUint8(o+6,clamp(Math.round((e.z||0)*2),0,255));B.setUint8(o+7,clamp(Math.ceil(e.hp/e.max*255),1,255));
     B.setUint16(o+8,(e.at>0?1:0)|(e.bm&3)<<1|(e.bur?8:0)|(e.zz?16:0)|(e.slow>0?32:0)|(e.stun>0?64:0)|(e.face<0?128:0)|(e.dir&3)<<8|(e.charm>0?1024:0));B.setUint8(o+10,0)}
    nU(B.buffer)}}
- if((N.k3=(N.k3||0)+1)%16===1){const Q=G.portal;nR(['w',{t:nr2(G.t),bi:G.bossIdx,en:G.endless?1:0,cy:G.cycle,nb:G.nextBoss,mg:G.mega||0,q:Q&&{x:Q.x,y:Q.y,on:Q.on,used:Q.used,k:nr2(Q.k||0),cl:Q.cl||0,wait:Q.wait||0}}])}}
+ if((N.k3=(N.k3||0)+1)%16===1){const Q=G.portal;nR(['w',{t:nr2(G.t),bi:G.bossIdx,en:G.endless?1:0,cy:G.cycle,nb:G.nextBoss,mg:G.mega||0,rf:G.rift?{x:Math.round(G.rift.x),y:Math.round(G.rift.y),t:G.rift.t}:0,q:Q&&{x:Q.x,y:Q.y,on:Q.on,used:Q.used,k:nr2(Q.k||0),cl:Q.cl||0,wait:Q.wait||0}}])}}
 function nEnemyNew(id,o){if(NET.ids.has(id)||NET.gone.has(id))return;const e=Object.assign({hp:1,max:1,z:0,vx:0,vy:0,flash:0,slow:0,at:0,sq:0,dir:0,face:1,dT:0,bt:0,bm:0,ph:0,und:0,fly:0,c:null,b:'',dmg:0,spd:0},o);e.nid=id;e.tx=e.x;e.ty=e.y;e.ux=e.uy=0;e.nt=G.t;
  if(e.boss){e.def=BOSS[e.type];e.mode=e.mode||'walk';e.st=e.st||2;e.mi=e.mi||0;e.bi=e.bi||0;e.tier=e.tier||0;e.sec=e.sec||0;e.rgA=e.rgA||.35;e.clean=true;e.bud=e.max*(e.mega?.008:.03);G.boss=e}
  NET.ids.set(id,e);G.enemies.push(e)}
@@ -55,7 +55,7 @@ function nSnap(buf){const B=new DataView(buf);if(B.byteLength<14||B.getUint8(0)!
   if(dt>.02&&dt<.6){e.ux=(x-e.tx0)/dt;e.uy=(y-e.ty0)/dt;const s=Math.hypot(e.ux,e.uy);if(!(s<700))e.ux=e.uy=0}else e.ux=e.uy=0;e.nt0=t;e.tx=e.tx0=x;e.ty=e.ty0=y;e.tz=B.getUint8(o+6)/2;const h=B.getUint8(o+7)/255*e.max;e.hp=e.pod&&e.pod.includes('regen')?h:Math.min(e.hp,h);
   if(f&1){if(!(e.at>0))e.at=.35}e.bm=f>>1&3;e.bur=f&8?1:0;if(e.zz&&!(f&16)){e.zz=0;fx('ring',e.x,e.y,60,.35,'#ff5a4a')}if(f&32)e.slow=Math.max(e.slow,.2);if(f&64)e.stun=Math.max(e.stun||0,.2);if(f&1024)e.charm=.25;e.face=f&128?-1:1;e.dir=f>>8&3}}
 function nTime(t){const d=t-G.t;if(Math.abs(d)>1.2)G.t=t;else G.t+=d*.05}
-function nBossMsg(m){const[,t,id,x,y,z,hp,at,mode,bur,beam,da,dv,rg,imm,dir,face]=m,e=NET.ids.get(id);if(!e||e.dead||t<=(e.nt0||0))return;nTime(t);const dt=t-(e.nt0||t-.05);if(dt>.01&&dt<.5&&Math.hypot(x-e.tx0,y-e.ty0)<120){e.ux=(x-e.tx0)/dt;e.uy=(y-e.ty0)/dt}else{e.ux=e.uy=0;if(Math.hypot(x-e.x,y-e.y)>150){e.x=x;e.y=y}}e.nt0=t;e.tx=e.tx0=x;e.ty=e.ty0=y;e.tz=z;e.hp=Math.min(e.max,Math.max(1,hp));e.at=at;e.mode=mode;e.bur=bur;if(beam&&!e.beam)e.da=da;e.beam=beam;e.nda=da;e.dv=dv;e.rg=!!rg;e.imm=imm;e.dir=dir;e.face=face}
+function nBossMsg(m){const[,t,id,x,y,z,hp,at,mode,bur,beam,da,dv,rg,imm,dir,face,,pst,brk]=m,e=NET.ids.get(id);if(!e||e.dead||t<=(e.nt0||0))return;nTime(t);e.pst=pst||0;if(brk>0&&!(e.brk>0))guardOpen(e);e.brk=brk||0;const dt=t-(e.nt0||t-.05);if(dt>.01&&dt<.5&&Math.hypot(x-e.tx0,y-e.ty0)<120){e.ux=(x-e.tx0)/dt;e.uy=(y-e.ty0)/dt}else{e.ux=e.uy=0;if(Math.hypot(x-e.x,y-e.y)>150){e.x=x;e.y=y}}e.nt0=t;e.tx=e.tx0=x;e.ty=e.ty0=y;e.tz=z;e.hp=Math.min(e.max,Math.max(1,hp));e.at=at;e.mode=mode;e.bur=bur;if(beam&&!e.beam)e.da=da;e.beam=beam;e.nda=da;e.dv=dv;e.rg=!!rg;e.imm=imm;e.dir=dir;e.face=face}
 function nEv(v){for(const a of v){if(a[0]==='bn')banner(a[1]);else if(a[0]==='fx')G.fx.push(a[1]);else if(a[0]==='sh')shakeIt(a[1]);else if(a[0]==='sx')sfx(a[1]);else if(a[0]==='em'){const e=NET.ids.get(a[1]);if(e)emote(e,a[2],a[3])}}}
 // the friend's side of the monsters: follow the positions received, hurt only the own hero
 function nEnemies(dt){const p=G.p,lq=TER[G.map].liq;let li=0;
@@ -139,7 +139,7 @@ function nMsg(d){const N=NET;if(!N)return;N.last=performance.now();N.lag=0;if(ty
  if(k==='x'){if(G.p.down){G.p.down=0;G.dying=1.2}return}
  if(k==='go'){G.endless=true;G.nextBoss=G.t+60;if(G.modal==='win'){$('win').classList.remove('on');G.modal=null;processQueue()}G.noWin=1;banner('Modo infinito!');return}
  if(!N.al)return;if(k==='p')return nMsgP(m);
- if(N.host){if(k==='h'){const L=m[1];for(let i=0;i<L.length;i+=2){const e=N.ids.get(L[i]),v=+L[i+1];if(!e||e.dead||!(v>0))continue;e.hp-=v;e.flash=.07;if(e.hp<=0)killEnemy(e,null)}}
+ if(N.host){if(k==='h'){const L=m[1];for(let i=0;i<L.length;i+=2){const e=N.ids.get(L[i]),v=+L[i+1];if(!e||e.dead||!(v>0))continue;e.hp-=v;e.flash=.07;if(e.boss)guardHit(e,v,1);if(e.hp<=0)killEnemy(e,null)}}
   else if(k==='k'){for(const id of m[1]){const e=N.ids.get(id);if(!e||e.dead)continue;if(e.prop)breakProp(e);else if(!e.boss)killEnemy(e,null)}}
   else if(k==='y'){const e=N.ids.get(m[1]);if(e&&e.zz)wakeMimic(e)}return}
  if(k==='e'){for(const[id,o]of m[1])nEnemyNew(id,o)}
@@ -148,7 +148,7 @@ function nMsg(d){const N=NET;if(!N)return;N.last=performance.now();N.lag=0;if(ty
  else if(k==='g')G.ez.push(...m[1]);else if(k==='s')G.shrines.push(...m[1].map(s=>Object.assign({ch:0,life:9},s)));
  else if(k==='t'){for(const o of m[1]){if(o.own)o.own=N.ids.get(o.own);G.hz.push(o)}}
  else if(k==='v')nEv(m[1]);else if(k==='b')nBossMsg(m);
- else if(k==='w'){const s=m[1];G.bossIdx=s.bi;G.endless=!!s.en;G.cycle=s.cy;G.nextBoss=s.nb;G.mega=G.megaW=s.mg;nTime(s.t);if(s.q&&G.portal){const n=G.portal.seen;Object.assign(G.portal,s.q,{seen:n})}}}
+ else if(k==='w'){const s=m[1];G.bossIdx=s.bi;G.endless=!!s.en;G.cycle=s.cy;G.nextBoss=s.nb;G.mega=G.megaW=s.mg;G.rift=s.rf||null;nTime(s.t);if(s.q&&G.portal){const n=G.portal.seen;Object.assign(G.portal,s.q,{seen:n})}}}
 
 // ----- room: code, link and direct connection between the two devices -----
 const NICE=[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}];
