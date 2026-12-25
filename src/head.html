@@ -97,7 +97,6 @@ canvas:not(#c){image-rendering:pixelated}
 .evp{margin-bottom:16px}.evs{display:flex;gap:10px;align-items:center;padding:4px 0}.evs>div,.evf>div{flex:1;min-width:0}.evs small.gold{color:var(--gold)}.evf{display:flex;gap:12px;align-items:center;padding:10px;margin-top:6px;border:1px solid rgba(255,216,106,.45);border-radius:14px;background:rgba(255,216,106,.07)}.evf img{flex:none;width:58px;height:58px;border-radius:12px}
 #ctabs{gap:4px}#ctabs button{font-size:clamp(11px,3.3vw,13.5px)}
 .tabs{display:flex;gap:6px;margin-bottom:10px}.tabs button{position:relative;min-height:40px;padding:6px 2px;font-size:14px;white-space:nowrap}
-@media(max-width:480px){#char #ctabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#char #ctabs button{font-size:13.5px;padding:0 4px;min-height:38px}}
 @media(max-width:345px){.tabs button{font-size:11.5px;padding-left:2px;padding-right:2px}#ctabs{gap:3px}#ctabs button{font-size:9.8px;padding-left:0;padding-right:0}}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;touch-action:pan-x;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}.chips button{width:auto;flex:none;min-height:36px;padding:4px 11px;font-size:13px;border-radius:18px;display:flex;align-items:center;gap:5px}.chips img{width:24px;height:24px}
 /* account */
@@ -145,6 +144,20 @@ div.scod{font:60px 'Lilita One',sans-serif;letter-spacing:14px;padding-left:14px
 .achi{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.08)}.achi>img{width:46px;height:46px;flex:none}.achi div.t{flex:1}.achi b{font:16px/1.15 'Lilita One',sans-serif}.achi small{display:block;color:var(--muted);font-weight:700;font-size:12.5px;line-height:1.25}.achi .bar{margin:4px 0 0;height:8px}.achi button{width:auto;min-width:86px;padding:6px;font-size:13px;line-height:1.15}.achi button small{color:inherit;font-size:11.5px;opacity:.85}.achi.done{opacity:.55}.achi .rw{font-size:12px;font-weight:800;color:#ffe9a8;text-align:center;min-width:78px}
 #load{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#0b0e24}#load .bar{width:220px;height:14px}
 </style>
+<style>
+/* cards */
+@media(max-width:560px){#ctabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}#char #ctabs button{font-size:clamp(11px,3.4vw,13px)}}
+.csl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:10px 0}.csl button{position:relative;padding:5px 2px;min-height:78px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11.5px;line-height:1.1;background:rgba(0,0,0,.28);border:2px dashed rgba(201,162,74,.55);box-shadow:none;color:var(--muted)}.csl .f{border-style:solid;color:var(--ink);background:rgba(90,110,200,.22)}.csl .sel{outline:3px solid var(--gold);outline-offset:1px}.csl img{width:46px;height:46px}.csl i{font:26px/46px 'Lilita One',sans-serif;height:46px}.csl u{position:absolute;right:3px;top:3px;font:12px/17px 'Lilita One',sans-serif;text-decoration:none;background:var(--gold);color:#3a2200;border-radius:6px;min-width:17px}
+.cpk{background:rgba(0,0,0,.22);border-radius:14px;padding:10px}.cpk>b{font:18px 'Lilita One',sans-serif;color:var(--gold)}.cpk>small{display:block;color:var(--muted);font-weight:700;font-size:12.5px;margin-top:2px}.cpk .lk{display:inline;width:auto;min-height:0;padding:6px 4px;background:none;border:0;box-shadow:none;color:#a9d4ff;text-decoration:underline;font-size:12.5px}
+.clx{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.08)}.clx>div{flex:1}.clx>div b{font:16px/1.1 'Lilita One',sans-serif}.clx small{display:block;color:#d5dcfb;font-weight:700;font-size:12.5px;line-height:1.25}.clx>button{flex:none;width:auto}.clx>button:first-child{padding:0;min-height:0;border:0;background:none;box-shadow:none}.clx img{display:block;width:46px;height:46px}.clx.eq{background:rgba(255,211,107,.12);border-radius:10px;padding:8px 6px}
+small.ef,.cbx small.ef{color:#9dffb4!important}.cael{margin:4px 0 8px;padding-left:18px;font-size:13px;font-weight:700;color:#9dffb4}.cael li{margin:2px 0}
+.cbx{border:2px solid rgba(255,255,255,.14);border-left:5px solid var(--c);border-radius:12px;padding:8px 10px;margin-bottom:8px;background:rgba(0,0,0,.2)}.cbx.on{border-color:var(--c);box-shadow:0 0 12px var(--c)}.cbx .t{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.cbx .t b{font:17px 'Lilita One',sans-serif;color:var(--c)}.cbx .t span{font-size:12px;font-weight:800;color:var(--muted)}.cbx.on .t span{color:#9dffb4}.cbx .i{display:flex;gap:6px;align-items:center;margin:6px 0}.cbx .i button{flex:none;width:auto;min-height:0;padding:0;border:2px solid transparent;border-radius:12px;background:none;box-shadow:none}.cbx .i button.eq{border-color:var(--gold)}.cbx .i .no{opacity:.75}.cbx .i .no img{filter:grayscale(1) brightness(.5)}.cbx .i button.pri{margin-left:auto;padding:6px 12px;min-height:38px;background:linear-gradient(#fff0b0,#f6bd45 50%,#dc8c18)}.cbx .i img{display:block;width:42px;height:42px}.cbx small{display:block;font-size:12.5px;font-weight:700;line-height:1.3}.cbx p{margin:3px 0 0;font-size:12px;line-height:1.3;font-weight:700;color:#ffd0a8}.cbx p i{font-style:normal;opacity:.8}.cbx p.f{color:var(--muted)}
+.cfr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.cfr span{display:flex;align-items:center;gap:5px;font-weight:800;font-size:13.5px}.cfr b{font:19px 'Lilita One',sans-serif;color:var(--gold)}.cfr img{width:28px;height:28px}.cfr button{width:auto}
+.album{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}button.cardx{min-height:0;box-shadow:none;display:flex;flex-direction:column;justify-content:flex-start;background:linear-gradient(#fff2c8,#e8c87a);border:2px solid #b48a3c;color:#5a4320;font:800 11px/1.2 Nunito,sans-serif}.cardx .sl_{color:#8a3a10}.cardx .cb_{color:#5a2a9a;margin:2px 0}.cardx .ps_{opacity:.8;margin-top:auto;padding-top:3px}
+#csheet{z-index:8;align-items:flex-end;padding:0;background:rgba(3,4,14,.7)}#csheet .box{border-radius:20px 20px 0 0;margin:auto auto 0}.ish.off>img{filter:grayscale(1) brightness(.5)}
+.cnv>div{display:grid;grid-template-columns:62px 1fr;gap:8px;padding:5px 8px;border-radius:9px;opacity:.72}.cnv>div.on{background:rgba(255,211,107,.16);opacity:1}.cnv b{font:15px 'Lilita One',sans-serif}.cnv i{display:block;font:800 11px Nunito,sans-serif;color:var(--muted)}.cnv small{display:block;font-size:12.5px;font-weight:700;line-height:1.3}
+@media(min-width:900px) and (min-height:560px){.csl{grid-template-columns:repeat(8,minmax(0,1fr))}.album{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}#csheet{align-items:center}#csheet .box{border-radius:18px;margin:auto}}
+</style>
 <div id="load"><div class="logo">Reino de Yngvar</div><div class="bar"><i id="loadb" style="width:3%"></i></div></div>
 <button class="hb" id="pb" aria-label="Pausar">II</button>
 <button class="hb" id="sb" aria-label="Velocidade">1x</button>
@@ -187,9 +200,9 @@ div.scod{font:60px 'Lilita One',sans-serif;letter-spacing:14px;padding-left:14px
 </div></div></div>
 
 <div class="ov" id="char"><div class="box"><div class="hd" id="chd"></div><div class="bd">
- <button class="pri" id="bauto">Equipar tudo sozinho<small style="display:block;font-size:11.5px">itens, magias, atributos e pets</small></button>
+ <button class="pri" id="bauto">Equipar tudo sozinho<small style="display:block;font-size:11.5px">itens, magias, cartas, atributos e pets</small></button>
  <div class="chips" id="cfoco" style="margin-top:10px"></div>
- <div class="tabs" id="ctabs"><button data-t="it">Itens</button><button data-t="sk">Magias</button><button data-t="at">Atributos</button><button data-t="bd">Builds</button><button data-t="vi">Visual</button><button data-t="ev">Evolução</button></div>
+ <div class="tabs" id="ctabs"><button data-t="it">Itens</button><button data-t="sk">Magias</button><button data-t="ca">Cartas</button><button data-t="at">Atributos</button><button data-t="bd">Builds</button><button data-t="vi">Visual</button><button data-t="ev">Evolução</button></div>
  <div id="cbody"></div>
  <div class="row"><button data-back>Voltar</button></div>
 </div></div></div>
@@ -204,7 +217,7 @@ div.scod{font:60px 'Lilita One',sans-serif;letter-spacing:14px;padding-left:14px
 </div></div></div>
 
 <div class="ov" id="albumo"><div class="box"><div class="hd"><span>Álbum de cartas</span><span id="acount"></span></div><div class="bd">
- <p class="sub" id="atot"></p>
+ <p class="sub" id="atot"></p><div id="actop"></div>
  <div class="list" style="max-height:62vh"><div class="album" id="alist"></div></div>
  <div class="row"><button data-back>Voltar</button></div>
 </div></div></div>
@@ -227,6 +240,7 @@ div.scod{font:60px 'Lilita One',sans-serif;letter-spacing:14px;padding-left:14px
  <div class="row"><button data-back>Voltar</button></div>
 </div></div></div>
 
+<div class="ov" id="csheet"><div class="box"><div class="bd" id="csb"></div></div></div>
 <div class="ov" id="sheet"><div class="box"><div class="bd" id="shb"></div></div></div>
 
 <div class="ov" id="lvl"><div class="box"><div class="hd"><span id="lvlt">Subiu de nível!</span><span id="lvln"></span></div><div class="bd">
