@@ -38,8 +38,8 @@ function blit(c,x,y,S,flip,alpha,white){if(!c)return;const w=c.width*S,h=c.heigh
  if(flip){ctx.save();ctx.translate(lx+w,ty);ctx.scale(-1,1);ctx.drawImage(c,0,0,w,h);if(white){ctx.globalAlpha=white;ctx.drawImage(c.white,0,0,w,h)}ctx.restore()}
  else{ctx.drawImage(c,lx,ty,w,h);if(white){ctx.globalAlpha=white;ctx.drawImage(c.white,lx,ty,w,h)}}ctx.globalAlpha=1}
 let RBSI=null;const RBC={};
-function rbsFr(name,i,tint){const d=RBS[name];if(!d||!RBSI)return null;const nf=d.f.length;i=((Math.floor(i)||0)%nf+nf)%nf;const k=name+'|'+i+'|'+(tint||'');let c=RBC[k];if(c)return c;const f=d.f[i%d.f.length];c=mkCanvas(f[2],f[3]);const g=c.getContext('2d');g.drawImage(RBSI,f[0],f[1],f[2],f[3],0,0,f[2],f[3]);
- if(tint){if(tint[0]==='!'){g.globalCompositeOperation='source-atop';g.fillStyle=tint.slice(1);g.fillRect(0,0,f[2],f[3])}else{g.globalCompositeOperation='color';g.fillStyle=tint;g.fillRect(0,0,f[2],f[3]);g.globalCompositeOperation='destination-in';g.drawImage(RBSI,f[0],f[1],f[2],f[3],0,0,f[2],f[3])}}
+function rbsFr(name,i,tint){const d=RBS[name];const SRC=d&&d.si!=null?SIMG[d.si]:RBSI;if(!d||!SRC)return null;const nf=d.f.length;i=((Math.floor(i)||0)%nf+nf)%nf;const k=name+'|'+i+'|'+(tint||'');let c=RBC[k];if(c)return c;const f=d.f[i%d.f.length];c=mkCanvas(f[2],f[3]);const g=c.getContext('2d');g.drawImage(SRC,f[0],f[1],f[2],f[3],0,0,f[2],f[3]);
+ if(tint){if(tint[0]==='!'){g.globalCompositeOperation='source-atop';g.fillStyle=tint.slice(1);g.fillRect(0,0,f[2],f[3])}else{g.globalCompositeOperation='color';g.fillStyle=tint;g.fillRect(0,0,f[2],f[3]);g.globalCompositeOperation='destination-in';g.drawImage(SRC,f[0],f[1],f[2],f[3],0,0,f[2],f[3])}}
  const w=mkCanvas(f[2],f[3]),wg=w.getContext('2d');wg.drawImage(c,0,0);wg.globalCompositeOperation='source-in';wg.fillStyle='#fff';wg.fillRect(0,0,f[2],f[3]);c.white=w;c.f=f;RBC[k]=c;return c}
 function crown(x,y,s){ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.beginPath();ctx.moveTo(-14,0);ctx.lineTo(-16,-14);ctx.lineTo(-7,-6);ctx.lineTo(0,-17);ctx.lineTo(7,-6);ctx.lineTo(16,-14);ctx.lineTo(14,0);ctx.closePath();gfl('#fff2a0','#e0a020',-17,0);ctx.fillStyle='#ff4a6a';ctx.beginPath();ctx.arc(0,-5,2.6,0,7);ctx.fill();ctx.restore()}
 function loadArt(prog,cb){const jobs=[['t',TERI],['d',DECI],['i',ICI],['r',RBS_IMG],['h',HATI]].concat(SPRI.map((u,i)=>[i,u]));let n=0,done=false;const fin=()=>{if(done)return;done=true;RBSI=IMG.r||null;ARTOK=true;cb()};
@@ -200,7 +200,7 @@ function drawCorpse(c){const d=SPR[c.s];if(!d)return;const A=d.A,t=1-c.life/c.ma
 const heroSpr=(cls,job)=>SPR[cls+'_'+job]?cls+'_'+job:cls;
 // hero wearing a hat: the class hat is taken off with the "bare head" patches and the new one follows the head in every frame
 const HATVQ=[];
-function hatVar(n,h){const key=n+'@'+h;if(SPR[key])return key;const d=SPR[n],im=SIMG[d.i],P=HATD.p[n],H=HATD.h[h],R=HATD.r;if(!im||!IMG.h||!P||!H)return n;
+function hatVar(n,h){const key=n+'@'+h;if(SPR[key])return key;const d=SPR[n],im=d.bare&&!HATS[h].over?d.bare():SIMG[d.i],P=HATD.p[n]||d.hp,H=HATD.h[h],R=HATD.r;if(!im||!IMG.h||!P||!H)return n;
  const F=d.F,N=F.length/6,Q=!HATS[h].over&&P.q,part=(f,side)=>H[side*3+P.f[f*3]]||0;let x0=0,y0=0,x1=1,y1=1;const grow=(x,y,w,hh)=>{x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x+w);y1=Math.max(y1,y+hh)};
  for(let f=0;f<N;f++){const o=f*6;grow(F[o+4],F[o+5],F[o+2],F[o+3]);for(let s=0;s<2;s++){const b=part(f,s);if(b)grow(b[1]+P.f[f*3+1],b[2]+P.f[f*3+2],R[b[0]*4+2],R[b[0]*4+3])}if(Q&&Q[f])grow(Q[f][1],Q[f][2],R[Q[f][0]*4+2],R[Q[f][0]*4+3])}
  const cw=x1-x0,ch=y1-y0,cols=Math.max(1,Math.floor(1000/(cw+2))),c=mkCanvas(cols*(cw+2),Math.ceil(N/cols)*(ch+2)),g=c.getContext('2d'),F2=[];g.imageSmoothingEnabled=false;
