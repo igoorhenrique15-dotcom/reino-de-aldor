@@ -101,7 +101,7 @@ function drawTDeco(d){const T=TOWN;
 const drawNpc=n=>{shadow(n.x*TT,n.y*TT+15,16);drawActor('npc_'+n.id,n.A||(n.A={x:n.x*TT,y:n.y*TT,mdir:0,face:1,anim:0,moving:false}))};
 const folkSpr=a=>{const f=a.D,n=heroSpr(f.cls,f.job);return f.hat?hatVar(n,f.hat):n};
 const drawFolk=a=>{shadow(a.x,a.y+15,16);drawActor(folkSpr(a),a)};
-const drawMe=()=>{const T=TOWN;add(1);glow(T.x,T.y-4,54,CLASSES[save.sel].cor,.25);add(0);shadow(T.x,T.y+15,17);drawActor(heroVis(save.sel,''),T)};
+const drawMe=()=>{const T=TOWN;add(1);glow(T.x,T.y-4,54,CLASSES[save.sel].cor,.25);add(0);shadow(T.x,T.y+15,17);const q={x:T.x,y:T.y,ren:renDe(save.sel)};renAura(q,T.y+15,0);drawActor(heroVis(save.sel,''),T);renAura(q,T.y+15,1)};
 function drawTown(dt){const T=TOWN;updTown(dt);const bx=Math.max(0,14.9*TT-VW),y0=-17.6*TT+VH,y1=21*TT-VH,cx=clamp(T.x,-bx,bx),cy=y0<y1?clamp(T.y-14,y0,y1):T.y-14;beginWorld(cx,cy);drawGround(TMAP,cx,cy);drawDecoGlows();
  RLIST.length=0;RN=0;const on=(x,y)=>Math.abs(x-cx)<VW+70&&Math.abs(y-cy)<VH+90;for(const n of NPCS)if(on(n.x*TT,n.y*TT))rnode(n.y*TT,drawNpc,n);for(const a of TFOLK)if(on(a.x,a.y))rnode(a.y,drawFolk,a);for(const P of T.pets)rnode(P.y,drawPet,P);for(const P of T.pen)if(on(P.x,P.y))rnode(P.y,drawPet,P);rnode(T.y,drawMe,null);rnode(PORY,drawTPortal,null);
  TALL.length=0;tallNear(cx,cy,TALL);for(const d of TALL)rnode(d.y,drawTDeco,d);RLIST.sort(byY);for(const n of RLIST)n.f(n.o);

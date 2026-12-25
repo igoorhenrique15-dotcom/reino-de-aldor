@@ -16,5 +16,6 @@ HOOK='window.__dbg={get G(){return G},get LOW(){return LOW},setMg,get MG(){retur
 HOOK+='Object.assign(window.__dbg,{showGuia,guAbre,guTem,guMontar,guDesfaz,guErros,guCb,guCa,guDe,guSeg,guCartas,guItens,guAcheiCarta,guAcheiItem,GUIA,GUCO,MODOS,modoIni,modoH,modoDe,showModos,mdTela,resumeRun,snapRun,guVer(c,j){save.sel=c;guC=c;guJ=j;showGuia()},guTudo(v){for(const k in GUT)guAb[k]=v},eqTotals,itPow,hOf,takeItem,CONJ,UNIQ});'
 HOOK+='Object.assign(window.__dbg,{MISMD,MISK,misS,misHoje,misSem,misVira,misVe,misTick,misFim,misTela,misBau,misPega,misTroca,misAbre,misOps,misN,misVal,misTx,misIco,misRw,misRen,misIni,misP,misCombo,misConj,misZera(){MISV=null;MISO=null},togglePause,endRun,STB,TOTB,ST,stAdd,stIn,useShrine,fuse,oathWins,mdN,showItem});'
 HOOK+='Object.assign(window.__dbg,{CORR,CORO,CORD,CORP,corS,corRec,corTela,corJoga,corChave,corForca,corPod,corAbre,corVem,corMuda,corEst,showEnd:endRun,setCor(t,s){corTab=t;if(s)corSel=s;corTela()},corArte});'
+HOOK+='Object.assign(window.__dbg,{renDe,renFaz,renAuto,renXp,renTot,showRen,showRenConf,rnPode,rnLivre,rnProva,rnMais,rnZera,rnGasto,rnDa,rnPreco,rnMin,rnA,rnTd,renLimpa,RNK,RNT,RN0,finId,heroXp,hNeed,giveBarrier,skillPool,renOrn,achOpen,autoAttr,nSheet});'
 open(SAIDA+'/test.html','w').write(html.replace(MARK,'resize();'+HOOK+'\nfunction boot()'))
 print(len(html),'bytes')

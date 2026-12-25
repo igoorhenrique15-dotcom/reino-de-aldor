@@ -575,7 +575,7 @@ function fam(cat,id,nome,desc,ic,val,goals,rw){goals.forEach((g,i)=>ACH.push({id
  fam('Jornada','dif3','Mais Quente que o Inferno','Vença em # lugares no Inferno','x:altf',()=>VD(3),[1,6,12],[g(12000,400,{item:4}),g(70000,1500,{item:4}),g(300000,6000,{item:4})]);
  fam('Jornada','torm','Rei do Tormento','Vença no Tormento #','x:infinito',()=>ST('torm'),[1,3,6,10],[g(30000,900,{item:4}),g(90000,2200,{item:4}),g(300000,6000,{item:4}),g(1000000,20000,{item:4})]);
  for(const c in CLASSES)fam('Heróis','c_'+c,'Mestre '+CLASSES[c].nome,'Vença # vez com '+CLASSES[c].nome,'cls:'+c,()=>(save.st.vc||{})[c]||0,[1],[g(800,40,{item:2})]);
- fam('Heróis','heroi','Veterano','Tenha um herói no nível #','x:heroi',()=>Math.max(0,...Object.values(save.hero).map(h=>h.lv||1)),[5,15,30,60],[g(300,15),g(1500,50),g(6000,150,{item:3}),g(25000,500,{item:4})]);
+ fam('Heróis','heroi','Veterano','Tenha um herói no nível #','x:heroi',()=>Math.max(renMx(),...Object.values(save.hero).map(h=>h.lv||1)),[5,15,30,60],[g(300,15),g(1500,50),g(6000,150,{item:3}),g(25000,500,{item:4})]);
  fam('Heróis','todos','Elenco Completo','Jogue com # classes diferentes','x:heroi',()=>Object.keys(save.st.pc||{}).length,[3,8],[g(300,15),g(2500,80,{item:3})]);
  fam('Heróis','evo','Mestre das Magias','Evolua # magias','x:magia',()=>ST('evo'),[1,10,50,250],[g(200,10),g(800,30),g(3000,90),g(12000,300,{item:3})]);
  fam('Heróis','comp','Arsenal Completo','Evolua 5 magias na mesma partida','x:magia',()=>ST('evomax')>=5?1:0,[1],[g(2500,90,{item:3})]);

@@ -41,7 +41,7 @@ const EV={
 };
 const evAll=j=>[JOBS[j].nome].concat(EV[j].n);
 const jtOf=p=>p&&p.job?p.jt||1:0;
-const evTit=p=>p.job?evAll(p.job)[jtOf(p)-1]:CLASSES[p.cls].nome;
+const evTit=p=>(p.job?evAll(p.job)[jtOf(p)-1]:CLASSES[p.cls].nome)+renTx(p);
 const finId=j=>'f_'+j,evCls=j=>Object.keys(CLASSES).find(c=>CLASSES[c].jobs.includes(j));
 for(const j in EV){const[n,cor,tg,desc]=EV[j].f;SK[finId(j)]={nome:n,cor,tg,pw:10,desc,cd:l=>18-l*.35,fin:j}}
 for(const j in EV)if(HOLYSRC[JOBS[j].arma])HOLYSRC[finId(j)]=1;SUMSRC.f_necromante=1;
@@ -52,7 +52,7 @@ const FINCD=11,finCdMax=(id,w,p)=>SK[id].fin?Math.max(FINCD,SK[id].cd(w.lv)*p.cd
  fam('Heróis','ev3','Mil Destinos','Chegue à evolução final em # caminhos diferentes','x:heroi',()=>Object.keys(save.st.ev3||{}).length,[4,8,16],[g(3000,100,{item:3}),g(9000,250,{item:3}),g(50000,900,{item:4})])}
 
 // ----- climbing the stages -----
-function evCheck(){const p=G.p,s=jtOf(p),q=k=>G.queue.includes(k)||G.modal===k;if(!s)return;if(s===1&&p.lv>=EVL[0]&&!q('job2'))G.queue.unshift('job2');else if(s===2&&p.lv>=EVL[1]&&!q('job3'))G.queue.unshift('job3')}
+function evCheck(){const p=G.p,s=jtOf(p),q=k=>G.queue.includes(k)||G.modal===k;if(!s)return;if(s===1&&p.lv>=renNv(p,1)&&!q('job2'))G.queue.unshift('job2');else if(s===2&&p.lv>=renNv(p,2)&&!q('job3'))G.queue.unshift('job3')}
 // what does not need an answer of the player; true when the queue can go on
 function evQueue(){while(G.queue.length&&!G.modal&&!G.over){const k=G.queue[0];if(k==='job3'){G.queue.shift();evUp(3)}else if(k==='job2'&&(save.auto||save.autoGame)){G.queue.shift();applyPerk(autoPerk())}else break}}
 function autoPerk(){const p=G.p,F=hLd(p.cls).foco,W={dano:{d:3,c:3,k:2,K:1.2,x:1,r:1.4,m:.4},critico:{k:4,K:2.4,d:2,c:2,x:1},magia:{c:3.4,r:3,d:2.4,k:1},tanque:{v:4,a:.4,g:.35,e:3,d:1},feras:{m:4,d:1.6,v:1.4},fortuna:{d:2,c:2,s:2,k:2}}[F]||{};

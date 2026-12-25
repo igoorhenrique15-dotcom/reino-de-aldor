@@ -15,6 +15,7 @@ Jogo de sobrevivência em hordas (estilo "survivors"), offline, em pixel art, fe
 - **45 chapéus** que aparecem no personagem em todas as animações, cada um com um bônus pequeno e um jeito próprio de desbloquear.
 - **30 pets** que atacam, curam, protegem ou juntam itens.
 - **Cartas equipadas**: uma por peça, 25 combos, caçada e troca por fragmentos.
+- **Renascer**: no nível 45 (depois 50, 55... até 100) a classe volta ao nível 1 e ganha uma estrela para sempre, 5 pontos numa árvore de 12 talentos e um enfeite no herói (`src/renascer.js`).
 - **Guia**: 16 builds e 8 de começo, com o que falta e onde cai (`src/guia.js`).
 - **Álbum** com 177 cartas de monstro e loja com 16 melhorias sem limite de nível, com botão que gasta o ouro sozinho.
 - Botão AUTO de habilidades e modo Auto Jogo.
@@ -32,6 +33,7 @@ Abra `index.html` no navegador.
 | `src/data.js` | Tabelas do jogo: classes, magias, monstros, chefes, mapas, itens, pets, conquistas |
 | `src/engine.js` | Regras: herói, itens, inimigos, chefes, pets, conquistas, auto jogo |
 | `src/cartas.js` | Cartas equipadas: tabela de efeitos, combos, escolha automática, fragmentos e telas |
+| `src/renascer.js` | Renascimento por classe: estrelas, talentos, telas, enfeites e conquistas (`save.ren`) |
 | `src/skills.js` | Magias, aliados invocados e habilidades dos pets |
 | `src/world.js`, `src/fx.js`, `src/hud.js` | Desenho do mundo, dos efeitos e das informações na tela |
 | `src/town.js` | A vila: planta, moradores, conversas |
