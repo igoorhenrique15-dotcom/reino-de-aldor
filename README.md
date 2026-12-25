@@ -16,6 +16,7 @@ Jogo de sobrevivência em hordas (estilo "survivors"), offline, em pixel art, fe
 - **30 pets** que atacam, curam, protegem ou juntam itens.
 - **Cartas equipadas**: uma por peça, 25 combos, caçada e troca por fragmentos.
 - **Renascer**: no nível 45 (depois 50, 55... até 100) a classe volta ao nível 1 e ganha uma estrela para sempre, 5 pontos numa árvore de 12 talentos e um enfeite no herói (`src/renascer.js`).
+- **Torre Sem Topo** (`src/torre.js`): andares curtos sem fim, com 8 objetivos, 17 regras, bênçãos, acampamento a cada 5 andares, recordes e prêmios. Cada andar sai do próprio número: é igual para todos.
 - **Guia**: 16 builds e 8 de começo, com o que falta e onde cai (`src/guia.js`).
 - **Álbum** com 177 cartas de monstro e loja com 16 melhorias sem limite de nível, com botão que gasta o ouro sozinho.
 - Botão AUTO de habilidades e modo Auto Jogo.

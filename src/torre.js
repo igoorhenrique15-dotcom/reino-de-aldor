@@ -277,7 +277,7 @@ function torTela(){const T=tSav(),mx=torMax(),L=torCamps(),r=T.r;if(!L.includes(
  ${s?`<button class="pri cont" data-tc="1">Continuar a subida<small>Andar ${s.modo.f} · ${evTit(s.p)} · Nv ${s.p.lv}</small></button>`:''}
  <div class="tor-top"><div><small>Recorde</small><b>${r||'-'}</b></div><div><small>Maior subida</small><b>${T.s||'-'}</b></div><div class="g"><small>Título</small><b>${torTit(r)}</b></div></div>
  <div class="tor-v" id="torv"><canvas id="torc" aria-label="Desenho da torre: toque num andar para ver o objetivo e as regras"></canvas></div>
- <h3>Começar do andar</h3><div class="tor-de">${L.map(v=>`<button class="${v===torDe?'on':''}" data-td="${v}">${v}</button>`).join('')}</div>
+ ${L.length>1?`<h3>Começar do andar</h3><div class="tor-de">${L.map(v=>`<button class="${v===torDe?'on':''}" data-td="${v}">${v}</button>`).join('')}</div>`:'<div style="height:10px"></div>'}
  ${torDe>1?`<p class="tor-n">O herói começa no nível ${torNvIni(torDe)}, com ${torBenIni(torDe)} bênçãos prontas e 2 para escolher.</p>`:''}
  <button class="pri big" data-ts="1">Subir do andar ${torDe}</button>${s?'<p class="tor-n">Uma subida nova apaga a que está guardada.</p>':''}
  <div class="tor-card"><div class="tor-ch"><button class="sm" data-tf="-1" ${f<2?'disabled':''} aria-label="Andar de baixo">‹</button><b>Andar ${f}<small>${MAPS[torMapa(f)].nome}</small><small>Poder sugerido: ${fmtN(torPod(f))}</small></b><button class="sm" data-tf="1" aria-label="Andar de cima">›</button></div>${torInfo(f)}<div class="tor-g">${f<=T.p?'<span class="tor-c ok">Prêmio já recebido</span>':torPTx(torPremio(f))}</div></div>
@@ -314,7 +314,7 @@ HATS.torsino={n:'Sino de Bronze',st:['hp',14],how:'Vença o andar 25 da Torre Se
 HATS.tortopo={n:'Coroa Sem Topo',st:['chefe',20],how:'Vença o andar 100 da Torre Sem Topo',val:tR,need:100};
 // own icons
 XCOL.torre='#8fb8ff';XI.torre=()=>{const b=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)};b(15,14,18,29,'#8a94b8');b(15,14,5,29,'#b8c4e4');b(28,14,5,29,'#5a6488');b(12,9,24,6,'#a8b2d4');for(const x of[12,19,26,32])b(x,5,4,5,'#a8b2d4');b(12,14,24,1.5,'#3a4468');b(15,24,18,1.5,'#4a5478');b(15,34,18,1.5,'#4a5478');for(const y of[17,27])b(22,y,4,6,'#ffd86a');b(21,36,6,7,'#3a2410');b(23,1,1.5,6,'#e8e0c8');b(24,1,6,3.5,'#ff5a4a')};
-XCOL.brasa='#ff9a3a';XI.brasa=()=>{add(1);glow(24,14,17,'#ff9a3a',.9,true);add(0);artRect(IMG.d,DECS.braseiro[0],41)};
+XCOL.brasa='#ff9a3a';XI.brasa=()=>{add(1);glow(24,14,17,'#ff9a3a',.9,true);add(0);{const r=DECS.braseiro[0];artRect(IMG.d,[r[0],r[1],r[2],Math.round(r[3]*.55)],40)}};
 XCOL.sino='#ffb84a';XI.sino=()=>{const g=ctx.createLinearGradient(12,0,36,0);g.addColorStop(0,'#fff0a8');g.addColorStop(.5,'#e8a83a');g.addColorStop(1,'#8a5a10');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(20,10);ctx.quadraticCurveTo(24,5,28,10);ctx.quadraticCurveTo(34,14,34,28);ctx.lineTo(39,35);ctx.lineTo(9,35);ctx.lineTo(14,28);ctx.quadraticCurveTo(14,14,20,10);ctx.fill();ctx.strokeStyle='#4a2a08';ctx.lineWidth=2;ctx.stroke();ctx.beginPath();ctx.arc(24,38,4,0,7);ctx.fillStyle='#8a5a10';ctx.fill();ctx.stroke()};
 // the two hats are drawn here, pixel by pixel, on the sheet of the hats
 function torArte(){if(!IMG.h||HATD.h.torsino)return;const S=IMG.h,sh=mkCanvas(Math.max(120,S.width),S.height+40),g=sh.getContext('2d'),Y=S.height+2;g.drawImage(S,0,0);const px=(x,y,c)=>{g.fillStyle=c;g.fillRect(x,Y+y,1,1)};
