@@ -69,7 +69,7 @@ function corMonta(){const p=G.p,m=G.modo,L=CORR[m.r].L+Math.min(16,m.i0),ev=save
  // these evolutions were a gift: they do not count for the achievements
  if(ev==null)delete save.st.evo;else save.st.evo=ev;if(em==null)delete save.st.evomax;else save.st.evomax=em;G.evo=0;
  p.lv=L;p.xp=0;p.next=Math.floor(6+L*5+Math.pow(L,1.9));G.gold=0;G.flash=.5;
- if(m.i0){p.bk=m.i0;p.maxHpMul+=.1*m.i0}recalcHp();p.hp=p.maxHp;m.rv=p.revives+p.fenix;m.f='pausa';m.w=3;
+ if(m.i0){p.bk=m.i0;p.maxHpMul+=.1*m.i0}p.maxHpMul*=Math.pow(165/CLASSES[p.cls].hp,.8);/* alone against bosses the frail classes get closer to the others */recalcHp();p.hp=p.maxHp;m.rv=p.revives+p.fenix;m.f='pausa';m.w=3;
  banner('Montagem pronta: nível '+L);fx('ring',p.x,p.y,190,.7,'#ffe08a');evCheck();for(let i=0;i<5;i++)G.queue.push('lv');corLugar();processQueue()}
 // the place of the next boss, the strength of the items and the mark where it will come out
 function corLugar(){const m=G.modo,F=corForca(m);G.map=F.mega?G.map:CORO[F.k][0];G.lv=Math.min(F.s,11)/2+Math.max(0,F.s-11)*.35;corMarca()}
