@@ -28,13 +28,13 @@ const upv=id=>UPV[id](save.up[id]||0);
 // pref: distance the auto game keeps from the nearest enemy; mel: fights inside the crowd
 const CLASSES={
  paladino:{nome:'Paladino',hp:155,spd:150,arma:'martelo',armor:3,regen:.4,pref:58,mel:1,desc:'Martelos sagrados, escudo e luz',tipo:'Tanque sagrado',jobs:['cruzado','templario'],cor:'#5a9bff',af:['maca','espada','escudo']},
- sacerdote:{nome:'Sacerdote',hp:120,spd:150,arma:'raiosanto',armor:1,regen:1,pref:120,desc:'Raios de luz, anjo e curas',tipo:'Cura e luz',jobs:['arcebispo','exorcista'],cor:'#ffd86a',af:['cajado','maca']},
+ sacerdote:{nome:'Sacerdote',hp:127,spd:150,arma:'raiosanto',armor:1,regen:1,pref:120,desc:'Raios de luz, anjo e curas',tipo:'Cura e luz',jobs:['arcebispo','exorcista'],cor:'#ffd86a',af:['cajado','maca']},
  druida:{nome:'Druida',hp:130,spd:154,arma:'espinhos',armor:1,regen:.6,pref:105,desc:'Espinhos, lobos e forças da natureza',tipo:'Natureza e feras',jobs:['guardiao','xama'],cor:'#5fd86a',af:['cajado']},
- mago:{nome:'Mago',hp:92,spd:146,arma:'fogo',armor:0,pref:150,desc:'Fogo, gelo, raio e arcano',tipo:'Dano em área',jobs:['feiticeiro','arcanista'],cor:'#6fa8ff',af:['cajado','grimorio']},
+ mago:{nome:'Mago',hp:104,spd:146,arma:'fogo',armor:0,pref:150,desc:'Fogo, gelo, raio e arcano',tipo:'Dano em área',jobs:['feiticeiro','arcanista'],cor:'#6fa8ff',af:['cajado','grimorio']},
  guerreiro:{nome:'Guerreiro',hp:165,spd:154,arma:'espada',armor:2,pref:50,mel:1,desc:'Espada, machado e força bruta',tipo:'Corpo a corpo',jobs:['lorde','berserker'],cor:'#ff6a5a',af:['espada','machado','escudo']},
- arqueiro:{nome:'Arqueiro',hp:112,spd:168,arma:'flecha',armor:0,pref:150,desc:'Flechas, armadilhas e precisão',tipo:'Distância e crítico',jobs:['cacador','patrulheiro'],cor:'#8fe06a',af:['arco','adaga']},
- bardo:{nome:'Bardo',hp:118,spd:162,arma:'notas',armor:0,regen:.5,pref:110,desc:'Notas cortantes e canções de poder',tipo:'Suporte e controle',jobs:['trovador','maestro'],cor:'#ff9ad0',af:['alaude','adaga']},
- bruxo:{nome:'Bruxo',hp:105,spd:148,arma:'sombra',armor:0,pref:135,desc:'Maldições, caveiras e demônios',tipo:'Maldição e invocação',jobs:['necromante','demonologista'],cor:'#b46bff',af:['foice','grimorio','cajado']},
+ arqueiro:{nome:'Arqueiro',hp:117,spd:168,arma:'flecha',armor:0,pref:150,desc:'Flechas, armadilhas e precisão',tipo:'Distância e crítico',jobs:['cacador','patrulheiro'],cor:'#8fe06a',af:['arco','adaga']},
+ bardo:{nome:'Bardo',hp:122,spd:162,arma:'notas',armor:0,regen:.5,pref:110,desc:'Notas cortantes e canções de poder',tipo:'Suporte e controle',jobs:['trovador','maestro'],cor:'#ff9ad0',af:['alaude','adaga']},
+ bruxo:{nome:'Bruxo',hp:109,spd:148,arma:'sombra',armor:0,pref:135,desc:'Maldições, caveiras e demônios',tipo:'Maldição e invocação',jobs:['necromante','demonologista'],cor:'#b46bff',af:['foice','grimorio','cajado']},
 };
 const CLASS_SK={
  paladino:['martelo','escudo','golpe','circulo','ira','espadas','barreira','laminas'],
@@ -417,7 +417,7 @@ const DIFS=[
  {n:'Normal',c:'#7dff9a',hp:1,dm:1,loot:1,gn:1,lv:0,el:1,af:0,sp:1,d:'A aventura como ela é.'},
  {n:'Difícil',c:'#ffd84a',hp:2.3,dm:1.55,loot:1.45,gn:1.5,lv:1,el:.8,af:1,sp:1.12,d:'Elites ganham um poder e as hordas crescem.'},
  {n:'Pesadelo',c:'#ff9a3a',hp:5.5,dm:2.4,loot:2.1,gn:2.2,lv:2.2,el:.68,af:2,sp:1.22,d:'Elites com dois poderes. Chefes aprendem um ataque novo.'},
- {n:'Inferno',c:'#ff4a4a',hp:14,dm:3.8,loot:3,gn:3.2,lv:3.6,el:.58,af:2,sp:1.32,d:'Chefes chegam com guarda-costas e ficam furiosos mais cedo.'}];
+ {n:'Inferno',c:'#ff4a4a',hp:14,dm:3.8,loot:3,gn:3.2,lv:3.6,el:.58,af:2,sp:1.32,d:'Chefes chegam com guarda-costas e entram em fúria mais cedo.'}];
 const DTOR=4;// from here on: Tormento 1, 2, 3... without end
 function difOf(n){if(n<DTOR)return DIFS[Math.max(0,n)];const k=n-DTOR;return{n:'Tormento '+(k+1),c:'#c86aff',hp:34*Math.pow(1.75,k),dm:5.6*Math.pow(1.25,k),loot:4*Math.pow(1.2,k),gn:4.5*Math.pow(1.25,k),lv:5.2+k,el:.5,af:3,sp:1.4,d:'Elites com três poderes. Cada nível é mais forte que o anterior, sem fim.'}}
 // powers of the elites from Difícil on
