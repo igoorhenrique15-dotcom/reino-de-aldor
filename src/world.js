@@ -105,7 +105,7 @@ const LMK=[
  [[['ca_tem',0,42],['esto0',-92,82],['esto0',92,82]],[['arcoc',0,20],['portalc',0,14],['pilc0',-70,20],['pilc0',70,20],['fonte',0,92],['vaso2',-46,60],['vaso2',46,60]],[['esto0',0,0],['pilc2',-62,-6],['pilc2',62,-6],['harpa',-36,46],['anfo0',36,48],['vaso3',-78,54],['vaso3',78,54]]]];
 const BIGS=/^(cs|tw|ca)_/;
 const DGLOW={poste:['#ffd27a',80,-74],cald:['#8aff6a',44,-8],braseiro:['#ffa040',62,-34],cristal:['#6fd8ff',52,-14],fogueira:['#ff9a3a',72,-10],cg6:['#7f8aff',26,-6],cg7:['#ff9a5a',22,-6],cg8:['#7f9aff',24,-6],cg11:['#a08aff',22,-6],portal:['#c070ff',110,-44],est5:['#ff5a3a',34,-18],lampv:['#ff8a5a',80,-28],lant:['#ffd27a',62,-32],cgv0:['#6affd8',34,-6],cgv1:['#c8ff6a',34,-6],cgv2:['#7ac8ff',34,-6],candel:['#ffc46a',72,-54],abob1:['#ff9a3a',42,-10],tesla:['#7adfff',86,-68],barrilf:['#ff8a3a',62,-24],barrilt:['#b8ff4a',32,-12],tanque:['#7aff8a',56,-34],reator:['#7ae6ff',52,-16],forja:['#ff7a2a',120,-34],painel:['#7affb0',36,-12],cristo:['#ffe27a',56,-14],esto0:['#ffd86a',46,-34],portalc:['#7ae6ff',110,-40],olhos:['#ffd84a',18,-2],totem:['#7aff6a',28,-48]};
-const LIQGL={lava:'#ff6a1a',acido:'#7aff4a'};// ground that shines
+const LIQGL={lava:'#ff6a1a',acido:'#2f8f2a'};// ground that shines
 const DANIM={cald:6,braseiro:8,cristal:5,fogueira:10,portal:9,engre0:8,engre1:10,engre2:6,tesla:12,forja:5,portalc:9};
 const CH=8,CPX=256,CW=CH*TILE;let CHK=new Map(),CHT=0;
 function chunk(mi,cx,cy){const k=mi+','+WSEED+','+cx+','+cy;let c=CHK.get(k);if(!c){c=buildChunk(mi,cx,cy);CHK.set(k,c);if(CHK.size>42){let o=null,ok;for(const[q,v]of CHK)if(!o||v.u<o.u){o=v;ok=q}CHK.delete(ok)}}c.u=++CHT;return c}
@@ -144,7 +144,7 @@ const VISC=[];
 function drawGround(mi,cx,cy){VISC.length=0;ctx.imageSmoothingEnabled=false;const x0=Math.floor((cx-VW-8)/CW),x1=Math.floor((cx+VW+8)/CW),y0=Math.floor((cy-VH-8)/CW),y1=Math.floor((cy+VH+8)/CW);
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const c=chunk(mi,x,y);VISC.push(c);ctx.drawImage(c.c,snap(c.x),snap(c.y),CW,CW)}
  // sparkles on water, bubbles on lava
- if(!LOW){const t=performance.now()/1000,lv=LIQGL[TER[mi].liq];for(const c of VISC)for(const w of c.wat){const k=(t*(lv?.5:.7)+w[2])%3;if(k<1){const a=Math.sin(k*Math.PI);if(lv){add(1);glow(w[0],w[1],16+k*14,lv==='#7aff4a'?'#d8ff7a':'#ffb040',a*.5);add(0)}else{ctx.fillStyle='rgba(235,250,255,'+(a*.6)+')';ctx.fillRect(snap(w[0]-4.5),snap(w[1]),9,1.5);ctx.fillRect(snap(w[0]+1.5),snap(w[1]+4.5),6,1.5)}}}}}
+ if(!LOW){const t=performance.now()/1000,lv=LIQGL[TER[mi].liq];for(const c of VISC)for(const w of c.wat){const k=(t*(lv?.5:.7)+w[2])%3;if(k<1){const a=Math.sin(k*Math.PI);if(lv){add(1);glow(w[0],w[1],16+k*14,TER[mi].liq==='acido'?'#d8ff7a':'#ffb040',a*.5);add(0)}else{ctx.fillStyle='rgba(235,250,255,'+(a*.6)+')';ctx.fillRect(snap(w[0]-4.5),snap(w[1]),9,1.5);ctx.fillRect(snap(w[0]+1.5),snap(w[1]+4.5),6,1.5)}}}}}
 function tallNear(cx,cy,out){const X=VW+80,Y=VH+10;for(const c of VISC)for(const d of c.tall)if(Math.abs(d.x-cx)<X&&d.y>cy-Y&&d.y-d.h<cy+Y)out.push(d);
  // trees whose base sits just below the screen still show their crown
  const y1=Math.floor((cy+VH+8)/CW)+1,x0=Math.floor((cx-VW-8)/CW),x1=Math.floor((cx+VW+8)/CW);for(let x=x0;x<=x1;x++){const c=chunk(curMap(),x,y1);for(const d of c.tall)if(Math.abs(d.x-cx)<X&&d.y-d.h<cy+VH)out.push(d)}}
@@ -163,7 +163,8 @@ function updAmb(dt,cx,cy,mi){const K=AMBK[mi],n=LOW?Math.ceil(K.n*.3):K.n;if(AMB
  for(const a of AMB){a.ph+=dt*2;a.x+=(a.vx+(K.line?0:Math.sin(a.ph)*14))*dt;a.y+=a.vy*dt;const w=VW*2+60,h=VH*2+60;if(a.x<cx-VW-30)a.x+=w;if(a.x>cx+VW+30)a.x-=w;if(a.y<cy-VH-30)a.y+=h;if(a.y>cy+VH+30)a.y-=h}}
 function drawAmb(mi){const K=AMBK[mi];for(const a of AMB){const x=snap(a.x),y=snap(a.y),s=a.s*PX;ctx.globalAlpha=K.tw?.5+.45*Math.sin(a.ph*1.7):K.line?.3:.85;ctx.fillStyle=a.c;if(K.line)ctx.fillRect(x,y,s*PX*1.6,PX);else if(a.lf){const f=Math.sin(a.ph*1.6);ctx.fillRect(x,y,s+(f>0?PX:0),PX);ctx.fillRect(x+(f>0?PX:0),y+PX,s,PX)}else ctx.fillRect(x,y,s,s);if(K.tw&&!LOW&&a.s>1){add(1);glow(a.x,a.y,8,a.c,.5);add(0)}}ctx.globalAlpha=1}
 let VIG=[];
-function vigTex(mi){const vk=mi+(LOW?'L':'');if(VIG[vk]&&VIG[vk].W===W&&VIG[vk].H===H)return VIG[vk];const c=mkCanvas(Math.ceil(W/2),Math.ceil(H/2)),g=c.getContext('2d'),r=Math.hypot(W,H)/4,gr=g.createRadialGradient(W/4,H/4,r*.45,W/4,H/4,r*1.05);gr.addColorStop(0,rgba(MAPVIS[mi].vig,0));gr.addColorStop(1,rgba(MAPVIS[mi].vig,LOW?.62:.5));g.fillStyle=gr;g.fillRect(0,0,c.width,c.height);c.W=W;c.H=H;return VIG[vk]=c}
+// the edges of the screen take the colour of the harder difficulties
+function vigTex(mi,df){df=df>1?Math.min(DTOR,df):0;const vk=mi+(LOW?'L':'')+'/'+df;if(VIG[vk]&&VIG[vk].W===W&&VIG[vk].H===H)return VIG[vk];const c=mkCanvas(Math.ceil(W/2),Math.ceil(H/2)),g=c.getContext('2d'),r=Math.hypot(W,H)/4,gr=g.createRadialGradient(W/4,H/4,r*.45,W/4,H/4,r*1.05);gr.addColorStop(0,rgba(MAPVIS[mi].vig,0));gr.addColorStop(1,rgba(MAPVIS[mi].vig,LOW?.62:.5));g.fillStyle=gr;g.fillRect(0,0,c.width,c.height);if(df){const k=difOf(df).c,g2=g.createRadialGradient(W/4,H/4,r*.66,W/4,H/4,r*1.08);g2.addColorStop(0,rgba(k,0));g2.addColorStop(1,rgba(k,[0,0,.2,.34,.4][df]));g.fillStyle=g2;g.fillRect(0,0,c.width,c.height)}c.W=W;c.H=H;return VIG[vk]=c}
 function gfxResize(){VIG=[]}
 
 // ================= MONSTERS =================

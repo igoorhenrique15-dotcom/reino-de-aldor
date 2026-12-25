@@ -127,13 +127,13 @@ def jaig(name,path,s=32):
     e.A={'w':[[],row(1,4),[]],'i':row(0,4),'t':[[],row(2,4),[]],'h':row(3,2)};return e.fin()
 def dc(name,tile,kind,k=1,flip=False,shadow=True,lo=.45):
     """one static CC0 tile -> clean, enlarged and animated by code"""
-    e=Ent(name,1);im=dcss.clean(tile,flip,shadow,1,lo)
+    e=Ent(name,1);im=dcss.clean(tile,flip,shadow,1,lo,False)
     if kind in('wheel','spin','orb','blades'):  # rotating things: centre of mass in the middle
         a=np.array(im);m=a[...,3]>0
         if kind=='wheel': m=m&(np.arange(a.shape[0])[:,None]>a.shape[0]*.2)
         ys,xs=np.where(m);cy=(ys.min()+ys.max())/2 if kind!='spin' else ys.mean();cx=(xs.min()+xs.max())/2 if kind!='spin' else xs.mean();r=int(max(cx,cy,a.shape[1]-1-cx,a.shape[0]-1-cy))+1
         q=np.zeros((2*r+1,2*r+1,4),np.uint8);oy=int(round(r-cy));ox=int(round(r-cx));q[oy:oy+a.shape[0],ox:ox+a.shape[1]]=a;im=Image.fromarray(q)
-    im=dcss.grow(im,k);base=np.array(im);h,wd=base.shape[:2];ys=np.where(base[...,3]>0)[0];feet=int(ys.max())+1;xs=np.where(base[int(h*.6):,:,3]>0)[1];ax=wd/2 if kind in('wheel','spin','orb','blades','winged','flutter','insect') else (xs.min()+xs.max()+1)/2
+    im=dcss.rim(dcss.grow(im,k));im=im.crop(im.getbbox()) if kind not in('wheel','spin','orb','blades') else im;base=np.array(im);h,wd=base.shape[:2];ys=np.where(base[...,3]>0)[0];feet=int(ys.max())+1;xs=np.where(base[int(h*.6):,:,3]>0)[1];ax=wd/2 if kind in('wheel','spin','orb','blades','winged','flutter','insect') else (xs.min()+xs.max()+1)/2
     W,T,m=dcss.frames(im,kind);A=[e.add(Image.fromarray(f),int(round(ax))+m,feet+m) for f in W];B=[e.add(Image.fromarray(f),int(round(ax))+m,feet+m) for f in T]
     e.A={'w':[[],A,[]],'t':[[],B,[]]};return e.fin()
 def jrec(name,path,s=32,f=None):

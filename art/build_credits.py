@@ -42,12 +42,15 @@ lr('Terrain','Flowers',['flowers.png']);lr('Terrain','Mushrooms',['mushrooms.png
 lr('Structure/Floor','Tile C',['Tile C.png']);lr('Structure/Floor','Geometric Carpet A',['Geometric Carpet A.png']);lr('Structure/Misc','Fountain A',['Fountain A.png']);lr('Structure/Pillars','Stone Pillar A',['Stone Pillar A.png'])
 for k,f in (('Lighting, Outdoors','Lighting, Outdoors.png'),('Christmas Tree','Christmas Tree.png'),('Planter','Planter.png'),('Barrel','Barrel.png'),('Trough','Trough.png'),('Cauldron','Cauldron.png')):lr('Objects/Furniture',k,[f])
 for k,f in (('Presents','Presents.png'),('Hay & Straw','Hay & Straw.png'),('Baskets','Baskets A.png'),('Skeletons','Skeletons A.png'),('Lumber','Lumber.png')):lr('Objects/Small Items',k,[f])
+for k,f in (('Clock, Grandfather','Clock, Grandfather.png'),('Crate','Crate.png'),('Lighting, Floor','Lighting, Floor.png'),('Vase Studies','Vase-Studies.png'),('Wolf Stone','Wolf Stone.png')):lr('Objects/Furniture',k,[f])
+for k,f in (('Coal Pile','Coal Piles.png'),('Forge','Forge A.png')):lr('Objects/Furniture/Smithing',k,[f])
+lr('Objects/Small Items','Fire, Camp',['Fire, Camp.png']);lr('Structure/Fences','Ornamental Fence B',['Ornamental Fence B.png']);lr('Structure/Floor','Floral Carpet A',['Floral Carpet A.png']);lr('Structure/Pillars','Floral Pillar A',['Floral Pillar A.png'])
 lr('Structure/Fences','Plain Fence A',['Plain Fence A.png']);lr('Structure/Bridges','Wood Bridge A (rails, no rails)',['Wood Bridge A - Rails.png'])
 LP='CC-BY-SA 3.0,GPL 3.0';LPU='https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles'
 for f in ('lava/lava.png','lava/lavarock.png','object/barrel.png','object/chests.png'): extra.append(['Liberated Pixel Cup: tileset/Sharm/'+f,'','Lanea Zimmerman (Sharm)',LP,LPU])
 for f in ('bat','bee','small_worm','big_worm','eyeball','ghost','man_eater_flower','pumpking'): extra.append(['Liberated Pixel Cup: sprite/CharlesGabriel/'+f+'.png','','Charles Sanchez (CharlesGabriel)',LP,LPU])
 for f,u in (('golem','24436'),('spider','21036'),('goblin','49430'),('imp','20926'),('wolf','20830')): extra.append(['Liberated Pixel Cup: sprite/Redshrike/'+f,'Encomendado por William Thompson (William.Thompsonj)','Stephen Challener (Redshrike)','OGA-BY 3.0,CC-BY 3.0,GPL 3.0,GPL 2.0','https://opengameart.org/node/'+u])
-extra+=[['Dungeon Crawl Stone Soup (icones de itens, magias e efeitos)','so arquivos liberados em CC0','Dungeon Crawl Stone Soup artists','CC0','https://github.com/crawl/tiles'],
+extra+=[['Dungeon Crawl Stone Soup (icones de itens, magias, efeitos, monstros e chefes)','so arquivos liberados em CC0','Dungeon Crawl Stone Soup artists','CC0','https://github.com/crawl/tiles'],
  ['RPG Pixel Pack (casas, torres, castelos, deserto, aderecos e pets)','','Jaineil Rana (JaKing)','CC0','https://github.com/jaigod/rpg-pixel-pack'],
  ['Superpowers Asset Packs: rpg-battle-system (chefes, monstros e explosoes)','','Pixel-boy / Sparklin Labs','CC0','https://github.com/sparklinlabs/superpowers-asset-packs']]
 out+=extra

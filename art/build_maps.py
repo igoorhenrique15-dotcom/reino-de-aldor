@@ -139,8 +139,44 @@ def walk(m):
             o[y,x]=(*c,255)
     return Image.fromarray(o)
 SETS['grade']={'m':[-1]+[addt(walk(m)) for m in range(1,15)]+[-1],'f':[addt(walk(15))]}
-def acid(c): l=lum(c);return np.where(l<34,c*.9,ramp(l,[(34,(12,44,40)),(70,(16,92,62)),(110,(40,168,72)),(140,(96,220,78)),(175,(190,250,110)),(210,(240,255,190))]))
-SETS['acido']=rset(SETS['lava'],acid)
+# acid tanks: a steel rim with rivets, the tank wall on the far side and a slow bubbling liquid
+AC=[(24,92,52),(32,112,58),(42,134,62),(62,164,70)]
+def liquid(x,y):
+    a=2*math.pi/32;v=math.sin(a*(x+3*math.sin(a*y)))*.55+math.sin(a*(2*y+4*math.sin(a*x)))*.75+math.sin(a*(x+3*y))*.35
+    return AC[0 if v<-.85 else 1 if v<.15 else 2 if v<1.05 else 3]
+def bubble(o,cx,cy,r):
+    for y in range(-r-1,r+2):
+        for x in range(-r-1,r+2):
+            d=math.hypot(x,y)
+            if d<=r+.35: o[cy+y,cx+x]=(*((168,244,122) if d>r-.75 else (74,178,78)),255)
+    o[cy-max(1,r-1),cx-max(1,r-1)]=(238,255,206,255);o[cy+r+1,cx-1:cx+2]=(*AC[0],255)
+def tank(m,kind=0):
+    o=np.zeros((32,32,4),np.uint8)
+    for y in range(32):
+        for x in range(32):
+            if not presence(m,x,y): continue
+            d=99;up=99
+            for yy in range(max(0,y-8),min(32,y+9)):
+                for xx in range(max(0,x-8),min(32,x+9)):
+                    if not presence(m,xx,yy): d=min(d,max(abs(xx-x),abs(yy-y)))
+            for yy in range(y,-1,-1):
+                if not presence(m,x,yy): up=y-yy;break
+            if d==1: c=(16,18,24)
+            elif d==2: c=(178,192,208)
+            elif d==3: c=(222,232,240) if (x%8==4 or y%8==4) else (130,144,164)
+            elif d==4: c=(90,102,122)
+            elif d==5: c=(14,20,26)
+            elif up<=11: c=((20,58,50) if x%4 else (12,38,36)) if up<=8 else (18,74,52)
+            elif up==12: c=(150,236,112) if (x*5)%7<5 else (96,204,88)
+            elif d==6: c=AC[0]
+            else: c=liquid(x,y)
+            o[y,x]=(*c,255)
+    if m==15:
+        for x0,y0,w in ((5,6,5),(20,13,6),(9,22,4),(24,27,4)):
+            if (x0+kind)%3: o[y0,x0:x0+w]=(116,214,92,255)
+        for cx,cy,r in {1:((10,14,2),),2:((22,20,3),(14,9,1)),3:((8,24,1),(25,8,2),(19,25,1))}.get(kind,()): bubble(o,cx,cy,r)
+    return Image.fromarray(o)
+SETS['acido']={'m':[-1]+[addt(tank(m)) for m in range(1,15)]+[-1],'f':[addt(tank(15,k)) for k in (0,0,1,2,3)]}
 # celestial temple: open sky, clouds with puffy edges, gold-trimmed marble
 def skyt(k):
     o=np.zeros((32,32,4),np.uint8);o[...]=(118,176,238,255);rg=np.random.RandomState(k)

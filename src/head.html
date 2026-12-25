@@ -67,6 +67,7 @@ canvas:not(#c){image-rendering:pixelated}
 .wic{display:flex;gap:3px;margin-bottom:3px}.wic img{flex:1 1 0;min-width:0;max-width:38px;aspect-ratio:1}.wic.bs img{max-width:44px}.wic .no{filter:grayscale(1) brightness(.34)}.wic .sc{margin-left:auto}
 .dfs{display:flex;gap:6px;overflow-x:auto;padding:5px 1px 7px;touch-action:pan-x;scrollbar-width:none}.dfs::-webkit-scrollbar{display:none}.dfs button{flex:none;width:auto;min-height:38px;padding:4px 13px;font:15px 'Lilita One',sans-serif;display:flex;align-items:center;gap:6px;color:var(--dc);border-color:var(--dc);background:rgba(8,10,30,.6)}.dfs button.sel{color:#1a1030;background:var(--dc);border-color:#fff;box-shadow:0 0 14px var(--dc)}
 .dfi{margin:0 0 8px;font-size:12.5px;line-height:1.35;font-weight:700;color:#cdd6fa}.wgo{display:flex;gap:10px;align-items:stretch}.wgo div{flex:none;min-width:116px;text-align:center;font:24px/1.05 'Lilita One',sans-serif;background:rgba(0,0,0,.25);border-radius:12px;padding:6px 8px}.wgo small{display:block;font:800 11px/1.25 Nunito,sans-serif;color:var(--muted)}
+@media(max-height:520px) and (min-width:600px){#mapo .box{max-width:none;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) minmax(0,1.1fr)}#mapo .hd{grid-column:1/3}#wsel{border-top:0;border-left:2px solid var(--line);overflow:auto;box-shadow:none}#wlist{min-height:0}}
 @media(max-height:700px){.wh small{display:none}.wic img{max-width:30px}.wic.bs img{max-width:34px}.dfi{margin-bottom:6px;font-size:12px}.wm{height:88px}}
 .ic.no{opacity:.4}
 .mnav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:10px}.mnav button{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 2px;font-size:13px}.mnav img{width:36px;height:36px}
@@ -145,7 +146,8 @@ canvas:not(#c){image-rendering:pixelated}
 <div class="ov low" id="talk"><div class="box"><div class="bd"><div class="hsel" id="tkh"></div><div id="tkb"></div><div class="row"><button data-back>Até logo</button></div></div></div></div>
 
 <div class="ov" id="shop"><div class="box"><div class="hd"><span>Loja do Acampamento</span><span id="sgold"></span></div><div class="bd">
- <p class="sub">Melhorias permanentes para todas as classes. Sem nível máximo: quanto mais alto, mais caro.</p>
+ <button class="pri" id="bspend">Gastar o ouro sozinho<small style="display:block;font-size:11.5px">compra as melhorias que mais ajudam</small></button>
+ <p class="sub" id="shopm" style="margin-top:10px"></p>
  <div id="shopl"></div>
  <div class="row"><button data-back>Voltar</button></div>
 </div></div></div>

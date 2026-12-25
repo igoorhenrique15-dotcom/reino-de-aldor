@@ -4,15 +4,17 @@ Jogo de sobrevivência em hordas (estilo "survivors"), offline, em pixel art, fe
 
 ## O que tem no jogo
 
-- **8 classes**: Guerreiro, Paladino, Sacerdote, Druida, Mago, Arqueiro, Bardo e Bruxo. Cada uma tem 8 magias só dela e 2 evoluções.
-- **6 mapas** com dia, noite, clima, água e monstros próprios, com casas, torres, castelos, ruínas e acampamentos para achar.
+- **8 classes**: Guerreiro, Paladino, Sacerdote, Druida, Mago, Arqueiro, Bardo e Bruxo. Cada uma tem 8 magias só dela, 2 evoluções e os próprios tipos de arma.
+- **12 lugares**, cada um com terreno, cenário, luz, clima, música, monstros e chefes próprios: Campos de Aldor, Costa dos Naufrágios, Dunas de Sarum, Vale das Cerejeiras, Cripta Esquecida, Pântano Sombrio, Pico Congelado, Jardins do Castelo, Bosque Rubro, Fortaleza de Engrenagens, Fenda Vulcânica e Templo Celestial.
+- **Dificuldades** por lugar: Normal, Difícil, Pesadelo, Inferno e Tormento 1, 2, 3... sem fim. Elites ganham poderes, chefes aprendem ataques novos e chegam com guarda-costas, e o prêmio cresce junto.
+- **Mapa do Reino**: tela para escolher o lugar e a dificuldade, com o poder recomendado de cada combinação.
 - **Vila de Aldor**: uma cidade para andar, com moradores que abrem loja, forja, pets, conquistas e álbum. O céu segue o relógio do aparelho.
-- **42 chefes**, sendo 6 secretos que só aparecem no portal escondido de cada mapa.
-- **131 conquistas** com prêmio: ouro, pó mágico, cartas, ovos de pet.
+- **94 monstros e 84 chefes**, sendo 12 secretos que só aparecem no portal escondido de cada lugar.
+- **173 conquistas** com prêmio: ouro, pó mágico, cartas, ovos de pet.
 - **Itens fora da partida**: 8 espaços de equipamento, 8 conjuntos, itens míticos com efeito único, 3 builds por classe, botão "Equipar tudo sozinho", forja (refinar, fundir, desmanchar).
-- **31 chapéus** que aparecem no personagem em todas as animações, cada um com um bônus pequeno e um jeito próprio de desbloquear.
-- **18 pets** que atacam, curam, protegem ou juntam itens.
-- **Álbum** com 82 cartas de monstro e loja com 16 melhorias sem limite de nível.
+- **45 chapéus** que aparecem no personagem em todas as animações, cada um com um bônus pequeno e um jeito próprio de desbloquear.
+- **30 pets** que atacam, curam, protegem ou juntam itens.
+- **Álbum** com 177 cartas de monstro e loja com 16 melhorias sem limite de nível, com botão que gasta o ouro sozinho.
 - Botão AUTO de habilidades e modo Auto Jogo.
 - Funciona no celular e no PC. O progresso fica salvo no navegador.
 
@@ -30,10 +32,12 @@ Abra `index.html` no navegador.
 | `src/skills.js` | Magias, aliados invocados e habilidades dos pets |
 | `src/world.js`, `src/fx.js`, `src/hud.js` | Desenho do mundo, dos efeitos e das informações na tela |
 | `src/town.js` | A vila: planta, moradores, conversas |
+| `src/mapui.js` | Mapa do Reino: escolha de lugar e dificuldade |
 | `src/ui.js`, `src/head.html` | Menus, HTML e CSS |
 | `src/core.js` | Tela, jogo salvo, música e sons |
 | `src/sprites.js`, `src/mapdata.js`, `src/icondata.js`, `src/hats.js`, `src/npcs.js`, `src/rbsdata.js` | Imagens já embutidas (geradas pelos scripts de `art/`) |
 | `art/` | Scripts Python que montam os sprites, mapas, ícones, chapéus, moradores e créditos |
+| `art/webp.py` | Rode depois de qualquer script de `art/`: troca os PNG embutidos por WebP sem perda, para o arquivo ficar menor |
 | `build.py` | Junta tudo em `index.html`: rode `python3 build.py` |
 
 ## Deploy na Vercel
@@ -46,7 +50,7 @@ A lista completa, arquivo por arquivo, com autores, licenças e links, está em 
 
 - **Heróis e monstros**: [Universal LPC Spritesheet Character Generator](https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator) e Liberated Pixel Cup (CC-BY-SA 3.0, OGA-BY 3.0, GPL 3.0 e compatíveis)
 - **Terrenos, árvores e construções**: [LPC Revised](https://github.com/ElizaWy/LPC) (OGA-BY 3.0) e Liberated Pixel Cup (CC-BY-SA 3.0)
-- **Ícones, itens e efeitos**: [Dungeon Crawl Stone Soup](https://github.com/crawl/tiles) (CC0)
+- **Ícones, itens, efeitos e muitos monstros e chefes**: [Dungeon Crawl Stone Soup](https://github.com/crawl/tiles) (CC0)
 - **Deserto, adereços e pets**: [RPG Pixel Pack](https://github.com/jaigod/rpg-pixel-pack), de Jaineil Rana (CC0)
 - **Chefes, monstros e explosões**: [Superpowers Asset Packs](https://github.com/sparklinlabs/superpowers-asset-packs), de Pixel-boy e Sparklin Labs (CC0)
 

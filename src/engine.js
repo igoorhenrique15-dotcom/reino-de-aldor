@@ -229,7 +229,7 @@ function hitEnemy(e,d,kx,ky,kb,src){
  const holy=HOLYSRC[src]&&e.und;if(holy)d*=1.5;if(p.rage>0)d*=p.rageK||1.3;if(p.song>0)d*=p.songK||1.2;if(p.buff.forca>0)d*=1.5;if(e.boss||e.elite)d*=p.bossMul;if(G.ms[src])d*=G.ms[src];if(SUMSRC[src])d*=p.petMul;
  if(e.arm)d*=e.arm;if(e.charm>0)d*=e.charmK||1.3;if(p.uq.executor&&e.hp<e.max*.35)d*=1.5;if(p.uq.furia&&p.hp<p.maxHp*.4)d*=1.6;
  const crit=Math.random()<p.crit;let v=Math.max(1,Math.round(d*p.dmgMul*(crit?p.critD+Math.max(0,p.crit-1):1)));
- if(e.boss){const over=v-e.bud;if(over>0)v=Math.max(1,Math.round(Math.max(0,e.bud)+over*.08));e.bud=Math.max(0,e.bud-v)}
+ if(e.boss){const over=v-e.bud;if(over>0)v=Math.max(1,Math.round(Math.max(0,e.bud)+over*.06));e.bud=Math.max(0,e.bud-v)}
  if(src){const re=Math.min(v,Math.max(0,e.hp));G.dmgBy[src]=(G.dmgBy[src]||0)+re;if(p.roubo)G.ls+=re*p.roubo/100}
  e.hp-=v;e.flash=.07;e.sq=.12;if(kb&&!e.boss){const m=e.elite?.4:e.r>17?.55:1;e.vx+=kx*kb*m;e.vy+=ky*kb*m}
  if(p.uq.gelo&&Math.random()<.1)e.slow=Math.max(e.slow,1.5);
@@ -311,7 +311,7 @@ function podTick(e,dt,d){const p=G.p;if((e.pt-=dt)>0&&!e.pod.includes('regen')&&
  if(e.pt<=0)e.pt=4+Math.random()*1.6}
 // from Pesadelo on a boss brings one move it does not normally have
 const XMV=['anel2','cruz','onda','chuva:raio','espiral','poca','laser','perseguidor'];
-function spawnBoss(key,bi,hpMul,o){const B=BOSS[key],[x,y]=o&&o.x!=null?[o.x,o.y]:ringPos(-20),M=MAPS[G.map].mult*G.D.hp,hp=B.hp*M*hpMul,tier=B.sec?5.5:bi,mf=MAPS[G.map].dm*G.D.dm*(G.endless?1+G.cycle*.28:1),mv=G.dif>1?B.mv.concat(pick(XMV.filter(m=>!B.mv.includes(m)))):B.mv;
+function spawnBoss(key,bi,hpMul,o){const B=BOSS[key],[x,y]=o&&o.x!=null?[o.x,o.y]:ringPos(-20),M=MAPS[G.map].mult*G.D.hp*MAPS[G.map].bh,hp=B.hp*M*hpMul,tier=B.sec?5.5:bi,mf=MAPS[G.map].dm*G.D.dm*(G.endless?1+G.cycle*.28:1),mv=G.dif>1?B.mv.concat(pick(XMV.filter(m=>!B.mv.includes(m)))):B.mv;
  G.boss={boss:true,type:key,def:B,mv,rgA:G.dif>2?.5:.35,bi,tier,sec:B.sec||0,fin:o&&o.fin,nome:B.n+(G.endless&&!B.sec?' +'+G.cycle:''),s:B.s,c:B.c||null,k:1,up:B.up||0,x,y,hp,max:hp,spd:B.spd,r:B.r,col:B.cor,dmg:(16+tier*8)*mf,sd:(11+tier*5.5)*mf,und:B.e||0,fly:B.fly||0,z:0,vx:0,vy:0,flash:0,slow:0,ph:0,at:0,sq:0,dir:0,face:1,dT:0,mode:'walk',st:2.2,mi:0,clean:true,bud:hp*.04};
  G.enemies.push(G.boss);if(G.dif>2)for(let i=0;i<2;i++){const g=spawnElite([x+(i?80:-80),y+30]);g.guard=1}banner(B.sec?'CHEFE SECRETO: '+B.n:G.boss.nome+' apareceu!');sfx('boss');shakeIt(.4);emote(G.p,'excl')}
 function breakProp(e){e.dead=true;shards(e.x,e.y-10,'#a8744a',9,190);puff(e.x,e.y-8,'#d8b080',26,.35);sfx('hit');const r=Math.random();
@@ -400,7 +400,7 @@ const BM={
 };
 function bossAI(e,dt,dx,dy,d){const p=G.p;
  if(!e.rg&&e.hp<e.max*e.rgA){e.rg=true;e.spd*=1.18;banner(e.nome+' está furioso!');emote(e,'raiva',2.2);fx('ring',e.x,e.y,150,.6,'#ff4a3a');shakeIt(.3)}
- if(e.imm>0)e.imm-=dt;e.st-=dt;e.bud=Math.min(e.max*.08,e.bud+e.max*.055*dt);
+ if(e.imm>0)e.imm-=dt;e.st-=dt;e.bud=Math.min(e.max*.07,e.bud+e.max*(e.fin||e.bi===5&&!e.sec?.034:.043)*dt);
  if(e.mode==='walk'){const s=e.spd*(e.slow>0?.75:1);if(d>e.r+p.r-6){e.x+=dx/d*s*dt;e.y+=dy/d*s*dt}faceTo(e,dx,dy,dt);
   if(e.st<=0&&d<560){const mv=e.mv[e.mi%e.mv.length].split(':');e.mi++;const M=BM[mv[0]];e.m=mv[0];e.arg=mv[1];e.rep=M.rep||0;e.tlq=M.tl*(e.rg?.82:1);e.mode='tele';e.st=e.tlq;if(M.pre)M.pre(e)}}
  else{const M=BM[e.m];if(e.mode==='tele'){faceTo(e,dx,dy,dt);if(e.st<=0){e.mode='act';e.st=e.dur=M.dur;M.go(e,e.arg)}}
@@ -454,6 +454,8 @@ function aiMove(dt){const p=G.p,sp=p.spd*p.spdMul,hpF=p.hp/p.maxHp,C=CLASSES[p.c
  if(G.magT<=0){let n=0;for(const g of G.gems){if(g.mag)continue;const d=Math.hypot(g.x-p.x,g.y-p.y);if(d>380)continue;pull(g.x,g.y,Math.min(2.5,1+g.v*.08)*45/(d+45)*.55);if(++n>90)break}}
  for(const s of G.shrines)if(!s.used){const d=Math.hypot(s.x-p.x,s.y-p.y);if(d<680&&!(B&&d>260))pull(s.x,s.y+14,d<44?1.1:.75)}
  {const Q=G.portal;if(Q&&Q.on&&!Q.used&&!B&&G.t>620&&hpF>.7&&(G.endless||G.bossIdx>=BTIMES.length||BTIMES[G.bossIdx]-G.t>45))pull(Q.x,Q.y,Math.hypot(Q.x-p.x,Q.y-p.y)<50?1.4:1)}
+ // stay close enough to the boss for the spells to reach it: melee heroes go for it, the others keep their distance
+ if(B&&!B.zz){const d=Math.hypot(B.x-p.x,B.y-p.y),want=B.r+(mel?66:pref+80);if(d>want&&hpF>(mel?.42:.3))pull(B.x,B.y,Math.min(1.15,.25+(d-want)/230))}
  let nd=1e9,ne=null;for(const e of th){const d=Math.hypot(e.x-p.x,e.y-p.y)-e.r;if(d<nd){nd=d;ne=e}}
  if(ne){if(hpF>.4&&!B&&nd>pref+30)pull(ne.x,ne.y,.3)}
  else{let b=null,bd=1e12;for(const e of G.enemies){if(!tgOk(e))continue;const d=(e.x-p.x)**2+(e.y-p.y)**2;if(d<bd){bd=d;b=e}}if(b)pull(b.x,b.y,.25)}

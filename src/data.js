@@ -4,22 +4,22 @@
 const soft=(l,top,half)=>top*l/(l+half),pc=v=>(v*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%';
 const UPV={hp:l=>l*.1,dmg:l=>l*.06,xp:l=>l*.08,ouro:l=>l*.15,critd:l=>l*.1,reg:l=>l*.4,cd:l=>soft(l,.5,24),def:l=>soft(l,.75,30),crit:l=>soft(l,.6,29),spd:l=>soft(l,.6,9),ima:l=>l*.2,sorte:l=>l*.06,chefe:l=>l*.08,rev:l=>l,area:l=>soft(l,.8,26),pet:l=>l*.1};
 const SHOP=[
- {id:'hp',ic:'ps:vitalidade',nome:'Vigor',desc:'Vida máxima',base:50,g:1.2},
- {id:'dmg',ic:'ps:forca',nome:'Poder',desc:'Dano de todas as magias',base:60,g:1.2},
- {id:'xp',ic:'ps:sorte',nome:'Sabedoria',desc:'Experiência ganha',base:70,g:1.22},
- {id:'ouro',ic:'x:ouro',nome:'Ganância',desc:'Ouro ganho',base:60,g:1.24},
- {id:'critd',ic:'sk:estocada',nome:'Golpe Letal',desc:'Dano crítico',base:80,g:1.2},
- {id:'crit',ic:'ps:precisao',nome:'Precisão',desc:'Chance de crítico',base:80,g:1.22},
- {id:'chefe',ic:'sk:cortex',nome:'Caçador de Chefes',desc:'Dano contra chefes e elites',base:90,g:1.2},
- {id:'cd',ic:'ps:agilidade',nome:'Destreza',desc:'Recarga das magias',neg:1,base:100,g:1.24},
- {id:'area',ic:'ps:area',nome:'Amplitude',desc:'Tamanho das magias',base:100,g:1.24},
- {id:'pet',ic:'ps:dominio',nome:'Laço Animal',desc:'Dano de pets e invocações',base:70,g:1.2},
- {id:'def',ic:'ps:armadura',nome:'Couraça',desc:'Dano recebido',neg:1,base:80,g:1.22},
- {id:'reg',ic:'ps:regen',nome:'Regeneração',desc:'Vida por segundo',fmt:v=>v.toLocaleString('pt-BR',{maximumFractionDigits:1}),base:70,g:1.22},
- {id:'spd',ic:'ps:botas',nome:'Leveza',desc:'Velocidade',base:50,g:1.3},
- {id:'ima',ic:'ps:ima',nome:'Ímã',desc:'Alcance de coleta',base:40,g:1.25},
- {id:'sorte',ic:'sk:estrelas',nome:'Fortuna',desc:'Sorte para itens raros',base:100,g:1.24},
- {id:'rev',ic:'x:cura',nome:'Segunda Chance',desc:'Renascer com 50% da vida',fmt:v=>v+'x',base:300,g:3},
+ {id:'hp',ic:'ps:vitalidade',nome:'Vigor',desc:'Vida máxima',base:120,g:1.2},
+ {id:'dmg',ic:'ps:forca',nome:'Poder',desc:'Dano de todas as magias',base:150,g:1.2},
+ {id:'xp',ic:'ps:sorte',nome:'Sabedoria',desc:'Experiência ganha',base:170,g:1.22},
+ {id:'ouro',ic:'x:ouro',nome:'Ganância',desc:'Ouro ganho',base:150,g:1.24},
+ {id:'critd',ic:'sk:estocada',nome:'Golpe Letal',desc:'Dano crítico',base:200,g:1.2},
+ {id:'crit',ic:'ps:precisao',nome:'Precisão',desc:'Chance de crítico',base:200,g:1.22},
+ {id:'chefe',ic:'sk:cortex',nome:'Caçador de Chefes',desc:'Dano contra chefes e elites',base:220,g:1.2},
+ {id:'cd',ic:'ps:agilidade',nome:'Destreza',desc:'Recarga das magias',neg:1,base:250,g:1.24},
+ {id:'area',ic:'ps:area',nome:'Amplitude',desc:'Tamanho das magias',base:250,g:1.24},
+ {id:'pet',ic:'ps:dominio',nome:'Laço Animal',desc:'Dano de pets e invocações',base:170,g:1.2},
+ {id:'def',ic:'ps:armadura',nome:'Couraça',desc:'Dano recebido',neg:1,base:200,g:1.22},
+ {id:'reg',ic:'ps:regen',nome:'Regeneração',desc:'Vida por segundo',fmt:v=>v.toLocaleString('pt-BR',{maximumFractionDigits:1}),base:170,g:1.22},
+ {id:'spd',ic:'ps:botas',nome:'Leveza',desc:'Velocidade',base:120,g:1.3},
+ {id:'ima',ic:'ps:ima',nome:'Ímã',desc:'Alcance de coleta',base:100,g:1.25},
+ {id:'sorte',ic:'sk:estrelas',nome:'Fortuna',desc:'Sorte para itens raros',base:250,g:1.24},
+ {id:'rev',ic:'x:cura',nome:'Segunda Chance',desc:'Renascer com 50% da vida',fmt:v=>v+'x',base:750,g:3},
 ];
 for(const s of SHOP){s.custo=l=>{const v=s.base*Math.pow(s.g,l),k=v>=1e4?100:v>=1e3?10:5;return Math.round(v/k)*k};s.val=l=>l?(s.neg?'-':'+')+(s.fmt||pc)(UPV[s.id](l)):(s.fmt?s.fmt(0):'0%')}
 const upv=id=>UPV[id](save.up[id]||0);
@@ -409,16 +409,17 @@ const MAPS=[
  {nome:'Templo Celestial',song:14,d:'Mármore e ouro acima das nuvens. Os anjos não querem visitas.',en:[['querubim',0],['raioglobo',40],['harpia',110],['vento',200],['ofanim',290],['anjo',380],['grifo',480],['valquiria',580],['guardiao',690]],bosses:['b_hipogrifo','b_ofanim','b_esfinge','b_tita','b_arcanjo','b_serafim'],sec:'s_caido'},
 ];
 const MORD=[0,6,1,7,2,8,3,9,4,10,5,11];
-{const mu=[1,1.4,1.9,2.6,3.6,4.7,6,8.2,11,14.5,19,26],dm=[1,1.2,1.45,1.75,2.1,2.5,2.9,3.4,3.9,4.5,5.2,6],lo=[1,1.3,1.6,2,2.4,2.8,3.2,3.6,4,4.5,5,5.6];MORD.forEach((id,i)=>Object.assign(MAPS[id],{id,pos:i,lv:i/2,mult:mu[i],dm:dm[i],loot:lo[i]}))}
+// measured with whole campaigns played by the auto game: a hero gets about ten times stronger after the first run, then a little less each time
+{const mu=[1,7,20,60,150,320,640,1200,2100,3500,5600,8800],dm=[1,4,9,15,27,42,60,85,115,150,190,240],lo=[1,1.3,1.6,2,2.4,2.8,3.2,3.6,4,4.5,5,5.6];MORD.forEach((id,i)=>Object.assign(MAPS[id],{id,pos:i,lv:i/2,mult:mu[i],dm:dm[i],loot:lo[i],bh:1.5+i*.16}))}
 // ================= DIFFICULTY =================
 // hp/dm: monsters · loot: item quality · gn: gold, dust, hero and pet experience · lv: extra item level · el: time between elites · af: powers of each elite
 const DIFS=[
  {n:'Normal',c:'#7dff9a',hp:1,dm:1,loot:1,gn:1,lv:0,el:1,af:0,sp:1,d:'A aventura como ela é.'},
- {n:'Difícil',c:'#ffd84a',hp:2.3,dm:1.45,loot:1.45,gn:1.6,lv:1,el:.8,af:1,sp:1.12,d:'Elites ganham um poder e as hordas crescem.'},
- {n:'Pesadelo',c:'#ff9a3a',hp:5.5,dm:2.1,loot:2.1,gn:2.5,lv:2.2,el:.68,af:2,sp:1.22,d:'Elites com dois poderes. Chefes aprendem um ataque novo.'},
- {n:'Inferno',c:'#ff4a4a',hp:14,dm:3,loot:3,gn:4,lv:3.6,el:.58,af:2,sp:1.32,d:'Chefes chegam com guarda-costas e ficam furiosos mais cedo.'}];
+ {n:'Difícil',c:'#ffd84a',hp:2.3,dm:1.55,loot:1.45,gn:1.5,lv:1,el:.8,af:1,sp:1.12,d:'Elites ganham um poder e as hordas crescem.'},
+ {n:'Pesadelo',c:'#ff9a3a',hp:5.5,dm:2.4,loot:2.1,gn:2.2,lv:2.2,el:.68,af:2,sp:1.22,d:'Elites com dois poderes. Chefes aprendem um ataque novo.'},
+ {n:'Inferno',c:'#ff4a4a',hp:14,dm:3.8,loot:3,gn:3.2,lv:3.6,el:.58,af:2,sp:1.32,d:'Chefes chegam com guarda-costas e ficam furiosos mais cedo.'}];
 const DTOR=4;// from here on: Tormento 1, 2, 3... without end
-function difOf(n){if(n<DTOR)return DIFS[Math.max(0,n)];const k=n-DTOR;return{n:'Tormento '+(k+1),c:'#c86aff',hp:34*Math.pow(1.75,k),dm:4.1*Math.pow(1.16,k),loot:4*Math.pow(1.2,k),gn:6*Math.pow(1.3,k),lv:5.2+k,el:.5,af:3,sp:1.4,d:'Elites com três poderes. Cada nível é mais forte que o anterior, sem fim.'}}
+function difOf(n){if(n<DTOR)return DIFS[Math.max(0,n)];const k=n-DTOR;return{n:'Tormento '+(k+1),c:'#c86aff',hp:34*Math.pow(1.75,k),dm:5.6*Math.pow(1.25,k),loot:4*Math.pow(1.2,k),gn:4.5*Math.pow(1.25,k),lv:5.2+k,el:.5,af:3,sp:1.4,d:'Elites com três poderes. Cada nível é mais forte que o anterior, sem fim.'}}
 // powers of the elites from Difícil on
 const POD={veloz:['Veloz','#7fe6ff'],blindado:['Blindado','#b8c8dc'],explosivo:['Explosivo','#ff8a3a'],regen:['Regenerador','#7dff7a'],gelido:['Gélido','#a8f0ff'],invocador:['Invocador','#c08aff'],atirador:['Atirador','#ffd84a'],gigante:['Gigante','#ff7a8a']};
 
@@ -614,5 +615,19 @@ const HATS={
  pirata:{n:'Chapéu de Capitão',st:['ouro',20],how:'Abra 50 baús',val:()=>ST('bau'),need:50},
  coco:{n:'Chapéu-Coco',st:['chefe',8],how:'Junte 10.000 de ouro no total',val:()=>ST('ouro'),need:10000},
  cartola:{n:'Cartola',st:['sorte',15],how:'Junte 100.000 de ouro no total',val:()=>ST('ouro'),need:100000},
- coroa:{n:'Coroa Real',st:['dmg',10],how:'Vença em 6 lugares diferentes',val:()=>MAPS.filter((m,i)=>VM(i)).length,need:6}
+ coroa:{n:'Coroa Real',st:['dmg',10],how:'Vença em 6 lugares diferentes',val:()=>MAPS.filter((m,i)=>VM(i)).length,need:6},
+ estrela:{n:'Estrela-do-Mar',st:['sorte',12],how:'Vença na Costa dos Naufrágios',val:()=>VM(6),need:1},
+ cerejeira:{n:'Flor de Cerejeira',st:['esq',5],how:'Vença no Vale das Cerejeiras',val:()=>VM(7),need:1},
+ sapinho:{n:'Sapinho na Cabeça',st:['reg',2.2],how:'Vença no Pântano Sombrio',val:()=>VM(8),need:1},
+ cavaleiro:{n:'Elmo do Cavaleiro',st:['arm',8],how:'Vença nos Jardins do Castelo',val:()=>VM(9),need:1},
+ engenheiro:{n:'Óculos de Engenheiro',st:['cd',5],how:'Vença na Fortaleza de Engrenagens',val:()=>VM(10),need:1},
+ sol:{n:'Coroa Solar',st:['dmg',12],how:'Vença no Templo Celestial',val:()=>VM(11),need:1},
+ polvo:{n:'Polvinho Abraçado',st:['petd',28],how:'Derrote o chefe secreto da Costa dos Naufrágios',val:()=>STB('s_abismo'),need:1},
+ raposa:{n:'Orelhas de Raposa',st:['crit',5],how:'Derrote o chefe secreto do Vale das Cerejeiras',val:()=>STB('s_raposa'),need:1},
+ rosa:{n:'Rosa Sangrenta',st:['roubo',.8],how:'Derrote o chefe secreto do Pântano Sombrio',val:()=>STB('s_rosa'),need:1},
+ bobo:{n:'Chapéu de Bobo da Corte',st:['ouro',35],how:'Derrote o chefe secreto dos Jardins do Castelo',val:()=>STB('s_palhaco'),need:1},
+ antena:{n:'Tiara Holográfica',st:['xp',20],how:'Derrote o chefe secreto da Fortaleza de Engrenagens',val:()=>STB('s_zero'),need:1},
+ trevas:{n:'Auréola Sombria',st:['critd',40],how:'Derrote o chefe secreto do Templo Celestial',val:()=>STB('s_caido'),need:1},
+ inferno:{n:'Chamas do Inferno',st:['dmg',16],how:'Vença em qualquer lugar no Inferno',val:()=>Object.values(save.dw||{}).some(v=>v>3)?1:0,need:1},
+ tormento:{n:'Coroa do Tormento',st:['chefe',25],how:'Vença em qualquer lugar no Tormento',val:()=>ST('torm'),need:1}
 };

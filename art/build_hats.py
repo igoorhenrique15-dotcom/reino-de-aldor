@@ -92,8 +92,89 @@ def passaro(d):
         px_(a,[(99,70),(99,71)],(30,20,30));px_(a,[(103,71),(104,71),(103,72),(104,72),(105,71)],(240,110,30));ell(a,94,73.4,3.6,2.6,YL[:3],12);px_(a,[(88,70),(88,71),(89,71),(87,69)],(240,176,32));px_(a,[(96,78),(98,78)],(240,110,30))
     else: ell(a,89.5,73,2.2,3.4,YL[:3]);ell(a,102.5,73,2.2,3.4,YL[:3]);ell(a,96,77,2.4,1.8,YL[:2])
     px_(a,[(96,65),(97,64)],(255,216,74));return fin(a,(96,56,10))
-CUSTOM={'coelho':coelho,'gosma':gosma,'cogumelo':cogu,'abobora':abobora,'aureola':halo,'broto':broto,'laco':laco,'ovo':ovo,'flores':flores,'palha':palha,'passaro':passaro}
-LPC={'natal':[('hat_holiday_christmas','red'),('hat_holiday_santa','white')],'elfo':[('hat_holiday_christmas','green'),('hat_holiday_elf','yellow')],
+# ---------- hats of the newer maps and of the hardest difficulties ----------
+CY=hexr('0a5a78 1a9ac8 7ae6ff e8fcff');PU=hexr('3a1450 7a2a9a c05ae0 f0b0ff');BRS=hexr('5a3410 a87028 e0b050 fff0b0');LTH=hexr('3a2016 6b4128 a06a3c');BLK=hexr('16101e 34283e 5c4a6a 9484a4')
+def poly(a,P,ramp,lx=-.7,ly=-.7):
+    """filled polygon with a simple top-left light"""
+    from PIL import ImageDraw
+    m=Image.new('L',(192,192),0);ImageDraw.Draw(m).polygon([(round(x),round(y)) for x,y in P],fill=255);m=np.array(m)>0;ys,xs=np.where(m)
+    if not len(ys): return
+    cx,cy=(xs.min()+xs.max())/2,(ys.min()+ys.max())/2;w=max(1,(xs.max()-xs.min())/2);h=max(1,(ys.max()-ys.min())/2);l=((xs-cx)/w*lx+(ys-cy)/h*ly)*.5+.5;R=np.array(ramp,np.uint8);q=np.clip((l*len(ramp)).astype(int),0,len(ramp)-1);a[ys,xs]=np.concatenate([R[q],np.full((len(ys),1),255,np.uint8)],1)
+def starp(cx,cy,r1,r2,n=5,rot=-90): return [(cx+math.cos(math.radians(rot+i*180/n))*(r1 if i%2==0 else r2),cy+math.sin(math.radians(rot+i*180/n))*(r1 if i%2==0 else r2)) for i in range(2*n)]
+SIDE={'s':(105,79),'e':(95,78),'n':(87,79)}
+def estrela(d):
+    a=C();cx,cy=SIDE[d];poly(a,starp(cx,cy,8.4,3.6,5,-100),hexr('a83018 e85a30 ff9a5a ffd0a0'));px_(a,[(round(cx),round(cy))]+[(round(cx+math.cos(math.radians(-100+72*i))*4),round(cy+math.sin(math.radians(-100+72*i))*4)) for i in range(5)],(255,226,180));return fin(a,(80,20,16))
+def flor(a,cx,cy,r,ramp,mid):
+    for i in range(5):
+        t=math.radians(-90+72*i);ell(a,cx+math.cos(t)*r*.62,cy+math.sin(t)*r*.62,r*.5,r*.5,ramp)
+    ell(a,cx,cy,r*.26,r*.26,mid)
+def cerejeira(d):
+    a=C();cx,cy=SIDE[d];s=-1 if d=='n' else 1;px_(a,[(cx-6*s+k*s,cy+5-k//2) for k in range(0,9)],(96,58,40));flor(a,cx+4*s,cy+6,4.6,hexr('e87aa0 ffb0c8 ffe0ea'),YL);flor(a,cx,cy-1,8,hexr('d8608c ff9abc ffc8da fff0f5'),YL);return fin(a,(110,30,66))
+def sapinho(d):
+    a=C();ell(a,96,75,11,9.5,GR,0,lambda x,y:y<80)
+    if d!='n':
+        s=0 if d=='s' else 3
+        for x in (90+s,102+s): ell(a,x,67,3.8,3.8,GR);ell(a,x,66.6,2.4,2.5,[(255,255,255)]);px_(a,[(x,66),(x,67),(x+(1 if d=='e' else 0),67)],(20,26,24))
+        px_(a,[(91+s,75),(92+s,76)]+[(x,77) for x in range(93+s,100+s)]+[(100+s,76),(101+s,75)],(14,70,40));px_(a,[(89+s,74),(103+s,74)],(255,150,150))
+    else:
+        for x in (90,102): ell(a,x,67,3.8,3.8,GR)
+    for x in (87,105): ell(a,x,80,3.2,2,GR)
+    return fin(a,(10,50,30))
+def engenheiro(d):
+    a=C();m=(np.abs(YY-(77.5 if d!='n' else 78.5)-.012*(XX-96)**2*(-1 if d=='n' else 1)*0)<1.9)&(np.abs(XX-96)<14.6);R=np.array(LTH,np.uint8);a[m]=(*LTH[1],255);a[m&(YY<77)]=(*LTH[2],255)
+    if d!='n':
+        for x,r in ((89.5,6),(102.5,6)) if d=='s' else ((95,5),(105.5,5.2)):
+            ell(a,x,76.5,r,r-.3,BRS);ell(a,x,76.5,r-2,r-2.3,CY);px_(a,[(round(x)-2,74),(round(x)-1,74),(round(x)-2,75)],(255,255,255))
+    else: ell(a,96,78.5,3,2.6,BRS)
+    return fin(a,(40,20,12))
+def sol(d):
+    b=C();f=C();cx,cy=96,80
+    for i in range(12): t=i*30;r=23 if i%2==0 else 19;poly(b,[(cx+math.cos(math.radians(t-7))*14,cy+math.sin(math.radians(t-7))*14),(cx+math.cos(math.radians(t))*r,cy+math.sin(math.radians(t))*r),(cx+math.cos(math.radians(t+7))*14,cy+math.sin(math.radians(t+7))*14)],GD)
+    dd=np.hypot(XX-cx,YY-cy);m=(dd<16.5)&(dd>13);b[m]=(*GD[2],255);b[(dd<15.6)&(dd>14)]=(*GD[3],255);bb=fin(b,(120,64,10))
+    if d=='n': return bb
+    return Image.fromarray(f),bb
+def polvo(d):
+    a=C();ell(a,96,71,12.5,11,PU,0,lambda x,y:y<79)
+    for x,h in ((84.5,7),(89.5,9),(102.5,9),(107.5,7)):
+        for k in range(h): ell(a,x+(-1 if x<96 else 1)*math.sin(k*.7)*1.4,78+k,2.1-.12*k,1.6,PU[:3])
+    for x,y in ((89,66),(102,64),(105,71)): ell(a,x,y,1.8,1.5,[PU[1]])
+    if d!='n': x=96 if d=='s' else 100;ell(a,x,73,5,4.6,[(236,232,240),(255,255,255)]);ell(a,x+(0 if d=='s' else 1.4),73.4,2.6,3,hexr('1e7a3a 5ae07a'));px_(a,[(round(x),73),(round(x),74),(round(x),72)],(16,20,24));px_(a,[(round(x)-2,71)],(255,255,255))
+    return fin(a,(52,12,66))
+def rosa(d):
+    a=C();cx,cy=SIDE[d]
+    for s in (-1,1): poly(a,[(cx+s*4,cy+2),(cx+s*12,cy+1),(cx+s*9,cy+7)],GR)
+    ell(a,cx,cy,7.6,7.2,hexr('6a0a1c a81428 e0303c ff7a70'));ell(a,cx+.4,cy-1,4.6,4.2,hexr('7a0c20 b81a2e ee4a4e'));ell(a,cx+.6,cy-1.8,2.2,1.9,hexr('8c1024 d02a3a'));px_(a,[(cx-5,cy-2),(cx-4,cy-4),(cx+4,cy+3),(cx+3,cy+4),(cx-3,cy+4)],(255,150,140));return fin(a,(48,6,18))
+def bobo(d):
+    a=C()
+    for s,r in ((-1,RD),(1,PU)):
+        P=[(96+s*1,80),(96+s*14,80),(96+s*15,72),(96+s*20,67),(96+s*23,72),(96+s*20,60),(96+s*9,59),(96+s*1,66)];poly(a,P,r)
+    m=(np.abs(YY-79)<1.7)&(np.abs(XX-96)<14.5);a[m]=(*YL[1],255);a[m&(YY<78.5)]=(*YL[2],255)
+    for x in (77.5,114.5): ell(a,x,74.5,2.8,2.8,YL)
+    ell(a,96,64,2.4,2.4,YL);return fin(a,(40,8,40))
+def antena(d):
+    a=C();m=(np.abs(YY-80)<1.4)&(np.abs(XX-96)<14.4);a[m]=(*hexr('3a4a6a')[0],255);a[m&(YY<79.6)]=(*hexr('8aa0c8')[0],255)
+    x=96 if d!='e' else 92;px_(a,[(x,y) for y in range(66,79)]+[(x+1,y) for y in range(66,79)],(150,166,196));ell(a,x+.5,64,3.4,3.4,hexr('b8206a ff5aa8 ffc0e0'))
+    if d!='n':
+        for q in range(-9,10): 
+            X=96+q+(3 if d=='e' else 0);px_(a,[(X,85+(abs(q)>7))],CY[2]);px_(a,[(X,86+(abs(q)>7))],CY[1])
+        px_(a,[(91,85),(92,85),(101,85)],(255,255,255))
+    return fin(a,(24,28,52))
+def trevas(d):
+    a=C();dd=((XX-96)/13)**2+((YY-64)/4.6)**2;di=((XX-96)/9.4)**2+((YY-64)/2.4)**2;m=(dd<=1)&(di>=1);R=np.array(hexr('5a0614 a81020 ff4a4a'),np.uint8);q=np.where(YY<63,0,np.where(XX<92,2,1));a[m]=np.concatenate([R[q[m]],np.full((m.sum(),1),255,np.uint8)],1)
+    for i in range(6): t=math.radians(i*60+15);x=96+math.cos(t)*12.5;y=64+math.sin(t)*4;poly(a,[(x-2,y),(x+math.cos(t)*4,y-5),(x+2,y)],BLK)
+    return fin(a,(30,2,10))
+def flame(a,cx,base,h,w,ramp): poly(a,[(cx-w,base),(cx-w*.9,base-h*.35),(cx-w*.3,base-h*.55),(cx-w*.1,base-h),(cx+w*.5,base-h*.55),(cx+w*.95,base-h*.3),(cx+w,base)],ramp,0,-1)
+def inferno(d):
+    a=C();F1=hexr('8a1408 d83010 ff6a1a ff8a2a');F2=hexr('ff8a1a ffb030 ffd850');F3=hexr('ffd860 fff6c0')
+    for x,h,w in ((85,13,4),(107,13,4),(90,20,5),(102,20,5),(96,26,6)): flame(a,x,81,h,w,F1)
+    for x,h,w in ((90,12,3),(102,12,3),(96,17,4)): flame(a,x,81,h,w,F2)
+    flame(a,96,81,9,2.4,F3);return fin(a,(70,8,10))
+def tormento(d):
+    a=C();K=hexr('2a0a4a 5a1a9a a04af0 e8c0ff')
+    for x,h,w,t in ((84,11,3,-4),(108,11,3,4),(89.5,17,3.4,-2),(102.5,17,3.4,2),(96,23,4,0)): poly(a,[(x-w,80),(x-w+t*.4,80-h*.6),(x+t,80-h),(x+w+t*.4,80-h*.6),(x+w,80)],K)
+    m=(np.abs(YY-80)<2)&(np.abs(XX-96)<14.4);a[m]=(*BLK[1],255);a[m&(YY<79.4)]=(*BLK[2],255);ell(a,96,80,2.4,2.2,hexr('c01a5a ff5a9a ffd0e0'));return fin(a,(18,4,36))
+CUSTOM={'coelho':coelho,'gosma':gosma,'cogumelo':cogu,'abobora':abobora,'aureola':halo,'broto':broto,'laco':laco,'ovo':ovo,'flores':flores,'palha':palha,'passaro':passaro,'estrela':estrela,'cerejeira':cerejeira,'sapinho':sapinho,'engenheiro':engenheiro,'sol':sol,'polvo':polvo,'rosa':rosa,'bobo':bobo,'antena':antena,'trevas':trevas,'inferno':inferno,'tormento':tormento}
+LPC={'cavaleiro':[('hat_helmet_close','iron'),('hat_accessory_plumage','purple')],'raposa':[('head_ears_wolf',['orange','white'])],'natal':[('hat_holiday_christmas','red'),('hat_holiday_santa','white')],'elfo':[('hat_holiday_christmas','green'),('hat_holiday_elf','yellow')],
  'gato':[('head_ears_cat',['black','pink'])],'lobo':[('head_ears_wolf',['gray','white'])],'viking':[('hat_helmet_spangenhelm_viking','gold')],'chifrudo':[('hat_helmet_horned','iron')],
  'coroa':[('hat_formal_crown','crown_gold')],'tiara':[('hat_formal_tiara','tiara_silver')],'cartola':[('hat_formal_tophat','black')],'coco':[('hat_formal_bowler','base_brown')],
  'pirata':[('hat_tricorne_captain','black'),('hat_tricorne_captain_skull','white')],'almirante':[('hat_bicorne_athwart_admiral','navy'),('hat_bicorne_athwart_admiral_trim','gold'),('hat_bicorne_athwart_admiral_cockade','red')],
@@ -109,7 +190,7 @@ def hats():
     R={}
     for k,it in LPC.items():R[k]={d:lpc_hat(it,d) for d in 'sen'}
     e=Image.new('RGBA',(192,192),(0,0,0,0))
-    for k,f in CUSTOM.items():R[k]={d:(f(d),e) for d in 'sen'}
+    for k,f in CUSTOM.items():R[k]={d:(lambda q:q if isinstance(q,tuple) else (q,e))(f(d)) for d in 'sen'}
     return R
 def isHat(n): return n.startswith('hat_') or n in('head_horns_backwards','head_horns_curled','head_ears_wolf','facial_mask_plain')
 if __name__=='__main__' and len(sys.argv)>1 and sys.argv[1]=='prev':
