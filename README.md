@@ -35,15 +35,15 @@ Abra `index.html` no navegador.
 | `src/mapui.js` | Mapa do Reino: escolha de lugar e dificuldade |
 | `src/ui.js`, `src/head.html` | Menus, HTML e CSS |
 | `src/core.js` | Tela, jogo salvo, música e sons |
-| `src/conta.js` | Conta opcional: criar, entrar, esqueci a senha, trocar a senha, sair, apagar e o progresso guardado na conta |
+| `src/conta.js` | Conta do site: criar, entrar, esqueci a senha, trocar a senha, sair, apagar e o progresso guardado na conta |
 | `src/sprites.js`, `src/mapdata.js`, `src/icondata.js`, `src/hats.js`, `src/npcs.js`, `src/rbsdata.js` | Imagens já embutidas (geradas pelos scripts de `art/`) |
 | `art/` | Scripts Python que montam os sprites, mapas, ícones, chapéus, moradores e créditos |
 | `art/webp.py` | Rode depois de qualquer script de `art/`: troca os PNG embutidos por WebP sem perda, para o arquivo ficar menor |
 | `build.py` | Junta tudo em `index.html`: rode `python3 build.py` |
 
-## Conta (opcional)
+## Conta
 
-O jogo funciona inteiro sem conta e sem internet. No site, quem quiser cria uma conta com e-mail e senha e passa a ter o mesmo progresso no celular e no PC.
+No site, é preciso criar uma conta com e-mail e senha para jogar. O progresso é o mesmo no celular e no PC. Quem já entrou no aparelho continua jogando se a internet cair. Abrindo o `index.html` fora do site, o jogo roda sem conta.
 
 - O e-mail não precisa ser confirmado. Ele só é usado para recuperar a senha: o link vale por 1 hora e só funciona uma vez.
 - O progresso fica no aparelho e é copiado para a conta alguns segundos depois de cada mudança, nunca no meio de uma partida. Sem internet, ele espera e vai depois.

@@ -1,7 +1,7 @@
 // ================= ACCOUNT =================
-// Optional, only on the site: e-mail + password (Neon Auth) and the progress kept in the account (Neon).
+// Required on the site (nobody plays there without an account), absent everywhere else: e-mail + password (Neon Auth) and the progress kept in the account (Neon).
 // Both are reached through the site's own address (see vercel.json), so the session cookie belongs to the game.
-// Without an account, or without internet, the game works exactly as before.
+// Who already signed in on this device keeps playing without internet.
 const CONTA_ON=typeof location!=='undefined'&&/^https?:$/.test(location.protocol||'')&&/^(reino-de-aldor\.vercel\.app|localhost|127\.0\.0\.1)$/.test(location.hostname||'');
 const CTK='aldor_conta_v1',CTG='aldor_guardado_';
 const CTREM='auth@mail.myneon.app';// who sends the password e-mail; change it here if the game gets its own sender in Neon
@@ -11,6 +11,9 @@ try{CT=Object.assign(CT,JSON.parse(localStorage.getItem(CTK))||{})}catch(e){}
 let CU=null,CST='',CTM=0,CJ=null,CBUSY=false,CTN=0,CROW=null,CV='entrar',CMSG='',CERR=false,CTOK='',CMAIL='',CTRY=0,CTL=false,CT0=null;
 const ctSave=()=>{try{localStorage.setItem(CTK,JSON.stringify(CT))}catch(e){}};
 const ctRun=()=>!!(G&&!G.over);
+// on the site, without an account, only the account screens open
+const ctTrava=()=>CONTA_ON&&!CU&&!CT.on;
+function ctPorta(){if(!ctTrava())return false;ctAbre('inicio');return true}
 // is there anything worth keeping in a save?
 const ctTem=s=>!!(s&&((s.runs|0)>0||s.gold>0||s.po>0||(s.inv||[]).length));
 // short fingerprint of what counts as progress (settings and "already seen" marks do not)
@@ -72,12 +75,12 @@ async function ctPull(row){if(CBUSY)return;CBUSY=true;ctEstado('salvando');const
  ctTroca(d.dados,{uid:CU.id,email:CU.email,base:d.versao,sujo:0,fp:ctFp(Object.assign({},save0(),d.dados)),em:Date.parse(d.atualizado_em)||Date.now()},'Progresso da sua conta carregado.');return true}
 const save0=()=>({runs:0,gold:0,po:0,inv:[],nid:1,up:Object.assign({},UP0),hero:{},ach:{},vit:0,pt:{},ms:{},cards:{},dw:{},mapU:{}});
 // replaces the progress of this device and starts the game again with it
-function ctTroca(s,ct,aviso){CTR=-1;clearTimeout(CTM);try{if(CT.uid!==ct.uid)localStorage.removeItem(RKEY);localStorage.setItem(SKEY,JSON.stringify(Object.assign({},s,{mute:save.mute,music:save.music,lowfx:save.lowfx})));localStorage.setItem(CTK,JSON.stringify(Object.assign({uid:null,email:'',base:0,sujo:0,fp:0,em:0,on:ct.uid?1:0},ct)));if(aviso)sessionStorage.setItem('aldor_aviso',(CTL||!ct.uid?'t':'n')+aviso)}catch(e){}G=null;location.reload()}
+function ctTroca(s,ct,aviso){CTR=-1;clearTimeout(CTM);try{if(CT.uid!==ct.uid)localStorage.removeItem(RKEY);localStorage.setItem(SKEY,JSON.stringify(Object.assign({},s,{mute:save.mute,music:save.music,lowfx:save.lowfx})));localStorage.setItem(CTK,JSON.stringify(Object.assign({uid:null,email:'',base:0,sujo:0,fp:0,em:0,on:ct.uid?1:0},ct)));if(aviso)sessionStorage.setItem('aldor_aviso',(ct.uid?'n':'t')+aviso)}catch(e){}G=null;location.reload()}
 // progress of another account that was never sent stays here until that account comes back
 function ctGuarda(){if(!CT.sujo||!ctTem(save))return;try{localStorage.setItem(CTG+CT.uid,JSON.stringify({save,ct:CT}))}catch(e){}}
 function ctGuardado(id){try{const g=JSON.parse(localStorage.getItem(CTG+id));if(!g||!g.save||!g.ct)return null;if(CT.uid&&CT.uid!==id)ctGuarda();localStorage.removeItem(CTG+id);g.ct.on=1;return g}catch(e){return null}}
 // the session is over: says so, unless the player asked for it
-function ctCaiu(quieto){const a=CT.on;CU=null;CJ=null;CST='';CT.on=0;ctSave();ctPill();if(a&&!quieto)ctNota('Entre de novo para salvar o progresso na conta.');if($('conta').classList.contains('on')&&CTV[CV]&&/logado|trocar|sair|apagar/.test(CV))ctVai('entrar')}
+function ctCaiu(quieto){const a=CT.on;CU=null;CJ=null;CST='';CT.on=0;ctSave();ctPill();if(a&&!quieto){if(ctRun())ctNota('Depois da partida, entre de novo na sua conta.');else ctAbre('entrar','Entre de novo para continuar jogando.')}}
 function ctEscolher(row){CROW=row;ctEstado('escolha');ctAbre('escolha')}
 
 // ----- screens -----
@@ -86,7 +89,8 @@ const ctMail=()=>`<label for="cte">E-mail</label><input id="cte" name="email" ty
 const ctSenha=(id,rot,nova)=>`<label for="${id}">${rot}</label><div class="ctpw"><input id="${id}" name="${id}" type="password" autocomplete="${nova?'new':'current'}-password" autocapitalize="off" autocorrect="off" spellcheck="false" ${nova?'minlength="8"':''} maxlength="128" required><button type="button" class="sm" data-ver="${id}" aria-label="Mostrar a senha">Ver</button></div>`;
 const ctCard=(t,r,q,k)=>`<div class="ctc"><b>${t}</b><small>${CLASSES[r.cls]?CLASSES[r.cls].nome:'Herói'} Nv ${r.nv|0} · ${r.lug|0} ${r.lug===1?'lugar':'lugares'} · ${r.vit|0} ${r.vit===1?'vitória':'vitórias'}<br>${fmtN(+r.ouro||0)} de ouro · ${r.itens|0} itens${q?'<br>'+q:''}</small><button class="pri" data-usa="${k}">Usar este</button></div>`;
 const CTV={
- entrar:['Entrar',()=>ctMail()+ctSenha('cts','Senha')+'<button class="pri" type="submit">Entrar</button><button type="button" class="lnk" data-v="esqueci">Esqueci a senha</button><hr><p class="sub">Com uma conta, o seu progresso é o mesmo no celular e no PC.</p><button type="button" data-v="criar">Criar conta</button>'],
+ inicio:['Bem-vindo a Aldor',()=>'<p class="sub">Crie a sua conta para jogar. O progresso fica guardado nela e é o mesmo no celular e no PC.</p><button type="button" class="pri" data-v="criar">Criar conta</button><button type="button" data-v="entrar">Já tenho conta</button>'],
+ entrar:['Entrar',()=>ctMail()+ctSenha('cts','Senha')+'<button class="pri" type="submit">Entrar</button><button type="button" class="lnk" data-v="esqueci">Esqueci a senha</button><hr><button type="button" data-v="criar">Criar conta</button>'],
  criar:['Criar conta',()=>ctMail()+ctSenha('cts','Crie uma senha (8 caracteres ou mais)',1)+'<button class="pri" type="submit">Criar conta</button><p class="sub">Sem e-mail de confirmação: o e-mail só é usado se você esquecer a senha.</p><hr><button type="button" data-v="entrar">Já tenho conta</button>'],
  esqueci:['Esqueci a senha',()=>'<p class="sub">Escreva o e-mail da conta. Você recebe um link para criar outra senha.</p>'+ctMail()+'<button class="pri" type="submit">Enviar link</button>'],
  enviado:['Confira o seu e-mail',()=>'<p class="sub">Se existe uma conta com <b>'+esc(CMAIL)+'</b>, o link para criar outra senha chega em alguns minutos e vale por 1 hora.</p><p class="sub">Quem envia é <b>'+CTREM+'</b>. Não chegou? Olhe a caixa de spam.</p>'],
@@ -97,11 +101,11 @@ const CTV={
  apagar:['Apagar conta',()=>'<p class="sub">A conta <b>'+esc(CU.email)+'</b> e o progresso guardado nela são apagados para sempre. O progresso deste aparelho fica como está.</p>'+ctSenha('cts','Senha, para confirmar')+'<button class="bad" type="submit">Apagar para sempre</button>'],
  escolha:['Qual progresso você quer?',()=>'<p class="sub">Este aparelho e a sua conta têm progressos diferentes. O escolhido passa a valer nos dois.</p>'+ctCard('Neste aparelho',ctResumo(save),'','aqui')+ctCard('Na sua conta',(CROW&&CROW.resumo)||{},CROW?'salvo '+ctQuando(Date.parse(CROW.atualizado_em)):'','conta')]
 };
-function ctTela(){const v=CTV[CV];$('ctt').textContent=v[0];$('ctb').innerHTML='<form class="ctf" novalidate>'+(CMSG?`<p class="ctmsg ${CERR?'er':''}" role="${CERR?'alert':'status'}">${CMSG}</p>`:'')+v[1]()+'</form>';$('ctvolta').style.display=CV==='escolha'?'none':''}
+function ctTela(){const v=CTV[CV];$('ctt').textContent=v[0];$('ctb').innerHTML='<form class="ctf" novalidate>'+(CMSG?`<p class="ctmsg ${CERR?'er':''}" role="${CERR?'alert':'status'}">${CMSG}</p>`:'')+v[1]()+'</form>';$('ctvolta').style.display=CV==='escolha'||CV==='inicio'?'none':'';$('ctv').textContent=CV==='logado'?'Voltar ao jogo':'Voltar'}
 function ctVai(v,msg,er){const e=$('cte');if(e)CMAIL=e.value.trim().toLowerCase();CV=v;CMSG=msg||'';CERR=!!er;ctTela();$('conta').scrollTop=0}
 function ctAbre(v,msg,er){if(TOWN)leaveTown();CV=v;CMSG=msg||'';CERR=!!er;ctTela();openOv('conta')}
 function ctFalha(m){CMSG=m;CERR=true;const f=$('ctb').querySelector('.ctf'),p=f.querySelector('.ctmsg');if(p){p.className='ctmsg er';p.textContent=m}else f.insertAdjacentHTML('afterbegin','<p class="ctmsg er" role="alert">'+esc(m)+'</p>');$('conta').scrollTop=0;sfx('hurt')}
-async function ctEntrou(u,msg){CU={id:u.id,email:u.email};CJ=null;CST='salvando';CT.on=1;ctSave();ctPill();sfx('evo');ctVai('logado',msg);CTL=true;try{await ctSync()}finally{CTL=false}}
+async function ctEntrou(u,msg){CU={id:u.id,email:u.email};CJ=null;CST='salvando';CT.on=1;ctSave();ctPill();sfx('evo');ctVai('logado',msg);CTL=true;try{await ctSync()}finally{CTL=false}if(CU&&!CROW&&CTR>0&&CV==='logado'&&$('conta').classList.contains('on')){showMenu();ctNota(msg)}}
 async function ctEnvia(){const g=i=>{const e=$(i);return e?e.value:''},m=g('cte').trim().toLowerCase(),s=g('cts'),n=g('ctn');if($('cte')){CMAIL=m;if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m))return'Confira o e-mail.'}
  if($('cts')&&!s)return CV==='trocar'?'Escreva a senha atual.':'Escreva a senha.';if((CV==='criar'&&s.length<8)||($('ctn')&&n.length<8))return CERRO.PASSWORD_TOO_SHORT;let r;
  switch(CV){
@@ -119,10 +123,10 @@ if(CONTA_ON){
   else if(D.v)ctVai(D.v);
   else if(D.usa){const row=CROW;if(!row||b.disabled)return;$('ctb').querySelectorAll('button').forEach(x=>x.disabled=true);CROW=null;CTL=true;
    if(D.usa==='conta'){try{localStorage.setItem('aldor_reserva',JSON.stringify(save))}catch(x){}if(await ctPull(row)===false){CROW=row;ctTela();ctFalha('Não deu para baixar agora. Confira a internet e tente de novo.')}CTL=false}
-   else{CTL=false;CT=Object.assign(CT,{uid:CU.id,email:CU.email,base:row.versao,sujo:1});ctSave();ctVai('logado','Pronto! Este progresso agora vale na conta.');ctPush()}}});
+   else{CTL=false;CT=Object.assign(CT,{uid:CU.id,email:CU.email,base:row.versao,sujo:1});ctSave();showMenu();ctNota('Pronto! Este progresso agora vale na conta.');ctPush()}}});
  $('mcur').addEventListener('click',e=>{if(e.target.closest('#bconta'))ctAbre(CU?'logado':'entrar')});
  // from an inner screen it goes back one step; from the first one, to the menu
- $('ctv').onclick=()=>{const c=CU?'logado':'entrar';if(/criar|esqueci|enviado|trocar|sair|apagar/.test(CV))return ctVai(c);showMenu();if(!CU&&CT.on)ctInicio(true)};
+ $('ctv').onclick=()=>{const c=CU?'logado':'entrar';if(/criar|esqueci|enviado|trocar|sair|apagar/.test(CV))return ctVai(CV==='criar'&&ctTrava()?'inicio':c);if(ctTrava()&&!CT.on)return ctVai('inicio');showMenu();if(!CU&&CT.on)ctInicio(true)};
  addEventListener('online',()=>{if(CU)ctSync();else ctInicio(true)});
  // who has an account waits for the first check before playing, so nobody plays over an old progress
  document.addEventListener('click',e=>{if(!CT0)return;const b=e.target.closest('#bplay,#bcontrun,#btown');if(!b)return;e.stopPropagation();e.preventDefault();if(b.dataset.esp)return;b.dataset.esp=1;ctNota('Carregando o progresso da conta...');Promise.race([CT0,new Promise(f=>setTimeout(f,5000))]).then(()=>{CT0=null;delete b.dataset.esp;if(!CROW&&CTR>0&&$('menu').classList.contains('on'))b.click()})},true);
@@ -134,7 +138,7 @@ async function ctInicio(quieto){if(!CONTA_ON)return;if(!CTR){CTR=1;SJ=JSON.strin
   const q=new URLSearchParams(location.search);if(q.get('conta')==='senha'){CTOK=q.get('token')||'';history.replaceState(null,'',location.pathname);if(CTOK)ctAbre('nova');else ctAbre('esqueci',CERRO.INVALID_TOKEN,1);return}
   if(CT.on&&CT.uid){CU={id:CT.uid,email:CT.email};CST='salvando';ctPill();if(tela){ctAbre('logado',tela);tela=''}}}
  const vez=(async()=>{const s=await capi('get-session'),u=s.ok&&s.j&&s.j.user;
-  if(u){CU={id:u.id,email:u.email};if(!CT.on){CT.on=1;ctSave()}CST='salvando';ctPill();if($('conta').classList.contains('on')&&CV==='entrar')ctVai('logado');await ctSync();return}
+  if(u){CU={id:u.id,email:u.email};if(!CT.on){CT.on=1;ctSave()}CST='salvando';ctPill();if($('conta').classList.contains('on')&&/inicio|entrar|criar/.test(CV))showMenu();await ctSync();return}
   if(s.ok||s.st===401){if(CU||CT.on)ctCaiu();return}
   if(CU)ctEstado('offline')})();
  if(CT.on&&!quieto){CT0=vez;vez.finally(()=>{CT0=null})}

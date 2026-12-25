@@ -53,7 +53,7 @@ function showMenu(){G=null;showHud(false);leaveTown();if(hatTick().length)persis
  const n=achOpen().length;$('mnav').innerHTML=[['char','cls:'+cls,'Personagem',H.pt||hatNew()],['shop','x:ouro','Loja'],['forge','x:forja','Forja'],['petso',save.pet?'pet:'+save.pet:'pet:gosmo','Pets'],['acho','x:coroa','Conquistas',n],['albumo','x:carta','Álbum']].map(([k,ic,t,b])=>`<button data-o="${k}">${img(ic)}${t}${b?`<span class="bdg">${b}</span>`:''}</button>`).join('');
  const lk=MORD.find(id=>!save.mapU[id]),nx=lk!=null?`Próximo lugar: ${MAPS[lk].nome}`:'Todos os lugares abertos';$('mbest').textContent='Melhor tempo: '+fmt(save.best)+(save.vit?' · Vitórias: '+save.vit:'')+' · '+nx;
  const rs=loadRunSnap(),cb=$('bcontrun');if(rs){cb.style.display='';cb.innerHTML='Continuar partida<small>'+(rs.p.job?JOBS[rs.p.job].nome:CLASSES[rs.p.cls].nome)+' · Nv '+rs.p.lv+' · '+fmt(rs.t)+' · '+MAPS[rs.map].nome+(rs.dif?' · '+difOf(rs.dif).n:'')+'</small>';cb.onclick=()=>resumeRun(rs)}else cb.style.display='none';
- const y=$('menu').scrollTop;openOv('menu');$('menu').scrollTop=y}
+ const y=$('menu').scrollTop;openOv('menu');$('menu').scrollTop=y;ctPorta()}
 $('bplay').onclick=()=>{save.town=false;newRun(save.sel)};$('btown').onclick=()=>enterTown();
 $('maps').addEventListener('click',e=>{if(e.target.closest('button'))showMap()});
 const selHero=k=>{save.sel=k;persist();sfx('coin');showMenu()};
@@ -212,7 +212,7 @@ function endRun(){
  $('bemap').innerHTML='Mapa do Reino'+(save.mapN!=null?'<span class="bdg">novo</span>':'');$('bendc').textContent='Equipar melhores';$('bmenu').textContent=save.town?'Voltar à vila':'Menu';$('lvl').classList.remove('on');$('win').classList.remove('on');showHud(false);$('end').classList.add('on')}
 $('endi').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.it)showItem(+b.dataset.it)});
 $('bendc').onclick=()=>{const c=save.sel,a=heroPow(c);equipBest(c);const d=heroPow(c)-a;sfx('evo');$('bendc').textContent=d>0?'Equipado! +'+fmtN(d)+' de poder':'Já está com os melhores'};
-$('bagain').onclick=()=>newRun(save.sel);const leaveEnd=()=>save.town?enterTown([0,-6.4]):showMenu();$('bmenu').onclick=leaveEnd;$('bemap').onclick=()=>{leaveEnd();showMap()};
+$('bagain').onclick=()=>{if(!ctPorta())newRun(save.sel)};const leaveEnd=()=>save.town?enterTown([0,-6.4]):showMenu();$('bmenu').onclick=leaveEnd;$('bemap').onclick=()=>{leaveEnd();showMap()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&!G.over){storeRun();if(!G.paused&&!G.modal)togglePause()}});
 addEventListener('pagehide',()=>{if(G&&!G.over)storeRun()});
 
