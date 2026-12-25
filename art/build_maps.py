@@ -18,11 +18,17 @@ def addt(t):
     return KEY[k]
 def over(a,b):
     r=a.copy();r.alpha_composite(b);return r
+YY,XX=np.mgrid[0:32,0:32]
+def diag(a,b,first):
+    """two opposite corners: tiles that also carry the ground around them are cut along the diagonal, the others are stacked"""
+    A,B=np.array(a),np.array(b)
+    if min(A[...,3].min(),B[...,3].min())<250: return over(a,b)
+    return Image.fromarray(np.where(first[...,None],A,B))
 def auto(p,ox,oy,ix,iy,full):
     """corner mask: TL=1 TR=2 BL=4 BR=8 where this terrain is present"""
     g=lambda x,y:tile(p,x,y)
     m={8:g(ox,oy),12:g(ox+1,oy),4:g(ox+2,oy),10:g(ox,oy+1),5:g(ox+2,oy+1),2:g(ox,oy+2),3:g(ox+1,oy+2),1:g(ox+2,oy+2),7:g(ix,iy),11:g(ix+1,iy),13:g(ix,iy+1),14:g(ix+1,iy+1)}
-    m[6]=over(m[2],m[4]);m[9]=over(m[1],m[8])
+    m[6]=diag(m[2],m[4],XX>YY);m[9]=diag(m[1],m[8],XX+YY<31.5)
     return {'m':[-1]+[addt(m[k]) if k in m else -1 for k in range(1,15)]+[-1],'f':[addt(g(x,y)) for x,y in full]}
 SETS={}
 G6=[(3,1),(4,1),(5,1),(3,2),(4,2),(5,2)]
@@ -378,7 +384,9 @@ if __name__=='__main__':
     for i,(n,k) in enumerate(ref):
         w,h=ims[i].size;D.setdefault(n,[]).append([pos[i][0],pos[i][1],w,h])
     js='const TERI="%s";\nconst TERS=%s;\nconst DECI="%s";\nconst DECS=%s;\n'%(ti,json.dumps(SETS,separators=(',',':')),di,json.dumps(D,separators=(',',':')))
-    open('../src/mapdata.js','w').write(js);print('tiles',len(TILES),ts,tb,'colors',tc,'| deco',len(D),ds,db,'colors',dc,'| js',len(js))
+    open('../src/mapdata.js','w').write(js)
+    print('com chao junto:',[k for k,v in SETS.items() if 'm' in v and v['m'][2]>=0 and np.array(TILES[v['m'][2]])[...,3].min()>250])
+    print('tiles',len(TILES),ts,tb,'colors',tc,'| deco',len(D),ds,db,'colors',dc,'| js',len(js))
     # preview
     from PIL import ImageDraw
     O=Image.new('RGBA',(1100,3800),(96,130,96,255));dr=ImageDraw.Draw(O);x=y=0;rh=0
