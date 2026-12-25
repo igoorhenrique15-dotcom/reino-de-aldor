@@ -1278,7 +1278,7 @@ function hitEnemy(e,d,kx,ky,kb,src){
  if(e.arm)d*=e.arm;if(e.charm>0)d*=e.charmK||1.3;if(p.uq.executor&&e.hp<e.max*.35)d*=1.5;if(p.uq.furia&&p.hp<p.maxHp*.4)d*=1.6;
  if(p.ca)d*=caMul(p,e);if(p.sp)d*=cjMul(e,src);
  const crit=Math.random()<p.crit+(p.buff.furia>0?.25:0);let v=Math.max(1,Math.round(d*p.dmgMul*(crit?p.critD+Math.max(0,p.crit-1):1)));
- if(e.boss){if(e.brk>0)v=Math.round(v*1.5);const over=v-e.bud;if(over>0)v=Math.max(1,Math.round(Math.max(0,e.bud)+over*(e.mega?.004:.06)));e.bud=Math.max(0,e.bud-v)}
+ if(e.boss){if(e.brk>0)v=Math.round(v*1.5);const over=v-e.bud;if(over>0){let lk=over*(e.mega?.004:.015);if(!e.mega){if(G.t>(e.lkT||0)+.5){e.lkT=G.t;e.lk=e.max*.01}lk=Math.min(lk,e.lk);e.lk-=lk}v=Math.max(1,Math.round(Math.max(0,e.bud)+lk))}e.bud=Math.max(0,e.bud-v)}
  if(src){const re=Math.min(v,Math.max(0,e.hp));G.dmgBy[src]=(G.dmgBy[src]||0)+re;if(p.roubo)G.ls+=re*p.roubo/100}
  e.hp-=v;const nx=nOn()&&!NET.host;if(nx)nHit(e,v);else if(e.boss)guardHit(e,v,crit?1.5:1);e.flash=.07;e.sq=.12;if(kb&&!nx&&!e.boss){const m=e.elite?.4:e.r>17?.55:1;e.vx+=kx*kb*m;e.vy+=ky*kb*m}
  if(p.uq.gelo&&Math.random()<.1)e.slow=Math.max(e.slow,1.5);
@@ -1460,9 +1460,12 @@ const BM={
  tentaculos:{tl:.4,go(e){e.at=1;const p=G.p,n=e.rg?9:7;hzC(e,p.x,p.y,44,.95,{v:'tent'});for(let i=0;i<n;i++){const a=i/n*TAU;hzC(e,p.x+Math.cos(a)*98,p.y+Math.sin(a)*88,42,1.25+i*.05,{v:'tent'})}},dur:.8},
  foices:{tl:.45,go(e){e.at=.8;const a=pAng(e),n=e.rg?3:2;for(let i=0;i<n;i++)eshot(e,a+(i-(n-1)/2)*.55,330,17,e.col,{k:'foice',boo:e,age:0,life:3.4})},dur:.6},
 };
-function bossAI(e,dt,dx,dy,d){const p=G.p;if(guardStep(e,dt)){e.bud=Math.min(e.max*(e.mega?.03:.12),e.bud+e.max*(e.mega?.02:.07)*dt);return}
+// Vorath grows furious when the fight drags on
+function megaRage(e,dt){e.age=(e.age||0)+dt;const n=Math.floor((e.age-150)/30);if(n<=(e.fur||0))return;e.fur=n;e.dmg*=1.22;e.sd*=1.22;banner(n===1?'Vorath está furioso!':'A fúria de Vorath cresce!');G.flash=Math.max(G.flash,.3);shakeIt(.5);fx('ring',e.x,e.y,260,.8,'#ff4a3a');sfx('boss')}
+function bossAI(e,dt,dx,dy,d){const p=G.p;if(guardStep(e,dt)){e.bud=Math.min(e.max*(e.mega?.03:.12),e.bud+e.max*(e.mega?.02:.045)*dt);return}
+ if(e.mega)megaRage(e,dt);
  if(!e.rg&&e.hp<e.max*e.rgA){e.rg=true;e.spd*=1.18;banner(e.nome+' entrou em fúria!');emote(e,'raiva',2.2);fx('ring',e.x,e.y,150,.6,'#ff4a3a');shakeIt(.3)}
- if(e.imm>0)e.imm-=dt;e.st-=dt;e.bud=Math.min(e.max*(e.mega?.02:.07),e.bud+e.max*(e.mega?.011*(nOn()?.6:1):e.fin||e.bi===5&&!e.sec?.034:.043)*dt);
+ if(e.imm>0)e.imm-=dt;e.st-=dt;e.bud=Math.min(e.max*(e.mega?.02:.07),e.bud+e.max*(e.mega?.011*(nOn()?.6:1):e.fin||e.bi===5&&!e.sec?.021:.025)*dt);
  if(e.mode==='walk'){const s=e.spd*(e.slow>0?.75:1);if(d>e.r+p.r-6){e.x+=dx/d*s*dt;e.y+=dy/d*s*dt}faceTo(e,dx,dy,dt);
   if(e.st<=0&&d<560){const mv=e.mv[e.mi%e.mv.length].split(':');e.mi++;const M=BM[mv[0]];e.m=mv[0];e.arg=mv[1];e.rep=M.rep||0;e.tlq=M.tl*(e.rg?.82:1);e.mode='tele';e.st=e.tlq;if(M.pre)M.pre(e)}}
  else{const M=BM[e.m];if(e.mode==='tele'){faceTo(e,dx,dy,dt);if(e.st<=0){e.mode='act';e.st=e.dur=M.dur;M.go(e,e.arg)}}
@@ -3191,7 +3194,7 @@ $('wsel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b|
 const GBRK=4;
 function guardHit(e,v,k){if(!e.boss||e.brk>0||e.dead)return;e.pst=Math.min(1,(e.pst||0)+v/e.max*(e.mega?3:2.6)*(k||1)*(e.slow>0?1.4:1))}
 function guardStun(e){if(COS||!e.boss||e.brk>0||(e.gsT||0)>G.t||nOn()&&!NET.host)return;e.gsT=G.t+1;e.pst=Math.min(1,(e.pst||0)+.05)}
-function guardOpen(e){e.bud=e.max*(e.mega?.03:.1);fx('ring',e.x,e.y,190,.6,'#ffe08a');fx('ring',e.x,e.y,120,.45,'#ffffff');stars(e.x,e.y-30,'#ffe08a',18,260);G.flash=Math.max(G.flash,.3);shakeIt(.4);sfx('evo');addNum(e.x,e.y-e.r*2-34,'GUARDA ROMPIDA!',true)}
+function guardOpen(e){e.bud=e.max*(e.mega?.03:.06);fx('ring',e.x,e.y,190,.6,'#ffe08a');fx('ring',e.x,e.y,120,.45,'#ffffff');stars(e.x,e.y-30,'#ffe08a',18,260);G.flash=Math.max(G.flash,.3);shakeIt(.4);sfx('evo');addNum(e.x,e.y-e.r*2-34,'GUARDA ROMPIDA!',true)}
 // true while the boss is stopped
 function guardStep(e,dt){if(e.brk>0){e.brk-=dt;e.z=Math.max(0,(e.z||0)-dt*200);if(e.brk<=0){e.brk=0;e.pst=0}return true}
  if(e.pst>=1&&e.mode!=='act'){e.brk=GBRK;e.mode='walk';e.st=GBRK+1;e.beam=0;e.imm=0;e.bur=0;guardOpen(e);return true}return false}
@@ -3415,7 +3418,7 @@ function nSendWorld(){const N=NET,ne=[];
  const go=[];for(const[id,e]of N.ids)if(e.dead){go.push(id,e.kd?1:0,Math.round(e.x),Math.round(e.y));N.ids.delete(id)}if(go.length)nR(['d',go]);
  for(const[k,L]of[['q',G.eproj],['t',G.hz],['g',G.ez],['s',G.shrines]]){const o=[];for(const q of L)if(!q._n&&!q.loc){q._n=1;o.push(nShot(q))}for(let i=0;i<o.length;i+=40)nR([k,o.slice(i,i+40)])}
  if(N.ev.length){nR(['v',N.ev]);N.ev=[]}
- const b=G.boss;if(b&&b.nid&&!b.dead)nU(['b',nr2(G.t),b.nid,nr1(b.x),nr1(b.y),nr1(b.z||0),Math.ceil(b.hp),nr2(b.at),b.mode,b.bur?1:0,b.beam||0,nr2(b.da||0),nr2(b.dv||0),b.rg?1:0,nr2(b.imm||0),b.dir,b.face,nr1(b.r),nr2(b.pst||0),nr2(b.brk||0)]);
+ const b=G.boss;if(b&&b.nid&&!b.dead)nU(['b',nr2(G.t),b.nid,nr1(b.x),nr1(b.y),nr1(b.z||0),Math.ceil(b.hp),nr2(b.at),b.mode,b.bur?1:0,b.beam||0,nr2(b.da||0),nr2(b.dv||0),b.rg?1:0,nr2(b.imm||0),b.dir,b.face,nr1(b.r),nr2(b.pst||0),nr2(b.brk||0),b.fur||0]);
  if((N.k2=!N.k2)){// positions of the crowd, 10 times per second
   const L=G.enemies.filter(e=>e.nid&&!e.dead&&!e.boss&&!e.prop),ox=N.al.p.x,oy=N.al.p.y;
   for(let i=0;i<L.length;i+=95){const n=Math.min(95,L.length-i),B=new DataView(new ArrayBuffer(14+n*11));B.setUint8(0,1);B.setUint8(1,n);B.setFloat32(2,G.t);B.setFloat32(6,ox);B.setFloat32(10,oy);
@@ -3431,7 +3434,7 @@ function nSnap(buf){const B=new DataView(buf);if(B.byteLength<14||B.getUint8(0)!
   if(dt>.02&&dt<.6){e.ux=(x-e.tx0)/dt;e.uy=(y-e.ty0)/dt;const s=Math.hypot(e.ux,e.uy);if(!(s<700))e.ux=e.uy=0}else e.ux=e.uy=0;e.nt0=t;e.tx=e.tx0=x;e.ty=e.ty0=y;e.tz=B.getUint8(o+6)/2;const h=B.getUint8(o+7)/255*e.max;e.hp=e.pod&&e.pod.includes('regen')?h:Math.min(e.hp,h);
   if(f&1){if(!(e.at>0))e.at=.35}e.bm=f>>1&3;e.bur=f&8?1:0;if(e.zz&&!(f&16)){e.zz=0;fx('ring',e.x,e.y,60,.35,'#ff5a4a')}if(f&32)e.slow=Math.max(e.slow,.2);if(f&64)e.stun=Math.max(e.stun||0,.2);if(f&1024)e.charm=.25;e.face=f&128?-1:1;e.dir=f>>8&3}}
 function nTime(t){const d=t-G.t;if(Math.abs(d)>1.2)G.t=t;else G.t+=d*.05}
-function nBossMsg(m){const[,t,id,x,y,z,hp,at,mode,bur,beam,da,dv,rg,imm,dir,face,,pst,brk]=m,e=NET.ids.get(id);if(!e||e.dead||t<=(e.nt0||0))return;nTime(t);e.pst=pst||0;if(brk>0&&!(e.brk>0))guardOpen(e);e.brk=brk||0;const dt=t-(e.nt0||t-.05);if(dt>.01&&dt<.5&&Math.hypot(x-e.tx0,y-e.ty0)<120){e.ux=(x-e.tx0)/dt;e.uy=(y-e.ty0)/dt}else{e.ux=e.uy=0;if(Math.hypot(x-e.x,y-e.y)>150){e.x=x;e.y=y}}e.nt0=t;e.tx=e.tx0=x;e.ty=e.ty0=y;e.tz=z;e.hp=Math.min(e.max,Math.max(1,hp));e.at=at;e.mode=mode;e.bur=bur;if(beam&&!e.beam)e.da=da;e.beam=beam;e.nda=da;e.dv=dv;e.rg=!!rg;e.imm=imm;e.dir=dir;e.face=face}
+function nBossMsg(m){const[,t,id,x,y,z,hp,at,mode,bur,beam,da,dv,rg,imm,dir,face,,pst,brk,fur]=m,e=NET.ids.get(id);if(!e||e.dead||t<=(e.nt0||0))return;nTime(t);e.pst=pst||0;if(brk>0&&!(e.brk>0))guardOpen(e);e.brk=brk||0;if((fur|0)>(e.fur||0)){const q=Math.pow(1.22,fur-(e.fur||0));e.fur=fur;e.dmg*=q;e.sd*=q}const dt=t-(e.nt0||t-.05);if(dt>.01&&dt<.5&&Math.hypot(x-e.tx0,y-e.ty0)<120){e.ux=(x-e.tx0)/dt;e.uy=(y-e.ty0)/dt}else{e.ux=e.uy=0;if(Math.hypot(x-e.x,y-e.y)>150){e.x=x;e.y=y}}e.nt0=t;e.tx=e.tx0=x;e.ty=e.ty0=y;e.tz=z;e.hp=Math.min(e.max,Math.max(1,hp));e.at=at;e.mode=mode;e.bur=bur;if(beam&&!e.beam)e.da=da;e.beam=beam;e.nda=da;e.dv=dv;e.rg=!!rg;e.imm=imm;e.dir=dir;e.face=face}
 function nEv(v){for(const a of v){if(a[0]==='bn')banner(a[1]);else if(a[0]==='fx')G.fx.push(a[1]);else if(a[0]==='sh')shakeIt(a[1]);else if(a[0]==='sx')sfx(a[1]);else if(a[0]==='em'){const e=NET.ids.get(a[1]);if(e)emote(e,a[2],a[3])}}}
 // the friend's side of the monsters: follow the positions received, hurt only the own hero
 function nEnemies(dt){const p=G.p,lq=TER[G.map].liq;let li=0;
