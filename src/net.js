@@ -4,7 +4,7 @@
 // The friend's spells are replayed here only as a show (COS), from the friend's hero, weapons and pets.
 let NET=null;
 var COS=false;
-const NWF=['p','proj','eproj','hz','ez','fx','zones','traps','meteors','shields','smites','rings','allies','cursed','angel','falcon','orbA','pets','later','dmgBy','ms','ls','sayT','autoMsg','flash','shake','hurt','queue','magT','gold','gems','items','loot','boss','kills','petK','dying'];
+const NWF=['p','proj','eproj','hz','ez','fx','zones','traps','meteors','shields','smites','rings','fin','allies','cursed','angel','falcon','orbA','pets','later','dmgBy','ms','ls','sayT','autoMsg','flash','shake','hurt','queue','magT','gold','gems','items','loot','boss','kills','petK','dying'];
 const nOn=()=>!!(NET&&NET.run&&NET.al);
 const nHost=()=>!!(NET&&NET.run&&NET.host);
 const nMe=()=>COS?NET.al.p:G.p;
@@ -22,7 +22,7 @@ const nU=m=>{const c=NET&&NET.u;if(c&&c.readyState==='open'&&c.bufferedAmount<60
 const nr1=v=>Math.round(v*10)/10,nr2=v=>Math.round(v*100)/100;
 const NVOL=new Set(['x','y','say','circ','cast','hitT','inv','hp','moving','anim','barrier','xp','ca']);
 function nSheet(){const p=G.p,o={};for(const k in p)if(!NVOL.has(k))o[k]=p[k];o.hat=hatOf(p.cls);const w={};for(const k in p.weapons)w[k]={lv:p.weapons[k].lv,evo:p.weapons[k].evo?1:0};o.weapons=w;o.next=0;o.fx=0;o.fy=1;delete o.anim;delete o.ut;delete o.ur;delete o.castA;delete o.fx;delete o.fy;delete o.face;delete o.mdir;delete o.liq;delete o.lvT;delete o.rev;delete o.slowT;delete o.barT;for(const k of['rage','song','urso'])delete o[k];const b={};for(const k in p.buff)if(p.buff[k]>0)b[k]=1;o.buff=b;return{p:o,pets:G.pets.map(P=>({id:P.id,i:P.i,lv:P.lv,evo:P.evo}))}}
-function nWorld(){return{p:null,proj:[],eproj:[],hz:[],ez:[],fx:[],zones:[],traps:[],meteors:[],shields:[],smites:[],rings:[],allies:[],cursed:[],angel:null,falcon:null,orbA:{},pets:[],later:[],dmgBy:{},ms:{},ls:0,sayT:0,autoMsg:null,flash:0,shake:0,hurt:0,queue:[],magT:0,gold:0,gems:[],items:[],loot:[],boss:null,kills:0,petK:0,dying:0}}
+function nWorld(){return{p:null,proj:[],eproj:[],hz:[],ez:[],fx:[],zones:[],traps:[],meteors:[],shields:[],smites:[],rings:[],fin:[],allies:[],cursed:[],angel:null,falcon:null,orbA:{},pets:[],later:[],dmgBy:{},ms:{},ls:0,sayT:0,autoMsg:null,flash:0,shake:0,hurt:0,queue:[],magT:0,gold:0,gems:[],items:[],loot:[],boss:null,kills:0,petK:0,dying:0}}
 function nGotSheet(s){const p0=G.p;let A=NET.al;const first=!A;if(first){A=nWorld();A.p={x:p0.x+(NET.host?60:-60),y:p0.y,fx:0,fy:1,face:1,dir:0,moving:false,anim:0,cast:0,castA:1.57,ut:0,slowT:0,inv:0,hp:1,xp:0,hitT:0,barrier:0,down:0};A.p.tx=A.p.x;A.p.ty=A.p.y}
  const p=A.p,W=p.weapons||{};Object.assign(p,s.p);for(const k in p.weapons)p.weapons[k]=Object.assign({cd:.3,cdMax:1},W[k],p.weapons[k]);for(const k in p.buff)p.buff[k]=9999;p.al=1;if(!p.uq)p.uq={};
  A.pets=s.pets.map(P=>{const o=A.pets.find(q=>q.id===P.id);return Object.assign(o||{ab:PETS[P.id].ab,x:p.x-30,y:p.y+10,ph:Math.random()*6,cd:1,face:1,at:0,k:0,kt:0},P)});
@@ -74,10 +74,10 @@ function nFlush(){if(NET.dq.size){const o=[];for(const[id,v]of NET.dq)if(!NET.go
 
 // ----- the friend's hero -----
 function nAlly(dt){const A=NET.al,q=A.p;q.tx+=(q.mvx||0)*dt;q.ty+=(q.mvy||0)*dt;const far=Math.hypot(q.tx-q.x,q.ty-q.y)>260,k=far?1:Math.min(1,dt*11);q.x+=(q.tx-q.x)*k;q.y+=(q.ty-q.y)*k;if(q.moving)q.anim+=dt*q.spd*q.spdMul/15;
- nCos(()=>{const p=G.p;for(const k of['cast','hitT','rage','song','urso','circ','barT'])if(p[k]>0)p[k]=Math.max(0,p[k]-dt);G.sayT-=dt;if(p.say&&(p.say.l-=dt)<=0)p.say=null;
-  if(!p.down){const cs=p.buff.tempo>0?1.8:1;for(const id in p.weapons){const w=p.weapons[id];if(!FIRE[id])continue;w.cd-=dt*cs;if(w.cd<=0){if(FIRE[id](w)===false)w.cd=.2;else{p.cast=.3;p.castC=SK[id].cor;castShow(id);w.cd=w.cdMax=Math.max(.15,SK[id].cd(w.lv)*p.cdMul)}}}
+ nCos(()=>{const p=G.p;evAlly();for(const k of['cast','hitT','rage','song','urso','circ','barT'])if(p[k]>0)p[k]=Math.max(0,p[k]-dt);G.sayT-=dt;if(p.say&&(p.say.l-=dt)<=0)p.say=null;
+  if(!p.down){const cs=p.buff.tempo>0?1.8:1;for(const id in p.weapons){const w=p.weapons[id];if(!FIRE[id])continue;w.cd-=dt*cs;if(w.cd<=0){if(FIRE[id](w)===false)w.cd=.2;else{p.cast=.3;p.castC=SK[id].cor;castShow(id);w.cd=w.cdMax=finCdMax(id,w,p)}}}
    updOrbs(dt);updFalcon(dt);updAngel(dt)}
-  for(const L of G.later){L.t-=dt;if(L.t<=0){L.dead=true;L.f()}}cDead(G.later);updShields(dt);updSmites(dt);updRings(dt);updAllies(dt);updPets(dt);updProj(dt);updZones(dt);G.gems.length=G.items.length=0;for(const f of G.fx)f.life-=dt;cLife(G.fx)});
+  for(const L of G.later){L.t-=dt;if(L.t<=0){L.dead=true;L.f()}}cDead(G.later);updShields(dt);updSmites(dt);updRings(dt);updFin(dt);updAllies(dt);updPets(dt);updProj(dt);updZones(dt);G.gems.length=G.items.length=0;for(const f of G.fx)f.life-=dt;cLife(G.fx)});
  const p=G.p;if(q.song>0&&!p.down&&Math.hypot(p.x-q.x,p.y-q.y)<270){p.song=Math.max(p.song||0,.3);p.songK=Math.max(1.15,p.songK||0)}}
 // healing spells of the friend also reach who is close
 function nShareHeal(v){const m=NET.al.p,q=G.p;if(m.down||!(v>0)||Math.hypot(m.x-q.x,m.y-q.y)>240)return;const h=Math.min(v*.6,m.maxHp-m.hp);if(h>0){m.hp+=h;NET.hac=(NET.hac||0)+h}}
@@ -96,11 +96,11 @@ const nSendP2=()=>nR(['x']);
 // ----- every frame of a match together -----
 function nTick(dt){const p=G.p;NET.al&&nAlly(dt);if(NET.hac>=3){addNum(p.x,p.y-62,'+'+Math.round(NET.hac),false,'heal');NET.hac=0}
  nRevive(dt);if(!NET)return;
- if(NET.pick>0&&G.modal){p.inv=Math.max(p.inv,.2);NET.pick-=dt;const s=Math.ceil(NET.pick);if(s!==NET.pickS){NET.pickS=s;$('lvls').textContent=(G.modal==='job'?'Escolha sua nova classe':'Escolha uma melhoria')+' · '+s+'s'}if(NET.pick<=0)nAutoPick()}
+ if(NET.pick>0&&G.modal){p.inv=Math.max(p.inv,.2);NET.pick-=dt;const s=Math.ceil(NET.pick);if(s!==NET.pickS){NET.pickS=s;$('lvls').textContent=(G.modal==='job'?'Escolha sua nova classe':G.modal==='job2'?'Escolha um talento':'Escolha uma melhoria')+' · '+s+'s'}if(NET.pick<=0)nAutoPick()}
  if((NET.a1=(NET.a1||0)-dt)<=0){NET.a1=.05;if(!NET.host)nFlush();else if(NET.al)nSendWorld()}
  if((NET.a2=(NET.a2||0)-dt)<=0){NET.a2=.066;nSendP()}
  if((NET.a3=(NET.a3||0)-dt)<=0){NET.a3=.5;const s=JSON.stringify(nSheet());if(s!==NET.sh){NET.sh=s;nR(['c',JSON.parse(s)])}}}
-function nAutoPick(){NET.pick=0;const k=G.modal;if(k==='job')applyJob(AUTOJOB[G.p.cls]);else{const o=$('lvlo')._opts||rollOptions();let b=o[0],bs=-1;for(const x of o){const s=scoreOpt(x);if(s>bs){bs=s;b=x}}applyOpt(b)}$('lvl').classList.remove('on');G.modal=null;processQueue()}
+function nAutoPick(){NET.pick=0;const k=G.modal;if(k==='job')applyJob(AUTOJOB[G.p.cls]);else if(k==='job2')applyPerk(autoPerk());else{const o=$('lvlo')._opts||rollOptions();let b=o[0],bs=-1;for(const x of o){const s=scoreOpt(x);if(s>bs){bs=s;b=x}}applyOpt(b)}$('lvl').classList.remove('on');G.modal=null;processQueue()}
 // what the friend also needs from the world step: landmarks are local, altars come from the room owner
 function nWorldStep(dt){const p=G.p,Q=G.portal;nShrines(dt);if(Q&&Q.on&&!Q.used&&!Q.seen&&Math.hypot(Q.x-p.x,Q.y-p.y)<230){Q.seen=true;stAdd('portal');banner('Portal secreto encontrado!');sfx('evo')}
  G.shrines=G.shrines.filter(s=>!(s.used&&s.life<0)&&Math.hypot(s.x-p.x,s.y-p.y)<2600)}
@@ -108,9 +108,9 @@ function nShrines(dt){const p=G.p;for(const s of G.shrines){if(s.used){s.life-=d
 
 // ----- drawing the friend -----
 function nDrawGround(){if(nOn())nCos(drawGroundFX)}
-function nNodes(){if(!nOn())return;const A=NET.al;rnode(A.p.y,nDrawHero,null);for(const P of A.pets)rnode(P.y,drawPet,P);for(const a of A.allies)rnode(a.y,drawAlly,a)}
+function nNodes(){if(!nOn())return;const A=NET.al;rnode(A.p.y,nDrawHero,null);for(const P of A.pets)rnode(P.y,drawPet,P);for(const a of A.allies)rnode(a.y,drawAlly,a);for(const z of A.fin)if(FN[z.k].md)rnode(z.y-(FN[z.k].bk||18),nFinNode,z)}
 function nDrawHero(){nCos(drawPlayer)}
-function nDrawSky(){if(nOn())nCos(()=>{const p=G.p;if(!p.down)drawOrbitals();drawSpins();drawTornados();drawSolo();drawRings();drawProjectiles();drawShields();drawFalcon();drawAngel();drawSkyFX();drawFX()})}
+function nDrawSky(){if(nOn())nCos(()=>{const p=G.p;drawFinSky();if(!p.down)drawOrbitals();drawSpins();drawTornados();drawSolo();drawRings();drawProjectiles();drawShields();drawFalcon();drawAngel();drawSkyFX();drawFX()})}
 function nTags(){if(!nOn())return;const q=NET.al.p,p=G.p;tag(NET.nm,q.x,q.y+34,'#9fe8ff',11);
  for(const h of[p,q])if(h.down){const y=h.y+15;ctx.save();ctx.translate(h.x,y);ctx.scale(1,.42);ctx.lineWidth=5;ctx.strokeStyle='rgba(10,20,20,.6)';ctx.beginPath();ctx.arc(0,0,78,0,7);ctx.stroke();ctx.strokeStyle='#7dff9a';ctx.beginPath();ctx.arc(0,0,78,-Math.PI/2,-Math.PI/2+TAU*Math.min(1,h.rev||0));ctx.stroke();ctx.strokeStyle='rgba(125,255,154,.45)';ctx.lineWidth=2;ctx.setLineDash([8,8]);ctx.beginPath();ctx.arc(0,0,78,0,7);ctx.stroke();ctx.setLineDash([]);ctx.restore()}}
 function nHud(BY){if(!NET||!NET.run)return;if(!NET.al){hudText('Esperando '+(NET.nm||'seu amigo')+'...',W/2,H*.3,16,'#bfe6ff','center');return}
