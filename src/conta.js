@@ -17,7 +17,7 @@ function ctPorta(){if(!ctTrava())return false;ctAbre('inicio');return true}
 // is there anything worth keeping in a save?
 const ctTem=s=>!!(s&&((s.runs|0)>0||s.gold>0||s.po>0||(s.inv||[]).length));
 // short fingerprint of what counts as progress (settings and "already seen" marks do not)
-function ctFp(s){const t=JSON.stringify([s.runs,s.gold,s.po,(s.inv||[]).length,s.nid,s.up,s.hero,Object.keys(s.ach||{}).length,s.vit,s.pt,s.ms,s.cards,s.dw,s.mapU]);let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))|0;return h}
+function ctFp(s){const t=JSON.stringify([s.runs,s.gold,s.po,(s.inv||[]).length,s.nid,s.up,s.hero,Object.keys(s.ach||{}).length,s.vit,s.pt,s.ms,s.cards,s.dw,s.mapU].concat(['ren','corr','torre','mis'].filter(k=>s[k]).map(k=>s[k])));let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))|0;return h}
 function ctResumo(s){let c=s.sel,n=1;for(const k in s.hero||{})if(CLASSES[k]&&s.hero[k].lv>n){n=s.hero[k].lv;c=k}return{cls:c,nv:n,ouro:Math.round(s.gold||0),lug:Object.keys(s.mapU||{}).length||1,vit:s.vit||0,itens:(s.inv||[]).length,runs:s.runs||0}}
 
 // ----- talking to the site -----

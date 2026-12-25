@@ -166,6 +166,17 @@ small.ef,.cbx small.ef{color:#9dffb4!important}.cael{margin:4px 0 8px;padding-le
 </style>
 <style>
 /* build guide */
+/* challenges: common */
+.mdm{border-color:#c08aff!important;background:linear-gradient(#43206e,#1a0b36)!important}.mdm b{color:#e2c8ff}.mdm small{color:#e6dcff}
+.mdl{display:grid;gap:9px}.mdi{display:flex;align-items:center;gap:12px;padding:10px 12px;text-align:left;position:relative}.mdi img{width:46px;height:46px}.mdi b{display:block;font:19px/1.15 'Lilita One',sans-serif}.mdi small{display:block;font-size:13px;line-height:1.3;color:var(--muted)}
+/* renascer */
+
+/* corrida */
+
+/* torre */
+
+/* missoes */
+
 .gmn{grid-column:1/-1;flex-direction:row!important;justify-content:flex-start;gap:11px!important;padding:8px 12px!important;text-align:left;border-color:var(--gold)!important;background:linear-gradient(#5e3f0c,#2a1a05)!important}.gmn img{width:42px;height:42px}.gmn b{display:block;font:19px/1.1 'Lilita One',sans-serif;color:var(--gold)}.gmn small{display:block;font-size:12.5px;line-height:1.25;color:#ffe9c8}
 .gulk{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:10px}.gulk img{width:26px;height:26px}
 #gfaces{margin:0 0 10px}#gpath{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:10px}#gpath button{position:relative;padding:4px 3px 7px;display:flex;flex-direction:column;align-items:center;font-size:13px;line-height:1.1}#gpath canvas{width:100%;height:78px}#gpath b{font:15px/1.1 'Lilita One',sans-serif;overflow-wrap:anywhere}#gpath i{position:absolute;left:4px;right:4px;top:4px;font:800 11px Nunito,sans-serif;color:#9dffb4}#gpath .on i{color:#5a2a00}
@@ -245,6 +256,11 @@ small.ef,.cbx small.ef{color:#9dffb4!important}.cael{margin:4px 0 8px;padding-le
  <p class="sub" id="atot"></p><div id="actop"></div>
  <div class="list" style="max-height:62vh"><div class="album" id="alist"></div></div>
  <div class="row"><button data-back>Voltar</button></div>
+</div></div></div>
+
+<div class="ov" id="mdo"><div class="box"><div class="hd"><span id="mdt">Desafios</span><span id="mdc"></span></div><div class="bd">
+ <div id="mdb"></div>
+ <div class="row"><button id="mdv">Voltar</button></div>
 </div></div></div>
 
 <div class="ov" id="guia"><div class="box"><div class="hd"><span>Guia de builds</span><span id="gcur"></span></div><div class="bd">
@@ -1219,17 +1235,18 @@ function mkPlayer(cls){
   inv:0,disc:2,ban:{},fx:0,fy:1,face:1,dir:0,lv:1,xp:0,next:5,weapons:{},passives:{},revives:save.up.rev||0,fenix:E.uq.fenix?1:0,reroll:3,moving:false,anim:0,cast:0,castA:Math.PI/2,ut:0,slowT:0,buff:{}};
  p.sp=cjPow(E.cj);oathFx(p);p.xpj=E.uq.projetil?1:0;p.petCd=E.uq.matilha?1/1.4:1;p.maxHp=Math.round(p.baseHp*p.maxHpMul);p.hp=p.maxHp;
  return caHeroi(p,cls)}
+let RESU=0;
 function newRun(cls){hash.clear();save.sel=cls;const c=CLASSES[cls],p=mkPlayer(cls);
  const duo=NET&&NET.run&&NET.cfg;WSEED=duo?duo.seed:Math.floor(Math.random()*4000)*9;
  fixDif();const gm=duo?duo.map:save.map,gd=duo?duo.dif:save.dif;G={map:gm,dif:gd,D:difOf(gd),lv:MAPS[gm].lv+difOf(gd).lv,co:duo?1:0,seed:WSEED,p,t:0,enemies:[],proj:[],eproj:[],gems:[],items:[],fx:[],nums:[],lm:{},emo:[],sayT:0,emoH:0,emoP:9,idT:0,parts:[],zones:[],ez:[],hz:[],traps:[],meteors:[],shields:[],smites:[],rings:[],allies:[],cursed:[],corpses:[],shrines:[],later:[],angel:null,falcon:null,orbA:{},ms:{},fin:[],evB:null,
   kills:0,gold:0,spawnAcc:0,bossIdx:0,boss:null,bossK:0,over:false,paused:false,modal:null,queue:[],eliteT:45,pets:[],cards:[],eggs:[],evo:0,ls:0,cmb:[0],cmbT:0,cmbS:0,propT:3,shT:3,shN:0,duT:110,mimT:25,achT:1,toasts:[],ach:{},
-  hint:save.runs<3?8:0,magT:0,hurt:0,shake:0,flash:0,banner:null,swarm:60,dmgBy:{},loot:[],showDmg:false,endless:false,won:false,nextBoss:0,cycle:0,portal:null,petK:0};
+  hint:save.runs<3?8:0,modo:MODP,magT:0,hurt:0,shake:0,flash:0,banner:null,swarm:60,dmgBy:{},loot:[],showDmg:false,endless:false,won:false,nextBoss:0,cycle:0,portal:null,petK:0};
  for(const id in SK)G.ms[id]=msDmg(id);for(const a of ACH)if(!save.ach[a.id]&&achDone(a))G.ach[a.id]=1;
  for(const id of[save.pet,save.pet2])if(id&&save.pt[id]&&G.pets.length<petSlots())G.pets.push(mkPet(id,G.pets.length));
  {const a=Math.random()*TAU,d=rnd(1250,1800);G.portal={x:Math.cos(a)*d,y:Math.sin(a)*d,on:false,used:false,k:0}}
  addWeapon(c.arma);save.runs=(save.runs||0)+1;stIn('pc',cls);persist();if(!duo)clearRun();
  hideAll();showHud(true);AIP=[0,0];$('db').classList.remove('on');banner(MAPS[G.map].nome+(G.dif?' · '+G.D.n:''));
- caAviso();
+ caAviso();if(G.modo&&!RESU)modoH('ini');
 }
 function mkPet(id,i){const P=PETS[id],S=save.pt[id];return{id,i,lv:S.lv,evo:S.lv>=PETEVO,ab:P.ab,x:G.p.x-30-i*26,y:G.p.y+10,ph:Math.random()*6,cd:1,face:1,at:0,k:0,kt:0}}
 function recalcHp(){const p=G.p,o=p.maxHp;p.maxHp=Math.round(p.baseHp*p.maxHpMul);p.hp=Math.min(p.maxHp,p.hp+Math.max(0,p.maxHp-o))}
@@ -1320,7 +1337,7 @@ function killEnemy(e,src){
  if(src==='pet'){G.petK++;stAdd('petk')}
  for(const P of G.pets)if(P.ab==='vampiro'&&P.evo&&++P.kt>=6){P.kt=0;heal(2+P.lv*.1)}
  {const ch=(e.boss?.4:e.elite?.06:.00025)*Math.min(3,p.luck)*caSorte(ty,e);if(CARDS[ty]&&Math.random()<ch)G.items.push({x:e.x+10,y:e.y-10,k:'card',ct:ty})}
- if(p.ca)caMorte(e,src);
+ if(p.ca)caMorte(e,src);if(G.modo)modoH('morte',e,src);
  if(e.pod&&e.pod.includes('explosivo')&&!nx)G.hz.push({k:'circ',x:e.x,y:e.y,R:82,t:.85,max:.85,dmg:e.dmg*1.25,col:POD.explosivo[1],v:'bomba'});
  const col=e.col||'#fff';corpse(e);shards(e.x,e.y-6,col,e.boss?30:e.elite?12:3,e.boss?260:140);puff(e.x,e.y-6,col,e.r*2.2,.3);
  if(Math.random()<.45)part({k:'soul',x:e.x,y:e.y-8,vx:0,vy:-40,life:.6,max:.6,col:'#bfe6ff',r:6});
@@ -1346,7 +1363,7 @@ function killBoss(e){const p=G.p;
  if(e.clean){stAdd('semdano');}if(p.hp<p.maxHp*.1)stAdd('perto');
  if(e.mega){stAdd('mega');for(let i=0;i<8;i++)G.items.push({x:e.x+Math.cos(i*.785)*60,y:e.y+Math.sin(i*.785)*46,k:'equip',bo:e.type,rar:rollRar(lootW([0,0,15,60,25]))});for(let i=0;i<40;i++)G.items.push({x:e.x+rnd(-120,120),y:e.y+rnd(-100,100),k:'moeda',v:30+Math.round(G.lv*12)});G.flash=1;fx('boom',e.x,e.y,320,1,'#c890ff');G.nextBoss=Math.max(G.nextBoss,G.t+90)}
  {const n=e.mega?5:1;p.bk=(p.bk||0)+n;if(!p.down){p.maxHpMul+=.1*n;recalcHp();heal(p.maxHp*.2,1)}else p.maxHpMul+=.1*n;gainXp(p.next*(e.sec?2.6:1.6)/p.xpMul/(p.buff.sabio>0?1.6:1));G.later.push({t:2.2,f(){banner('Força do chefe: +'+p.bk*10+'% de dano e vida · Perigo '+G.bossK)}})}
- G.boss=null;banner((e.mega?'O FIM CAIU!  ':e.sec?'Chefe secreto!  ':'MVP!  ')+e.nome);
+ G.boss=null;if(modoH('chefe',e))return;banner((e.mega?'O FIM CAIU!  ':e.sec?'Chefe secreto!  ':'MVP!  ')+e.nome);
  if(e.fin&&!G.won){G.won=true;stIn('vm',G.map);stIn('vc',p.cls);stIn('vd',Math.min(4,G.dif));if(G.dif>=DTOR)stMax('torm',G.dif-DTOR+1);if((save.dw[G.map]||0)<G.dif+1){save.dw[G.map]=G.dif+1;G.newDif=G.dif+1;persist()}G.later.push({t:1.3,f(){if(!G.over&&!G.noWin){if(G.modal){$('lvl').classList.remove('on');G.queue.unshift(G.modal)}G.modal='win';$('bcont').style.display=nOn()&&!NET.host?'none':'';$('win').classList.add('on');nPauseState()}}})}
  if(e.bi===BUNLOCK&&!e.sec&&!G.endless){const nx=MORD[MAPS[G.map].pos+1];if(nx!=null&&!save.mapU[nx]){save.mapU[nx]=1;save.mapN=G.newMap=nx;persist();G.later.push({t:2.7,f(){banner('Lugar novo: '+MAPS[nx].nome+'!')}})}}}
 function dropGem(x,y,v){if(G.gems.length>170){let b=G.gems[0],bd=1e12;for(let i=0;i<12;i++){const g=G.gems[Math.floor(Math.random()*G.gems.length)],d=(g.x-x)**2+(g.y-y)**2;if(d<bd){bd=d;b=g}}b.v+=v;return}G.gems.push({x,y,v,mag:false,tw:Math.random()*6})}
@@ -1409,6 +1426,7 @@ function useShrine(s){const p=G.p,[n,d,c]=ALTN[s.k];s.used=true;s.life=1.2;stAdd
 function lmTick(){const p=G.p,cx=Math.floor(p.x/384),cy=Math.floor(p.y/384);for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const k=(cx+a)+','+(cy+b);if(G.lm[k]||lmOf(G.map,cx+a,cy+b)<0)continue;G.lm[k]=1;const n=G.lmN=(G.lmN||0)+1,x=(cx+a)*384+192,y=(cy+b)*384+292;stAdd('lugar');if(n%4===2)G.items.push({x,y,k:'bau'});else{for(let i=0;i<7;i++)G.items.push({x:x+Math.cos(i*.9)*30,y:y+Math.sin(i*.9)*17,k:'moeda',v:4+Math.round(G.lv*2)});G.items.push({x,y,k:n%3===0?'ima':'carne'})}}}
 function spawnTick(dt){
  if((G.lmT=(G.lmT||0)-dt)<=0){G.lmT=.6;lmTick()}
+ if(modoTem('passo'))modoH('passo',dt);if(modoTem('spawn'))return void modoH('spawn',dt);
  if(NET&&NET.run&&!NET.host)return nWorldStep(dt);const duo=nOn();if(duo)NET.nw=1;
  const t=G.t,p=G.p,M=MAPS[G.map],cap=Math.min(duo?520:620,(20+t*.75)*G.D.sp*(duo?1.25:1)),soon=!G.endless&&G.bossIdx<BTIMES.length&&BTIMES[G.bossIdx]-t<10;
  G.spawnAcc+=dt*(1.8+Math.min(t,1200)/26)*(G.boss?.6:1)*G.D.sp*(duo?1.3:1)*(1+Math.min(.5,.04*G.bossK));while(G.spawnAcc>=1){G.spawnAcc--;if(G.enemies.length<cap)spawnEnemy()}
@@ -1668,16 +1686,16 @@ function takeItem(it){const p=G.p;
 // ================= RUN SAVE / RESUME =================
 const RKEY='aldor_run_v2';
 function snapRun(){if(!G||G.over||G.co)return null;const b=G.boss;
- return{v:2,map:G.map,dif:G.dif,seed:G.seed,t:G.t,kills:G.kills,gold:G.gold,bossIdx:b&&!b.sec&&!G.endless?b.bi:G.bossIdx,endless:G.endless,won:G.won,cycle:b&&!b.sec&&G.endless?G.cycle-1:G.cycle,nextBoss:b&&G.endless?G.t+5:G.nextBoss,bossK:G.bossK,evo:G.evo,petK:G.petK,mega:G.mega&&!(b&&b.mega)?1:0,
+ return{v:2,modo:G.modo||undefined,map:G.map,dif:G.dif,seed:G.seed,t:G.t,kills:G.kills,gold:G.gold,bossIdx:b&&!b.sec&&!G.endless?b.bi:G.bossIdx,endless:G.endless,won:G.won,cycle:b&&!b.sec&&G.endless?G.cycle-1:G.cycle,nextBoss:b&&G.endless?G.t+5:G.nextBoss,bossK:G.bossK,evo:G.evo,petK:G.petK,mega:G.mega&&!(b&&b.mega)?1:0,
   portal:Object.assign({},G.portal,b&&b.sec?{used:false,k:0}:{}),eliteT:G.eliteT,swarm:G.swarm,dmgBy:G.dmgBy,loot:G.loot,cards:G.cards,eggs:G.eggs,queue:G.queue.concat(G.modal&&G.modal!=='win'?[G.modal]:[]),winModal:G.modal==='win',p:JSON.parse(JSON.stringify(G.p)),nid:save.nid}}
 function storeRun(){try{const s=snapRun();if(s){save.best=Math.max(save.best||0,G.t);localStorage.setItem(RKEY,JSON.stringify(s));persist()}}catch(e){}}
 function clearRun(){try{localStorage.removeItem(RKEY)}catch(e){}}
 function loadRunSnap(){try{const s=JSON.parse(localStorage.getItem(RKEY));return s&&s.v===2&&s.p&&CLASSES[s.p.cls]&&MAPS[s.map]&&Object.keys(s.p.weapons).every(k=>SK[k])?s:null}catch(e){return null}}
-function resumeRun(s){const pm=save.map,pd=save.dif;save.map=s.map;save.dif=s.dif|0;newRun(s.p.cls);G.dif=s.dif|0;G.D=difOf(G.dif);G.lv=MAPS[s.map].lv+G.D.lv;save.map=pm;save.dif=pd;save.runs--;save.nid=Math.max(save.nid,s.nid||0);WSEED=s.seed||WSEED;
+function resumeRun(s){const pm=save.map,pd=save.dif;save.map=s.map;save.dif=s.dif|0;RESU=1;MODP=s.modo&&modoDe(s.modo.id)?s.modo:null;try{newRun(s.p.cls)}finally{RESU=0;MODP=null}G.dif=s.dif|0;G.D=difOf(G.dif);G.lv=MAPS[s.map].lv+G.D.lv;save.map=pm;save.dif=pd;save.runs--;save.nid=Math.max(save.nid,s.nid||0);WSEED=s.seed||WSEED;
  Object.assign(G.p,s.p);G.p.inv=1.5;G.p.moving=false;for(const id in G.p.weapons)G.p.weapons[id].cd=.5;
  Object.assign(G,{seed:WSEED,t:s.t,kills:s.kills,gold:s.gold,bossIdx:s.bossIdx,endless:s.endless,won:s.won,cycle:s.cycle,nextBoss:s.nextBoss,mega:s.mega||0,megaW:s.mega||0,bossK:s.bossK||0,evo:s.evo||0,petK:s.petK||0,portal:s.portal||G.portal,eliteT:s.eliteT,swarm:Math.max(s.swarm,10),dmgBy:s.dmgBy||{},loot:s.loot||[],cards:s.cards||[],eggs:s.eggs||[],queue:s.queue||[],hint:0});
  G.pets.forEach((P,i)=>{P.x=G.p.x-30-i*20;P.y=G.p.y+10});
- banner('Partida retomada!');storeRun();if(s.winModal){G.modal='win';$('win').classList.add('on')}else processQueue()}
+ modoH('volta');banner('Partida retomada!');storeRun();if(s.winModal){G.modal='win';$('win').classList.add('on')}else processQueue()}
 
 // ================= SKILLS =================
 const AR=v=>v*G.p.area,XP=()=>G.p.xpj;
@@ -3242,7 +3260,7 @@ function guardStep(e,dt){if(e.brk>0){e.brk-=dt;e.z=Math.max(0,(e.z||0)-dt*200);i
 function drawGuard(x,y,w,b){const k=b.brk>0?b.brk/GBRK:b.pst||0;ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(x,y,w,4);ctx.fillStyle=b.brk>0?(Math.floor(G.t*8)%2?'#ffffff':'#ffd24a'):'#ffd24a';ctx.fillRect(x,y,w*k,4)}
 
 // The rift: 20 seconds before, the place where the boss will come out is marked on the ground and on the small map
-const nextBossAt=()=>G.boss?0:G.endless?G.nextBoss:G.bossIdx<BTIMES.length?BTIMES[G.bossIdx]:0;
+const nextBossAt=()=>G.boss||modoTem('spawn')?0:G.endless?G.nextBoss:G.bossIdx<BTIMES.length?BTIMES[G.bossIdx]:0;
 function riftStep(){const t=nextBossAt();if(!t||G.rift||t-G.t>20||t-G.t<=0||G.t>=MEGAT-30&&!G.mega)return;const p=G.p;for(let i=0;i<20;i++){const a=Math.random()*TAU,d=rnd(520,820),x=p.x+Math.cos(a)*d,y=p.y+Math.sin(a)*d;if(i<19&&liqAt(x,y))continue;G.rift={x,y,t};break}banner('Uma fenda se abriu! O chefe vem em 20s');sfx('boss')}
 function riftPos(){const R=G.rift;G.rift=null;return R&&nD(R.x,R.y)<1500?{x:R.x,y:R.y}:{}}
 function drawRift(){const R=G.rift;if(!R)return;const k=clamp(1-(R.t-G.t)/20,0,1),r=40+k*46+Math.sin(G.t*6)*4;ctx.save();ctx.translate(R.x,R.y);ctx.scale(1,.46);ctx.rotate(G.t*.8);ctx.fillStyle='rgba(20,4,34,.85)';ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fill();ctx.lineWidth=5;for(let i=0;i<3;i++){ctx.strokeStyle=['#ff4a3a','#c05aff','#ffd24a'][i];ctx.globalAlpha=.85-i*.2;ctx.beginPath();ctx.arc(0,0,r*(1-i*.24),i*2,i*2+4.4);ctx.stroke()}ctx.restore()}
@@ -3291,7 +3309,7 @@ function ctPorta(){if(!ctTrava())return false;ctAbre('inicio');return true}
 // is there anything worth keeping in a save?
 const ctTem=s=>!!(s&&((s.runs|0)>0||s.gold>0||s.po>0||(s.inv||[]).length));
 // short fingerprint of what counts as progress (settings and "already seen" marks do not)
-function ctFp(s){const t=JSON.stringify([s.runs,s.gold,s.po,(s.inv||[]).length,s.nid,s.up,s.hero,Object.keys(s.ach||{}).length,s.vit,s.pt,s.ms,s.cards,s.dw,s.mapU]);let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))|0;return h}
+function ctFp(s){const t=JSON.stringify([s.runs,s.gold,s.po,(s.inv||[]).length,s.nid,s.up,s.hero,Object.keys(s.ach||{}).length,s.vit,s.pt,s.ms,s.cards,s.dw,s.mapU].concat(['ren','corr','torre','mis'].filter(k=>s[k]).map(k=>s[k])));let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))|0;return h}
 function ctResumo(s){let c=s.sel,n=1;for(const k in s.hero||{})if(CLASSES[k]&&s.hero[k].lv>n){n=s.hero[k].lv;c=k}return{cls:c,nv:n,ouro:Math.round(s.gold||0),lug:Object.keys(s.mapU||{}).length||1,vit:s.vit||0,itens:(s.inv||[]).length,runs:s.runs||0}}
 
 // ----- talking to the site -----
@@ -4182,6 +4200,41 @@ function guErros(){const E=[],ver=(cls,j)=>{const B=guDe(cls,j),n=cls+'/'+j;if(!
   for(const t of B.pq.concat(B.tw||[]))for(const[,a,k]of t.matchAll(/\{(\w):(\w+)\}/g)){const ok=a==='c'?ks.includes(k):a==='j'?B.cj.some(x=>x[0]===k):a==='s'?B.sk.includes(k)||j!=='comeco'&&JOBS[j].arma===k:a==='b'?cb.includes(k):a==='u'?B.uq.includes(k):a==='e'?B.sk.includes(k):0;if(!ok)E.push(n+' motivo cita '+a+':'+k)}};
  for(const c in CLASSES)for(const j of['comeco'].concat(CLASSES[c].jobs))ver(c,j);return E}
 
+// ================= CHALLENGES: common base =================
+// Each one lives in its own file and enters the list with: MODOS.push({id,n,d,ic,ord,badge(),abre(),...})
+//   n name · d one-line description (text or function) · ic icon id · ord position · badge() number or '' · abre() opens its own screen with mdTela
+// A challenge that is a kind of match also has (all optional; keep every bit of state inside G.modo, plain JSON: it goes in the saved match):
+//   ini()       after the match is created            volta()   after a saved match is resumed
+//   spawn(dt)   replaces all spawning of the match    chefe(e)  a boss fell: true = no usual victory/unlock
+//   morte(e,src) any monster fell                     passo(dt) every step
+//   fim(win)    match over, before the end screen: returns html shown on top of it      titulo() text of the end title
+// Start one with modoIni(id,{map,dif,...}); it is always a solo match.
+const MODOS=[];let MODP=null;
+const modoDe=id=>MODOS.find(m=>m.id===id);
+const modoH=(k,...a)=>{const M=G&&G.modo&&modoDe(G.modo.id);return M&&M[k]?M[k](...a):undefined};
+const modoTem=k=>{const M=G&&G.modo&&modoDe(G.modo.id);return!!(M&&M[k])};
+function modoIni(id,o){if(typeof NET!=='undefined'&&NET)nClose();o=Object.assign({},o);const pm=save.map,pd=save.dif;if(o.map!=null)save.map=o.map;if(o.dif!=null)save.dif=o.dif;MODP=Object.assign({id},o);save.town=false;
+ // the place and the difficulty chosen in the menu stay as they were
+ try{newRun(save.sel)}finally{MODP=null;save.map=pm;save.dif=pd;persist()}}
+// one screen shared by all: title, html and what to do with a click (gets the button)
+let mdCk=null,mdBack=null;
+function mdTela(t,html,ck,o){o=o||{};mdCk=ck||null;mdBack=o.volta||showModos;$('mdt').textContent=t;$('mdc').innerHTML=o.cur||'';const was=$('mdo').classList.contains('on')&&$('mdb').dataset.t===t,y=$('mdo').scrollTop;$('mdb').dataset.t=t;$('mdb').innerHTML=html;openOv('mdo');$('mdo').scrollTop=was?y:0}
+$('mdb').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled&&mdCk)mdCk(b)});
+$('mdv').onclick=()=>(mdBack||showMenu)();
+const mdN=()=>MODOS.reduce((s,m)=>s+(+(m.badge&&m.badge())||0),0);
+function showModos(){const L=MODOS.slice().sort((a,b)=>(a.ord||0)-(b.ord||0));
+ mdTela('Desafios','<div class="mdl">'+L.map(m=>{const b=m.badge&&m.badge();return`<button class="mdi" data-md="${m.id}">${img(m.ic)}<span><b>${m.n}</b><small>${typeof m.d==='function'?m.d():m.d}</small></span>${b?`<span class="bdg">${b}</span>`:''}</button>`}).join('')+'</div>',b=>{const M=modoDe(b.dataset.md);if(M)M.abre()},{volta:showMenu})}
+const mdMenu=()=>{const n=mdN();return MODOS.length?`<button class="gmn mdm" data-mdm="1">${img('x:infinito')}<span><b>Desafios</b><small>${MODOS.slice().sort((a,b)=>(a.ord||0)-(b.ord||0)).map(m=>m.n).join(' · ')}</small></span>${n?`<span class="bdg">${n}</span>`:''}</button>`:''};
+$('mnav').addEventListener('click',e=>{if(e.target.closest('[data-mdm]')){e.stopImmediatePropagation();showModos()}});
+
+// ================= REBIRTH =================
+
+// ================= BOSS RUSH =================
+
+// ================= ENDLESS TOWER =================
+
+// ================= DAILY AND WEEKLY MISSIONS =================
+
 // ================= UI =================
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function hideAll(){document.querySelectorAll('.ov').forEach(o=>o.classList.remove('on'))}
@@ -4237,7 +4290,7 @@ function showMenu(){G=null;showHud(false);leaveTown();if(hatTick().length)persis
  $('faces').innerHTML=CK.map(k=>`<button data-c="${k}" class="${k===cls?'on':''}" aria-label="${CLASSES[k].nome}">${img('cls:'+k)}</button>`).join('');
  $('hlv').innerHTML=`<b>Nv ${H.lv}</b>${pbar(H.xp/hNeed(H.lv),'b')}<span>Poder</span><b>${fmtN(heroPow(cls))}</b>${H.pt?`<span class="up">+${H.pt} pontos</span>`:''}`;
  $('maps').innerHTML=mapCard(save.map,{at:'data-m',on:0,sub:`<i style="color:${difOf(save.dif).c}">${difOf(save.dif).n}</i> · toque para trocar`});bindScenes($('maps'));
- const n=achOpen().length;$('mnav').innerHTML=guMenu()+[['char','cls:'+cls,'Personagem',H.pt||hatNew()],['shop','x:ouro','Loja'],['forge','x:forja','Forja'],['petso',save.pet?'pet:'+save.pet:'pet:gosmo','Pets'],['acho','x:coroa','Conquistas',n],['albumo','x:carta','Álbum']].map(([k,ic,t,b])=>`<button data-o="${k}">${img(ic)}${t}${b?`<span class="bdg">${b}</span>`:''}</button>`).join('');
+ const n=achOpen().length;$('mnav').innerHTML=guMenu()+mdMenu()+[['char','cls:'+cls,'Personagem',H.pt||hatNew()],['shop','x:ouro','Loja'],['forge','x:forja','Forja'],['petso',save.pet?'pet:'+save.pet:'pet:gosmo','Pets'],['acho','x:coroa','Conquistas',n],['albumo','x:carta','Álbum']].map(([k,ic,t,b])=>`<button data-o="${k}">${img(ic)}${t}${b?`<span class="bdg">${b}</span>`:''}</button>`).join('');
  const lk=MORD.find(id=>!save.mapU[id]),nx=lk!=null?`Próximo lugar: ${MAPS[lk].nome}`:'Todos os lugares abertos';$('mbest').textContent='Melhor tempo: '+fmt(save.best)+(save.vit?' · Vitórias: '+save.vit:'')+' · '+nx;
  const rs=loadRunSnap(),cb=$('bcontrun');if(rs){cb.style.display='';cb.innerHTML='Continuar partida<small>'+evTit(rs.p)+' · Nv '+rs.p.lv+' · '+fmt(rs.t)+' · '+MAPS[rs.map].nome+(rs.dif?' · '+difOf(rs.dif).n:'')+'</small>';cb.onclick=()=>resumeRun(rs)}else cb.style.display='none';
  const y=$('menu').scrollTop;$('bsala').style.display=nBotao();openOv('menu');$('menu').scrollTop=y;ctPorta();nInvite()}
@@ -4401,13 +4454,13 @@ function endRun(){
  const gold=Math.round((G.gold+Math.floor(G.kills/40))*(1+upv('ouro')+p.goldMul+(G.pets.some(P=>P.id==='dragaoouro'&&P.evo)?.25:0))*(win?1.5:1)*Math.pow(M.loot,1.2)*G.D.gn),po=Math.round((G.kills/350+G.bossK*3)*(1+M.lv*.3)*G.D.gn),hx=Math.round((G.kills*.15+G.t*.5+G.bossK*40)*(1+M.lv*.5)*G.D.gn);
  for(const it of G.loot)save.inv.push(it);for(const c of G.cards)save.cards[c]=(save.cards[c]||0)+1;const eggs=G.eggs.map(id=>[id,gainPet(id)]),cfr=caFim();save.gold+=gold;save.po+=po;stAdd('ouro',gold);save.best=Math.max(save.best,G.t);if(win)save.vit=(save.vit||0)+1;
  const h0=hOf(cls).lv,up=heroXp(cls,hx),H=hOf(cls),pl=G.pets.map(P=>{const v=Math.round((G.kills*.05+G.petK*.12+G.bossK*18)*(1+M.lv*.4)*G.D.gn),u=petXp(P.id,v);return`<div class="stat"><span>${PETS[P.id].nome}</span><b>+${fmtN(v)} exp${u?' · <span class="up">Nv '+save.pt[P.id].lv+'</span>':''}</b></div>`}).join(''),tr=trimInv(),na=achOpen().length;persist();
- $('endt').textContent=win?(G.endless?'Fim do modo infinito':'Vitória!'):'Você caiu...';
- $('endi').innerHTML=(G.newMap!=null?`<p class="sub gold">Lugar novo aberto: ${MAPS[G.newMap].nome}!</p>`:'')+(G.newDif!=null?`<p class="sub" style="color:${difOf(G.newDif).c}">${difOf(G.newDif).n} liberado em ${M.nome}!</p>`:'')+`<p class="sub">${M.nome} · <b style="color:${G.D.c}">${G.D.n}</b></p><div class="grid tight"><div class="stat"><span>Tempo</span><b>${fmt(G.t)}</b></div><div class="stat"><span>Nível</span><b>${p.lv}</b></div><div class="stat"><span>Abates</span><b>${fmtN(G.kills)}</b></div><div class="stat"><span>Chefes</span><b>${G.bossK}</b></div><div class="stat"><span>Ouro</span><b class="gold">+${fmtN(gold)}</b></div><div class="stat"><span>Pó mágico</span><b style="color:#c8f0ff">+${fmtN(po)}</b></div></div><h3>${CLASSES[cls].nome}: Nv ${H.lv}${up?` <span class="up">subiu ${up}! +${up*3} pontos</span>`:''}</h3>${pbar(H.xp/hNeed(H.lv),'b')}${pl}`+
+ const mfim=modoH('fim',win)||'',mtit=modoH('titulo');$('endt').textContent=mtit||win?mtit||(G.endless?'Fim do modo infinito':'Vitória!'):'Você caiu...';
+ $('endi').innerHTML=mfim+(G.newMap!=null?`<p class="sub gold">Lugar novo aberto: ${MAPS[G.newMap].nome}!</p>`:'')+(G.newDif!=null?`<p class="sub" style="color:${difOf(G.newDif).c}">${difOf(G.newDif).n} liberado em ${M.nome}!</p>`:'')+`<p class="sub">${M.nome} · <b style="color:${G.D.c}">${G.D.n}</b></p><div class="grid tight"><div class="stat"><span>Tempo</span><b>${fmt(G.t)}</b></div><div class="stat"><span>Nível</span><b>${p.lv}</b></div><div class="stat"><span>Abates</span><b>${fmtN(G.kills)}</b></div><div class="stat"><span>Chefes</span><b>${G.bossK}</b></div><div class="stat"><span>Ouro</span><b class="gold">+${fmtN(gold)}</b></div><div class="stat"><span>Pó mágico</span><b style="color:#c8f0ff">+${fmtN(po)}</b></div></div><h3>${CLASSES[cls].nome}: Nv ${H.lv}${up?` <span class="up">subiu ${up}! +${up*3} pontos</span>`:''}</h3>${pbar(H.xp/hNeed(H.lv),'b')}${pl}`+
   (na?`<p class="sub gold" style="margin-top:10px">${na} conquista${na>1?'s':''} para resgatar no menu!</p>`:'')+(eggs.length?'<h3>Ovos</h3><div class="build">'+eggs.map(([id,n])=>`<span>${img('pet:'+id)}${PETS[id].nome}${n?' nasceu!':' ganhou experiência'}</span>`).join('')+'</div>':'')+(G.cards.length?'<h3>Cartas</h3><div class="build">'+G.cards.map(c=>`<span>${img((BOSS[c]?'boss:':'mon:')+c)}${CARDS[c][0]}</span>`).join('')+'</div>':'')+cfr+(G.loot.length?'<h3>Itens encontrados ('+G.loot.length+')</h3><div class="inv">'+G.loot.slice().sort(invSort).map(i=>findIt(i.id)?cell(i,{at:'data-it="'+i.id+'"'}):'').join('')+'</div>':'')+(tr?`<p class="note">Mochila cheia: ${tr.n} itens fracos viraram ${fmtN(tr.po)} pó.</p>`:'')+dmgHtml()+'<h3>Magias</h3>'+buildHtml();
  $('bagain').textContent=NET&&NET.up?'Voltar ao grupo':'Jogar de novo';$('bemap').innerHTML='Mapa do Reino'+(save.mapN!=null?'<span class="bdg">novo</span>':'');$('bendc').textContent='Equipar melhores';$('bmenu').textContent=save.town?'Voltar à vila':'Menu';$('lvl').classList.remove('on');$('win').classList.remove('on');showHud(false);$('end').classList.add('on')}
 $('endi').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.it)showItem(+b.dataset.it)});
 $('bendc').onclick=()=>{const c=save.sel,a=heroPow(c);equipBest(c);const d=heroPow(c)-a;sfx('evo');$('bendc').textContent=d>0?'Equipado! +'+fmtN(d)+' de poder':'Já está com os melhores'};
-$('bagain').onclick=()=>{if(NET&&NET.up)return nView('grupo');if(!ctPorta())newRun(save.sel)};const leaveEnd=()=>save.town?enterTown([0,-6.4]):showMenu();$('bmenu').onclick=leaveEnd;$('bemap').onclick=()=>{leaveEnd();showMap()};
+$('bagain').onclick=()=>{if(NET&&NET.up)return nView('grupo');if(!ctPorta()){const m=G&&G.modo,M=m&&modoDe(m.id);if(M)return M.denovo?M.denovo(m):M.abre();newRun(save.sel)}};const leaveEnd=()=>save.town?enterTown([0,-6.4]):showMenu();$('bmenu').onclick=leaveEnd;$('bemap').onclick=()=>{leaveEnd();showMap()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&!G.over){storeRun();if(!G.paused&&!G.modal)togglePause()}});
 addEventListener('pagehide',()=>{if(G&&!G.over)storeRun()});
 

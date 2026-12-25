@@ -10,7 +10,7 @@ function guardStep(e,dt){if(e.brk>0){e.brk-=dt;e.z=Math.max(0,(e.z||0)-dt*200);i
 function drawGuard(x,y,w,b){const k=b.brk>0?b.brk/GBRK:b.pst||0;ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(x,y,w,4);ctx.fillStyle=b.brk>0?(Math.floor(G.t*8)%2?'#ffffff':'#ffd24a'):'#ffd24a';ctx.fillRect(x,y,w*k,4)}
 
 // The rift: 20 seconds before, the place where the boss will come out is marked on the ground and on the small map
-const nextBossAt=()=>G.boss?0:G.endless?G.nextBoss:G.bossIdx<BTIMES.length?BTIMES[G.bossIdx]:0;
+const nextBossAt=()=>G.boss||modoTem('spawn')?0:G.endless?G.nextBoss:G.bossIdx<BTIMES.length?BTIMES[G.bossIdx]:0;
 function riftStep(){const t=nextBossAt();if(!t||G.rift||t-G.t>20||t-G.t<=0||G.t>=MEGAT-30&&!G.mega)return;const p=G.p;for(let i=0;i<20;i++){const a=Math.random()*TAU,d=rnd(520,820),x=p.x+Math.cos(a)*d,y=p.y+Math.sin(a)*d;if(i<19&&liqAt(x,y))continue;G.rift={x,y,t};break}banner('Uma fenda se abriu! O chefe vem em 20s');sfx('boss')}
 function riftPos(){const R=G.rift;G.rift=null;return R&&nD(R.x,R.y)<1500?{x:R.x,y:R.y}:{}}
 function drawRift(){const R=G.rift;if(!R)return;const k=clamp(1-(R.t-G.t)/20,0,1),r=40+k*46+Math.sin(G.t*6)*4;ctx.save();ctx.translate(R.x,R.y);ctx.scale(1,.46);ctx.rotate(G.t*.8);ctx.fillStyle='rgba(20,4,34,.85)';ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fill();ctx.lineWidth=5;for(let i=0;i<3;i++){ctx.strokeStyle=['#ff4a3a','#c05aff','#ffd24a'][i];ctx.globalAlpha=.85-i*.2;ctx.beginPath();ctx.arc(0,0,r*(1-i*.24),i*2,i*2+4.4);ctx.stroke()}ctx.restore()}
