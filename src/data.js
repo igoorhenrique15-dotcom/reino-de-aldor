@@ -454,17 +454,29 @@ const BASES={
  amuleto:{s:'acess',m:null,x:['hp','reg','xp','cd','chefe'],n:['Amuleto de Osso','Amuleto de Cristal','Amuleto Celta','Amuleto Místico','Asas do Ar']},
  broche:{s:'acess',m:null,x:['ouro','sorte','ima','xp','petd'],n:['Broche','Broche do Olho','Broche Solar','Rosto Dourado','Broche Protetor']},
 };
-// sets: bonuses with 2, 4 and 6 equipped pieces
+// sets: bonuses with 2, 4 and 6 equipped pieces. With 4 the power (pw) wakes up, with 6 it reaches its strongest form
+// ic: art of the icon · cls: made for this class (power 25% stronger) · pw: name, what it does with 4, what changes with 6
 const CONJ={
- dragao:{n:'do Dragão',c:'#ff6a3a',b:[['+15% dano',{dmg:15}],['+50% dano crítico',{critd:50}],['Inimigos mortos podem explodir',{uq:'explosao'}]]},
- muralha:{n:'da Muralha',c:'#9ab8ff',b:[['+25% vida',{hp:25}],['+12% defesa',{def:12}],['Barreira automática a cada 10 s',{uq:'barreira'}]]},
- vento:{n:'do Vento',c:'#7fffd0',b:[['+10% velocidade',{spd:10}],['-12% recarga',{cd:12}],['+15% esquiva',{esq:15}]]},
- arcano:{n:'Arcano',c:'#c08aff',b:[['+12% área',{area:12}],['+20% dano',{dmg:20}],['20% de chance de repetir a magia',{uq:'eco'}]]},
- sombras:{n:'das Sombras',c:'#a07aff',b:[['+6% crítico',{crit:6}],['+1,5% roubo de vida',{roubo:1.5}],['+50% de dano em inimigos feridos',{uq:'executor'}]]},
- sagrado:{n:'Sagrado',c:'#ffe27a',b:[['+1,5 vida por segundo',{reg:1.5}],['+20% vida e +10% dano',{hp:20,dmg:10}],['Renasce uma vez por partida',{uq:'fenix'}]]},
- fortuna:{n:'da Fortuna',c:'#ffd24a',b:[['+30% ouro',{ouro:30}],['+30% experiência',{xp:30}],['+60% sorte',{sorte:60}]]},
- fera:{n:'da Fera',c:'#ffa06a',b:[['+35% dano de pets',{petd:35}],['+15% vida e +10% dano',{hp:15,dmg:10}],['Pets e invocações atacam 40% mais rápido',{uq:'matilha'}]]},
+ dragao:{n:'do Dragão',c:'#ff6a3a',ic:'sk_meteoro',b:[['+15% dano',{dmg:15}],['+50% dano crítico',{critd:50}],['+30% dano',{dmg:30}]],pw:['Sopro do Dragão','A cada 25 acertos cai um meteoro na horda','São 3 meteoros e o chão pega fogo']},
+ muralha:{n:'da Muralha',c:'#9ab8ff',ic:'ps_armadura',b:[['+25% vida',{hp:25}],['+12% defesa',{def:12}],['Barreira automática a cada 10 s',{uq:'barreira'}]],pw:['Muro Vivo','Ao ser atingido, solta uma onda que fere, empurra e atordoa','A onda dobra de força. Com barreira: +25% de dano']},
+ vento:{n:'do Vento',c:'#7fffd0',ic:'sk_tornado',b:[['+10% velocidade',{spd:10}],['-12% recarga',{cd:12}],['+15% esquiva',{esq:15}]],pw:['Passo do Vendaval','Andando, solta um tornado a cada 3 s que puxa a horda','São 3 tornados de cada vez']},
+ arcano:{n:'Arcano',c:'#c08aff',ic:'sk_misseis',b:[['+12% área',{area:12}],['+20% dano',{dmg:20}],['20% de chance de repetir a magia',{uq:'eco'}]],pw:['Sobrecarga','A cada 10 magias, 3 explosões arcanas nos maiores grupos','A cada 7 magias, e adianta 1 s de todas as recargas']},
+ sombras:{n:'das Sombras',c:'#a07aff',ic:'adaga',b:[['+6% crítico',{crit:6}],['+1,5% roubo de vida',{roubo:1.5}],['+50% de dano em inimigos feridos',{uq:'executor'}]],pw:['Lâminas do Breu','Críticos lançam 3 sombras que caçam inimigos','São 5 sombras. Inimigos comuns com menos de 12% da vida morrem na hora']},
+ sagrado:{n:'Sagrado',c:'#ffe27a',ic:'sk_raiosanto',b:[['+1,5 vida por segundo',{reg:1.5}],['+20% vida e +10% dano',{hp:20,dmg:10}],['Renasce uma vez por partida',{uq:'fenix'}]],pw:['Julgamento','A cada 5 s, colunas de luz caem em 3 grupos e curam 3% da vida','São 6 colunas e a cura dobra']},
+ fortuna:{n:'da Fortuna',c:'#ffd24a',ic:'fx_coin',b:[['+30% ouro',{ouro:30}],['+30% experiência',{xp:30}],['+60% sorte e 3 vezes mais moedas',{sorte:60,uq:'midas'}]],pw:['Moeda Atirada','Cada moeda que você pega vira 2 tiros que explodem','São 4 tiros. Sem moedas por 3 s, eles saem sozinhos']},
+ fera:{n:'da Fera',c:'#ffa06a',ic:'sk_lobos',b:[['+35% dano de pets',{petd:35}],['+15% vida e +10% dano',{hp:15,dmg:10}],['Pets e invocações atacam 40% mais rápido',{uq:'matilha'}]],pw:['Matilha Fantasma','2 feras fantasmas lutam ao seu lado','São 4 feras com mordida muito mais forte']},
+ // made for one class (anyone can wear them)
+ juramento:{n:'do Juramento',c:'#5a9bff',ic:'sk_barreira',cls:'paladino',b:[['+20% vida',{hp:20}],['+15% dano e +4 armadura',{dmg:15,arm:4}],['+15% defesa',{def:15}]],pw:['Escudo de Sangue','A cada 20 mortes, explode em luz e ganha barreira de 8% da vida','A cada 12 mortes, barreira de 14%. Com barreira: +30% de dano']},
+ aurora:{n:'da Aurora',c:'#ffe9a0',ic:'sk_circulo',cls:'sacerdote',b:[['+2 vida por segundo',{reg:2}],['+15% área e +10% dano',{area:15,dmg:10}],['+20% vida e -10% recarga',{hp:20,cd:10}]],pw:['Solo Sagrado','A cada 7 s nasce um círculo de luz que fere e cura','O círculo anda com você e nunca se apaga']},
+ raizes:{n:'das Raízes',c:'#5fd86a',ic:'sk_espinhos',cls:'druida',b:[['+15% área',{area:15}],['+15% dano e +15% vida',{dmg:15,hp:15}],['+25% dano de pets e +10% defesa',{petd:25,def:10}]],pw:['Terra Viva','Espinhos brotam em volta de você. Parado, brotam 2 vezes mais rápido','Alcance maior, e os espinhos prendem os inimigos']},
+ relampago:{n:'do Relâmpago',c:'#6fc8ff',ic:'sk_corrente',cls:'mago',b:[['+6% crítico',{crit:6}],['+15% dano e +10% área',{dmg:15,area:10}],['-8% recarga',{cd:8}]],pw:['Corrente Viva','Críticos soltam um raio que salta em 4 inimigos','Salta em 9, e cada raio adianta as recargas em 0,2 s']},
+ sangue:{n:'do Sangue',c:'#ff4a4a',ic:'sk_furia',cls:'guerreiro',b:[['+15% vida',{hp:15}],['+15% dano e +1% roubo de vida',{dmg:15,roubo:1}],['+40% dano crítico',{critd:40}]],pw:['Sede de Sangue','Cada morte dá +1% de dano, até 25%. Some se você parar de matar','Até 45%. Cheia, solta um golpe giratório a cada 1,5 s']},
+ cacada:{n:'da Caçada',c:'#8fe06a',ic:'sk_flecha',cls:'arqueiro',b:[['+6% crítico',{crit:6}],['+15% dano e +8% velocidade',{dmg:15,spd:8}],['+40% dano crítico',{critd:40}]],pw:['Flechas Vivas','A cada 12 acertos, 4 flechas perseguem inimigos','São 8 flechas. +25% de dano em elites e chefes']},
+ harmonia:{n:'da Harmonia',c:'#ff9ad0',ic:'sk_notas',cls:'bardo',b:[['-8% recarga',{cd:8}],['+15% área e +10% dano',{area:15,dmg:10}],['+10% velocidade e +10% esquiva',{spd:10,esq:10}]],pw:['Refrão','A cada 6 magias, uma onda de som fere e atordoa em volta','A cada 4 magias, e a onda dá +20% de dano por 4 s']},
+ almas:{n:'das Almas',c:'#b46bff',ic:'sk_cranios',cls:'bruxo',b:[['+25% dano de pets',{petd:25}],['+20% dano',{dmg:20}],['+1,5% roubo de vida e +15% área',{roubo:1.5,area:15}]],pw:['Colheita','A cada 10 mortes, 3 caveiras perseguem a horda','São 6 caveiras, e cada colheita levanta um esqueleto (até 3)']},
 };
+// where each set shows up more often: 3 per place (order of MAPS). Bosses follow the same order; secret bosses always drop one of the three
+const CJMAP=[['fera','sangue','vento'],['fortuna','cacada','relampago'],['sombras','almas','sagrado'],['muralha','relampago','juramento'],['raizes','cacada','arcano'],['dragao','sangue','muralha'],['aurora','fortuna','harmonia'],['harmonia','sombras','vento'],['raizes','almas','fera'],['almas','juramento','arcano'],['relampago','muralha','dragao'],['sagrado','aurora','juramento']];
 // unique effects of mythic items
 const UNIQ={
  explosao:['Detonação','Inimigos mortos têm 15% de chance de explodir'],barreira:['Guarda Eterna','Ganha uma barreira de 15% da vida a cada 10 s'],eco:['Eco','20% de chance de a magia disparar duas vezes'],executor:['Executor','+50% de dano em inimigos com menos de 35% da vida'],
@@ -473,11 +485,11 @@ const UNIQ={
 const REFCH=[100,100,90,80,70,60,50,40,30,25];
 // build focus: weight of each stat (per base unit), favourite sets and spell tags
 const FOCO={
- dano:{n:'Dano',d:'Máximo de dano e chefes',ic:'ps:forca',w:{dmg:1.3,critd:.7,crit:.8,cd:.8,area:.6,chefe:.7,roubo:.35,hp:.3,def:.2,arm:.2,petd:.15},s:['dragao','arcano'],tg:{a:1.2,s:1.1}},
- critico:{n:'Crítico',d:'Críticos rápidos e fortes',ic:'ps:precisao',w:{crit:1.5,critd:1.4,dmg:.9,cd:.7,spd:.3,roubo:.5,esq:.3,hp:.2},s:['sombras','dragao'],tg:{s:1.5,a:1}},
- magia:{n:'Magia',d:'Recarga baixa e área enorme',ic:'ps:area',w:{cd:1.5,area:1.4,dmg:.9,hp:.3,reg:.2,crit:.3},s:['arcano','vento'],tg:{a:1.6,c:1}},
- tanque:{n:'Tanque',d:'Aguenta tudo no meio da horda',ic:'ps:armadura',w:{hp:1.4,def:1.4,arm:1.2,reg:1,esq:.9,roubo:.8,dmg:.35,cd:.3},s:['muralha','sagrado'],tg:{d:2.2,a:1,c:1}},
- feras:{n:'Invocador',d:'Pets e invocações lutam por você',ic:'ps:dominio',w:{petd:1.7,cd:.8,dmg:.7,hp:.5,area:.3},s:['fera','arcano'],tg:{i:3,a:1}},
+ dano:{n:'Dano',d:'Máximo de dano e chefes',ic:'ps:forca',w:{dmg:1.3,critd:.7,crit:.8,cd:.8,area:.6,chefe:.7,roubo:.35,hp:.3,def:.2,arm:.2,petd:.15},s:['dragao','arcano','sangue','relampago'],tg:{a:1.2,s:1.1}},
+ critico:{n:'Crítico',d:'Críticos rápidos e fortes',ic:'ps:precisao',w:{crit:1.5,critd:1.4,dmg:.9,cd:.7,spd:.3,roubo:.5,esq:.3,hp:.2},s:['sombras','relampago','cacada','dragao'],tg:{s:1.5,a:1}},
+ magia:{n:'Magia',d:'Recarga baixa e área enorme',ic:'ps:area',w:{cd:1.5,area:1.4,dmg:.9,hp:.3,reg:.2,crit:.3},s:['arcano','harmonia','relampago','vento','aurora'],tg:{a:1.6,c:1}},
+ tanque:{n:'Tanque',d:'Aguenta tudo no meio da horda',ic:'ps:armadura',w:{hp:1.4,def:1.4,arm:1.2,reg:1,esq:.9,roubo:.8,dmg:.35,cd:.3},s:['muralha','juramento','sagrado','aurora','raizes'],tg:{d:2.2,a:1,c:1}},
+ feras:{n:'Invocador',d:'Pets e invocações lutam por você',ic:'ps:dominio',w:{petd:1.7,cd:.8,dmg:.7,hp:.5,area:.3},s:['fera','almas','raizes'],tg:{i:3,a:1}},
  fortuna:{n:'Fortuna',d:'Mais ouro, experiência e itens raros',ic:'x:ouro',w:{ouro:1.3,sorte:1.4,xp:1.2,ima:.5,dmg:.6,spd:.4,hp:.3},s:['fortuna'],tg:{a:1.3,s:1}},
 };
 
