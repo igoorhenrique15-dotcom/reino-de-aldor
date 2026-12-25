@@ -268,7 +268,7 @@ function killBoss(e){const p=G.p;
  if(e.clean){stAdd('semdano');}if(p.hp<p.maxHp*.1)stAdd('perto');
  G.boss=null;banner((e.sec?'Chefe secreto!  ':'MVP!  ')+e.nome);
  if(e.fin&&!G.won){G.won=true;stIn('vm',G.map);stIn('vc',p.cls);stIn('vd',Math.min(4,G.dif));if(G.dif>=DTOR)stMax('torm',G.dif-DTOR+1);if((save.dw[G.map]||0)<G.dif+1){save.dw[G.map]=G.dif+1;G.newDif=G.dif+1;persist()}G.later.push({t:1.3,f(){if(!G.over){G.modal='win';$('win').classList.add('on')}}})}
- if(e.bi===BUNLOCK&&!e.sec&&!G.endless){const nx=MORD[MAPS[G.map].pos+1];if(nx!=null&&!save.mapU[nx]){save.mapU[nx]=1;save.mapN=nx;persist();G.later.push({t:2.7,f(){banner('Novo mapa: '+MAPS[nx].nome+'!')}})}}}
+ if(e.bi===BUNLOCK&&!e.sec&&!G.endless){const nx=MORD[MAPS[G.map].pos+1];if(nx!=null&&!save.mapU[nx]){save.mapU[nx]=1;save.mapN=G.newMap=nx;persist();G.later.push({t:2.7,f(){banner('Lugar novo: '+MAPS[nx].nome+'!')}})}}}
 function dropGem(x,y,v){if(G.gems.length>170){let b=G.gems[0],bd=1e12;for(let i=0;i<12;i++){const g=G.gems[Math.floor(Math.random()*G.gems.length)],d=(g.x-x)**2+(g.y-y)**2;if(d<bd){bd=d;b=g}}b.v+=v;return}G.gems.push({x,y,v,mag:false,tw:Math.random()*6})}
 function hurtPlayer(raw){
  const p=G.p;if(p.inv>0||G.over||G.dying>0)return;

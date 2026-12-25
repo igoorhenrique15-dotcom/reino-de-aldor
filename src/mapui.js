@@ -23,7 +23,7 @@ const wonTag=id=>{const w=save.dw[id]||0;if(!w)return'';const D=difOf(w-1);retur
 let wsel=0,wdif=0;
 function mapCard(id,o){const m=MAPS[id],op=save.mapU[id],pv=MAPS[MORD[m.pos-1]];
  return`<button class="wm${o.on?' on':''}${op?'':' lk'}" ${o.at||''}="${id}"><canvas data-sc="${id}" width="640" height="230"></canvas><span class="nm">${op?m.pos+1:lockSvg}</span>${save.mapN===id&&op?'<span class="bdg">novo</span>':''}<span class="tx"><b>${m.nome}</b><small>${op?(o.sub||`Chefes derrotados: ${m.bosses.concat(m.sec).filter(k=>STB(k)).length} de 7`):`Para abrir, derrote ${BOSS[pv.bosses[BUNLOCK]].n} (${pv.nome})`}</small></span>${wonTag(id)}</button>`}
-function showMap(){wsel=save.map;wdif=save.dif;hideAll();$('mapo').classList.add('on');drawMap(true)}
+function showMap(){const nw=save.mapN!=null&&save.mapU[save.mapN];wsel=nw?save.mapN:save.map;wdif=nw?0:save.dif;hideAll();$('mapo').classList.add('on');drawMap(true)}
 function drawMap(all){const m=MAPS[wsel],mx=difMax(wsel),open=!!save.mapU[wsel];wdif=clamp(wdif,0,mx);const D=difOf(wdif);
  if(all){$('mapn').textContent=Object.keys(save.mapU).length+' de '+MAPS.length;$('wlist').innerHTML=MORD.map(id=>mapCard(id,{at:'data-w',on:id===wsel})).join('');bindScenes($('wlist'));const b=$('wlist').querySelector('.on');if(b)$('wlist').scrollTop=b.offsetTop-$('wlist').clientHeight/2+b.offsetHeight/2}
  else $('wlist').querySelectorAll('[data-w]').forEach(b=>b.classList.toggle('on',+b.dataset.w===wsel));
@@ -33,4 +33,4 @@ function drawMap(all){const m=MAPS[wsel],mx=difMax(wsel),open=!!save.mapU[wsel];
    :`<p class="sub gold" style="margin:8px 0 0">Para abrir, derrote ${BOSS[MAPS[MORD[m.pos-1]].bosses[BUNLOCK]].n} (${MAPS[MORD[m.pos-1]].nome}).</p>`);
  const b=$('dfs')&&$('dfs').querySelector('.sel');if(b)$('dfs').scrollLeft=b.offsetLeft-$('dfs').clientWidth/2+b.offsetWidth/2}
 $('wlist').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;wsel=+b.dataset.w;wdif=Math.min(save.dif,difMax(wsel));if(save.mapN===wsel){delete save.mapN;const q=b.querySelector('.bdg');if(q)q.remove()}if(save.mapU[wsel]){save.map=wsel;save.dif=wdif;persist()}sfx('coin');drawMap()});
-$('wsel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.d!=null){wdif=save.dif=+b.dataset.d;persist();sfx('coin');drawMap();return}if(b.id==='wplay'){save.map=wsel;save.dif=wdif;const tw=!!TOWN;leaveTown();if(!tw)save.town=false;persist();newRun(save.sel)}});
+$('wsel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.d!=null){wdif=save.dif=+b.dataset.d;persist();sfx('coin');drawMap();return}if(b.id==='wplay'){if(save.mapN===wsel)delete save.mapN;save.map=wsel;save.dif=wdif;const tw=!!TOWN;leaveTown();if(!tw)save.town=false;persist();newRun(save.sel)}});

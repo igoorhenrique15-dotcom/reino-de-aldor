@@ -6,6 +6,8 @@ function rgba(h,a){let c=RGBC[h];if(!c)c=RGBC[h]=hexRGB(h);return'rgba('+c[0]+',
 function mix(h1,h2,t){const a=hexRGB(h1),b=hexRGB(h2);return'#'+a.map((v,i)=>Math.round(v+(b[i]-v)*t).toString(16).padStart(2,'0')).join('')}
 function lighten(h,t){return mix(h,'#ffffff',t)}
 function darken(h,t){return mix(h,'#000000',t)}
+// the same hue with full colour, so that light effects also show on snow, sand and marble
+const VIVC={};function vivid(h){if(VIVC[h])return VIVC[h];const n=parseInt(h.slice(1),16),c=[n>>16,n>>8&255,n&255],m=Math.min(...c)*.8,q=c.map(v=>v-m),k=255/Math.max(1,...q);return VIVC[h]='#'+q.map(v=>Math.round(v*k).toString(16).padStart(2,'0')).join('')}
 function srand(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
 function add(on){ctx.globalCompositeOperation=on?'lighter':'source-over'}
 function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
