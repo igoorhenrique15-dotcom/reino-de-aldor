@@ -197,7 +197,8 @@ function drawCorpse(c){const d=SPR[c.s];if(!d)return;const A=d.A,t=1-c.life/c.ma
  else{const f=A.h?A.h[Math.min(A.h.length-1,Math.floor(t*4))]:A.w[d.side?1:c.dir][0],q=Math.min(1,t*2.6);sprDraw(c.s,c.c,c.up,f,c.x,fy,c.face<0&&(d.side||c.dir===1),k,al*(1-q*.35),t<.12?.8:0,null,null,1+q*.45,1-q*.72)}}
 
 // ================= HERO, PETS, ALLIES =================
-const heroSpr=(cls,job)=>SPR[cls+'_'+job]?cls+'_'+job:cls;
+// jt = stage of the evolution (also written at the end of job, as in 'lorde_3'); a missing drawing falls back to the stage below
+const heroSpr=(cls,job,jt)=>{if(job&&!jt){const m=/^(.*)_([123])$/.exec(job);if(m){job=m[1];jt=+m[2]}}const k=cls+'_'+job;for(let s=jt|0;s>1;s--)if(SPR[k+'_'+s])return k+'_'+s;return SPR[k]?k:cls};
 // hero wearing a hat: the class hat is taken off with the "bare head" patches and the new one follows the head in every frame
 const HATVQ=[];
 function hatVar(n,h){const key=n+'@'+h;if(SPR[key])return key;const d=SPR[n],im=SIMG[d.i],P=HATD.p[n],H=HATD.h[h],R=HATD.r;if(!im||!IMG.h||!P||!H)return n;
@@ -209,10 +210,10 @@ function hatVar(n,h){const key=n+'@'+h;if(SPR[key])return key;const d=SPR[n],im=
   const q=Q&&Q[f];if(q){g.clearRect(ax+q[1],ay+q[2],R[q[0]*4+2],R[q[0]*4+3]);put(q[0],ax+q[1],ay+q[2])}
   const bk=part(f,1),fr=part(f,0);if(bk){g.globalCompositeOperation='destination-over';put(bk[0],ax+bk[1]+dx,ay+bk[2]+dy);g.globalCompositeOperation='source-over'}if(fr)put(fr[0],ax+fr[1]+dx,ay+fr[2]+dy);F2.push(X,Y,cw,ch,x0,y0)}
  SPR[key]={i:key,h:d.h,w:d.w,A:d.A,F:F2,top:-y0};SIMG[key]=c;HATVQ.push(key);if(HATVQ.length>12){const k=HATVQ.shift();delete SPR[k];delete SIMG[k]}return key}
-const nVis=p=>{const n=heroSpr(p.cls,p.job);return p.hat&&HATS[p.hat]?hatVar(n,p.hat):n};
-const heroVis=(cls,job)=>{const n=heroSpr(cls,job),h=hatOf(cls);return h?hatVar(n,h):n};
-function drawPlayer(){const p=G.p,col=CLASSES[p.cls].cor,n=p.al?nVis(p):heroVis(p.cls,p.job),d=SPR[n],fy=p.y+15,wet=!!SLOWL[p.liq];
- add(1);glow(p.x,p.y-4,58,col,.3);add(0);if(!wet)shadow(p.x,fy,17);
+const nVis=p=>{const n=heroSpr(p.cls,p.job,p.jt);return p.hat&&HATS[p.hat]?hatVar(n,p.hat):n};
+const heroVis=(cls,job,jt)=>{const n=heroSpr(cls,job,jt),h=hatOf(cls);return h?hatVar(n,h):n};
+function drawPlayer(){const p=G.p,col=CLASSES[p.cls].cor,n=p.al?nVis(p):heroVis(p.cls,p.job,p.jt),d=SPR[n],fy=p.y+15,wet=!!SLOWL[p.liq];
+ add(1);glow(p.x,p.y-4,58,col,.3);add(0);if(!wet)shadow(p.x,fy,17);if(!wet&&!p.down)drawEvAura(p,fy);
  if(G.dying>0||p.down){const A=d.A.d,t=p.down?1:1-G.dying/1.2;sprDraw(n,null,0,A[Math.min(A.length-1,Math.floor(t*1.6*A.length))],p.x,fy,p.face<0,1,null,0);return}
  if(p.circ>0&&!wet){const k=p.circ/.7,a=Math.min(1,k*3,(1-k)*7);ctx.save();ctx.translate(p.x,fy);ctx.scale(1,.42);ctx.rotate(G.t*2.2);ctx.imageSmoothingEnabled=true;const R=56*(1.12-.12*Math.min(1,(1-k)*5)),q=runeTex(p.circC);ctx.globalAlpha=a*.85;ctx.drawImage(q,-R,-R,R*2,R*2);add(1);ctx.globalAlpha=a*.6;ctx.drawImage(q,-R,-R,R*2,R*2);ctx.globalAlpha=1;add(0);ctx.restore()}
  if(p.rage>0){const ra=Math.min(1,p.rage*2);add(1);glow(p.x,p.y-22,46+Math.sin(G.t*14)*4,'#ff5a2a',.5*ra);ctx.save();ctx.translate(p.x,fy);ctx.scale(1,.35);ringGlow(0,0,24+Math.sin(G.t*9)*3,'#ff8a4a',ra,3);ctx.restore();add(0);if(!LOW&&Math.random()<.35)part({k:'ember',x:p.x+rnd(-13,13),y:p.y+rnd(-10,10),vx:rnd(-10,10),vy:-60-Math.random()*40,life:.5,max:.5,col:'#ff7a3a',r:2.6})}
