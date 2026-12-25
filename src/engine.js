@@ -161,7 +161,7 @@ function newRun(cls){hash.clear();save.sel=cls;const c=CLASSES[cls],p=mkPlayer(c
  {const a=Math.random()*TAU,d=rnd(1250,1800);G.portal={x:Math.cos(a)*d,y:Math.sin(a)*d,on:false,used:false,k:0}}
  addWeapon(c.arma);save.runs=(save.runs||0)+1;stIn('pc',cls);persist();if(!duo)clearRun();
  hideAll();showHud(true);AIP=[0,0];$('db').classList.remove('on');banner(MAPS[G.map].nome+(G.dif?' · '+G.D.n:''));
- caAviso();if(G.modo&&!RESU)modoH('ini');
+ misIni();caAviso();if(G.modo&&!RESU)modoH('ini');
 }
 function mkPet(id,i){const P=PETS[id],S=save.pt[id];return{id,i,lv:S.lv,evo:S.lv>=PETEVO,ab:P.ab,x:G.p.x-30-i*26,y:G.p.y+10,ph:Math.random()*6,cd:1,face:1,at:0,k:0,kt:0}}
 function recalcHp(){const p=G.p,o=p.maxHp;p.maxHp=Math.round(p.baseHp*p.maxHpMul);p.hp=Math.min(p.maxHp,p.hp+Math.max(0,p.maxHp-o))}
@@ -555,7 +555,7 @@ function update(dt){
  if(p.barT>0){p.barT-=dt;if(p.barT<=0&&p.barrier>0)barrierPop()}
  spawnTick(dt);
  if((G.cmbT+=dt)>=1){G.cmbT=0;let s=0;for(const v of G.cmb)s+=v;if(s>99)stMax('combo',s);G.cmb.unshift(0);if(G.cmb.length>10)G.cmb.length=10;G.cmbS=s}
- if((G.achT-=dt)<=0){G.achT=1.2;achTick()}for(const t of G.toasts){t.life-=dt;break}if(G.toasts.length&&G.toasts[0].life<=0)G.toasts.shift();
+ if((G.achT-=dt)<=0){G.achT=1.2;achTick();misTick()}for(const t of G.toasts){t.life-=dt;break}if(G.toasts.length&&G.toasts[0].life<=0)G.toasts.shift();
  const far=Math.hypot(VW,VH)*1.7,damp=Math.pow(.004,dt),lq=TER[G.map].liq;let li=0;
  const nh=nHost()&&nOn();if(NET&&NET.run&&!NET.host){nEnemies(dt);if(G.over||G.dying>0)return}else for(const e of G.enemies){
   if(e.dead)continue;e.flash-=dt;if(e.prop){e.x+=e.vx*dt;continue}if(e.sq>0)e.sq-=dt;if(e.at>0)e.at-=dt;if(e.slow>0)e.slow-=dt;e.ph+=dt*(e.slow>0?.5:1);

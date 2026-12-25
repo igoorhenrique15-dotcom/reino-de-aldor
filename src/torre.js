@@ -299,6 +299,7 @@ MODOS.push({id:'torre',n:'Torre Sem Topo',ord:3,ic:'x:torre',camp:{},d:()=>tR()?
  volta(){const m=G.modo;G.queue=G.queue.filter(k=>k!=='torre');torForca();G.portal.on=false;m.ln=m.ln||[];if(m.st==='painel')torPainel();else if(m.st==='limpo')m.t=1;else{G.p.inv=2.5;m.hl=null;m.t=Math.max(m.t,2.1);m.bt=m.t}},
  spawn:torPasso,mob:torMob,morte:torMorte,chao:torChao,ceu:torCeu,hud:torHud,ia:torIa,pausa:torPausa,
  chefe(){const m=G.modo;m.n++;m.bt=m.t;banner(m.n<m.N?'Falta um!':'Chefe vencido!');return true},
+ mapa:()=>Object.assign({},MAPS[G.map],{nome:'Torre Sem Topo'}),
  fim(){const m=G.modo,T=tSav();clearInterval(torTm);torTm=null;$('torp').classList.remove('on');return`<div class="tor-fim"><b>${m.sb?m.sb+(m.sb>1?' andares vencidos':' andar vencido'):'Nenhum andar vencido'}</b><small>${m.ca?m.ca+' ':''}${m.sai?'Você desceu antes do andar '+m.f:'A subida parou no andar '+m.f}. Recorde: ${T.r||'nenhum'}.</small>${m.go?`<div class="tor-g">${torGan({ouro:m.go,po:m.gp,fr:m.gf})}</div>`:''}${(m.pr||[]).map(q=>`<div class="tor-x">${img(q[0])}<b>${esc(q[1])}</b></div>`).join('')}</div>`},
  titulo(){const m=G.modo;return m.sai||m.sb?'Fim da subida':'Você caiu...'},
  denovo(m){torSubir(Math.floor((m.f-1)/5)*5+1)}
