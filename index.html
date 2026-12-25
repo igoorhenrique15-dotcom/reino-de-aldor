@@ -167,8 +167,8 @@ small.ef,.cbx small.ef{color:#9dffb4!important}.cael{margin:4px 0 8px;padding-le
 <style>
 /* build guide */
 /* challenges: common */
-.mdm{border-color:#c08aff!important;background:linear-gradient(#43206e,#1a0b36)!important}.mdm b{color:#e2c8ff}.mdm small{color:#e6dcff}
-.mdl{display:grid;gap:9px}.mdi{display:flex;align-items:center;gap:12px;padding:10px 12px;text-align:left;position:relative}.mdi img{width:46px;height:46px}.mdi b{display:block;font:19px/1.15 'Lilita One',sans-serif}.mdi small{display:block;font-size:13px;line-height:1.3;color:var(--muted)}
+.gmn.mdm{border-color:#c08aff!important;background:linear-gradient(#43206e,#1a0b36)!important}.gmn.mdm b{color:#e2c8ff}.gmn.mdm small{color:#e6dcff}
+.mdl{display:grid;gap:9px}.mdi{display:flex;align-items:center;gap:12px;padding:10px 12px;text-align:left;position:relative}.mdi img{width:46px;height:46px;flex:none}.mdi b{display:block;font:19px/1.15 'Lilita One',sans-serif}.mdi small{display:block;font-size:13px;line-height:1.3;color:var(--muted)}
 /* renascer */
 .ren-st{color:#ffe27a;font:.62em 'Lilita One',sans-serif;letter-spacing:1px;margin-left:6px;text-shadow:0 1px 0 #5a2c00,0 0 8px rgba(255,200,70,.8);vertical-align:.18em;white-space:nowrap}
 .ren-f{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;margin-bottom:10px}.ren-f button{position:relative;padding:0 0 3px;min-height:0;border-radius:11px;box-shadow:none}.ren-f img{display:block;width:100%}.ren-f i{display:block;font:800 10.5px/1.3 Nunito,sans-serif;white-space:nowrap}
@@ -1773,7 +1773,7 @@ function curseJump(e){if(!e.maldJ)return;const b=(()=>{let r=null,bd=170*170;nea
 const FIRE={
  // ---------- Guerreiro ----------
  espada(w){const l=w.lv,p=G.p,ev=w.evo,R=AR((88+l*8)*(ev?1.2:1)),dmg=(26+l*10)*(ev?1.6:1),a0=aimAngle(R,1.2),dirs=ev?[0,1,2,3].map(i=>a0+i*Math.PI/2):l>=4?[a0,a0+Math.PI]:[a0],c=ev?'#ffd24a':'#ff9a6a';
-  for(const a of dirs){fx('slash',p.x,p.y-10,R,.26,c,{a});fxs('fx4',p.x+Math.cos(a)*R*.45,p.y-12+Math.sin(a)*R*.45,{s:R/80,rot:a,life:.24,max:.24,opt:1,tint:ev?'#ffc23a':'#ff8a5a'});if(!LOW)for(let i=0;i<2;i++){const aa=a+(Math.random()-.5)*2.2;stars(p.x+Math.cos(aa)*R*.85,p.y+Math.sin(aa)*R*.85,'#fff0c0',1,50)}arcHit(R,a,1.35,dmg,'espada',140)}},
+  for(const a of dirs){fx('slash',p.x,p.y-10,R,.26,c,{a});fxs('fx4',p.x+Math.cos(a)*R*.45,p.y-12+Math.sin(a)*R*.45,{s:R/80,rot:a,life:.24,max:.24,al:Math.min(1,75/R),opt:1,tint:ev?'#ffc23a':'#ff8a5a'});if(!LOW)for(let i=0;i<2;i++){const aa=a+(Math.random()-.5)*2.2;stars(p.x+Math.cos(aa)*R*.85,p.y+Math.sin(aa)*R*.85,'#fff0c0',1,50)}arcHit(R,a,1.35,dmg,'espada',140)}},
  estocada(w){const l=w.lv,p=G.p,ev=w.evo,L=AR(130+l*12),dmg=32+l*12,a0=aimAngle(L,.22);for(const a of ev?[a0-.38,a0,a0+.38]:[a0]){fx('lance',p.x,p.y-12,0,.26,'#ffd84a',{a,L});fxs('fx5',p.x+Math.cos(a)*L*.6,p.y-12+Math.sin(a)*L*.6,{s:L/150,rot:a+.6,life:.22,max:.22,opt:1});lineHit(p.x,p.y,a,L,15,dmg,'estocada',120)}},
  impacto(w){const l=w.lv,p=G.p,ev=w.evo,R=AR((85+l*8)*(ev?1.5:1));fx('quake',p.x,p.y+8,R,.55,'#ffa040',{cracks:cracksN(9)});fxs('fx8',p.x,p.y-20,{s:R/130,life:.45,max:.45,al:.55,opt:1});for(let i=0;i<(LOW?3:9);i++)smoke(p.x+rnd(-.6,.6)*R,p.y+8+rnd(-.4,.4)*R,'#b89870',12,.6);for(let i=0;i<(LOW?3:7);i++){const a=i/7*TAU;fx('rocha',p.x+Math.cos(a)*R*.7,p.y+8+Math.sin(a)*R*.42,0,.6,'#c9a06a',{s:.7+Math.random()*.7})}shakeIt(.22);shards(p.x,p.y+8,'#c9a06a',10,260);sfx('boom');hitArea(p.x,p.y,R,24+l*9,'impacto',220,ev?1.2:0,ev?.5:0)},
  redemoinho(w){const l=w.lv,p=G.p,ev=w.evo;G.zones.push({k:'spin',follow:true,x:p.x,y:p.y,R:AR((72+l*6)*(ev?1.25:1)),life:ev?1.4:.95,max:ev?1.4:.95,tick:.12,tt:0,dmg:(17+l*6.5)*(ev?1.3:1),kb:90,src:'redemoinho',a:Math.random()*6});sfx('shield')},
@@ -4406,7 +4406,7 @@ function showRenConf(){const c=rnC;if(!rnPode(c))return showRen();const C=CLASSE
 function renAt(cls){const ok=rnPode(cls),R=renDe(cls),l=rnLivre(cls),q=rnMin(R.n);return`<button class="ren-a${ok?' ok':''}" data-ren="1">${img('x:estrela')}<span><b>Renascer ${renEst(cls)}</b><small>${ok?'Pronto! Veja o que muda':l?l+(l>1?' pontos':' ponto')+' de talento para gastar':'No nível '+q+' o herói recomeça mais forte'}</small></span>${ok||l?'<span class="bdg">!</span>':''}</button>`}
 function renFim(cls){return rnPode(cls)?`<p class="sub gold">${CLASSES[cls].nome} já pode renascer: veja em Desafios!</p>`:''}
 $('cbody').addEventListener('click',e=>{if(e.target.closest('[data-ren]')){e.stopImmediatePropagation();showRen(save.sel,()=>showChar('at'))}});
-MODOS.push({id:'renascer',n:'Renascer',ic:'x:estrela',ord:1,d:()=>{const l=rnProntas();return l.length?(l.length>1?l.length+' classes prontas':CLASSES[l[0]].nome+' está pronto')+' para recomeçar mais forte':'Volte ao nível 1 e fique mais forte para sempre'},badge:()=>Object.keys(CLASSES).filter(c=>rnPode(c)||rnLivre(c)>0).length||'',abre(){const l=rnProntas();showRen(l.length&&!l.includes(save.sel)?l[0]:save.sel,null)}});
+MODOS.push({id:'renascer',n:'Renascer',ic:'sk:anjo',ord:1,d:()=>{const l=rnProntas();return l.length?(l.length>1?l.length+' classes prontas':CLASSES[l[0]].nome+' está pronto')+' para recomeçar mais forte':'Volte ao nível 1 e fique mais forte para sempre'},badge:()=>Object.keys(CLASSES).filter(c=>rnPode(c)||rnLivre(c)>0).length||'',abre(){const l=rnProntas();showRen(l.length&&!l.includes(save.sel)?l[0]:save.sel,null)}});
 
 // ----- achievements -----
 {const g=(ouro,po,item)=>({ouro,po,item}),V=()=>Object.values(save.ren||{});

@@ -117,7 +117,7 @@ function showRenConf(){const c=rnC;if(!rnPode(c))return showRen();const C=CLASSE
 function renAt(cls){const ok=rnPode(cls),R=renDe(cls),l=rnLivre(cls),q=rnMin(R.n);return`<button class="ren-a${ok?' ok':''}" data-ren="1">${img('x:estrela')}<span><b>Renascer ${renEst(cls)}</b><small>${ok?'Pronto! Veja o que muda':l?l+(l>1?' pontos':' ponto')+' de talento para gastar':'No nível '+q+' o herói recomeça mais forte'}</small></span>${ok||l?'<span class="bdg">!</span>':''}</button>`}
 function renFim(cls){return rnPode(cls)?`<p class="sub gold">${CLASSES[cls].nome} já pode renascer: veja em Desafios!</p>`:''}
 $('cbody').addEventListener('click',e=>{if(e.target.closest('[data-ren]')){e.stopImmediatePropagation();showRen(save.sel,()=>showChar('at'))}});
-MODOS.push({id:'renascer',n:'Renascer',ic:'x:estrela',ord:1,d:()=>{const l=rnProntas();return l.length?(l.length>1?l.length+' classes prontas':CLASSES[l[0]].nome+' está pronto')+' para recomeçar mais forte':'Volte ao nível 1 e fique mais forte para sempre'},badge:()=>Object.keys(CLASSES).filter(c=>rnPode(c)||rnLivre(c)>0).length||'',abre(){const l=rnProntas();showRen(l.length&&!l.includes(save.sel)?l[0]:save.sel,null)}});
+MODOS.push({id:'renascer',n:'Renascer',ic:'sk:anjo',ord:1,d:()=>{const l=rnProntas();return l.length?(l.length>1?l.length+' classes prontas':CLASSES[l[0]].nome+' está pronto')+' para recomeçar mais forte':'Volte ao nível 1 e fique mais forte para sempre'},badge:()=>Object.keys(CLASSES).filter(c=>rnPode(c)||rnLivre(c)>0).length||'',abre(){const l=rnProntas();showRen(l.length&&!l.includes(save.sel)?l[0]:save.sel,null)}});
 
 // ----- achievements -----
 {const g=(ouro,po,item)=>({ouro,po,item}),V=()=>Object.values(save.ren||{});
