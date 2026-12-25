@@ -64,7 +64,7 @@ function hudIn(){const p=G.p,T=10,Y=nOn()?42:0,cls=CLASSES[p.cls],bx=48,bw=W-bx-
  hudText((G.endless?'∞ ':'')+fmt(G.t),bx,T+60,18,'#ffffff');{const cn=p.job?JOBS[p.job].nome:cls.nome,cx=bx+(G.endless?70:52);hudText(cn,cx,T+60,13,cls.cor);if(G.dif)hudText(G.D.n,cx+ctx.measureText(cn).width+9,T+60,13,G.D.c)}
  skull(W-22,T+33,1);hudText(fmtN(G.kills),W-36,T+39,17,'#ffffff','right');coin(W-22,T+54,7);hudText(fmtN(G.gold),W-36,T+60,17,'#ffe066','right');
  // active boosts
- const BF=[];if(p.bk)BF.push(['x:coroa',0,'+'+p.bk*10+'%']);if(G.bossK)BF.push(['x:caveira',0,G.bossK+'']);if(G.magT>0)BF.push(['ps:ima',G.magT]);if(p.rage>0)BF.push(['sk:grito',p.rage]);if(p.song>.35)BF.push(['sk:cancao',p.song]);if(p.urso>0)BF.push(['sk:urso',p.urso]);if(p.barrier>0&&p.barT>0)BF.push(['sk:barreira',p.barT]);for(const k in BUFI)if(p.buff[k]>0)BF.push([BUFI[k],p.buff[k]]);
+ const BF=[];if(p.bk)BF.push(['x:coroa',0,'+'+p.bk*10+'%']);if(G.bossK)BF.push(['x:caveira',0,G.bossK+'']);if(G.magT>0)BF.push(['ps:ima',G.magT]);if(p.rage>0)BF.push(['sk:grito',p.rage]);if(p.song>.35)BF.push(['sk:cancao',p.song]);if(p.urso>0)BF.push(['sk:urso',p.urso]);if(p.barrier>0&&p.barT>0)BF.push(['sk:barreira',p.barT]);for(const k in BUFI)if(p.buff[k]>0)BF.push([BUFI[k],p.buff[k]]);if(p.sp)BF.unshift(...cjBuf(p));
  // first row beside the buttons, the others below them
  const n1=Math.max(0,Math.min(9,Math.floor((W-312)/33))),n2=Math.max(1,Math.min(9,Math.floor((W-MMS-26)/33))),bq=i=>i<n1?[i,0]:[(i-n1)%n2,1+Math.floor((i-n1)/n2)];BF.forEach(([ic,t,tx],i)=>{const[bx_,by_]=bq(i),x=12+bx_*33,y=by_?T+114+(by_-1)*40:T+68;ctx.imageSmoothingEnabled=true;ctx.drawImage(icon(ic),x,y,26,26);hudText(tx||Math.ceil(t)+'',x+13,y+36,11,tx?'#ffe08a':t<4&&Math.floor(G.t*4)%2?'#ff8a8a':'#ffffff','center')});const BY=T+116+(BF.length>n1?bq(BF.length-1)[1]*40:0);
  miniMap(W-MMS-10,T+116);
@@ -97,6 +97,7 @@ const XCOL={caveira:'#8a94c8',estrela:'#ffd24a',coroa:'#ffd24a',portal:'#b060ff'
 function paintIcon(key){const[kind,id,ex]=key.split(':');
  if(kind==='sk'){iconBg(SK[id].cor);if(ICO['sk_'+id])artRect(IMG.i,ICO['sk_'+id][0]);else{const c=bake('falcao',0),s=40/c.width;ctx.imageSmoothingEnabled=false;ctx.drawImage(c,4,24-c.height*s/2,40,c.height*s)}}
  else if(kind==='ps'){iconBg(PASSIVES[id].cor);artRect(IMG.i,ICO['ps_'+id][0],38)}
+ else if(kind==='cj'){iconBg(CONJ[id].c);artRect(IMG.i,ICO[CONJ[id].ic][CONJ[id].ic==='adaga'?3:0],38)}
  else if(kind==='it'){iconBg(RARS[+ex||0].c,true);artRect(IMG.i,ICO[id][+ex||0])}
  else if(kind==='mon'){const B=MON[id];iconBg(MCOLS[B.s]||'#8a94c8',true);sprFit(B.s,B.c||null,f0(B.s),24,45,42,41)}
  else if(kind==='boss'){const B=BOSS[id];iconBg(B.cor,true);sprFit(B.s,B.c||null,f0(B.s),24,45,43,42)}
