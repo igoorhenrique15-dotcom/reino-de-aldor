@@ -3,7 +3,7 @@
 const GBRK=4;
 function guardHit(e,v,k){if(!e.boss||e.brk>0||e.dead)return;e.pst=Math.min(1,(e.pst||0)+v/e.max*(e.mega?3:2.6)*(k||1)*(e.slow>0?1.4:1))}
 function guardStun(e){if(COS||!e.boss||e.brk>0||(e.gsT||0)>G.t||nOn()&&!NET.host)return;e.gsT=G.t+1;e.pst=Math.min(1,(e.pst||0)+.05)}
-function guardOpen(e){e.bud=e.max*(e.mega?.03:.1);fx('ring',e.x,e.y,190,.6,'#ffe08a');fx('ring',e.x,e.y,120,.45,'#ffffff');stars(e.x,e.y-30,'#ffe08a',18,260);G.flash=Math.max(G.flash,.3);shakeIt(.4);sfx('evo');addNum(e.x,e.y-e.r*2-34,'GUARDA ROMPIDA!',true)}
+function guardOpen(e){e.bud=e.max*(e.mega?.03:.06);fx('ring',e.x,e.y,190,.6,'#ffe08a');fx('ring',e.x,e.y,120,.45,'#ffffff');stars(e.x,e.y-30,'#ffe08a',18,260);G.flash=Math.max(G.flash,.3);shakeIt(.4);sfx('evo');addNum(e.x,e.y-e.r*2-34,'GUARDA ROMPIDA!',true)}
 // true while the boss is stopped
 function guardStep(e,dt){if(e.brk>0){e.brk-=dt;e.z=Math.max(0,(e.z||0)-dt*200);if(e.brk<=0){e.brk=0;e.pst=0}return true}
  if(e.pst>=1&&e.mode!=='act'){e.brk=GBRK;e.mode='walk';e.st=GBRK+1;e.beam=0;e.imm=0;e.bur=0;guardOpen(e);return true}return false}

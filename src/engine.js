@@ -235,7 +235,7 @@ function hitEnemy(e,d,kx,ky,kb,src){
  if(e.arm)d*=e.arm;if(e.charm>0)d*=e.charmK||1.3;if(p.uq.executor&&e.hp<e.max*.35)d*=1.5;if(p.uq.furia&&p.hp<p.maxHp*.4)d*=1.6;
  if(p.ca)d*=caMul(p,e);if(p.sp)d*=cjMul(e,src);
  const crit=Math.random()<p.crit+(p.buff.furia>0?.25:0);let v=Math.max(1,Math.round(d*p.dmgMul*(crit?p.critD+Math.max(0,p.crit-1):1)));
- if(e.boss){if(e.brk>0)v=Math.round(v*1.5);const over=v-e.bud;if(over>0)v=Math.max(1,Math.round(Math.max(0,e.bud)+over*(e.mega?.004:.06)));e.bud=Math.max(0,e.bud-v)}
+ if(e.boss){if(e.brk>0)v=Math.round(v*1.5);const over=v-e.bud;if(over>0){let lk=over*(e.mega?.004:.015);if(!e.mega){if(G.t>(e.lkT||0)+.5){e.lkT=G.t;e.lk=e.max*.01}lk=Math.min(lk,e.lk);e.lk-=lk}v=Math.max(1,Math.round(Math.max(0,e.bud)+lk))}e.bud=Math.max(0,e.bud-v)}
  if(src){const re=Math.min(v,Math.max(0,e.hp));G.dmgBy[src]=(G.dmgBy[src]||0)+re;if(p.roubo)G.ls+=re*p.roubo/100}
  e.hp-=v;const nx=nOn()&&!NET.host;if(nx)nHit(e,v);else if(e.boss)guardHit(e,v,crit?1.5:1);e.flash=.07;e.sq=.12;if(kb&&!nx&&!e.boss){const m=e.elite?.4:e.r>17?.55:1;e.vx+=kx*kb*m;e.vy+=ky*kb*m}
  if(p.uq.gelo&&Math.random()<.1)e.slow=Math.max(e.slow,1.5);
@@ -417,9 +417,12 @@ const BM={
  tentaculos:{tl:.4,go(e){e.at=1;const p=G.p,n=e.rg?9:7;hzC(e,p.x,p.y,44,.95,{v:'tent'});for(let i=0;i<n;i++){const a=i/n*TAU;hzC(e,p.x+Math.cos(a)*98,p.y+Math.sin(a)*88,42,1.25+i*.05,{v:'tent'})}},dur:.8},
  foices:{tl:.45,go(e){e.at=.8;const a=pAng(e),n=e.rg?3:2;for(let i=0;i<n;i++)eshot(e,a+(i-(n-1)/2)*.55,330,17,e.col,{k:'foice',boo:e,age:0,life:3.4})},dur:.6},
 };
-function bossAI(e,dt,dx,dy,d){const p=G.p;if(guardStep(e,dt)){e.bud=Math.min(e.max*(e.mega?.03:.12),e.bud+e.max*(e.mega?.02:.07)*dt);return}
+// Vorath grows furious when the fight drags on
+function megaRage(e,dt){e.age=(e.age||0)+dt;const n=Math.floor((e.age-150)/30);if(n<=(e.fur||0))return;e.fur=n;e.dmg*=1.22;e.sd*=1.22;banner(n===1?'Vorath está furioso!':'A fúria de Vorath cresce!');G.flash=Math.max(G.flash,.3);shakeIt(.5);fx('ring',e.x,e.y,260,.8,'#ff4a3a');sfx('boss')}
+function bossAI(e,dt,dx,dy,d){const p=G.p;if(guardStep(e,dt)){e.bud=Math.min(e.max*(e.mega?.03:.12),e.bud+e.max*(e.mega?.02:.045)*dt);return}
+ if(e.mega)megaRage(e,dt);
  if(!e.rg&&e.hp<e.max*e.rgA){e.rg=true;e.spd*=1.18;banner(e.nome+' entrou em fúria!');emote(e,'raiva',2.2);fx('ring',e.x,e.y,150,.6,'#ff4a3a');shakeIt(.3)}
- if(e.imm>0)e.imm-=dt;e.st-=dt;e.bud=Math.min(e.max*(e.mega?.02:.07),e.bud+e.max*(e.mega?.011*(nOn()?.6:1):e.fin||e.bi===5&&!e.sec?.034:.043)*dt);
+ if(e.imm>0)e.imm-=dt;e.st-=dt;e.bud=Math.min(e.max*(e.mega?.02:.07),e.bud+e.max*(e.mega?.011*(nOn()?.6:1):e.fin||e.bi===5&&!e.sec?.021:.025)*dt);
  if(e.mode==='walk'){const s=e.spd*(e.slow>0?.75:1);if(d>e.r+p.r-6){e.x+=dx/d*s*dt;e.y+=dy/d*s*dt}faceTo(e,dx,dy,dt);
   if(e.st<=0&&d<560){const mv=e.mv[e.mi%e.mv.length].split(':');e.mi++;const M=BM[mv[0]];e.m=mv[0];e.arg=mv[1];e.rep=M.rep||0;e.tlq=M.tl*(e.rg?.82:1);e.mode='tele';e.st=e.tlq;if(M.pre)M.pre(e)}}
  else{const M=BM[e.m];if(e.mode==='tele'){faceTo(e,dx,dy,dt);if(e.st<=0){e.mode='act';e.st=e.dur=M.dur;M.go(e,e.arg)}}
