@@ -17,5 +17,6 @@ HOOK+='Object.assign(window.__dbg,{showGuia,guAbre,guTem,guMontar,guDesfaz,guErr
 HOOK+='Object.assign(window.__dbg,{torTela,torSubir,torToca,torRegras,torOb,torTx,torH,torDm,torPod,torPremio,torDia,torMax,torVence,torMob,torPainel,torMelhor,torOferta,torNvIni,torOuro,TORR,TORB,TORO,torArte,torForca,torAndar,torDesenha,torPerde,torBoss,torMons,torMapa,torN});'
 HOOK+='Object.assign(window.__dbg,{MISMD,MISK,misS,misHoje,misSem,misVira,misVe,misTick,misFim,misTela,misBau,misPega,misTroca,misAbre,misOps,misN,misVal,misTx,misIco,misRw,misRen,misIni,misP,misCombo,misConj,misZera(){MISV=null;MISO=null},togglePause,endRun,STB,TOTB,ST,stAdd,stIn,useShrine,fuse,oathWins,mdN,showItem});'
 HOOK+='Object.assign(window.__dbg,{CORR,CORO,CORD,CORP,corS,corRec,corTela,corJoga,corChave,corForca,corPod,corAbre,corVem,corMuda,corEst,showEnd:endRun,setCor(t,s){corTab=t;if(s)corSel=s;corTela()},corArte});'
+HOOK+='Object.assign(window.__dbg,{renDe,renFaz,renAuto,renXp,renTot,showRen,showRenConf,rnPode,rnLivre,rnProva,rnMais,rnZera,rnGasto,rnDa,rnPreco,rnMin,rnA,rnTd,renLimpa,RNK,RNT,RN0,finId,heroXp,hNeed,giveBarrier,skillPool,renOrn,achOpen,autoAttr,nSheet});'
 open(SAIDA+'/test.html','w').write(html.replace(MARK,'resize();'+HOOK+'\nfunction boot()'))
 print(len(html),'bytes')
