@@ -30,7 +30,7 @@ const CLASSES={
  paladino:{nome:'Paladino',hp:155,spd:150,arma:'martelo',armor:3,regen:.4,pref:58,mel:1,desc:'Martelos sagrados, escudo e luz',tipo:'Tanque sagrado',jobs:['cruzado','templario'],cor:'#5a9bff',af:['maca','espada','escudo']},
  sacerdote:{nome:'Sacerdote',hp:127,spd:150,arma:'raiosanto',armor:1,regen:1,pref:120,desc:'Raios de luz, anjo e curas',tipo:'Cura e luz',jobs:['arcebispo','exorcista'],cor:'#ffd86a',af:['cajado','maca']},
  druida:{nome:'Druida',hp:130,spd:154,arma:'espinhos',armor:1,regen:.6,pref:105,desc:'Espinhos, lobos e forças da natureza',tipo:'Natureza e feras',jobs:['guardiao','xama'],cor:'#5fd86a',af:['cajado']},
- mago:{nome:'Mago',hp:104,spd:146,arma:'fogo',armor:0,pref:150,desc:'Fogo, gelo, raio e arcano',tipo:'Dano em área',jobs:['feiticeiro','arcanista'],cor:'#6fa8ff',af:['cajado','grimorio']},
+ mago:{nome:'Mago',hp:116,spd:146,arma:'fogo',armor:0,pref:150,desc:'Fogo, gelo, raio e arcano',tipo:'Dano em área',jobs:['feiticeiro','arcanista'],cor:'#6fa8ff',af:['cajado','grimorio']},
  guerreiro:{nome:'Guerreiro',hp:165,spd:154,arma:'espada',armor:2,pref:50,mel:1,desc:'Espada, machado e força bruta',tipo:'Corpo a corpo',jobs:['lorde','berserker'],cor:'#ff6a5a',af:['espada','machado','escudo']},
  arqueiro:{nome:'Arqueiro',hp:117,spd:168,arma:'flecha',armor:0,pref:150,desc:'Flechas, armadilhas e precisão',tipo:'Distância e crítico',jobs:['cacador','patrulheiro'],cor:'#8fe06a',af:['arco','adaga']},
  bardo:{nome:'Bardo',hp:122,spd:162,arma:'notas',armor:0,regen:.5,pref:110,desc:'Notas cortantes e canções de poder',tipo:'Suporte e controle',jobs:['trovador','maestro'],cor:'#ff9ad0',af:['alaude','adaga']},

@@ -2,8 +2,8 @@
 // p.sp = {set: 1 (4 pieces) | 2 (6 pieces)} is plain data and travels to the friend, who only sees the aura.
 // Timers and counters live in G.cs, on the device of the hero. Everything the powers hit has the source 'set', which never wakes a power again.
 const CJV=[0,.15,.32];// how much a power is worth next to the rest of the equipment
-// with a card combo running the power acts at 40%, so that both together stay strong without multiplying out of control
-const cjCom=p=>p.ca&&p.ca.cb&&p.ca.cb.length?.4:1;
+// with a card combo running the power acts at 60%, so that both together stay strong without multiplying out of control
+const cjCom=p=>p.ca&&p.ca.cb&&p.ca.cb.length?.6:1;
 const cjLv=n=>n>=6?2:n>=4?1:0;
 function cjPow(cj){let o=null;for(const k in cj)if(CONJ[k]&&cjLv(cj[k]))(o||(o={}))[k]=cjLv(cj[k]);return o}
 function cjPowK(p){let v=0;for(const k in p.sp||{})v+=CJV[p.sp[k]]*(CONJ[k].cls===p.cls?1.15:1)*cjCom(p);return v}
@@ -77,7 +77,7 @@ function cjTab(cls){const its=eqItems(cls),eq=eqTotals(cls).cj,ids=new Set(Objec
  for(const it of save.inv)if(it.cj&&CONJ[it.cj]&&canEq(it,cls)){const o=own[it.cj]||(own[it.cj]={});(o[it.slot]||(o[it.slot]=[])).push(it)}
  const row={};for(const k in CONJ){const o=own[k]||{};for(const s in o)o[s].sort((a,b)=>(ids.has(b.id)?1:0)-(ids.has(a.id)?1:0)||itPow(b,cls)-itPow(a,cls));row[k]=Object.keys(SLOTS).map(s=>s==='acess1'?(o.acess||[])[0]:s==='acess2'?(o.acess||[])[1]:(o[s]||[])[0])}
  const cnt=k=>row[k].filter(Boolean).length,K=Object.keys(CONJ).sort((a,b)=>cjLv(eq[b]||0)-cjLv(eq[a]||0)||(CONJ[b].cls===cls?1:0)-(CONJ[a].cls===cls?1:0)||cnt(b)-cnt(a)),act=K.filter(k=>cjLv(eq[k]||0));
- return`<p class="sub">${act.length?'Poder ligado: '+act.map(k=>`<b style="color:${CONJ[k].c}">${CONJ[k].pw[0]}</b>`).join(' e ')+'.':'Nenhum poder ligado ainda.'} Com 4 peças iguais o poder acorda, com 6 fica no máximo. Dá para usar 6 e 2, ou 4 e 4. Com um combo de cartas ativo, o poder age com 40% da força.</p>`+K.map(k=>{const C=CONJ[k],n=eq[k]||0,c=cnt(k),op=cjSel===k,L=cjLv(n);
+ return`<p class="sub">${act.length?'Poder ligado: '+act.map(k=>`<b style="color:${CONJ[k].c}">${CONJ[k].pw[0]}</b>`).join(' e ')+'.':'Nenhum poder ligado ainda.'} Com 4 peças iguais o poder acorda, com 6 fica no máximo. Dá para usar 6 e 2, ou 4 e 4. Com um combo de cartas ativo, o poder age com 60% da força.</p>`+K.map(k=>{const C=CONJ[k],n=eq[k]||0,c=cnt(k),op=cjSel===k,L=cjLv(n);
   return`<div class="cjc${L?' lig':''}" style="--c:${C.c}"><button class="cjh" data-cj="${k}" aria-expanded="${op}">${img('cj:'+k)}<span><b>${C.n[0].toUpperCase()+C.n.slice(1)}${C.cls?`<span class="tag">${CLASSES[C.cls].nome}</span>`:''}</b><small>${C.pw[0]}: ${C.pw[1]}</small></span><em class="${L?'ok':''}">${c}/8</em></button>`+
    (c||op?`<div class="cjp">${Object.keys(SLOTS).map((s,i)=>{const it=row[k][i];return it?`<button data-it="${it.id}" class="${ids.has(it.id)?'us':''}"><img alt="${esc(itName(it))}" src="${itemIcon(it).url}"></button>`:`<span title="${SLOTS[s]}">${({arma:'arma',escudo:'escu',elmo:'elmo',armadura:'arm.',capa:'capa',botas:'bota'})[s]||'aces'}</span>`}).join('')}</div>`:'')+
    (op?`<div class="cjd"><div class="cjs">${cjTiers(k,n)}${cjWhere(k)}</div><button class="pri" data-cjm="${k}" ${c?'':'disabled'}>${c?'Montar este conjunto':'Você ainda não tem peças'}</button><button class="sm" data-cjf="${k}" style="margin-top:7px">Transformar um item na forja</button></div>`:'')+'</div>'}).join('')}

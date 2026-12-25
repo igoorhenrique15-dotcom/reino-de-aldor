@@ -4,16 +4,18 @@ Jogo de sobrevivência em hordas (estilo "survivors"), offline, em pixel art, fe
 
 ## O que tem no jogo
 
-- **8 classes**: Guerreiro, Paladino, Sacerdote, Druida, Mago, Arqueiro, Bardo e Bruxo. Cada uma tem 8 magias só dela, 2 evoluções e os próprios tipos de arma.
+- **8 classes**: Guerreiro, Paladino, Sacerdote, Druida, Mago, Arqueiro, Bardo e Bruxo. Cada uma tem 8 magias só dela, 2 caminhos com 3 evoluções cada (a última dá uma magia final) e os próprios tipos de arma.
 - **12 lugares**, cada um com terreno, cenário, luz, clima, música, monstros e chefes próprios: Campos de Yngvar, Costa dos Naufrágios, Dunas de Sarum, Vale das Cerejeiras, Cripta Esquecida, Pântano Sombrio, Pico Congelado, Jardins do Castelo, Bosque Rubro, Fortaleza de Engrenagens, Fenda Vulcânica e Templo Celestial.
 - **Dificuldades** por lugar: Normal, Difícil, Pesadelo, Inferno e Tormento 1, 2, 3... sem fim. Elites ganham poderes, chefes aprendem ataques novos e chegam com guarda-costas, e o prêmio cresce junto.
 - **Mapa do Reino**: tela para escolher o lugar e a dificuldade, com o poder recomendado de cada combinação.
 - **Vila de Yngvar**: uma cidade para andar, com moradores que abrem loja, forja, pets, conquistas e álbum. O céu segue o relógio do aparelho.
 - **94 monstros e 84 chefes**, sendo 12 secretos que só aparecem no portal escondido de cada lugar.
 - **173 conquistas** com prêmio: ouro, pó mágico, cartas, ovos de pet.
-- **Itens fora da partida**: 8 espaços de equipamento, 8 conjuntos, itens míticos com efeito único, 3 builds por classe, botão "Equipar tudo sozinho", forja (refinar, fundir, desmanchar).
+- **Itens fora da partida**: 8 espaços de equipamento, 16 conjuntos com poder em 4 e 6 peças, itens míticos com efeito único, 3 builds por classe, botão "Equipar tudo sozinho", forja (refinar, fundir, desmanchar).
 - **45 chapéus** que aparecem no personagem em todas as animações, cada um com um bônus pequeno e um jeito próprio de desbloquear.
 - **30 pets** que atacam, curam, protegem ou juntam itens.
+- **Cartas equipadas**: uma por peça, 25 combos, caçada e troca por fragmentos.
+- **Guia**: 16 builds e 8 de começo, com o que falta e onde cai (`src/guia.js`).
 - **Álbum** com 177 cartas de monstro e loja com 16 melhorias sem limite de nível, com botão que gasta o ouro sozinho.
 - Botão AUTO de habilidades e modo Auto Jogo.
 - Funciona no celular e no PC. O progresso fica salvo no navegador.
