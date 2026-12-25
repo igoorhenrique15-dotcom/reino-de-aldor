@@ -17,7 +17,7 @@ function drawRift(){const R=G.rift;if(!R)return;const k=clamp(1-(R.t-G.t)/20,0,1
 
 // Better chest as time goes by: one item, one rarity step every 3 minutes
 const CHW=[[55,38,7,0,0],[35,45,18,2,0],[18,45,32,5,0],[8,36,44,12,0],[0,26,50,23,1],[0,14,48,36,2]];
-function chestItem(){const ni=genItem(rollRar(CHW[Math.min(CHW.length-1,Math.floor(G.t/180))]),{cls:G.p.cls});G.loot.push(ni);G.toasts&&banner('Baú: '+itName(ni))}
+function chestItem(){const ni=genItem(rollRar(CHW[Math.min(CHW.length-1,Math.floor(G.t/180))]),{cls:G.p.cls});G.loot.push(ni);guAcheiItem(ni);G.toasts&&banner('Baú: '+itName(ni))}
 
 // Oaths: one per match, a strength with a price; more of them open with victories
 const OATHS={

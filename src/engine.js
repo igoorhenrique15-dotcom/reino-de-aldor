@@ -586,9 +586,9 @@ function takeItem(it){const p=G.p;
  else if(it.k==='carne')heal(p.maxHp*.3,1);
  else if(it.k==='ima'){G.magT=60;for(const g of G.gems)g.mag=true;banner('Ímã ativo por 1 minuto!');sfx('item')}
  else if(it.k==='bomba'){G.flash=.5;shakeIt(.4);sfx('boom');fx('ring',p.x,p.y,420,.6,'#ffd24a');banner('Bomba sagrada!');for(const e of G.enemies)if(!e.dead&&!e.prop&&inView(e))hitEnemy(e,e.boss?60:e.max*1.2/p.dmgMul,0,0,0,'uq')}
- else if(it.k==='card'){G.cards.push(it.ct);banner('Carta '+CARDS[it.ct][0]+'!');sfx('evo')}
+ else if(it.k==='card'){G.cards.push(it.ct);guAcheiCarta(it.ct);banner('Carta '+CARDS[it.ct][0]+'!');sfx('evo')}
  else if(it.k==='ovo'){G.eggs.push(it.pet);banner('Ovo de '+PETS[it.pet].nome+'!');sfx('evo')}
- else if(it.k==='equip'){const ni=genItem(it.rar,{cls:p.cls});G.loot.push(ni);banner(RARS[it.rar].n+': '+itName(ni));sfx('item')}
+ else if(it.k==='equip'){const ni=genItem(it.rar,{cls:p.cls});G.loot.push(ni);guAcheiItem(ni);banner(RARS[it.rar].n+': '+itName(ni));sfx('item')}
  else if(it.k==='bau'){heal(p.maxHp*.3);stAdd('bau');chestItem();G.queue.push('bau');processQueue()}}
 
 // ================= RUN SAVE / RESUME =================
