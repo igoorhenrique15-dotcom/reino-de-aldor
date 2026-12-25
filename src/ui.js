@@ -22,7 +22,7 @@ function optHtml(o,i){
  if(o.k==='w'&&o.lv>=WMAX-2&&EVO[o.id])hint=' · evolui com '+PASSIVES[EVO[o.id].p].nome;
  if(o.k==='p'){const e=Object.keys(G.p.weapons).filter(id=>EVO[id]&&EVO[id].p===o.id&&!G.p.weapons[id].evo);if(e.length)hint=' · evolui '+e.map(id=>SK[id].nome).join(' e ')}
  return`<button class="opt" data-i="${i}">${img((o.k==='w'?'sk:':'ps:')+o.id)}<span><b>${D.nome}<span class="tag">${o.lv===1?'NOVO':'Nv '+o.lv}</span></b><small>${D.desc}${hint}</small></span></button>`}
-function drawOpts(){const opts=rollOptions(),box=$('lvlo');box.innerHTML=opts.map(optHtml).join('')+`<div class="row" style="margin-top:0"><button class="autob" data-re="1" ${G.p.reroll>0?'':'disabled'}>Trocar opções (${G.p.reroll})</button><button class="autob" data-auto="1">AUTO: escolher sozinho</button></div>`;box._opts=opts}
+function drawOpts(){const opts=rollOptions(),box=$('lvlo');box.innerHTML=opts.map(optHtml).join('')+`<div class="row" style="margin-top:0"><button class="autob" data-re="1" ${G.p.reroll>0?'':'disabled'}>Trocar opções (${G.p.reroll})</button><button class="autob" data-auto="1">AUTO: escolher sozinho</button></div>`+(G.p.disc>0?`<button class="autob" data-ds="1" style="margin-top:6px">Descartar uma opção (${G.p.disc})</button>`:'');box._opts=opts;box._ds=0}
 function processQueue(){
  while((save.auto||save.autoGame)&&!G.modal&&!G.over&&G.queue.length&&G.queue[0]!=='job'){G.queue.shift();autoPick()}
  if(G.modal||G.over||!G.queue.length)return;const q=G.queue.shift();G.modal=q;$('lvln').textContent='Nv '+G.p.lv;
@@ -31,6 +31,8 @@ function processQueue(){
  $('lvl').classList.toggle('pc',PCK);$('lvl').classList.toggle('mp',!!(NET&&NET.run));if(NET&&NET.run){NET.pick=q==='job'?12:9;NET.pickS=-1}$('lvl').classList.add('on');bindPortraits($('lvl'));sfx(q==='job'?'evo':'lvl');if(q==='job'&&save.autoGame&&!(NET&&NET.run))jobCountdown();
 }
 $('lvlo').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled||!G||!G.modal)return;
+ if(b.dataset.ds){const L=$('lvlo');L._ds=L._ds?0:1;b.textContent=L._ds?'Toque na opção que não quer mais ver':'Descartar uma opção ('+G.p.disc+')';b.classList.toggle('on',!!L._ds);return}
+ if($('lvlo')._ds&&b.dataset.i!=null){const o=$('lvlo')._opts[+b.dataset.i];if(o&&o.id&&o.k!=='evo'){(G.p.ban=G.p.ban||{})[o.k+o.id]=1;G.p.disc--;sfx('coin');drawOpts()}return}
  if(b.dataset.re){G.p.reroll--;sfx('coin');drawOpts();return}
  if(b.dataset.auto){save.auto=true;persist();syncBtns();$('lvl').classList.remove('on');G.modal=null;autoPick();processQueue();return}
  if(b.dataset.j)applyJob(b.dataset.j);else applyOpt($('lvlo')._opts[+b.dataset.i]);
