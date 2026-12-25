@@ -395,7 +395,7 @@ const BTIMES=[150,300,450,600,750,900],BUNLOCK=3;
 // en: [monster, second it starts appearing]
 // ids never change (old saves use them); the journey order and the strength of each map come from MORD
 const MAPS=[
- {nome:'Campos de Aldor',song:0,d:'Colinas verdes na porta da vila. O começo de toda lenda.',en:[['gosma',0],['abelha',40],['goblin',90],['cogumelo',150],['lobo',240],['javali',340],['planta',430],['orc',540],['golem',690]],bosses:['b_javali','b_gosma','b_abelha','b_orc','b_golem','b_dragao'],sec:'s_coelho'},
+ {nome:'Campos de Yngvar',song:0,d:'Colinas verdes na porta da vila. O começo de toda lenda.',en:[['gosma',0],['abelha',40],['goblin',90],['cogumelo',150],['lobo',240],['javali',340],['planta',430],['orc',540],['golem',690]],bosses:['b_javali','b_gosma','b_abelha','b_orc','b_golem','b_dragao'],sec:'s_coelho'},
  {nome:'Dunas de Sarum',song:1,d:'Areia, oásis e tumbas de um império esquecido.',en:[['cobra',0],['minhoca',40],['abelha',90],['salamandra',150],['mumia',240],['lagarto',360],['golem',500],['minotauro',640]],bosses:['b_cobra','b_salamandra','b_minhocao','b_farao','b_minotauro','b_lagarto'],sec:'s_kraken',tint:{golem:[-160,1.6,1],abelha:null}},
  {nome:'Cripta Esquecida',song:2,d:'Corredores de pedra onde os baús às vezes mordem.',en:[['morcego',0],['zumbi',40],['esqueleto',110],['fantasma',190],['esqarq',280],['olho',380],['mumia',480],['vampiro',620]],bosses:['b_morcego','b_mimico','b_cavaleiro','b_olho','b_vampiro','b_lich'],sec:'s_ceifador',mimic:1},
  {nome:'Pico Congelado',song:3,d:'Neve sem fim e lagos de gelo que escondem gigantes.',en:[['gosma',0],['morcego',40],['lobobranco',110],['impazul',200],['bruxagelo',300],['esqgelo',390],['troll',520],['golemgelo',650]],bosses:['b_loboalfa','b_gosmagelo','b_gigante','b_troll','b_bruxagelo','b_dragaogelo'],sec:'s_yeti',tint:{gosma:[20,1,1.2],morcego:[-60,1,1.3]}},
@@ -431,7 +431,7 @@ const STATS={dmg:{n:'Dano',u:'%',b:5},cd:{n:'Recarga',u:'%',b:2.6,neg:1},hp:{n:'
 const DEC1={reg:1,roubo:2};
 // base items: s slot · m main stat · x likely extra stats · n names by rarity
 const BASES={
- espada:{s:'arma',m:'dmg',x:['crit','critd','cd'],n:['Espada Curta','Espada Longa','Montante Real','Lâmina Flamejante','Excelsa de Aldor']},
+ espada:{s:'arma',m:'dmg',x:['crit','critd','cd'],n:['Espada Curta','Espada Longa','Montante Real','Lâmina Flamejante','Excelsa de Yngvar']},
  machado:{s:'arma',m:'dmg',x:['critd','hp','roubo'],n:['Machadinha','Machado de Aço','Machado Rúnico','Machado da Ruína','Ira do Titã']},
  maca:{s:'arma',m:'dmg',x:['hp','chefe','reg'],n:['Maça','Maça de Aço','Maça Real','Maça do Alvorecer','Maça Primordial']},
  cajado:{s:'arma',m:'dmg',x:['area','cd','reg'],n:['Bordão','Cajado Dourado','Cajado de Rubi','Cajado Elemental','Cajado da Árvore-Mãe']},
@@ -552,7 +552,7 @@ function fam(cat,id,nome,desc,ic,val,goals,rw){goals.forEach((g,i)=>ACH.push({id
  fam('Segredos','lugar','Viajante','Descubra # lugares nos mapas','map:0',()=>ST('lugar'),[5,40,150],[g(200,10),g(1200,40),g(6000,140,{item:3})]);
  fam('Jornada','tempo','Sobrevivente','Sobreviva # minutos numa partida','x:tempo',()=>Math.floor(save.best/60),[5,10,15,20,30,45],[g(100,5),g(300,12),g(900,30),g(2000,60,{item:2}),g(6000,160,{item:3}),g(20000,400,{item:4})]);
  fam('Jornada','nivel','Lenda Viva','Chegue ao nível # numa partida','x:estrela',()=>ST('maxlv'),[20,50,80,120,200],[g(150,6),g(500,20),g(1500,50),g(4000,120,{item:3}),g(15000,300,{item:4})]);
- fam('Jornada','vit','Campeão de Aldor','Vença # vezes','x:coroa',()=>save.vit||0,[1,5,25,100],[g(500,25,{item:2}),g(2000,70),g(8000,200,{item:3}),g(40000,700,{item:4})]);
+ fam('Jornada','vit','Campeão de Yngvar','Vença # vezes','x:coroa',()=>save.vit||0,[1,5,25,100],[g(500,25,{item:2}),g(2000,70),g(8000,200,{item:3}),g(40000,700,{item:4})]);
  MAPS.forEach((m,i)=>fam('Jornada','map'+i,'Conquistador: '+m.nome,'Vença em '+m.nome,'map:'+i,()=>(save.st.vm||{})[i]||0,[1],[g(Math.round(600*(m.lv+1)/10)*10,Math.round(25*(m.lv+1)),{item:m.lv>2?3:2})]));
  const VD=n=>Object.values(save.dw||{}).filter(v=>v>n).length;
  fam('Jornada','reino','Dono do Reino','Vença em # lugares diferentes','x:portal',()=>MAPS.filter((m,i)=>(save.st.vm||{})[i]>0).length,[3,6,12],[g(1200,50,{item:2}),g(6000,180,{item:3}),g(40000,900,{item:4})]);
@@ -592,13 +592,13 @@ const HATS={
  gato:{n:'Orelhas de Gato',st:['esq',3],how:'Tenha 1 pet',val:()=>Object.keys(save.pt).length,need:1},
  gosma:{n:'Gosminha na Cabeça',st:['ima',25],how:'Mate 500 gosmas',val:()=>STK('gosma'),need:500},
  cogumelo:{n:'Chapéu de Cogumelo',st:['reg',1],how:'Mate 500 cogumelos',val:()=>STK('cogumelo'),need:500},
- flores:{n:'Coroa de Flores',st:['xp',8],how:'Vença em Campos de Aldor',val:()=>VM(0),need:1},
+ flores:{n:'Coroa de Flores',st:['xp',8],how:'Vença em Campos de Yngvar',val:()=>VM(0),need:1},
  palha:{n:'Chapéu de Palha',st:['hp',8],how:'Vença em Dunas de Sarum',val:()=>VM(1),need:1},
  mascara:{n:'Máscara Misteriosa',st:['esq',4],how:'Vença na Cripta Esquecida',val:()=>VM(2),need:1,over:1},
  elfo:{n:'Gorro de Duende',st:['spd',5],how:'Vença no Pico Congelado',val:()=>VM(3),need:1},
  lobo:{n:'Orelhas de Lobo',st:['petd',20],how:'Vença no Bosque Rubro',val:()=>VM(4),need:1},
  demonio:{n:'Chifres de Demônio',st:['critd',20],how:'Vença na Fenda Vulcânica',val:()=>VM(5),need:1},
- coelho:{n:'Orelhas de Coelho',st:['spd',6],how:'Derrote o chefe secreto de Campos de Aldor',val:()=>STB('s_coelho'),need:1},
+ coelho:{n:'Orelhas de Coelho',st:['spd',6],how:'Derrote o chefe secreto de Campos de Yngvar',val:()=>STB('s_coelho'),need:1},
  almirante:{n:'Chapéu de Almirante',st:['area',6],how:'Derrote o chefe secreto de Dunas de Sarum',val:()=>STB('s_kraken'),need:1},
  celeste:{n:'Chapéu Celeste',st:['cd',4],how:'Derrote o chefe secreto da Cripta Esquecida',val:()=>STB('s_ceifador'),need:1},
  viking:{n:'Elmo Viking',st:['hp',12],how:'Derrote o chefe secreto do Pico Congelado',val:()=>STB('s_yeti'),need:1},

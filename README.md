@@ -1,14 +1,14 @@
-# Reino de Aldor
+# Reino de Yngvar
 
 Jogo de sobrevivência em hordas (estilo "survivors"), offline, em pixel art, feito em HTML5 Canvas puro, sem bibliotecas. Tudo fica em um arquivo só: `index.html`.
 
 ## O que tem no jogo
 
 - **8 classes**: Guerreiro, Paladino, Sacerdote, Druida, Mago, Arqueiro, Bardo e Bruxo. Cada uma tem 8 magias só dela, 2 evoluções e os próprios tipos de arma.
-- **12 lugares**, cada um com terreno, cenário, luz, clima, música, monstros e chefes próprios: Campos de Aldor, Costa dos Naufrágios, Dunas de Sarum, Vale das Cerejeiras, Cripta Esquecida, Pântano Sombrio, Pico Congelado, Jardins do Castelo, Bosque Rubro, Fortaleza de Engrenagens, Fenda Vulcânica e Templo Celestial.
+- **12 lugares**, cada um com terreno, cenário, luz, clima, música, monstros e chefes próprios: Campos de Yngvar, Costa dos Naufrágios, Dunas de Sarum, Vale das Cerejeiras, Cripta Esquecida, Pântano Sombrio, Pico Congelado, Jardins do Castelo, Bosque Rubro, Fortaleza de Engrenagens, Fenda Vulcânica e Templo Celestial.
 - **Dificuldades** por lugar: Normal, Difícil, Pesadelo, Inferno e Tormento 1, 2, 3... sem fim. Elites ganham poderes, chefes aprendem ataques novos e chegam com guarda-costas, e o prêmio cresce junto.
 - **Mapa do Reino**: tela para escolher o lugar e a dificuldade, com o poder recomendado de cada combinação.
-- **Vila de Aldor**: uma cidade para andar, com moradores que abrem loja, forja, pets, conquistas e álbum. O céu segue o relógio do aparelho.
+- **Vila de Yngvar**: uma cidade para andar, com moradores que abrem loja, forja, pets, conquistas e álbum. O céu segue o relógio do aparelho.
 - **94 monstros e 84 chefes**, sendo 12 secretos que só aparecem no portal escondido de cada lugar.
 - **173 conquistas** com prêmio: ouro, pó mágico, cartas, ovos de pet.
 - **Itens fora da partida**: 8 espaços de equipamento, 8 conjuntos, itens míticos com efeito único, 3 builds por classe, botão "Equipar tudo sozinho", forja (refinar, fundir, desmanchar).
@@ -73,4 +73,4 @@ A lista completa, arquivo por arquivo, com autores, licenças e links, está em 
 
 Os desenhos foram recortados, recoloridos e misturados para este jogo. As artes LPC, incluindo as misturas feitas aqui, seguem a licença [CC-BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/deed.pt-br).
 
-Código do jogo: criado para este projeto. Reino de Aldor é um jogo original de fã, sem ligação com nenhuma outra marca.
+Código do jogo: criado para este projeto. Reino de Yngvar é um jogo original de fã, sem ligação com nenhuma outra marca.
