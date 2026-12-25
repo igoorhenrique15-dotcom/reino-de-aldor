@@ -493,7 +493,7 @@ function gainXp(v){const p=G.p;p.xp+=v*p.xpMul;while(p.xp>=p.next){p.xp-=p.next;
 
 // ================= INPUT =================
 const keys={};
-addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if((e.key==='Escape'||e.key==='p')&&G&&!G.over)togglePause()});
+addEventListener('keydown',e=>{if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target&&e.target.tagName||''))return;keys[e.key.toLowerCase()]=true;if((e.key==='Escape'||e.key==='p')&&G&&!G.over)togglePause()});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
 let joy={on:false,id:null,ox:0,oy:0,x:0,y:0};
 cv.addEventListener('pointerdown',e=>{if(joy.on)return;joy={on:true,id:e.pointerId,ox:e.clientX,oy:e.clientY,x:e.clientX,y:e.clientY};try{cv.setPointerCapture(e.pointerId)}catch(_){}});

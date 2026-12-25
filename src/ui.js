@@ -45,7 +45,7 @@ function jobCountdown(){if(jobTimer)clearInterval(jobTimer);let n=6;const tick=(
 const CK=Object.keys(CLASSES);
 function heroPow(cls){const p=mkPlayer(cls),H=Math.min(1,p.crit);let ms=0;for(const id of hLd(cls).sk)ms+=msDmg(id)-1;return Math.round((p.dmgMul*(1+ms/6)/p.cdMul*(1+H*(p.critD-1))*Math.pow(p.area,.8)*55+p.maxHp/(1-p.dr)*.22+p.regen*7+p.armor*5+p.esq*90+p.roubo*14)+Object.keys(p.uq).length*25)}
 function showMenu(){G=null;showHud(false);leaveTown();if(hatTick().length)persist();const cls=save.sel,C=CLASSES[cls],H=hOf(cls);
- $('mcur').innerHTML=`<span>${img('x:ouro')}${fmtN(save.gold)}</span><span class="dust">${img('x:po')}${fmtN(save.po)}</span>`;
+ $('mcur').innerHTML=ctBotao()+`<span>${img('x:ouro')}${fmtN(save.gold)}</span><span class="dust">${img('x:po')}${fmtN(save.po)}</span>`;ctPill();
  $('mhero').dataset.p='hero:'+cls+':';$('hname').style.setProperty('--cc',C.cor);$('hname').innerHTML=`<b>${C.nome}</b><small>${C.tipo} · ${C.desc}</small>`;
  $('faces').innerHTML=CK.map(k=>`<button data-c="${k}" class="${k===cls?'on':''}" aria-label="${CLASSES[k].nome}">${img('cls:'+k)}</button>`).join('');
  $('hlv').innerHTML=`<b>Nv ${H.lv}</b>${pbar(H.xp/hNeed(H.lv),'b')}<span>Poder</span><b>${fmtN(heroPow(cls))}</b>${H.pt?`<span class="up">+${H.pt} pontos</span>`:''}`;
@@ -226,7 +226,7 @@ function loop(now){requestAnimationFrame(loop);const raw=(now-last)/1000,dt=Math
   if((storeT+=raw)>4){storeT=0;storeRun()}}
  render(dt);if(!G||G.modal)drawPortraits(now/1000);}catch(e){if(ERRN++<5)console.error(e);try{if(ctx.reset)ctx.reset()}catch(_){}}}
 resize();
-function boot(){const l=$('load');if(l)l.remove();showMenu();const hot=window.claude&&window.claude.hot;try{if(hot&&hot.snapshot)hot.snapshot(()=>({run:snapRun()}));if(hot&&hot.ready)hot.ready(d=>{if(d&&d.run&&d.run.v===2&&!G)resumeRun(d.run)})}catch(e){}}
+function boot(){const l=$('load');if(l)l.remove();showMenu();ctInicio();const hot=window.claude&&window.claude.hot;try{if(hot&&hot.snapshot)hot.snapshot(()=>({run:snapRun()}));if(hot&&hot.ready)hot.ready(d=>{if(d&&d.run&&d.run.v===2&&!G)resumeRun(d.run)})}catch(e){}}
 if(document.fonts&&document.fonts.load)document.fonts.load('20px "Lilita One"').catch(()=>{});
 if(typeof Image!=='undefined')loadArt(k=>{const b=$('loadb');if(b)b.style.width=Math.round(k*100)+'%'},boot);else boot();
 requestAnimationFrame(loop);

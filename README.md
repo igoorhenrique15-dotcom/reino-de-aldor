@@ -35,14 +35,31 @@ Abra `index.html` no navegador.
 | `src/mapui.js` | Mapa do Reino: escolha de lugar e dificuldade |
 | `src/ui.js`, `src/head.html` | Menus, HTML e CSS |
 | `src/core.js` | Tela, jogo salvo, música e sons |
+| `src/conta.js` | Conta opcional: criar, entrar, esqueci a senha, trocar a senha, sair, apagar e o progresso guardado na conta |
 | `src/sprites.js`, `src/mapdata.js`, `src/icondata.js`, `src/hats.js`, `src/npcs.js`, `src/rbsdata.js` | Imagens já embutidas (geradas pelos scripts de `art/`) |
 | `art/` | Scripts Python que montam os sprites, mapas, ícones, chapéus, moradores e créditos |
 | `art/webp.py` | Rode depois de qualquer script de `art/`: troca os PNG embutidos por WebP sem perda, para o arquivo ficar menor |
 | `build.py` | Junta tudo em `index.html`: rode `python3 build.py` |
 
+## Conta (opcional)
+
+O jogo funciona inteiro sem conta e sem internet. No site, quem quiser cria uma conta com e-mail e senha e passa a ter o mesmo progresso no celular e no PC.
+
+- O e-mail não precisa ser confirmado. Ele só é usado para recuperar a senha: o link vale por 1 hora e só funciona uma vez.
+- O progresso fica no aparelho e é copiado para a conta alguns segundos depois de cada mudança, nunca no meio de uma partida. Sem internet, ele espera e vai depois.
+- Se o aparelho e a conta tiverem progressos diferentes, o jogo mostra os dois e a pessoa escolhe.
+- "Sair" tira o progresso do aparelho (ele continua na conta). "Apagar conta" remove a conta e o progresso guardado nela.
+
+Como funciona por dentro:
+
+- Login: [Neon Auth](https://neon.com/docs/auth/overview). O jogo não guarda a senha: ela vai direto para o serviço de login.
+- Progresso: tabela `public.progresso` no Postgres da Neon, lida pela Data API. A regra de acesso (RLS) só deixa cada conta ver e mudar a própria linha. A cópia do dia anterior fica guardada na mesma linha.
+- `vercel.json` encaminha `/api/auth/*` e `/api/dados/*` para a Neon. Assim o navegador só fala com o endereço do jogo e o cookie da sessão funciona também no iPhone. Não há chave nem senha neste repositório.
+- O botão "Entrar" só aparece no endereço do site (veja `CONTA_ON` em `src/conta.js`). Se o site mudar de endereço, troque ali e nos domínios confiáveis do painel da Neon (Auth).
+
 ## Deploy na Vercel
 
-Site estático, sem build: importe o repositório na Vercel com Framework Preset "Other" e clique em Deploy.
+Site estático, sem build: importe o repositório na Vercel com Framework Preset "Other" e clique em Deploy. O `vercel.json` já leva os encaminhamentos da conta.
 
 ## Créditos e licenças das artes
 

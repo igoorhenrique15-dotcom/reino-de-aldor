@@ -97,6 +97,16 @@ canvas:not(#c){image-rendering:pixelated}
 .tabs{display:flex;gap:6px;margin-bottom:10px}.tabs button{position:relative;min-height:40px;padding:6px 2px;font-size:14px;white-space:nowrap}
 @media(max-width:345px){.tabs button{font-size:11.5px;padding-left:2px;padding-right:2px}#ctabs{gap:3px}#ctabs button{font-size:9.8px;padding-left:0;padding-right:0}}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;touch-action:pan-x;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}.chips button{width:auto;flex:none;min-height:36px;padding:4px 11px;font-size:13px;border-radius:18px;display:flex;align-items:center;gap:5px}.chips img{width:24px;height:24px}
+/* account */
+.ctbt{margin-right:auto;width:auto;min-height:34px;padding:3px 13px 3px 9px;display:flex;align-items:center;gap:6px;font:16px 'Lilita One',sans-serif;border-radius:17px}.ctbt svg{flex:none}.ctbt b{font-weight:400;max-width:30vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ctbt.in svg{color:#7dff9a}.ctbt.salvando svg{color:#ffd84a}.ctbt.offline svg{color:#8a94c0}.ctbt.escolha svg{color:#ff9a6a}
+.ctf{display:flex;flex-direction:column;gap:9px}.ctf p{margin:0;overflow-wrap:anywhere}.ctf label{font-weight:800;font-size:14.5px;color:#dfe6ff;margin:3px 0 -4px}.ctf hr{border:0;border-top:1px solid rgba(255,255,255,.14);margin:7px 0 1px;width:100%}
+.ctf input{width:100%;min-height:50px;padding:10px 13px;font:700 17px Nunito,sans-serif;color:#fff;background:#0a0e2a;border:2px solid #5466b8;border-radius:12px;user-select:text;-webkit-user-select:text;touch-action:manipulation}.ctf input[hidden]{display:none}.ctf input:focus{outline:3px solid var(--gold);outline-offset:1px}
+.ctpw{position:relative}.ctpw input{padding-right:96px}.ctpw button.sm{position:absolute;right:6px;top:6px;width:auto;min-height:38px;padding:4px 12px}
+.ctf .lnk{background:none;border:0;box-shadow:none;color:#a9d4ff;text-decoration:underline;min-height:42px;padding:4px}
+.ctmsg{padding:9px 12px;border-radius:10px;font-weight:800;background:rgba(60,170,90,.2);border:1.5px solid #5fe08a;color:#c8ffd6}.ctmsg.er{background:rgba(190,50,60,.24);border-color:#ff7a80;color:#ffd6d6}
+.ctm1{font-size:17px;word-break:break-all}.ctst{font-weight:800;font-size:14px;color:#9dffb4}.ctst.salvando{color:#ffe08a}.ctst.offline{color:#c3cbee}
+#ctnota{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translate(-50%,250%);z-index:30;max-width:min(92vw,420px);width:max-content;padding:10px 16px;border-radius:14px;border:2px solid #5466b8;background:#141a45;color:#fff;font:800 15px Nunito,sans-serif;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.45);transition:transform .25s;pointer-events:none}#ctnota.on{transform:translate(-50%,0)}
+.ctc{border:2px solid #5466b8;border-radius:14px;padding:10px 12px;background:rgba(10,14,42,.6)}.ctc b{font:19px 'Lilita One',sans-serif;color:var(--gold)}.ctc small{display:block;margin:2px 0 9px;font-size:14px;font-weight:700;color:#dfe6ff}
 /* character screen */
 .doll{display:grid;grid-template-columns:58px 1fr 58px;gap:6px 8px;align-items:center;margin-bottom:8px}.doll .mid{grid-column:2;grid-row:1/5;align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 70%,rgba(110,140,255,.25),transparent 70%);border-radius:14px}.doll canvas{width:100%;height:214px}.pw{font:16px 'Lilita One',sans-serif;color:var(--gold)}
 .sl{position:relative;width:58px;height:58px;min-height:0;padding:0;border-radius:12px;background:rgba(0,0,0,.28);border:2px dashed rgba(201,162,74,.55);box-shadow:none;font-size:10.5px;line-height:1.05;color:var(--muted)}.sl.f{border:0;background:none}.sl img{display:block;width:58px;height:58px}.sl i,.ic i{position:absolute;right:3px;bottom:2px;font:13px 'Lilita One',sans-serif;color:#fff;text-shadow:0 0 3px #000,0 1px 2px #000,0 0 2px #000}
@@ -144,6 +154,8 @@ canvas:not(#c){image-rendering:pixelated}
 <div id="thud" style="display:none"><button id="tmenu">‹ Menu</button><div class="cur" id="tcur"></div><button id="tact" class="pri" style="display:none"></button></div>
 <div class="ov" id="mapo"><div class="box"><div class="hd"><button data-back>‹ Voltar</button><span>Mapa do Reino</span><span id="mapn"></span></div><div id="wlist"></div><div id="wsel"></div></div></div>
 <div class="ov low" id="talk"><div class="box"><div class="bd"><div class="hsel" id="tkh"></div><div id="tkb"></div><div class="row"><button data-back>Até logo</button></div></div></div></div>
+
+<div class="ov" id="conta"><div class="box"><div class="hd"><span id="ctt">Conta</span></div><div class="bd"><div id="ctb"></div><div class="row" id="ctvolta"><button id="ctv">Voltar</button></div></div></div></div>
 
 <div class="ov" id="shop"><div class="box"><div class="hd"><span>Loja do Acampamento</span><span id="sgold"></span></div><div class="bd">
  <button class="pri" id="bspend">Gastar o ouro sozinho<small style="display:block;font-size:11.5px">compra as melhorias que mais ajudam</small></button>
