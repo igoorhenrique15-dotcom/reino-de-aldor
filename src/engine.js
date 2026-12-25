@@ -51,7 +51,7 @@ const ATTR={for:['FOR','Força','+2% de dano'],agi:['AGI','Agilidade','+0,4% vel
 const FAT={dano:{for:4,des:1,vit:1},critico:{des:3,sor:2,for:2},magia:{int:3,for:3,vit:1},tanque:{vit:4,for:1,agi:1},feras:{for:3,int:2,vit:1},fortuna:{sor:3,for:2,agi:1}};
 function hOf(cls){return save.hero[cls]||(save.hero[cls]={lv:1,xp:0,pt:0,at:{for:0,agi:0,vit:0,int:0,des:0,sor:0}})}
 const hNeed=l=>Math.round(90+l*70+l*l*7);
-function heroXp(cls,v){const H=hOf(cls);let up=0;H.xp+=v;while(H.xp>=hNeed(H.lv)){H.xp-=hNeed(H.lv);H.lv++;H.pt+=3;up++}return up}
+function heroXp(cls,v){const H=hOf(cls);let up=0;H.xp+=renXp(cls,v);while(H.xp>=hNeed(H.lv)){H.xp-=hNeed(H.lv);H.lv++;H.pt+=3;up++}return up}
 function autoAttr(cls){const H=hOf(cls),W=FAT[hLd(cls).foco]||FAT.dano,k=Object.keys(W),tot=k.reduce((a,b)=>a+W[b],0);let n=0;while(H.pt>0){let b=k[0],bs=-1e9;const sum=k.reduce((a,x)=>a+H.at[x],0)+1;for(const x of k){const s=W[x]/tot*sum-H.at[x];if(s>bs){bs=s;b=x}}H.at[b]++;H.pt--;n++}return n}
 function hLd(cls){let L=save.ld[cls];if(!L)L=save.ld[cls]={eq:{},sk:null,foco:'dano',b:[null,null,null]};if(!L.b)L.b=[null,null,null];if(!FOCO[L.foco])L.foco='dano';if(!L.sk||!L.sk.length)L.sk=bestSpells(cls,L.foco);return L}
 function msDmg(id){return 1+(save.ms[id]||0)*.06}
@@ -103,7 +103,7 @@ function bestEquip(cls,foco,must){const by={};for(const it of save.inv)if(canEq(
   let sc=eqScore(cls,its,foco);for(let r=0;r<3;r++){let ch=false;for(const sl in its){const l=(by[slotOf(sl)]||[]).slice(0,26);for(const it of l){if(it===its[sl]||Object.values(its).includes(it))continue;const o=its[sl];its[sl]=it;const n=must&&cjLess(its,must)?-1:eqScore(cls,its,foco);if(n>sc+1e-6){sc=n;ch=true}else its[sl]=o}}if(!ch)break}
   if(sc>bs){bs=sc;best=its}}
  const eq={};for(const sl in best)eq[sl]=best[sl].id;return eq}
-function equipBest(cls,what){const L=hLd(cls);if(what!=='sk')L.eq=bestEquip(cls,L.foco);if(what!=='it')L.sk=bestSpells(cls,L.foco);if(!what){autoAttr(cls);bestPets();caMontar(cls)}stMax('conj6',Object.values(eqTotals(cls).cj).some(n=>n>=6)?1:0);persist()}
+function equipBest(cls,what){const L=hLd(cls);if(what!=='sk')L.eq=bestEquip(cls,L.foco);if(what!=='it')L.sk=bestSpells(cls,L.foco);if(!what){autoAttr(cls);renAuto(cls);bestPets();caMontar(cls)}stMax('conj6',Object.values(eqTotals(cls).cj).some(n=>n>=6)?1:0);persist()}
 function bestPets(){const o=Object.keys(save.pt).sort((a,b)=>petRate(b)-petRate(a));save.pet=o[0]||null;save.pet2=petSlots()>1?o[1]||null:null}
 function petRate(id){const P=PETS[id];return(save.pt[id].lv||1)*3+(P.sec?16:P.ovo?8:0)+(P.ab==='coleta'?4:0)}
 function petSlots(){return Object.keys(save.pt).length>=4?2:1}
@@ -149,7 +149,7 @@ function mkPlayer(cls){
   area:1+upv('area')+Math.min(120,g('area'))/100+soft(A.int*.8,60,60)/100,petMul:1+upv('pet')+g('petd')/100,esq:Math.min(.5,(g('esq')+A.agi*.2)/100),roubo:Math.min(6,g('roubo')),uq:E.uq,
   inv:0,disc:2,ban:{},fx:0,fy:1,face:1,dir:0,lv:1,xp:0,next:5,weapons:{},passives:{},revives:save.up.rev||0,fenix:E.uq.fenix?1:0,reroll:3,moving:false,anim:0,cast:0,castA:Math.PI/2,ut:0,slowT:0,buff:{}};
  p.sp=cjPow(E.cj);oathFx(p);p.xpj=E.uq.projetil?1:0;p.petCd=E.uq.matilha?1/1.4:1;p.maxHp=Math.round(p.baseHp*p.maxHpMul);p.hp=p.maxHp;
- return caHeroi(p,cls)}
+ return renHeroi(caHeroi(p,cls),cls)}
 let RESU=0;
 function newRun(cls){hash.clear();save.sel=cls;const c=CLASSES[cls],p=mkPlayer(cls);
  const duo=NET&&NET.run&&NET.cfg;WSEED=duo?duo.seed:Math.floor(Math.random()*4000)*9;
@@ -161,7 +161,7 @@ function newRun(cls){hash.clear();save.sel=cls;const c=CLASSES[cls],p=mkPlayer(c
  {const a=Math.random()*TAU,d=rnd(1250,1800);G.portal={x:Math.cos(a)*d,y:Math.sin(a)*d,on:false,used:false,k:0}}
  addWeapon(c.arma);save.runs=(save.runs||0)+1;stIn('pc',cls);persist();if(!duo)clearRun();
  hideAll();showHud(true);AIP=[0,0];$('db').classList.remove('on');banner(MAPS[G.map].nome+(G.dif?' · '+G.D.n:''));
- caAviso();if(G.modo&&!RESU)modoH('ini');
+ caAviso();if(!RESU)renInicio();if(G.modo&&!RESU)modoH('ini');
 }
 function mkPet(id,i){const P=PETS[id],S=save.pt[id];return{id,i,lv:S.lv,evo:S.lv>=PETEVO,ab:P.ab,x:G.p.x-30-i*26,y:G.p.y+10,ph:Math.random()*6,cd:1,face:1,at:0,k:0,kt:0}}
 function recalcHp(){const p=G.p,o=p.maxHp;p.maxHp=Math.round(p.baseHp*p.maxHpMul);p.hp=Math.min(p.maxHp,p.hp+Math.max(0,p.maxHp-o))}
@@ -340,6 +340,7 @@ function useShrine(s){const p=G.p,[n,d,c]=ALTN[s.k];s.used=true;s.life=1.2;stAdd
 // finding a landmark: a little reward waits in front of it
 function lmTick(){const p=G.p,cx=Math.floor(p.x/384),cy=Math.floor(p.y/384);for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const k=(cx+a)+','+(cy+b);if(G.lm[k]||lmOf(G.map,cx+a,cy+b)<0)continue;G.lm[k]=1;const n=G.lmN=(G.lmN||0)+1,x=(cx+a)*384+192,y=(cy+b)*384+292;stAdd('lugar');if(n%4===2)G.items.push({x,y,k:'bau'});else{for(let i=0;i<7;i++)G.items.push({x:x+Math.cos(i*.9)*30,y:y+Math.sin(i*.9)*17,k:'moeda',v:4+Math.round(G.lv*2)});G.items.push({x,y,k:n%3===0?'ima':'carne'})}}}
 function spawnTick(dt){
+ if(G.p.ren)renPasso();
  if((G.lmT=(G.lmT||0)-dt)<=0){G.lmT=.6;lmTick()}
  if(modoTem('passo'))modoH('passo',dt);if(modoTem('spawn'))return void modoH('spawn',dt);
  if(NET&&NET.run&&!NET.host)return nWorldStep(dt);const duo=nOn();if(duo)NET.nw=1;
@@ -514,7 +515,7 @@ function applyOpt(o){const p=G.p;
  else if(o.k==='cura')p.hp=p.maxHp;else if(o.k==='ouro')G.gold+=25}
 function optName(o){return o.k==='evo'?EVO[o.id].nome:o.k==='w'?SK[o.id].nome+' '+o.lv:o.k==='p'?PASSIVES[o.id].nome+' '+o.lv:o.k==='cura'?'Poção':'Ouro'}
 function autoPick(){const opts=rollOptions();let best=opts[0],bs=-1;for(const o of opts){const s=scoreOpt(o);if(s>bs){bs=s;best=o}}applyOpt(best);if(best.k!=='evo'){G.autoMsg={t:'+ '+optName(best),life:1.6}}sfx('lvl');return best}
-function gainXp(v){const p=G.p;p.xp+=v*p.xpMul*(p.buff.sabio>0?1.6:1);while(p.xp>=p.next){p.xp-=p.next;p.lv++;p.next=Math.floor(6+p.lv*5+Math.pow(p.lv,1.9));fx('lvlup',p.x,p.y,0,1.2,'#ffe28a');if(p.lv%5===0)emote(p,'riso');stMax('maxlv',p.lv);if(p.lv===12&&!p.job)G.queue.push('job');G.queue.push('lv')}evCheck();processQueue()}
+function gainXp(v){const p=G.p;p.xp+=v*p.xpMul*(p.buff.sabio>0?1.6:1);while(p.xp>=p.next){p.xp-=p.next;p.lv++;p.next=Math.floor(6+p.lv*5+Math.pow(p.lv,1.9));fx('lvlup',p.x,p.y,0,1.2,'#ffe28a');if(p.lv%5===0)emote(p,'riso');stMax('maxlv',p.lv);if(p.lv===renNv(p,0)&&!p.job)G.queue.push('job');G.queue.push('lv')}evCheck();processQueue()}
 
 // ================= INPUT =================
 const keys={};
