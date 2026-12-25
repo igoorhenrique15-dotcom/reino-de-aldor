@@ -201,7 +201,7 @@ $('achall').onclick=()=>{let n=0,it=0;for(let k=0;k<9;k++){const l=achOpen();if(
 function buildHtml(){const p=G.p;return'<div class="build">'+Object.entries(p.weapons).map(([k,w])=>`<span>${img('sk:'+k)}${wName(k)} ${w.evo?'★':w.lv}</span>`).join('')+Object.entries(p.passives).map(([k,l])=>`<span>${img('ps:'+k)}${PASSIVES[k].nome} ${l}</span>`).join('')+'</div>'}
 function dmgHtml(){const ent=Object.entries(G.dmgBy).sort((a,b)=>b[1]-a[1]);if(!ent.length)return'';const mx=ent[0][1];return'<h3>Dano por habilidade</h3>'+ent.map(([k,v])=>`<div class="dl"><span>${wName(k)}</span><span>${fmtN(v)} · ${fmtN(v/Math.max(1,G.t))}/s</span></div><div class="bar"><i style="width:${v/mx*100}%;background:${wCol(k)}"></i></div>`).join('')}
 function togglePause(){if(!G||G.over||G.modal||G.dying>0)return;G.paused=!G.paused;
- if(G.paused){const p=G.p;storeRun();gfxTx();$('pinfo').innerHTML=`<div class="stat"><span>Mapa</span><b>${MAPS[G.map].nome}</b></div><div class="stat"><span>Dificuldade</span><b style="color:${G.D.c}">${G.D.n}</b></div><div class="stat"><span>Tempo</span><b>${fmt(G.t)}</b></div><div class="stat"><span>Vida</span><b>${Math.ceil(p.hp)}/${p.maxHp}</b></div><h3>Magias</h3>${buildHtml()}${caPausa()}<h3>Status</h3>${statGrid(p)}${dmgHtml()}`;$('pause').classList.add('on')}
+ if(G.paused){const p=G.p;storeRun();gfxTx();$('pinfo').innerHTML=`${modoH('pausa')||''}<div class="stat"><span>Mapa</span><b>${MAPS[G.map].nome}</b></div><div class="stat"><span>Dificuldade</span><b style="color:${G.D.c}">${G.D.n}</b></div><div class="stat"><span>Tempo</span><b>${fmt(G.t)}</b></div><div class="stat"><span>Vida</span><b>${Math.ceil(p.hp)}/${p.maxHp}</b></div><h3>Magias</h3>${buildHtml()}${caPausa()}<h3>Status</h3>${statGrid(p)}${dmgHtml()}`;$('pause').classList.add('on')}
  else $('pause').classList.remove('on')}
 $('pb').onclick=togglePause;$('bres').onclick=togglePause;
 const MGN=['completas','leves','escondidas'],gfxTx=()=>{$('bgfx').textContent='Gráficos: '+(save.lowfx?'leves':'completos');$('bmg').textContent='Magias: '+MGN[MG]};
@@ -237,7 +237,7 @@ function loop(now){requestAnimationFrame(loop);const raw=(now-last)/1000,dt=Math
   if((storeT+=raw)>4){storeT=0;storeRun()}}
  render(dt);if(NET)nPauseState();if(!G||G.modal)drawPortraits(now/1000);}catch(e){if(ERRN++<5)console.error(e);try{if(ctx.reset)ctx.reset()}catch(_){}}}
 resize();
-function boot(){const l=$('load');if(l)l.remove();showMenu();ctInicio();const hot=window.claude&&window.claude.hot;try{if(hot&&hot.snapshot)hot.snapshot(()=>({run:snapRun()}));if(hot&&hot.ready)hot.ready(d=>{if(d&&d.run&&d.run.v===2&&!G)resumeRun(d.run)})}catch(e){}}
+function boot(){const l=$('load');if(l)l.remove();torArte();showMenu();ctInicio();const hot=window.claude&&window.claude.hot;try{if(hot&&hot.snapshot)hot.snapshot(()=>({run:snapRun()}));if(hot&&hot.ready)hot.ready(d=>{if(d&&d.run&&d.run.v===2&&!G)resumeRun(d.run)})}catch(e){}}
 if(document.fonts&&document.fonts.load)document.fonts.load('20px "Lilita One"').catch(()=>{});
 if(typeof Image!=='undefined')loadArt(k=>{const b=$('loadb');if(b)b.style.width=Math.round(k*100)+'%'},boot);else boot();
 requestAnimationFrame(loop);

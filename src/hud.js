@@ -17,13 +17,13 @@ function render0(dt){
  ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
  if(!ARTOK){ctx.fillStyle='#0b0e24';ctx.fillRect(0,0,cv.width,cv.height);return}
  if(!G){if(TOWN)drawTown(dt);else renderDemo(dt);return}
- const p=G.p,mi=G.map,cy=p.y-12;beginWorld(p.x,cy);drawGround(mi,p.x,cy);drawDecoGlows();drawRift();if(!mgOff())nDrawGround();drawGroundFX();drawItems();drawGems();
+ const p=G.p,mi=G.map,cy=p.y-12;beginWorld(p.x,cy);drawGround(mi,p.x,cy);drawDecoGlows();drawRift();if(G.modo)modoH('chao');if(!mgOff())nDrawGround();drawGroundFX();drawItems();drawGems();
  for(const c of G.corpses)if(vis(c.x,c.y,90))drawCorpse(c);
  RLIST.length=0;RN=0;const mx=VW+70,my=VH+90;
  for(const e of G.enemies){if(e.dead||Math.abs(e.x-p.x)>mx+e.r||Math.abs(e.y-p.y)>my+e.r)continue;if(!e.bur&&!(e.liq&&!e.fly))shadow(e.x,e.y+e.r*.55,e.r*(e.boss?1.3:1.05)*(e.z>40?.7:1));rnode(e.y,drawEnemy,e)}
  rnode(p.y,drawPlayer,null);for(const P of G.pets)rnode(P.y,drawPet,P);for(const a of G.allies)rnode(a.y,drawAlly,a);finNodes();nNodes();for(const s of G.shrines)rnode(s.y,drawShrine,s);if(G.portal&&G.portal.on)rnode(G.portal.y,drawPortal,null);
  TALL.length=0;tallNear(p.x,cy,TALL);for(const d of TALL)rnode(d.y,drawTall,d);RLIST.sort(byY);for(const n of RLIST)n.f(n.o);
- lightPass(p.x,cy);
+ lightPass(p.x,cy);if(G.modo)modoH('ceu');
  if(!mgOff())nDrawSky();drawFinSky();if(!mgOff()&&!(G.dying>0)&&!p.down){drawOrbitals()}drawSpins();drawTornados();drawSolo();drawRings();drawProjectiles();drawShields();drawFalcon();drawAngel();drawSkyFX();drawFX();drawParts();drawEnemyShots();
  updAmb(G.paused||G.modal?0:dt,p.x,cy,mi);drawMist(mi,p.x,cy);drawAmb(mi);drawNums();drawMood();nTags();
  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.imageSmoothingEnabled=true;ctx.drawImage(vigTex(mi,G.dif),0,0,W,H);
@@ -83,7 +83,7 @@ function hudIn(){const p=G.p,T=10,Y=nOn()?42:0,cls=CLASSES[p.cls],bx=48,bw=W-bx-
  const BF=[];if(p.bk)BF.push(['x:coroa',0,'+'+p.bk*10+'%']);if(G.bossK)BF.push(['x:caveira',0,G.bossK+'']);if(G.magT>0)BF.push(['ps:ima',G.magT]);if(p.rage>0)BF.push(['sk:grito',p.rage]);if(p.song>.35)BF.push(['sk:cancao',p.song]);if(p.urso>0)BF.push(['sk:urso',p.urso]);if(p.barrier>0&&p.barT>0)BF.push(['sk:barreira',p.barT]);for(const k in BUFI)if(p.buff[k]>0)BF.push([BUFI[k],p.buff[k]]);
  caHud(BF);if(p.sp)BF.unshift(...cjBuf(p));
  // first row beside the buttons, the others below them
- const n1=Math.max(0,Math.min(9,Math.floor((W-312)/33))),n2=Math.max(1,Math.min(9,Math.floor((W-MMS-74)/33))),bq=i=>i<n1?[i,0]:[(i-n1)%n2,1+Math.floor((i-n1)/n2)];BF.forEach(([ic,t,tx],i)=>{const[bx_,by_]=bq(i),x=12+bx_*33,y=by_?T+114+(by_-1)*40:T+68;ctx.imageSmoothingEnabled=true;ctx.drawImage(icon(ic),x,y,26,26);hudText(tx||Math.ceil(t)+'',x+13,y+36,11,tx?'#ffe08a':t<4&&Math.floor(G.t*4)%2?'#ff8a8a':'#ffffff','center')});const BY=T+116+(BF.length>n1?bq(BF.length-1)[1]*40:0);
+ const n1=Math.max(0,Math.min(9,Math.floor((W-312)/33))),n2=Math.max(1,Math.min(9,Math.floor((W-MMS-74)/33))),bq=i=>i<n1?[i,0]:[(i-n1)%n2,1+Math.floor((i-n1)/n2)];BF.forEach(([ic,t,tx],i)=>{const[bx_,by_]=bq(i),x=12+bx_*33,y=by_?T+114+(by_-1)*40:T+68;ctx.imageSmoothingEnabled=true;ctx.drawImage(icon(ic),x,y,26,26);hudText(tx||Math.ceil(t)+'',x+13,y+36,11,tx?'#ffe08a':t<4&&Math.floor(G.t*4)%2?'#ff8a8a':'#ffffff','center')});let BY=T+116+(BF.length>n1?bq(BF.length-1)[1]*40:0);if(G.modo)BY+=modoH('hud',BY)||0;
  miniMap(W-MMS-10,T+116);
  if(G.autoMsg){const a=Math.min(1,G.autoMsg.life*2);ctx.globalAlpha=a;hudText(G.autoMsg.t,W/2,H-82-(1.6-G.autoMsg.life)*14,15,'#bfe6ff','center');ctx.globalAlpha=1}
  if(G.cmbS>=100)hudText('x'+G.cmbS+' em 10s',W-12,T+148+MMS,14,'#ffb04a','right');

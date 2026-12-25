@@ -174,6 +174,18 @@ small.ef,.cbx small.ef{color:#9dffb4!important}.cael{margin:4px 0 8px;padding-le
 /* corrida */
 
 /* torre */
+@media(max-width:350px){.tor-top{grid-template-columns:1fr 1fr!important}.tor-top .g{grid-column:1/-1}}
+.tor-n{font-size:13px;font-weight:700;color:var(--muted);margin:6px 0;text-align:center}.tor-n:empty{display:none}.tor-n.up{color:#8dffa0}
+.tor-top{display:grid;grid-template-columns:auto auto 1fr;gap:8px;margin-bottom:10px}.tor-top div{background:rgba(8,10,34,.6);border:2px solid #4a5a9a;border-radius:12px;padding:5px 10px;text-align:center}.tor-top small{display:block;font-size:11.5px;font-weight:800;color:var(--muted)}.tor-top b{font:21px/1.1 'Lilita One',sans-serif;color:var(--gold)}.tor-top .g b{font-size:16px;color:#e8f0ff;line-height:1.35}
+.tor-v{height:min(46vh,340px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;border:2px solid var(--line);border-radius:14px;box-shadow:inset 0 0 22px rgba(0,0,0,.7);background:#0a0c28}.tor-v canvas{display:block;width:100%;cursor:pointer;image-rendering:auto!important}
+.tor-card{margin-top:8px;padding:8px;border-radius:14px;border:2px solid #4a5a9a;background:rgba(10,14,44,.65)}.tor-ch{display:flex;align-items:center;gap:8px;margin-bottom:4px}.tor-ch button{width:46px;flex:none;font:22px/1 'Lilita One',sans-serif}.tor-ch b{flex:1;text-align:center;font:21px/1.1 'Lilita One',sans-serif;color:var(--gold)}.tor-ch small{display:block;font:800 12px/1.3 Nunito,sans-serif;color:var(--muted)}
+.tor-ob,.tor-r,.tor-x{display:flex;align-items:center;gap:10px;margin-top:7px;padding:7px 9px;border-radius:12px;background:rgba(255,211,107,.12);border:1px solid rgba(255,211,107,.45);text-align:left}.tor-ob img{width:40px;height:40px;flex:none}.tor-ob b,.tor-r b{display:block;font:17px/1.15 'Lilita One',sans-serif;color:#fff}.tor-ob small,.tor-r small{display:block;font-size:13px;line-height:1.3;font-weight:700;color:#cfd8f4}.tor-ob em{display:block;font-style:normal;margin-top:3px}
+.tor-r{background:rgba(255,90,80,.12);border-color:rgba(255,120,100,.45);padding:5px 9px}.tor-r img{width:30px;height:30px;flex:none}.tor-r b{font-size:15px;color:#ffc8b8}.tor-r.bom{background:rgba(90,230,130,.12);border-color:rgba(120,240,150,.5)}.tor-r.bom b{color:#b0ffc0}
+.tor-x{padding:5px 9px;font-size:14px}.tor-x img{width:32px;height:32px;flex:none}
+.tor-g{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;margin-top:8px}.tor-c{display:inline-flex;align-items:center;gap:4px;font:15px 'Lilita One',sans-serif;color:#ffe9a8;margin-right:8px}.tor-g .tor-c{margin:0}.tor-c img{width:24px;height:24px}.tor-c.ok{color:#8dffa0}
+.tor-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:14px 0 6px}.tor-h:first-child{margin-top:0}.tor-h small{font:800 12.5px Nunito,sans-serif;color:var(--muted);text-shadow:none}.tor-h4{font:800 13px Nunito,sans-serif;color:var(--muted);margin:0}
+.tor-de{display:flex;gap:6px}.tor-de button{flex:1;padding:6px 2px;font:18px 'Lilita One',sans-serif}.tor-go{margin-top:12px}
+.tor-fim{text-align:center;padding:8px;margin-bottom:10px;border-radius:14px;border:2px solid var(--line);background:rgba(255,211,107,.1)}.tor-fim>b{display:block;font:22px 'Lilita One',sans-serif;color:var(--gold)}.tor-fim>small{font-size:13px;font-weight:700;color:#dfe6ff}
 
 /* missoes */
 
@@ -293,6 +305,8 @@ small.ef,.cbx small.ef{color:#9dffb4!important}.cael{margin:4px 0 8px;padding-le
  <p class="sub" id="lvls">Escolha uma melhoria</p>
  <div id="lvlo"></div>
 </div></div></div>
+
+<div class="ov" id="torp"><div class="box"><div class="hd"><span id="tort"></span><span id="torl"></span></div><div class="bd" id="torb"></div></div></div>
 
 <div class="ov" id="pause"><div class="box"><div class="hd"><span>Pausado</span></div><div class="bd">
  <div id="pinfo" class="list"></div>

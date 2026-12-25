@@ -310,8 +310,8 @@ const mapTint=ty=>{const t=MAPS[G.map].tint;return t&&ty in t?t[ty]:MON[ty].c||n
 // kinds of monster that count together for achievements
 const KGRP={gosmazul:'gosma',gosmarosa:'gosma',gosmaven:'gosma',gosmametal:'gosma',morcegosom:'morcego',morcegofogo:'morcego',aranhamec:'aranha',aranhafogo:'aranha',golemgelo:'golem',golemlava:'golem',golemferro:'golem',golemraio:'golem',guardiao:'golem',lobobranco:'lobo',esqgelo:'esqueleto',goblinxama:'goblin',vampira:'vampiro'};
 const MCOLS={gosma:'#7fe06a',abelha:'#ffd23f',cogumelo:'#ff5a4a',goblin:'#7fa84a',javali:'#c88a4a',lobo:'#a9acb8',planta:'#ffb84a',orc:'#6a9a4a',golem:'#9aa6b0',cobra:'#d05a6a',minhoca:'#e0a878',salamandra:'#ff8a3a',mumia:'#e8dcb8',lagarto:'#7fc06a',minotauro:'#a8744a',morcego:'#9a6ad8',esqueleto:'#e8e4d8',esqarq:'#e8e4d8',zumbi:'#7fa06a',fantasma:'#d8f0d0',olho:'#d04a4a',mimico:'#c88a3a',vampiro:'#c02a3a',bruxagelo:'#9fe0ff',imp:'#d04a3a',troll:'#7fa8c8',aranha:'#8a6a9a',espantalho:'#e0a840',goblinxama:'#7fa84a',lobisomem:'#8a7a6a',cultista:'#a02a3a',demonio:'#d03a2a',gosmazul:'#4a90e0',caranguejo:'#d06a4a',aguaviva:'#5ae0ff',tartaruga:'#a8a030',pirata:'#b0a890',sereia:'#4ac07a',tubarao:'#7a9ac8',bucaneiro:'#a06a40',enguia:'#6af0ff',borboleta:'#c06aff',tengu:'#8a7ab8',ninja:'#5a5a6a',raiju:'#4ac8e8',mariposa:'#ff5af0',samurai:'#c86a40',kitsune:'#ff9a3a',oni:'#d8503a',sapo:'#4ac84a',mosquito:'#c04a5a',sanguessuga:'#b05a5a',gosmaven:'#a0d040',sapoesp:'#d0a840',lanceiro:'#4a8a4a',brejo:'#6a7a3a',bruxapant:'#6a9a4a',trepadeira:'#9a9a6a',vermepant:'#a8c050',morcegosom:'#5a4a80',caveira:'#e8e8e8',espectro:'#d8d8f0',cao:'#c03a20',espada:'#6af0d8',necro:'#6a5ac8',armadura:'#a0a8b8',vampira:'#c02a4a',gosmametal:'#b0b0c0',esfera:'#a8b0c0',drone:'#6a7080',aranhamec:'#a0a8b8',torreta:'#5a6070',automato:'#d0a860',golemferro:'#909098',golemraio:'#7af0ff',querubim:'#ffffff',raioglobo:'#5a7aff',harpia:'#b08a50',vento:'#a8d8d8',ofanim:'#ffd86a',anjo:'#ffffff',grifo:'#d8a060',valquiria:'#e8e8ff',guardiao:'#d8d8f0'};
-function mkEnemy(ty,x,y){const B=MON[ty],M=MAPS[G.map],k=(1+G.t/260+(G.t/650)**2)*(1+(M.mult*G.D.hp-1)*Math.min(1,.35+G.t/600))*(G.endless?1+G.cycle*.6:1)*(nOn()?1.5:1)*(1+.25*G.bossK);
- return{type:ty,s:B.s,c:mapTint(ty),k:B.k||1,b:B.b||'',x,y,hp:B.hp*k,max:B.hp*k,spd:B.spd*(.9+Math.random()*.2),dmg:B.dmg*M.dm*G.D.dm*(1+.16*G.bossK),r:B.r,xp:B.xp*(1+.2*Math.min(4,G.dif)),col:MCOLS[B.s]||'#fff',und:B.e||0,fly:B.fly||0,z:0,vx:0,vy:0,flash:0,slow:0,ph:Math.random()*6,at:0,sq:0,dir:0,face:1,dT:0,bt:Math.random()*2.5,bm:0}}
+function mkEnemy(ty,x,y){const B=MON[ty],M=MAPS[G.map],k=(1+G.t/260+(G.t/650)**2)*(1+(M.mult*G.D.hp-1)*Math.min(1,.35+G.t/600))*(G.endless?1+G.cycle*.6:1)*(nOn()?1.5:1)*(1+.25*G.bossK),e={type:ty,s:B.s,c:mapTint(ty),k:B.k||1,b:B.b||'',x,y,hp:B.hp*k,max:B.hp*k,spd:B.spd*(.9+Math.random()*.2),dmg:B.dmg*M.dm*G.D.dm*(1+.16*G.bossK),r:B.r,xp:B.xp*(1+.2*Math.min(4,G.dif)),col:MCOLS[B.s]||'#fff',und:B.e||0,fly:B.fly||0,z:0,vx:0,vy:0,flash:0,slow:0,ph:Math.random()*6,at:0,sq:0,dir:0,face:1,dT:0,bt:Math.random()*2.5,bm:0};
+ if(G.modo)modoH('mob',e);return e}
 function avail(){return MAPS[G.map].en.filter(d=>G.t>=d[1])}
 function spawnEnemy(){const pool=avail().slice(-3),[x,y]=ringPos();G.enemies.push(mkEnemy(pick(pool)[0],x,y))}
 function spawnElite(at){const pool=avail().slice(-2),[x,y]=at||ringPos(),e=mkEnemy(pick(pool)[0],x,y);e.elite=true;e.hp*=8;e.max*=8;e.r=Math.round(e.r*1.4);e.xp*=8;e.spd*=.9;e.dmg*=1.5;
@@ -477,6 +477,7 @@ function aiMove(dt){const p=G.p,sp=p.spd*p.spdMul,hpF=p.hp/p.maxHp,C=CLASSES[p.c
  for(const it of G.items){const d=Math.hypot(it.x-p.x,it.y-p.y);if(d>440)continue;const v=it.k==='bau'||it.k==='ovo'?5:it.k==='equip'||it.k==='card'?3:it.k==='ima'?4:it.k==='carne'?(hpF<.8?4*(1-hpF)+.4:.05):.7;pull(it.x,it.y,v*70/(d+70))}
  if(G.magT<=0){let n=0;for(const g of G.gems){if(g.mag)continue;const d=Math.hypot(g.x-p.x,g.y-p.y);if(d>380)continue;pull(g.x,g.y,Math.min(2.5,1+g.v*.08)*45/(d+45)*.55);if(++n>90)break}}
  for(const s of G.shrines)if(!s.used){const d=Math.hypot(s.x-p.x,s.y-p.y);if(d<680&&!(B&&d>260))pull(s.x,s.y+14,d<44?1.1:.75)}
+ if(G.modo)modoH('ia',pull,hpF);
  {const Q=G.portal;if(Q&&Q.on&&!Q.used&&!B&&G.t>620&&hpF>.7&&(G.endless||G.bossIdx>=BTIMES.length||BTIMES[G.bossIdx]-G.t>45))pull(Q.x,Q.y,Math.hypot(Q.x-p.x,Q.y-p.y)<50?1.4:1)}
  // stay close enough to the boss for the spells to reach it: melee heroes go for it, the others keep their distance
  if(B&&!B.zz){const d=Math.hypot(B.x-p.x,B.y-p.y),want=B.r+(mel?66:pref+80);if(d>want&&hpF>(mel?.42:.3))pull(B.x,B.y,Math.min(1.15,.25+(d-want)/230))}
@@ -558,7 +559,7 @@ function update(dt){
  const far=Math.hypot(VW,VH)*1.7,damp=Math.pow(.004,dt),lq=TER[G.map].liq;let li=0;
  const nh=nHost()&&nOn();if(NET&&NET.run&&!NET.host){nEnemies(dt);if(G.over||G.dying>0)return}else for(const e of G.enemies){
   if(e.dead)continue;e.flash-=dt;if(e.prop){e.x+=e.vx*dt;continue}if(e.sq>0)e.sq-=dt;if(e.at>0)e.at-=dt;if(e.slow>0)e.slow-=dt;e.ph+=dt*(e.slow>0?.5:1);
-  const tg=nh?nTgt(e):p;let dx=tg.x-e.x,dy=tg.y-e.y,d=Math.hypot(dx,dy)||1;
+  const tg=nh?nTgt(e):e.alv||p;let dx=tg.x-e.x,dy=tg.y-e.y,d=Math.hypot(dx,dy)||1;
   if(SLOWL[lq]&&((li++)+G.fr)%6===0)e.liq=d<VH+90?liqAt(e.x,e.y+4):null;
   if(nh){NET.nw=1;G.p=tg}try{
   if(e.zz){if(d<96)wakeMimic(e);else if(d>1400)e.dead=true;continue}
