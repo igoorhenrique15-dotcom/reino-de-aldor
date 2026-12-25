@@ -63,7 +63,7 @@ function evPanel(){const p=G.p,E=EV[p.job];$('lvlt').textContent='Segunda evolu√
  $('lvlo').innerHTML=`<div class="evh"><canvas data-p="hero:${p.cls}:${p.job}_2"></canvas><span><b>${E.n[0]}</b><small>${evTx(E.b[0])}. ${SK[JOBS[p.job].arma].nome}: ${E.arma.charAt(0).toLowerCase()+E.arma.slice(1)}.</small></span></div>`+E.pk.map(perkHtml).join('')}
 function applyPerk(i){const p=G.p;if(jtOf(p)!==1)return;const k=EV[p.job].pk[i]||EV[p.job].pk[0];p.pk=i;evFx(p,k[1]);evUp(2,k)}
 function evUp(s,perk){const p=G.p,E=EV[p.job];if(!E||jtOf(p)!==s-1)return;p.jt=s;evFx(p,E.b[s-2]);recalcHp();if(s===3){addWeapon(finId(p.job));p.weapons[finId(p.job)].cd=3;stIn('ev3',p.job);G.toasts.push({h:'Magia final',t:E.f[0],ic:'sk:'+finId(p.job),life:5,max:5})}
- else G.toasts.push({h:'Talento',t:perk[0]+': '+evTx(perk[1]),ic:'ps:'+perkIc(perk[1]),life:4,max:4});
+ else G.toasts.push({h:'Talento',t:perk[0],ic:'ps:'+perkIc(perk[1]),life:4,max:4});
  p.inv=Math.max(p.inv,2);G.flash=Math.max(G.flash,.45);G.evB={s,t:E.n[s-2],l:3.2,m:3.2,c:CLASSES[p.cls].cor};evShow(s);near(p.x,p.y,170,e=>{if(!e.boss&&!e.prop){const d=Math.hypot(e.x-p.x,e.y-p.y)||1;e.vx+=(e.x-p.x)/d*330;e.vy+=(e.y-p.y)/d*330}});sfx('evo');shakeIt(.3);evCheck()}
 function evShow(s){const p=G.p;G.fin.push({k:'_ev',s,t:0,o:-1,dur:2.5,follow:1,x:p.x,y:p.y,R:s>2?230:170,c:CLASSES[p.cls].cor,job:p.job});p.evs=s}
 // the friend changed stage: the same show around them
