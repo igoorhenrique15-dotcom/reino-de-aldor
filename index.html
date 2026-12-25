@@ -3937,7 +3937,7 @@ function cjTick(dt){const p=G.p,s=p.sp,S=cjS(),q=Math.sqrt(p.cdMul);
 Object.assign(ALLY,{fera:{s:'lobo',c:[20,1.5,1.35],k:1,spd:250,cd:.6,reach:24,r:12,col:'#ffb07a'},alma:{s:'esqueleto',c:[270,1.6,1.1],k:1,spd:165,cd:.75,reach:24,r:12,col:'#c890ff'}});
 const cjDmgName=()=>{const k=Object.keys(G&&G.p.sp||{});return k.length===1?CONJ[k[0]].pw[0]:'Poder dos conjuntos'};
 // match screen: one icon per power, with its charge when it has one
-function cjBuf(p){const S=G.cs||{},o=[];for(const k in p.sp)o.push(['cj:'+k,0,k==='sangue'&&S.fu>=1?'+'+Math.round(S.fu)+'%':p.sp[k]>1?'6 pç':'4 pç']);return o}
+function cjBuf(p){const S=G.cs||{},o=[];for(const k in p.sp)o.push(['cj:'+k,0,k==='sangue'&&S.fu>=1?'+'+Math.round(S.fu*cjCom(p))+'%':p.sp[k]>1?'6 pç':'4 pç']);return o}
 function cjAura(p,fy){for(const k in p.sp)if(p.sp[k]>1){add(1);ctx.save();ctx.translate(p.x,fy);ctx.scale(1,.36);ringGlow(0,0,22+Math.sin(G.t*3)*1.5,CONJ[k].c,.55,2);ctx.restore();add(0);return}}
 
 // ================= SCREENS =================
