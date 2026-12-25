@@ -54,7 +54,9 @@ function miniMap(x,y){const p=G.p,S=MMS,c=S/2,k=(c-7)/MMR;ctx.save();ctx.fillSty
  if(nOn()){const q=NET.al.p;dot(at(q.x,q.y),4,q.down?'#ff5a4a':'#5fe0ff')}
  const b=G.boss;if(b&&!b.dead){const q=at(b.x,b.y),u=1+Math.sin(G.t*7)*.14;dot(q,8*u,b.mega?'#c05aff':'#ff3a2a');skull(q[0],q[1],.62*u)}
  dot([x+c,y+c],3.6,'#ffffff');ctx.restore()}
-function hud(){const p=G.p,T=10,Y=nOn()?42:0,cls=CLASSES[p.cls],bx=48,bw=W-bx-12;
+// on big screens the match information grows too
+function hud(){const k=UIK,w=W,h=H,z=Z;if(k!==1){ctx.save();ctx.scale(k,k);W/=k;H/=k;Z/=k}try{hudIn()}finally{if(k!==1){W=w;H=h;Z=z;ctx.restore()}}drawJoy()}
+function hudIn(){const p=G.p,T=10,Y=nOn()?42:0,cls=CLASSES[p.cls],bx=48,bw=W-bx-12;
  for(const s of G.shrines)if(!s.used&&Math.hypot(s.x-p.x,s.y-p.y)<620)edgeArrow(s.x,s.y,ALTN[s.k][2],(x,y)=>{const r=DECS[s.k][0];ctx.imageSmoothingEnabled=true;ctx.drawImage(IMG.d,r[0],r[1],r[2],r[3],x-9,y-10,18,20)});
  const Q=G.portal;if(Q&&Q.on&&!Q.used)edgeArrow(Q.x,Q.y,'#d090ff',(x,y)=>hudText('?',x,y+7,20,'#f0d0ff','center'),'');
  gloss(bx,T+3,bw,15,p.xp/p.next,'#7ff0ff','#1e7ae0');ctx.save();ctx.translate(28,T+11);ctx.rotate(Math.PI/4);const dg=ctx.createLinearGradient(-15,-15,15,15);dg.addColorStop(0,'#9fd8ff');dg.addColorStop(1,'#1e4aa0');ctx.fillStyle=dg;rr(-15,-15,30,30,5);ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#ffe08a';ctx.stroke();ctx.restore();hudText(p.lv+'',28,T+18,p.lv>99?15:19,'#ffffff','center');
@@ -78,8 +80,8 @@ function hud(){const p=G.p,T=10,Y=nOn()?42:0,cls=CLASSES[p.cls],bx=48,bw=W-bx-12
  if(Q&&Q.on&&!Q.used&&Math.hypot(Q.x-p.x,Q.y-p.y)<60)hudText(Q.wait?'Derrote o chefe primeiro':'Fique aqui para invocar',W/2,H*.62,16,'#e8c0ff','center');
  if(G.toasts.length){const t=G.toasts[0],k=Math.min(1,(t.max-t.life)*5,t.life*3),w=Math.min(W-24-(W<560?MMS+10:0),300),x=W<560?12:(W-w)/2,y=Math.max(T+116,BY)+Y-(1-k)*20;ctx.globalAlpha=k;ctx.fillStyle='rgba(40,28,8,.94)';rr(x,y,w,52,14);ctx.fill();ctx.strokeStyle='#ffd86a';ctx.lineWidth=2;ctx.stroke();ctx.imageSmoothingEnabled=true;ctx.drawImage(icon(t.ic),x+7,y+6,40,40);hudText(t.h||'Conquista!',x+56,y+21,13,'#ffd86a');ctx.font='16px "Lilita One",sans-serif';ctx.textAlign='left';ctx.fillStyle='#fff';ctx.fillText(t.t,x+56,y+41,w-66);ctx.globalAlpha=1}
  if(G.banner){const B=G.banner,age=B.max-B.life,s=age<.18?.6+age*2.2:1,a=Math.min(1,B.life*2);ctx.save();ctx.globalAlpha=a;ctx.translate(W/2,H*.35);ctx.font='28px "Lilita One",sans-serif';const tw=ctx.measureText(B.t).width,fs=Math.min(1,(W-24)/Math.max(1,tw));ctx.scale(s*fs,s*fs);ctx.textAlign='center';ctx.lineJoin='round';ctx.lineWidth=7;ctx.strokeStyle='#2a1400';ctx.strokeText(B.t,0,0);const g=ctx.createLinearGradient(0,-24,0,4);g.addColorStop(0,'#fffbe0');g.addColorStop(.5,'#ffd36b');g.addColorStop(1,'#ff9a1a');ctx.fillStyle=g;ctx.fillText(B.t,0,0);ctx.restore()}
- if(G.hint>0){const a=Math.min(1,G.hint),y=H*.7,x=W/2+Math.sin(G.t*3)*26;ctx.globalAlpha=a;ctx.fillStyle='rgba(8,10,30,.55)';rr(W/2-130,y-58,260,84,18);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(W/2,y-18,22,0,7);ctx.stroke();ctx.fillStyle='#dfe8ff';ctx.beginPath();ctx.arc(x,y-18,12,0,7);ctx.fill();hudText('Arraste o dedo para andar',W/2,y+18,16,'#ffe9a8','center');ctx.globalAlpha=1}
- nHud(BY);drawJoy()
+ if(G.hint>0){const a=Math.min(1,G.hint),y=H*.7,x=W/2+Math.sin(G.t*3)*26;ctx.globalAlpha=a;ctx.fillStyle='rgba(8,10,30,.55)';rr(W/2-130,y-58,260,84,18);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(W/2,y-18,22,0,7);ctx.stroke();ctx.fillStyle='#dfe8ff';ctx.beginPath();ctx.arc(x,y-18,12,0,7);ctx.fill();hudText(PCK?'Ande com WASD ou as setas':'Arraste o dedo para andar',W/2,y+18,16,'#ffe9a8','center');ctx.globalAlpha=1}
+ nHud(BY)
 }
 
 function drawJoy(){if(joy.on){ctx.strokeStyle='rgba(255,255,255,.45)';ctx.lineWidth=2.5;ctx.fillStyle='rgba(120,160,255,.12)';ctx.beginPath();ctx.arc(joy.ox,joy.oy,56,0,7);ctx.fill();ctx.stroke();const dx=joy.x-joy.ox,dy=joy.y-joy.oy,d=Math.hypot(dx,dy),k=d>45?45/d:1;ctx.fillStyle='rgba(210,224,255,.6)';ctx.beginPath();ctx.arc(joy.ox+dx*k,joy.oy+dy*k,24,0,7);ctx.fill()}}

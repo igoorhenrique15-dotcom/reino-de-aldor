@@ -28,7 +28,7 @@ function processQueue(){
  if(G.modal||G.over||!G.queue.length)return;const q=G.queue.shift();G.modal=q;$('lvln').textContent='Nv '+G.p.lv;
  if(q==='job'){const c=CLASSES[G.p.cls];$('lvlt').textContent='Mudança de classe!';$('lvls').textContent='Escolha sua nova classe';$('lvlo').innerHTML=c.jobs.map(j=>`<button class="opt evo" data-j="${j}"><canvas data-p="hero:${G.p.cls}:${j}"></canvas><span><b>${JOBS[j].nome}</b><small>${JOBS[j].desc}</small></span></button>`).join('')}
  else{$('lvlt').textContent=q==='bau'?'Baú do tesouro!':'Subiu de nível!';$('lvls').textContent='Escolha uma melhoria';drawOpts()}
- $('lvl').classList.toggle('mp',!!(NET&&NET.run));if(NET&&NET.run){NET.pick=q==='job'?12:9;NET.pickS=-1}$('lvl').classList.add('on');bindPortraits($('lvl'));sfx(q==='job'?'evo':'lvl');if(q==='job'&&save.autoGame&&!(NET&&NET.run))jobCountdown();
+ $('lvl').classList.toggle('pc',PCK);$('lvl').classList.toggle('mp',!!(NET&&NET.run));if(NET&&NET.run){NET.pick=q==='job'?12:9;NET.pickS=-1}$('lvl').classList.add('on');bindPortraits($('lvl'));sfx(q==='job'?'evo':'lvl');if(q==='job'&&save.autoGame&&!(NET&&NET.run))jobCountdown();
 }
 $('lvlo').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled||!G||!G.modal)return;
  if(b.dataset.re){G.p.reroll--;sfx('coin');drawOpts();return}

@@ -503,7 +503,7 @@ function gainXp(v){const p=G.p;p.xp+=v*p.xpMul*(p.buff.sabio>0?1.6:1);while(p.xp
 
 // ================= INPUT =================
 const keys={};
-addEventListener('keydown',e=>{if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target&&e.target.tagName||''))return;keys[e.key.toLowerCase()]=true;if((e.key==='Escape'||e.key==='p')&&G&&!G.over)togglePause()});
+addEventListener('keydown',e=>{if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target&&e.target.tagName||''))return;keys[e.key.toLowerCase()]=true;if(G&&(G.modal==='lv'||G.modal==='bau'||G.modal==='job')&&/^[1-9]$/.test(e.key)&&$('lvl').classList.contains('on')){const b=$('lvlo').querySelectorAll('.opt')[+e.key-1];if(b&&!b.disabled)b.click();return}if((e.key==='Escape'||e.key==='p')&&G&&!G.over)togglePause()});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
 let joy={on:false,id:null,ox:0,oy:0,x:0,y:0};
 cv.addEventListener('pointerdown',e=>{if(joy.on)return;joy={on:true,id:e.pointerId,ox:e.clientX,oy:e.clientY,x:e.clientX,y:e.clientY};try{cv.setPointerCapture(e.pointerId)}catch(_){}});

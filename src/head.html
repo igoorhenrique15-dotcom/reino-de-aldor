@@ -106,10 +106,22 @@ canvas:not(#c){image-rendering:pixelated}
 .ctmsg{padding:9px 12px;border-radius:10px;font-weight:800;background:rgba(60,170,90,.2);border:1.5px solid #5fe08a;color:#c8ffd6}.ctmsg.er{background:rgba(190,50,60,.24);border-color:#ff7a80;color:#ffd6d6}
 .ctm1{font-size:17px;word-break:break-all}.ctst{font-weight:800;font-size:14px;color:#9dffb4}.ctst.salvando{color:#ffe08a}.ctst.offline{color:#c3cbee}
 #lvl.mp{background:none;align-items:flex-end;pointer-events:none;overflow:hidden}#lvl.mp .box{pointer-events:auto;max-height:62vh;overflow:auto;margin:0}#lvl.mp .hd{padding-top:5px;padding-bottom:5px}#lvl.mp .opt{margin-bottom:6px;padding:4px 8px}
-div.scod{font:46px 'Lilita One',sans-serif;letter-spacing:8px;text-align:center;color:var(--gold);user-select:text;-webkit-user-select:text}#scod{text-align:center;text-transform:uppercase;letter-spacing:6px;font-size:24px}
+div.scod{font:60px 'Lilita One',sans-serif;letter-spacing:14px;padding-left:14px;text-align:center;color:var(--gold);user-select:text;-webkit-user-select:text}#scod{text-align:center;letter-spacing:12px;font-size:28px}
 .sduo{display:grid;grid-template-columns:1fr 1fr;gap:10px}.scard{border:2px solid #5466b8;border-radius:14px;padding:8px;text-align:center;background:rgba(10,14,42,.6);min-width:0}.scard canvas{width:100%;height:96px;display:block}.scard b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.scard small{font-weight:700;color:#dfe6ff}
 .sfaces{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}.sfaces button{padding:2px;min-height:0;aspect-ratio:1;min-width:0}.sfaces img{width:100%;height:100%;display:block}.sfaces .on{outline:3px solid var(--gold)}
 .spick{display:grid;grid-template-columns:50px 1fr 50px;align-items:center;text-align:center;gap:8px}
+@media(min-width:900px) and (min-height:560px){
+.mwrap,.ov:not(#mapo)>.box,.hb,#ctnota,#thud>*{zoom:var(--k,1)}#lvl.mp .box{max-height:calc(62vh/var(--k,1))}
+.mwrap{max-width:900px;display:grid;grid-template-columns:minmax(0,1fr) 430px;grid-template-rows:auto auto auto auto minmax(0,1fr);column-gap:34px}
+.mwrap>*{grid-column:1}#mcur{grid-column:1/3;margin-bottom:10px}.mwrap>.box{grid-column:2;grid-row:2/7;margin:0;align-self:start}
+.logo{font-size:58px;margin-top:14px}#menu .stage{height:236px;margin-top:12px}#menu .stage canvas{width:240px;height:236px}#menu .stage .arr{top:90px}.hname b{font-size:32px}.hname small{font-size:15px}.faces{gap:8px;margin-top:14px}
+#mapo .box{max-width:1100px;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1.15fr) minmax(0,1fr)}#mapo .hd{grid-column:1/3}#wsel{border-top:0;border-left:2px solid var(--line);overflow:auto;box-shadow:none}#wlist{min-height:0}
+#shop .box,#acho .box,#petso .box,#albumo .box,#forge .box{max-width:min(920px,calc(92vw/var(--k,1)))}#char .box{max-width:620px}
+#shopl,#achl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:26px;align-items:start}#achl>h3,#shopl>h3{grid-column:1/3}#plist{grid-template-columns:repeat(4,minmax(0,1fr))}.album{grid-template-columns:repeat(auto-fill,minmax(98px,1fr))}#albumo .list{max-height:calc(62vh/var(--k,1))!important}
+.dfs,.chips{flex-wrap:wrap}#lvl.mp{justify-content:flex-end;padding-right:18px}#lvl.mp .box{max-width:400px}
+#sheet{align-items:center}#sheet .box{border-radius:18px;margin:auto}
+}
+#lvl.pc #lvlo{counter-reset:o}#lvl.pc .opt{counter-increment:o;position:relative}#lvl.pc .opt::after{content:counter(o);position:absolute;right:8px;top:6px;font:14px 'Lilita One',sans-serif;color:var(--gold);border:1px solid #6a5426;border-radius:6px;padding:0 6px}
 #ctnota{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translate(-50%,250%);z-index:30;max-width:min(92vw,420px);width:max-content;padding:10px 16px;border-radius:14px;border:2px solid #5466b8;background:#141a45;color:#fff;font:800 15px Nunito,sans-serif;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.45);transition:transform .25s;pointer-events:none}#ctnota.on{transform:translate(-50%,0)}
 .ctc{border:2px solid #5466b8;border-radius:14px;padding:10px 12px;background:rgba(10,14,42,.6)}.ctc b{font:19px 'Lilita One',sans-serif;color:var(--gold)}.ctc small{display:block;margin:2px 0 9px;font-size:14px;font-weight:700;color:#dfe6ff}
 /* character screen */

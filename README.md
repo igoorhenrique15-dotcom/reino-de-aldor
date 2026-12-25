@@ -43,7 +43,7 @@ Abra `index.html` no navegador.
 
 ## Jogar com amigo
 
-No site, com a conta de cada um: um cria a sala e manda o link ou o código, o outro entra, e os dois jogam a mesma partida (`src/net.js`).
+No site, com a conta de cada um: um cria a sala e passa o código de 4 números (ou o link), o outro entra, e os dois jogam a mesma partida (`src/net.js`).
 
 - Os aparelhos se ligam direto um ao outro (WebRTC). A Neon só guarda o convite por alguns minutos (tabela `salas`). Por ser direto, cada aparelho conhece o endereço de internet do outro.
 - Quem cria a sala comanda os monstros. Cada um controla o próprio herói, as magias, os itens e o ouro.
