@@ -53,10 +53,12 @@ for f,u in (('golem','24436'),('spider','21036'),('goblin','49430'),('imp','2092
 extra+=[['Dungeon Crawl Stone Soup (icones de itens, magias, efeitos, monstros e chefes)','so arquivos liberados em CC0','Dungeon Crawl Stone Soup artists','CC0','https://github.com/crawl/tiles'],
  ['RPG Pixel Pack (casas, torres, castelos, deserto, aderecos e pets)','','Jaineil Rana (JaKing)','CC0','https://github.com/jaigod/rpg-pixel-pack'],
  ['Superpowers Asset Packs: rpg-battle-system (chefes, monstros e explosoes)','','Pixel-boy / Sparklin Labs','CC0','https://github.com/sparklinlabs/superpowers-asset-packs']]
+extra+=[['Reino de Yngvar: enfeites, cajados e alaudes da 2a e 3a evolucao (art/evolib.py, art/heroes_evo.py)','desenhados por codigo sobre os herois LPC','Reino de Yngvar','CC-BY-SA 3.0','https://github.com/liberatedpixelcup/Universal-LPC-Spritesheet-Character-Generator'],
+ ['Reino de Yngvar: efeitos ev* das magias finais (art/fx_evo.py)','desenhados por codigo, sem material de terceiros','Reino de Yngvar','CC0','']]
 out+=extra
 with open('../CREDITS.csv','w',newline='',encoding='utf-8') as f:
     w=csv.writer(f);w.writerow(['arquivo','notas','autores','licencas','links']);w.writerows(out)
 lic=sorted({l.strip() for r in out for l in r[3].split(',')})
 print(len(used),'arquivos',len(out),'com credito; faltando',miss[:10]);print(len(names),names);print(lic)
-json.dump(names,open('/tmp/lpc_names.json','w'),ensure_ascii=False)
+json.dump(names,open(__import__('os').environ.get('SAIDA','/tmp')+'/lpc_names.json','w'),ensure_ascii=False)
 open('../src/credits.js','w',encoding='utf-8').write('const LPCA='+json.dumps(', '.join(names),ensure_ascii=False)+';\n')

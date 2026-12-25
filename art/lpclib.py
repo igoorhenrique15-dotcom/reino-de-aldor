@@ -84,7 +84,7 @@ def layers(body,items,anim):
             im=im.copy()
             if rc and not isvar and var:
                 mats=rc if isinstance(rc,list) else [rc]
-                vs=var if isinstance(var,(list,tuple)) and isinstance(var[0],str) and not var[0].startswith('#') else [var]
+                vs=var if isinstance(var,(list,tuple)) and not(isinstance(var[0],str) and var[0].startswith('#')) else [var]
                 for q,v in zip(mats,list(vs)+[vs[-1]]*(len(mats)-len(vs))):
                     if v is None: continue
                     mat=q.get('material','cloth');bs=q.get('base') or BASE.get(mat,'white')
