@@ -1,7 +1,7 @@
 {
   "cleanUrls": true,
   "rewrites": [
-    { "source": "/api/auth/:caminho*", "destination": "https://ep-noisy-feather-b6e08331.neonauth.c-2.sa-east-1.aws.neon.tech/neondb/auth/:caminho*" },
+    { "source": "/api/auth/:caminho*", "destination": "/api/conta?caminho=:caminho*" },
     { "source": "/api/dados/:caminho*", "destination": "https://ep-noisy-feather-b6e08331.apirest.c-2.sa-east-1.aws.neon.tech/neondb/rest/v1/:caminho*" }
   ],
   "headers": [

@@ -54,7 +54,7 @@ Como funciona por dentro:
 
 - Login: [Neon Auth](https://neon.com/docs/auth/overview). O jogo não guarda a senha: ela vai direto para o serviço de login.
 - Progresso: tabela `public.progresso` no Postgres da Neon, lida pela Data API. A regra de acesso (RLS) só deixa cada conta ver e mudar a própria linha. A cópia do dia anterior fica guardada na mesma linha.
-- `vercel.json` encaminha `/api/auth/*` e `/api/dados/*` para a Neon. Assim o navegador só fala com o endereço do jogo e o cookie da sessão funciona também no iPhone. Não há chave nem senha neste repositório.
+- `/api/auth/*` passa pela função `api/conta.mjs` e `/api/dados/*` é encaminhado pelo `vercel.json`, os dois para a Neon. Assim o navegador só fala com o endereço do jogo e o cookie da sessão funciona também no iPhone. Não há chave nem senha neste repositório.
 - O botão "Entrar" só aparece no endereço do site (veja `CONTA_ON` em `src/conta.js`). Se o site mudar de endereço, troque ali e nos domínios confiáveis do painel da Neon (Auth).
 
 ## Deploy na Vercel
