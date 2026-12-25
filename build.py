@@ -1,5 +1,6 @@
 # Joins src/ into one offline index.html (and a debug copy in /tmp for the automated tests)
-import base64
+import base64,os
+SAIDA=os.environ.get('SAIDA','/tmp')# where the test copies go
 src='src/'
 head=open(src+'head.html').read()
 def ff(fam,w,f):return "@font-face{font-family:'%s';font-style:normal;font-weight:%s;font-display:swap;src:url(data:font/woff2;base64,%s) format('woff2')}"%(fam,w,base64.b64encode(open('fonts/'+f,'rb').read()).decode())
@@ -8,9 +9,9 @@ FILES=['core.js','data.js','spritedata.js','rbsdata.js','sprites.js','mapdata.js
 js=''.join(open(src+f).read()+'\n' for f in FILES)
 html=head+'\n<script>\n{\n'+js+'}\n</script>\n</body>\n</html>\n'
 open('index.html','w').write(html)
-open('/tmp/g.js','w').write('{\n'+js+'}\n')
+open(SAIDA+'/g.js','w').write('{\n'+js+'}\n')
 MARK='resize();\nfunction boot()'
 assert MARK in html
 HOOK='window.__dbg={get G(){return G},get LOW(){return LOW},setLow(v){LOW=v;save.lowfx=v;resize()},newRun,update,spawnBoss,genItem,save,showMenu,showForge,showChar,showShop,showAlbum,showPets,showAch,showItem,persist,endRun,processQueue,icon,render,equipBest,mkEnemy,addWeapon,applyJob,FIRE,BM,CLASS_SK,JOBS,CLASSES,BOSS,MAPS,PETS,mkPet,ACH,buildChunk,resumeRun,snapRun,eshot,hzC,ALTARS,SK,EVO,PASSIVES,MON,heroPow,drawPortraits,CARDS,hatVar,SIMG,enterTown,talk,NPCS,get TOWN(){return TOWN},townSolid,lmOf,SPR,HATS,heroVis,get CHK(){return CHK},showMap,buildScene,difOf,DIFS,POD,MORD,TER,DM,LMK,DECS,terLiq,terTop,liqAt,spawnElite,canEq,recPow,bestEquip,leaveTown,clearRun,get CT(){return CT},get CU(){return CU},get CST(){return CST},ctSync,ctPush,ctFp,ctResumo,ctZera(){CJ=null},HATSx:0,get NET(){return NET},get COS(){return COS},nSwap,nClose,nR,hurtPlayer,killEnemy,gainXp};'
-open('/tmp/test.html','w').write(html.replace(MARK,'resize();'+HOOK+'\nfunction boot()'))
+open(SAIDA+'/test.html','w').write(html.replace(MARK,'resize();'+HOOK+'\nfunction boot()'))
 print(len(html),'bytes')
