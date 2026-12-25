@@ -53,8 +53,9 @@ function renForca(p){const t=p.ren&&p.ren.t;return t?1+((t.arsenal||0)*1.5+(t.ce
 function renXp(cls,v){const R=renDe(cls),H=hOf(cls);if(!R.n)return v;const k=1+Math.min(1.5,R.n*.15);let q=-H.xp;for(let l=H.lv;l<R.mx;l++)q+=hNeed(l);if(q<=0)return v*k;return v*3<=q?v*3:q+(v-q/3)*k}
 // a new match (never when it is resumed)
 function renInicio(){const p=G.p,t=p.ren&&p.ren.t;if(!t)return;
- if(t.arsenal){const F=hLd(p.cls).foco;for(const id of skillPool().filter(k=>!p.weapons[k]).sort((a,b)=>spellScore(p.cls,b,F)-spellScore(p.cls,a,F)).slice(0,t.arsenal))addWeapon(id)}
- for(let i=0;i<(t.largada||0)*2;i++)gainXp((p.next-p.xp)/p.xpMul+1e-6)}
+ if(t.arsenal){const F=hLd(p.cls).foco;for(const id of skillPool().filter(k=>!p.weapons[k]).sort((a,b)=>spellScore(p.cls,b,F)-spellScore(p.cls,a,F)).slice(0,Math.min(t.arsenal,WCAP-Object.keys(p.weapons).length)))addWeapon(id)}
+ // a challenge that sets the level of the hero by itself keeps it
+ if(p.lv===1&&!G.modal&&!G.queue.length)for(let i=0;i<(t.largada||0)*2;i++)gainXp((p.next-p.xp)/p.xpMul+1e-6)}
 // every step: the boss talents and the barrier after falling
 function renPasso(){const p=G.p,t=p.ren.t,b=G.boss,rv=p.revives+p.fenix;
  if(t.nova>1&&G.rnV>rv&&!p.down)giveBarrier(p.maxHp*.5,8);G.rnV=rv;if(!b||b.dead||b.zz||p.down)return;
