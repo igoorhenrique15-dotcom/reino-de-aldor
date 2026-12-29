@@ -31,7 +31,7 @@ MODOS.push({id:'evento',n:'Evento da Semana',ic:'x:selo',ord:0,d:()=>{const w=SE
   if(m.r==='meteoros'&&(m.hz-=dt)<=0){m.hz=1.7;const dor=MAPS[G.map].dm*G.D.dm*13*aperto();for(let i=0;i<4;i++){const a=Math.random()*TAU,d=i?rnd(80,300):rnd(0,26),x=p.x+Math.cos(a)*d,y=p.y+Math.sin(a)*d*.9,T=1.2+i*.15;G.hz.push({k:'circ',x,y,R:52,t:T,max:T,dmg:dor,col:'#ff7a2a',v:'fogo'});G.later.push({t:T,f(){hitArea(x,y,70,55,'uq',90)}})}}},
  morte(e){if(G.modo.r==='ouro'&&!e.boss&&!e.prop&&Math.random()<.28&&G.items.length<90)G.items.push({x:e.x,y:e.y,k:'moeda',v:3+Math.round(G.lv*2)})},
  chefe(e){if(e.sec||e.mega)return false;banner('MVP!  '+e.nome);const m=G.modo;if(G.bossIdx>=EVCH&&!m.win){m.win=1;m.fw=3.4;G.p.inv=Math.max(G.p.inv,9);G.won=true;for(const q of G.enemies)if(!q.boss&&!q.prop){q.dead=true;puff(q.x,q.y-8,'#d8c0ff',22,.4)}sfx('ach');G.later.push({t:.9,f(){banner('Evento completo!')}})}return true},
- titulo(){return G.modo.win?'Evento completo!':'Fim do evento'},
+ titulo(){return G.modo.win?'Evento completo!':G.sai||G.p.hp>0?'Evento encerrado':'Você caiu...'},
  fim(){const m=G.modo;return`<p class="sub gold">Evento da Semana: ${EVR[m.r].n}</p>`},
  denovo(m){if(m.w!==SEMN()){evT='e';evD=null;evTela();evBusca()}else evJoga(m.d)}});
 function evJoga(d){const w=SEMN();modoIni('evento',{map:evMp(w),dif:0,d,w,r:evRg(w)})}

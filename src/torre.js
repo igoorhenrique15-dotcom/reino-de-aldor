@@ -195,12 +195,12 @@ function torDesenha(){const m=G.modo,A=m.ga,f=m.f,ini=m.sb===0;$('tort').textCon
  $('torb').innerHTML=(A&&!ini?(A.ouro||A.ex.length?`<div class="tor-g">${torGan(A)}</div>${A.dia?'<p class="tor-n up">Prêmio do dia recebido!</p>':''}${A.ex.map(q=>`<div class="tor-x">${img(q[0])}<b>${esc(q[1])}</b></div>`).join('')}`:''):'')
  +`${ini?'':`<h3 class="tor-h">Próximo: andar ${f}<small>${MAPS[torMapa(f)].nome}</small></h3>`}<h4 class="tor-h4">Objetivo e regras do andar</h4>${torInfo(f)}`
  +(m.bl>0?`<h3 class="tor-h">Escolha uma bênção${m.bl>1?`<small>faltam ${m.bl}</small>`:''}</h3>${m.of.map(k=>`<button class="opt" data-tb="${k}">${img(TORB[k].ic)}<span><b>${TORB[k].n}<span class="tag">${m.bn[k]?'Nv '+(m.bn[k]+1):'NOVA'}</span></b><small>${TORB[k].d}</small></span></button>`).join('')}`:`<button class="pri big tor-go" data-tb="">Começar</button>`)
- +`<p class="tor-n" id="torct"></p><div class="row"><button class="sm" data-tq="1">${ini?'Sair':'Descer com os prêmios'}</button></div>`}
+ +`<p class="tor-n" id="torct"></p><div class="row"><button class="sm" data-tq="1">${ini?'Sair e guardar tudo':'Descer com os prêmios'}</button></div>`}
 function torToca(k){const m=G.modo;if(!m||m.st!=='painel')return;if(k&&TORB[k]&&m.bl>0){torBen(k);m.bl--;m.of=null;sfx('evo');if(m.bl>0){m.of=torOferta();if(!m.of.length)m.bl=0}if(m.bl>0){torDesenha();storeRun();torConta();return}}
  clearInterval(torTm);torTm=null;$('torp').classList.remove('on');G.modal=null;m.ga=null;torAndar();storeRun();processQueue()}
 // with the automatic modes on, the window answers by itself after some seconds
 function torConta(){clearInterval(torTm);torTm=null;if(!save.autoGame&&!save.auto)return;let n=8;const tick=()=>{if(!G||G.modal!=='torre'){clearInterval(torTm);torTm=null;return}if(!save.autoGame&&!save.auto){clearInterval(torTm);torTm=null;$('torct').textContent='';return}if(document.hidden)return;if(n<=0){torToca(G.modo.bl>0?torMelhor(G.modo.of):'');return}$('torct').textContent='Automático em '+n+'s';n--};torTm=setInterval(tick,1000);tick()}
-$('torb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!G||G.modal!=='torre')return;if(b.dataset.tq){clearInterval(torTm);torTm=null;$('torp').classList.remove('on');G.modal=null;G.modo.sai=1;endRun();return}torToca(b.dataset.tb)});
+$('torb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!G||G.modal!=='torre')return;if(b.dataset.tq){clearInterval(torTm);torTm=null;$('torp').classList.remove('on');G.modal=null;G.modo.sai=1;G.sai=1;endRun();return}torToca(b.dataset.tb)});
 
 // ----- drawing in the match -----
 function torChao(){const m=G.modo,T=G.t;if(m.st!=='luta')return;
@@ -222,12 +222,12 @@ function torCeu(){const m=G.modo,p=G.p;if(m.st!=='luta')return;const R=torRegras
 let torHy=[0,0,null];// the panel does not jump each time a boost ends
 function torHud(BY){const m=G.modo,f=m.f,O=TORO[m.ob];if(!O||m.st==='painel')return 0;
  if(m.st==='luta'){if(m.ob==='altar'||m.ob==='coleta')for(const b of m.br)if(!b.on)edgeArrow(b.x,b.y,m.ob==='altar'?'#ffb04a':'#8fdcff',(x,y)=>m.ob==='altar'?ctx.drawImage(icon('x:brasa'),x-11,y-11,22,22):torEstrela(x,y,11,0));if(m.cr)edgeArrow(m.cr.x,m.cr.y,'#7fe8ff',(x,y)=>torCristal(x,y,9,'#7fe8ff'));if(m.ob==='elite')for(const e of G.enemies)if(e.esq&&!e.dead)edgeArrow(e.x,e.y,'#ff9a3a',(x,y)=>skull(x,y,.8));if(G.boss&&!G.boss.dead)edgeArrow(G.boss.x,G.boss.y,'#ff4a3a',(x,y)=>skull(x,y,.9))}
- const wide=W>=780;if(BY>=torHy[0]||torHy[2]!==G){torHy=[BY,G.t,G]}else if(G.t-torHy[1]>4)torHy=[BY,G.t,G];const by=torHy[0],R=torRegras(f),h=42,w=wide?Math.min(330,W-570):Math.min(236,W-166),x=wide?(250+W-300-w)/2+6:12,y=wide?40:by+2,done=m.st==='limpo';
+ const wide=W>=780;if(BY>=torHy[0]||torHy[2]!==G){torHy=[BY,G.t,G]}else if(G.t-torHy[1]>4)torHy=[BY,G.t,G];const by=torHy[0],R=torRegras(f),h=42,w=wide?Math.min(330,W-570):Math.min(236,W-166),x=wide?(250+W-300-w)/2+6:12,y=wide?40:Math.max(by+2,180),done=m.st==='limpo';
  ctx.fillStyle='rgba(12,16,46,.8)';rr(x,y,w,h,10);ctx.fill();ctx.strokeStyle=done?'#7dff9a':'rgba(255,215,120,.8)';ctx.lineWidth=1.5;ctx.stroke();
  hudText('Andar '+f,x+8,y+17,14,'#ffe08a');const aw=ctx.measureText('Andar '+f).width,is=16,rx=x+w-7-R.length*(is+2),nw=rx-(x+aw+20);if(nw>34){ctx.font='13px "Lilita One",sans-serif';const cabe=ctx.measureText(O.n).width<=nw;if(cabe)hudText(O.n,x+aw+15,y+17,13,'#ffffff')}
  ctx.imageSmoothingEnabled=true;R.forEach((k,i)=>ctx.drawImage(icon(TORR[k].ic),rx+i*(is+2),y+4,is,is));
  let v=m.n/Math.max(1,m.N),s=Math.floor(m.n)+' / '+m.N;if(done){v=1;s='Vencido!'}else if(m.ob==='resiste'||m.ob==='guarda')s=Math.ceil(m.N-m.n)+'s'+(m.cr?' · cristal '+Math.ceil(m.cr.hp)+'%':'');else if(m.ob==='chefe'||m.ob==='grande'){if(G.boss){v=1-G.boss.hp/G.boss.max;if(m.N>1)v=(m.n+v)/2}s=m.N>1?'Chefe '+Math.min(2,m.n+1)+' de 2':'Derrote o chefe'}
- gloss(x+8,y+25,w-16,11,v,done?'#b0ffb8':'#ffe08a',done?'#1fa84a':'#d8891a',s);return wide?0:by-BY+h+8}
+ gloss(x+8,y+25,w-16,11,v,done?'#b0ffb8':'#ffe08a',done?'#1fa84a':'#d8891a',s);return wide?0:y-BY+h+6}
 // the automatic hero knows the goals
 function torIa(pull,hp){const m=G.modo,p=G.p;if(m.st!=='luta')return;if(m.ob==='altar'||m.ob==='coleta'){let b=null,d=1e9;for(const q of m.br)if(!q.on){const e=Math.hypot(q.x-p.x,q.y-p.y)-q.k*300;if(e<d){d=e;b=q}}if(b&&hp>.25){const e=Math.hypot(b.x-p.x,b.y-p.y);pull(b.x,b.y,m.ob==='altar'&&e<26?1:6)}}
  else if(m.cr){const d=Math.hypot(m.cr.x-p.x,m.cr.y-p.y);if(d>CLASSES[p.cls].pref+70)pull(m.cr.x,m.cr.y,d>260&&hp>.4?3:.9)}
@@ -300,8 +300,8 @@ MODOS.push({id:'torre',n:'Torre Sem Topo',ord:3,ic:'x:torre',camp:{},d:()=>tR()?
  spawn:torPasso,mob:torMob,morte:torMorte,chao:torChao,ceu:torCeu,hud:torHud,ia:torIa,pausa:torPausa,
  chefe(){const m=G.modo;m.n++;m.bt=m.t;banner(m.n<m.N?'Falta um!':'Chefe vencido!');return true},
  mapa:()=>Object.assign({},MAPS[G.map],{nome:'Torre Sem Topo'}),
- fim(){const m=G.modo,T=tSav();clearInterval(torTm);torTm=null;$('torp').classList.remove('on');return`<div class="tor-fim"><b>${m.sb?m.sb+(m.sb>1?' andares vencidos':' andar vencido'):'Nenhum andar vencido'}</b><small>${m.ca?m.ca+' ':''}${m.sai?'Você desceu antes do andar '+m.f:'A subida parou no andar '+m.f}. Recorde: ${T.r||'nenhum'}.</small>${m.go?`<div class="tor-g">${torGan({ouro:m.go,po:m.gp,fr:m.gf})}</div>`:''}${(m.pr||[]).map(q=>`<div class="tor-x">${img(q[0])}<b>${esc(q[1])}</b></div>`).join('')}</div>`},
- titulo(){const m=G.modo;return m.sai||m.sb?'Fim da subida':'Você caiu...'},
+ fim(){const m=G.modo,T=tSav();clearInterval(torTm);torTm=null;$('torp').classList.remove('on');return`<div class="tor-fim"><b>${m.sb?m.sb+(m.sb>1?' andares vencidos':' andar vencido'):'Nenhum andar vencido'}</b><small>${m.ca?m.ca+' ':''}${m.sai?'Você desceu antes do andar '+m.f:G.sai?'Você desceu no andar '+m.f:'A subida parou no andar '+m.f}. Recorde: ${T.r||'nenhum'}.</small>${m.go?`<div class="tor-g">${torGan({ouro:m.go,po:m.gp,fr:m.gf})}</div>`:''}${(m.pr||[]).map(q=>`<div class="tor-x">${img(q[0])}<b>${esc(q[1])}</b></div>`).join('')}</div>`},
+ titulo(){const m=G.modo;return m.sai||G.sai||m.sb?'Fim da subida':'Você caiu...'},
  denovo(m){torSubir(Math.floor((m.f-1)/5)*5+1)}
 });
 

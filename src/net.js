@@ -136,7 +136,7 @@ function nMsg(d){const N=NET;if(!N)return;N.last=performance.now();N.lag=0;if(ty
  if(k==='bye'){nSolo();return}
  if(!N.run||!G||G.over)return;
  if(k==='c'){nGotSheet(m[1]);return}if(k==='z'){N.pz=m[1];return}
- if(k==='fim'){G.modal=null;$('win').classList.remove('on');endRun();return}
+ if(k==='fim'){G.modal=null;$('win').classList.remove('on');G.sai=1;endRun();return}
  if(k==='x'){if(G.p.down){G.p.down=0;G.dying=1.2}return}
  if(k==='go'){G.endless=true;G.nextBoss=G.t+60;if(G.modal==='win'){$('win').classList.remove('on');G.modal=null;processQueue()}G.noWin=1;banner('Modo infinito!');return}
  if(!N.al)return;if(k==='p')return nMsgP(m);if(k==='f')return pwGet(m[1]);if(k==='un')return eloAtaque(+m[1]||0,+m[2]||0);
