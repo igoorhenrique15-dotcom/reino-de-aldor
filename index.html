@@ -216,6 +216,15 @@ small.ef,.cbx small.ef{color:#9dffb4!important}.cael{margin:4px 0 8px;padding-le
 .tor-de{display:flex;gap:6px}.tor-de button{flex:1;padding:6px 2px;font:18px 'Lilita One',sans-serif}.tor-go{margin-top:12px}
 .tor-fim{text-align:center;padding:8px;margin-bottom:10px;border-radius:14px;border:2px solid var(--line);background:rgba(255,211,107,.1)}.tor-fim>b{display:block;font:22px 'Lilita One',sans-serif;color:var(--gold)}.tor-fim>small{font-size:13px;font-weight:700;color:#dfe6ff}
 
+/* ranking */
+.rk-ln{border-color:#ffd45e!important}.rk-ln small{color:#ffe9a8}
+.rk-fim{display:block;width:100%;text-align:center;padding:10px 12px 11px;margin:0 0 10px;border-color:#ffd45e;background:linear-gradient(#4a3208,#1f1404)}.rk-fim small{display:block;font-size:13px;color:#ffe9a8}.rk-fim>b{display:block;font:38px/1.05 'Lilita One',sans-serif;color:var(--gold);text-shadow:0 2px 0 #3a2404}.rk-de,.rk-x{display:block;font-size:12.5px;line-height:1.35;font-weight:700;color:#e8dcc0}.rk-x{color:#9dffb0}.rk-fim i{display:block;margin-top:5px;font-style:normal;font-size:14.5px;font-weight:800;color:#fff}.rk-fim em{font-style:normal;color:#8dff9a}
+.rk-tb{margin-bottom:8px}.rk-cl{display:grid;grid-template-columns:1.5fr repeat(8,1fr);gap:4px;margin-bottom:9px}.rk-cl button{min-width:0;padding:3px 0;min-height:40px;font-size:12.5px;display:flex;align-items:center;justify-content:center}.rk-cl img{width:100%;max-width:32px;height:auto}.rk-cl .on{border-color:#ffd45e;box-shadow:0 0 10px rgba(255,200,80,.5)}
+.rk-nm{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;font-size:14px;color:var(--muted)}.rk-nm b{color:#fff}.rk-nm button{padding:6px 14px;min-height:38px;width:auto;flex:none}.rk-ed{display:grid;grid-template-columns:1fr auto auto;gap:6px;margin-bottom:8px}.rk-ed input{min-width:0;font:700 16px Nunito,sans-serif;padding:8px 10px;border-radius:10px;border:2px solid #5a6ab8;background:#0e1436;color:#fff}.rk-ed button{padding:8px 11px;width:auto}.rk-er{color:#ff9a8a;font-size:13.5px;font-weight:700;margin:0 0 8px}
+.rk-li{display:grid;gap:5px}.rk-l{display:flex;align-items:center;gap:8px;padding:6px 10px 6px 6px;border:2px solid #35427f;border-radius:12px;background:linear-gradient(#202a5e,#141b42)}.rk-l .n{flex:none;min-width:34px;text-align:center;font:18px/1 'Lilita One',sans-serif;color:#cdd6fa}.rk-l img{flex:none;width:38px;height:38px;border-radius:8px}.rk-l .t{flex:1;min-width:0}.rk-l .t b{display:block;font-size:15px;line-height:1.2;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rk-l .t small{display:block;font-size:12px;line-height:1.3;color:var(--muted)}.rk-l i,.rk-l em{font-style:normal}.rk-l em{color:#9fe0ff}.rk-l .v{flex:none;font:18px/1 'Lilita One',sans-serif;color:var(--gold)}
+.rk-l.p1{border-color:#ffd45e;background:linear-gradient(#5e450c,#2a1d05)}.rk-l.p1 .n{color:#ffd45e;font-size:22px}.rk-l.p2{border-color:#c8d4e8}.rk-l.p2 .n{color:#e2ebfa;font-size:20px}.rk-l.p3{border-color:#d08a52}.rk-l.p3 .n{color:#f0ac74;font-size:20px}.rk-l.eu{box-shadow:0 0 0 2px #7dff9a}.rk-l.eu .t b{color:#9dffb0}.rk-pt{text-align:center;color:var(--muted);line-height:.6}
+@media(max-width:345px){.rk-l{gap:6px;padding:5px 7px 5px 3px}.rk-l .n{min-width:28px}.rk-l .v{font-size:15.5px}.rk-l img{width:32px;height:32px}.rk-cl{gap:3px}.rk-ed{grid-template-columns:1fr 1fr}.rk-ed input{grid-column:1/-1}}
+
 /* missoes */
 .mis-ln{grid-column:1/-1;flex-direction:row!important;justify-content:flex-start;gap:8px!important;min-height:38px;padding:3px 12px 3px 8px!important;border-color:#7f9cff!important}.mis-ln img{width:28px;height:28px}.mis-ln b{flex:none;font:16px/1 'Lilita One',sans-serif;color:var(--gold);white-space:nowrap}.mis-ln small{margin-left:auto;font-size:12.5px;line-height:1.1;color:#cdd6fa;text-align:right}.mis-ln small.gold{color:var(--gold)}
 .mis-pp{display:flex;gap:4px;flex:none}.mis-pp i{width:12px;height:12px;border-radius:50%;border:2px solid #c9a24a;background:rgba(0,0,0,.35)}.mis-pp i.on{background:linear-gradient(#fff0b0,#f0a020);border-color:#fff2c0;box-shadow:0 0 7px rgba(255,200,90,.8)}
@@ -1673,7 +1682,7 @@ const jend=e=>{if(e.pointerId===joy.id)joy.on=false};cv.addEventListener('pointe
 // ================= UPDATE =================
 function update(dt){
  const p=G.p;if(G.dying>0){G.dying-=dt;for(const f of G.fx)f.life-=dt;for(const q of G.parts){q.life-=dt;q.x+=q.vx*dt;q.y+=q.vy*dt}cLife(G.fx);cLife(G.parts);G.shake=Math.max(0,G.shake-dt);G.hurt=Math.max(0,G.hurt-dt);if(G.dying<=0)endRun();return}
- G.t+=dt;let mx=0,my=0;
+ G.t+=dt;if(save.autoGame)G.aT=(G.aT||0)+dt;let mx=0,my=0;
  if(keys.w||keys.arrowup)my-=1;if(keys.s||keys.arrowdown)my+=1;if(keys.a||keys.arrowleft)mx-=1;if(keys.d||keys.arrowright)mx+=1;
  if(joy.on){const dx=joy.x-joy.ox,dy=joy.y-joy.oy,d=Math.hypot(dx,dy);if(d>6){const m=Math.min(1,d/45);mx=dx/d*m;my=dy/d*m}}
  buildHash();
@@ -1746,14 +1755,14 @@ function takeItem(it){const p=G.p;
 // ================= RUN SAVE / RESUME =================
 const RKEY='aldor_run_v2';
 function snapRun(){if(!G||G.over||G.co)return null;const b=G.boss;
- return{v:2,modo:G.modo||undefined,map:G.map,dif:G.dif,seed:G.seed,t:G.t,kills:G.kills,gold:G.gold,bossIdx:b&&!b.sec&&!G.endless?b.bi:G.bossIdx,endless:G.endless,won:G.won,cycle:b&&!b.sec&&G.endless?G.cycle-1:G.cycle,nextBoss:b&&G.endless?G.t+5:G.nextBoss,bossK:G.bossK,evo:G.evo,petK:G.petK,mega:G.mega&&!(b&&b.mega)?1:0,
+ return{v:2,modo:G.modo||undefined,aT:Math.round(G.aT||0),map:G.map,dif:G.dif,seed:G.seed,t:G.t,kills:G.kills,gold:G.gold,bossIdx:b&&!b.sec&&!G.endless?b.bi:G.bossIdx,endless:G.endless,won:G.won,cycle:b&&!b.sec&&G.endless?G.cycle-1:G.cycle,nextBoss:b&&G.endless?G.t+5:G.nextBoss,bossK:G.bossK,evo:G.evo,petK:G.petK,mega:G.mega&&!(b&&b.mega)?1:0,
   portal:Object.assign({},G.portal,b&&b.sec?{used:false,k:0}:{}),eliteT:G.eliteT,swarm:G.swarm,dmgBy:G.dmgBy,loot:G.loot,cards:G.cards,eggs:G.eggs,queue:G.queue.concat(G.modal&&G.modal!=='win'?[G.modal]:[]),winModal:G.modal==='win',p:JSON.parse(JSON.stringify(G.p)),nid:save.nid}}
 function storeRun(){try{const s=snapRun();if(s){save.best=Math.max(save.best||0,G.t);localStorage.setItem(RKEY,JSON.stringify(s));persist()}}catch(e){}}
 function clearRun(){try{localStorage.removeItem(RKEY)}catch(e){}}
 function loadRunSnap(){try{const s=JSON.parse(localStorage.getItem(RKEY));return s&&s.v===2&&s.p&&CLASSES[s.p.cls]&&MAPS[s.map]&&Object.keys(s.p.weapons).every(k=>SK[k])?s:null}catch(e){return null}}
 function resumeRun(s){const pm=save.map,pd=save.dif;save.map=s.map;save.dif=s.dif|0;RESU=1;MODP=s.modo&&modoDe(s.modo.id)?s.modo:null;try{newRun(s.p.cls)}finally{RESU=0;MODP=null}G.dif=s.dif|0;G.D=difOf(G.dif);G.lv=MAPS[s.map].lv+G.D.lv;save.map=pm;save.dif=pd;save.runs--;save.nid=Math.max(save.nid,s.nid||0);WSEED=s.seed||WSEED;
  Object.assign(G.p,s.p);G.p.inv=1.5;G.p.moving=false;for(const id in G.p.weapons)G.p.weapons[id].cd=.5;
- Object.assign(G,{seed:WSEED,t:s.t,kills:s.kills,gold:s.gold,bossIdx:s.bossIdx,endless:s.endless,won:s.won,cycle:s.cycle,nextBoss:s.nextBoss,mega:s.mega||0,megaW:s.mega||0,bossK:s.bossK||0,evo:s.evo||0,petK:s.petK||0,portal:s.portal||G.portal,eliteT:s.eliteT,swarm:Math.max(s.swarm,10),dmgBy:s.dmgBy||{},loot:s.loot||[],cards:s.cards||[],eggs:s.eggs||[],queue:s.queue||[],hint:0});
+ Object.assign(G,{seed:WSEED,aT:s.aT||0,t:s.t,kills:s.kills,gold:s.gold,bossIdx:s.bossIdx,endless:s.endless,won:s.won,cycle:s.cycle,nextBoss:s.nextBoss,mega:s.mega||0,megaW:s.mega||0,bossK:s.bossK||0,evo:s.evo||0,petK:s.petK||0,portal:s.portal||G.portal,eliteT:s.eliteT,swarm:Math.max(s.swarm,10),dmgBy:s.dmgBy||{},loot:s.loot||[],cards:s.cards||[],eggs:s.eggs||[],queue:s.queue||[],hint:0});
  G.pets.forEach((P,i)=>{P.x=G.p.x-30-i*20;P.y=G.p.y+10});
  modoH('volta');banner('Partida retomada!');storeRun();if(s.winModal){G.modal='win';$('win').classList.add('on')}else processQueue()}
 
@@ -5180,6 +5189,50 @@ $('mnav').addEventListener('click',e=>{if(e.target.closest('[data-misln]')){e.st
  fam('Desafios','misd','Visita da Casa','Jogue em # dias diferentes','x:tempo',()=>save.mis&&save.mis.cal?save.mis.cal.n:0,[3,7,28,100],[g(300,15),g(1200,40,{item:2}),g(8000,200,{item:3}),g(50000,900,{item:4})]);
  fam('Desafios','misc','Pau para Toda Obra','Cumpra # missões','x:estrela',()=>save.mis&&save.mis.tc||0,[5,30,120,400],[g(300,15),g(1500,50,{item:2}),g(10000,250,{item:3}),g(60000,1000,{item:4})])}
 
+// ================= RANKING OF MATCH POINTS =================
+// the same sum is done by the database (banco/ranking.sql), which has the last word; keep both equal
+let rkS=null,rkV={sem:true,cls:null},rkN=0,rkEnv=false;
+const RKQ='yngvar_pontos';
+function rkPts(d){const b=[['Abates',d.abates*10],['Chefes',d.chefes*2500],['Tempo',d.tempo*8],['Nível',d.nivel*150]],x=[];let p=b.reduce((s,q)=>s+q[1],0);const mul=(k,t)=>{p=Math.floor(p*k/100);if(k>100)x.push([t,k/100])};
+ mul(d.venceu?125:100,'vitória');mul(100+15*MAPS[d.mapa].pos,MAPS[d.mapa].nome);mul(100+50*d.dif,difOf(d.dif).n);mul(d.jura?110:100,'juramento');return{p,b,x}}
+const rkNum=n=>Math.round(n).toLocaleString('pt-BR'),rkX=n=>'×'+n.toLocaleString('pt-BR');
+const rkLe=()=>{try{const l=JSON.parse(localStorage.getItem(RKQ)||'[]');return Array.isArray(l)?l:[]}catch(e){return[]}},rkGrava=l=>{try{localStorage.setItem(RKQ,JSON.stringify(l.slice(-12)))}catch(e){}};
+const rkOn=()=>CONTA_ON&&!!CU;
+// end of a match: points on the screen at once, place in the ranking when the account answers (a match without connection waits in line)
+function rkFim(win){if(G.modo)return'';const d={cls:G.p.cls,mapa:G.map,dif:G.dif,abates:Math.floor(G.kills),chefes:G.bossK|0,tempo:Math.floor(G.t),nivel:G.p.lv,venceu:!!win,dupla:!!G.co,auto:(G.aT||0)>G.t*.5,jura:!!G.p.oath},r=rkPts(d);
+ let s='Partidas com menos de 1 minuto não contam.';const id=++rkN;if(d.tempo>=60){if(rkOn()){s='Enviando para o ranking...';const l=rkLe();l.push({u:CU.id,d,id:Date.now()+'-'+id});rkGrava(l);rkManda(l[l.length-1].id)}else s='Entre na sua conta para aparecer no ranking.'}
+ return`<button class="rk-fim" data-rk="1"><small>Pontuação</small><b>${rkNum(r.p)}</b><span class="rk-de">${r.b.map(q=>`${q[0]} ${rkNum(q[1])}`).join(' · ')}</span>${r.x.length?`<span class="rk-x">${r.x.map(q=>`${q[0]} ${rkX(q[1])}`).join(' · ')}</span>`:''}<i id="rkpos">${s}</i></button>`}
+async function rkManda(meu){if(rkEnv||!rkOn())return;rkEnv=true;try{for(let g=0;g<12;g++){const q=rkLe().find(x=>x.u===CU.id);if(!q)break;const r=await ctDados('POST','rpc/pontuar',{d:q.d}),e=q.id===meu&&$('rkpos');
+   if(!r.ok&&(r.st===0||r.st===401||r.st===429||r.st>=500||r.st===404)){if(e||$('rkpos')&&meu)$('rkpos').textContent='Sem conexão agora. Vai para o ranking depois.';break}
+   rkGrava(rkLe().filter(x=>x.id!==q.id));rkS=null;const j=r.ok&&r.j;if(!e)continue;
+   if(!j||j.erro){e.textContent='Esta partida não entrou no ranking.';continue}
+   e.innerHTML=(j.recorde?'<em>Novo recorde!</em> ':'')+`${j.semana}º lugar na semana · ${j.geral}º no geral`}}finally{rkEnv=false}if(rkOn()&&meu){const n=rkLe().filter(x=>x.u===CU.id);if(n.length&&n[n.length-1].id!==meu)rkManda(n[n.length-1].id)}}
+$('endi').addEventListener('click',e=>{if(e.target.closest('[data-rk]')){e.stopImmediatePropagation();if(!ctPorta())showRanking()}});
+
+const rkLinha=(q,o)=>`<div class="rk-l${q.eu?' eu':''}${q.lugar<4?' p'+q.lugar:''}"><b class="n">${q.lugar}º</b>${img('cls:'+q.cls)}<span class="t"><b>${esc(q.nome)}</b><small>${MAPS[q.mapa]?MAPS[q.mapa].nome:''} · <i style="color:${difOf(q.dif).c}">${difOf(q.dif).n}</i></small><small>Nv ${q.nivel} · ${fmt(q.tempo)} · ${fmtN(q.abates)} abates${q.dupla?' · <em>dupla</em>':''}${q.auto?' · <em>auto jogo</em>':''}</small></span><b class="v">${rkNum(q.pts)}</b></div>`;
+function rkHtml(){const S=rkS,V=rkV,l=S&&S.r;let c='';
+ if(!rkOn())c='<p class="sub">Entre na sua conta para ver o ranking.</p>';
+ else if(!S)c='<p class="sub">Carregando...</p>';
+ else if(S.erro)c='<p class="sub">Sem conexão agora.</p><button data-r="de">Tentar de novo</button>';
+ else if(!l.lista.length)c=`<p class="sub">${V.cls?'Ninguém jogou de '+CLASSES[V.cls].nome+(V.sem?' nesta semana':'')+' ainda.':V.sem?'Ninguém pontuou nesta semana ainda.':'Ninguém pontuou ainda.'} Termine uma partida para abrir a lista.</p>`;
+ else c='<div class="rk-li">'+l.lista.map(q=>rkLinha(q)).join('')+(l.eu&&!l.lista.some(q=>q.eu)?'<div class="rk-pt">...</div>'+rkLinha(l.eu):'')+'</div>';
+ const nm=l&&l.nome?(V.ed?`<div class="rk-ed"><input id="rknm" maxlength="16" autocomplete="off" aria-label="Seu nome no ranking" value="${esc(V.txt!=null?V.txt:l.nome)}"><button class="pri" data-r="ok">Salvar</button><button data-r="nao">Cancelar</button></div>${V.er?`<p class="rk-er">${V.er}</p>`:''}`:`<div class="rk-nm"><span>Seu nome aqui: <b>${esc(l.nome)}</b></span><button data-r="nome">Trocar</button></div>`):'';
+ return`<div class="tabs rk-tb"><button data-r="sem" class="${V.sem?'on':''}">Semana</button><button data-r="ger" class="${V.sem?'':'on'}">Geral</button></div>
+ <div class="rk-cl"><button data-r="cl" class="${V.cls?'':'on'}">Todas</button>${CK.map(k=>`<button data-r="cl" data-k="${k}" class="${V.cls===k?'on':''}" aria-label="${CLASSES[k].nome}">${img('cls:'+k)}</button>`).join('')}</div>${nm}${c}
+ <p class="note">Vale a sua melhor partida, sozinho ou em dupla. ${V.sem?'A semana recomeça na segunda-feira. ':''}Lugar e dificuldade maiores multiplicam os pontos. Corrida de Chefes e Torre têm recordes próprios.</p>`}
+function rkTela(){if($('mdo').classList.contains('on')&&$('mdb').dataset.t==='Ranking'||rkV.abre){rkV.abre=0;mdTela('Ranking',rkHtml(),rkCk,{volta:()=>{rkV.ed=0;showMenu()}})}}
+async function rkBusca(){const k=(rkV.sem?1:0)+'|'+(rkV.cls||''),n=++rkN;rkS=null;rkTela();if(!rkOn())return;await rkManda();const r=await ctDados('POST','rpc/ranking',{semanal:rkV.sem,classe:rkV.cls});if(n!==rkN||k!==(rkV.sem?1:0)+'|'+(rkV.cls||''))return;rkS=r.ok&&r.j&&r.j.lista?{r:r.j}:{erro:1};rkTela()}
+function showRanking(){rkV.abre=1;rkV.ed=0;rkBusca()}
+async function rkCk(b){const r=b.dataset.r;if(r==='sem'||r==='ger'){rkV.sem=r==='sem';rkV.ed=0;return rkBusca()}if(r==='cl'){rkV.cls=b.dataset.k||null;rkV.ed=0;return rkBusca()}if(r==='de')return rkBusca();
+ if(r==='nome'){rkV.ed=1;rkV.er='';rkV.txt=null;rkTela();const i=$('rknm');if(i){i.focus();i.select()}return}if(r==='nao'){rkV.ed=0;return rkTela()}
+ if(r==='ok'){const t=$('rknm').value.trim();rkV.txt=t;if(rkS&&rkS.r&&t===rkS.r.nome){rkV.ed=0;return rkTela()}b.disabled=true;const q=await ctDados('POST','rpc/ranking_nome',{novo:t});
+  if(q.ok&&q.j&&q.j.nome){rkV.ed=0;return rkBusca()}rkV.er=q.ok&&q.j&&q.j.erro==='existe'?'Esse nome já é de outro jogador.':q.ok&&q.j&&q.j.erro==='formato'?'Use de 3 a 16 letras ou números. Pode ter espaço, ponto, traço e _ no meio.':'Sem conexão agora. Tente de novo.';rkTela()}}
+XCOL.trofeu='#ffd84a';XI.trofeu=()=>{const g=ctx.createLinearGradient(12,0,36,0);g.addColorStop(0,'#fff0a8');g.addColorStop(.45,'#ffc53a');g.addColorStop(1,'#b86a10');ctx.lineJoin='round';ctx.strokeStyle='#5a3206';ctx.lineWidth=5.5;ctx.beginPath();ctx.arc(14,16,5.5,1.2,4.9);ctx.moveTo(35.6,11);ctx.arc(34,16,5.5,-1.8,1.9);ctx.stroke();ctx.strokeStyle='#ffc53a';ctx.lineWidth=2.6;ctx.stroke();
+ ctx.fillStyle=g;ctx.strokeStyle='#5a3206';ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(14,8);ctx.lineTo(34,8);ctx.bezierCurveTo(34,20,31,26,26,28);ctx.lineTo(26,33);ctx.lineTo(32,36);ctx.lineTo(32,40);ctx.lineTo(16,40);ctx.lineTo(16,36);ctx.lineTo(22,33);ctx.lineTo(22,28);ctx.bezierCurveTo(17,26,14,20,14,8);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.fillStyle='rgba(255,255,255,.75)';ctx.fillRect(18,11,2.6,10)};
+const rkMenu=()=>CONTA_ON?`<button class="mis-ln rk-ln" data-rkm="1">${img('x:trofeu')}<b>Ranking</b><small>pontos da semana</small></button>`:'';
+$('mnav').addEventListener('click',e=>{if(e.target.closest('[data-rkm]')){e.stopImmediatePropagation();showRanking()}});
+
 // ================= UI =================
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function hideAll(){document.querySelectorAll('.ov').forEach(o=>o.classList.remove('on'))}
@@ -5235,7 +5288,7 @@ function showMenu(){G=null;showHud(false);leaveTown();if(hatTick().length)persis
  $('faces').innerHTML=CK.map(k=>`<button data-c="${k}" class="${k===cls?'on':''}" aria-label="${CLASSES[k].nome}">${img('cls:'+k)}</button>`).join('');
  $('hlv').innerHTML=`<b>Nv ${H.lv}</b>${pbar(H.xp/hNeed(H.lv),'b')}<span>Poder</span><b>${fmtN(heroPow(cls))}</b>${H.pt?`<span class="up">+${H.pt} pontos</span>`:''}`;
  $('maps').innerHTML=mapCard(save.map,{at:'data-m',on:0,sub:`<i style="color:${difOf(save.dif).c}">${difOf(save.dif).n}</i> · toque para trocar`});bindScenes($('maps'));
- const n=achOpen().length;$('mnav').innerHTML=guMenu()+misMenu()+mdMenu()+[['char','cls:'+cls,'Personagem',H.pt||hatNew()],['shop','x:ouro','Loja'],['forge','x:forja','Forja'],['petso',save.pet?'pet:'+save.pet:'pet:gosmo','Pets'],['acho','x:coroa','Conquistas',n],['albumo','x:carta','Álbum']].map(([k,ic,t,b])=>`<button data-o="${k}">${img(ic)}${t}${b?`<span class="bdg">${b}</span>`:''}</button>`).join('');
+ const n=achOpen().length;$('mnav').innerHTML=guMenu()+misMenu()+rkMenu()+mdMenu()+[['char','cls:'+cls,'Personagem',H.pt||hatNew()],['shop','x:ouro','Loja'],['forge','x:forja','Forja'],['petso',save.pet?'pet:'+save.pet:'pet:gosmo','Pets'],['acho','x:coroa','Conquistas',n],['albumo','x:carta','Álbum']].map(([k,ic,t,b])=>`<button data-o="${k}">${img(ic)}${t}${b?`<span class="bdg">${b}</span>`:''}</button>`).join('');
  const lk=MORD.find(id=>!save.mapU[id]),nx=lk!=null?`Próximo lugar: ${MAPS[lk].nome}`:'Todos os lugares abertos';$('mbest').textContent='Melhor tempo: '+fmt(save.best)+(save.vit?' · Vitórias: '+save.vit:'')+' · '+nx;
  const rs=loadRunSnap(),cb=$('bcontrun');if(rs){cb.style.display='';cb.innerHTML='Continuar partida<small>'+evTit(rs.p)+' · Nv '+rs.p.lv+' · '+fmt(rs.t)+' · '+MAPS[rs.map].nome+(rs.dif?' · '+difOf(rs.dif).n:'')+'</small>';cb.onclick=()=>resumeRun(rs)}else cb.style.display='none';
  const y=$('menu').scrollTop;$('bsala').style.display=nBotao();openOv('menu');$('menu').scrollTop=y;ctPorta();nInvite()}
@@ -5401,7 +5454,7 @@ function endRun(){
  const mif=misFim(gold,po);
  const h0=hOf(cls).lv,up=heroXp(cls,hx),H=hOf(cls),pl=G.pets.map(P=>{const v=Math.round((G.kills*.05+G.petK*.12+G.bossK*18)*(1+M.lv*.4)*G.D.gn),u=petXp(P.id,v);return`<div class="stat"><span>${PETS[P.id].nome}</span><b>+${fmtN(v)} exp${u?' · <span class="up">Nv '+save.pt[P.id].lv+'</span>':''}</b></div>`}).join(''),tr=trimInv(),na=achOpen().length;persist();
  const mfim=modoH('fim',win)||'',mtit=modoH('titulo');$('endt').textContent=mtit||win?mtit||(G.endless?'Fim do modo infinito':'Vitória!'):'Você caiu...';
- $('endi').innerHTML=mfim+(G.newMap!=null?`<p class="sub gold">Lugar novo aberto: ${MAPS[G.newMap].nome}!</p>`:'')+(G.newDif!=null?`<p class="sub" style="color:${difOf(G.newDif).c}">${difOf(G.newDif).n} liberado em ${M.nome}!</p>`:'')+`<p class="sub">${M.nome} · <b style="color:${G.D.c}">${G.D.n}</b></p><div class="grid tight"><div class="stat"><span>Tempo</span><b>${fmt(G.t)}</b></div><div class="stat"><span>Nível</span><b>${p.lv}</b></div><div class="stat"><span>Abates</span><b>${fmtN(G.kills)}</b></div><div class="stat"><span>Chefes</span><b>${G.bossK}</b></div><div class="stat"><span>Ouro</span><b class="gold">+${fmtN(gold)}</b></div><div class="stat"><span>Pó mágico</span><b style="color:#c8f0ff">+${fmtN(po)}</b></div></div><h3>${CLASSES[cls].nome}${renEst(cls)}: Nv ${H.lv}${up?` <span class="up">subiu ${up}! +${up*3} pontos</span>`:''}</h3>${pbar(H.xp/hNeed(H.lv),'b')}${renFim(cls)}${pl}`+mif+
+ $('endi').innerHTML=mfim+rkFim(win)+(G.newMap!=null?`<p class="sub gold">Lugar novo aberto: ${MAPS[G.newMap].nome}!</p>`:'')+(G.newDif!=null?`<p class="sub" style="color:${difOf(G.newDif).c}">${difOf(G.newDif).n} liberado em ${M.nome}!</p>`:'')+`<p class="sub">${M.nome} · <b style="color:${G.D.c}">${G.D.n}</b></p><div class="grid tight"><div class="stat"><span>Tempo</span><b>${fmt(G.t)}</b></div><div class="stat"><span>Nível</span><b>${p.lv}</b></div><div class="stat"><span>Abates</span><b>${fmtN(G.kills)}</b></div><div class="stat"><span>Chefes</span><b>${G.bossK}</b></div><div class="stat"><span>Ouro</span><b class="gold">+${fmtN(gold)}</b></div><div class="stat"><span>Pó mágico</span><b style="color:#c8f0ff">+${fmtN(po)}</b></div></div><h3>${CLASSES[cls].nome}${renEst(cls)}: Nv ${H.lv}${up?` <span class="up">subiu ${up}! +${up*3} pontos</span>`:''}</h3>${pbar(H.xp/hNeed(H.lv),'b')}${renFim(cls)}${pl}`+mif+
   (na?`<p class="sub gold" style="margin-top:10px">${na} conquista${na>1?'s':''} para resgatar no menu!</p>`:'')+(eggs.length?'<h3>Ovos</h3><div class="build">'+eggs.map(([id,n])=>`<span>${img('pet:'+id)}${PETS[id].nome}${n?' nasceu!':' ganhou experiência'}</span>`).join('')+'</div>':'')+(G.cards.length?'<h3>Cartas</h3><div class="build">'+G.cards.map(c=>`<span>${img((BOSS[c]?'boss:':'mon:')+c)}${CARDS[c][0]}</span>`).join('')+'</div>':'')+cfr+(G.loot.length?'<h3>Itens encontrados ('+G.loot.length+')</h3><div class="inv">'+G.loot.slice().sort(invSort).map(i=>findIt(i.id)?cell(i,{at:'data-it="'+i.id+'"'}):'').join('')+'</div>':'')+(tr?`<p class="note">Mochila cheia: ${tr.n} itens fracos viraram ${fmtN(tr.po)} pó.</p>`:'')+dmgHtml()+'<h3>Magias</h3>'+buildHtml();
  $('bagain').textContent=NET&&NET.up?'Voltar ao grupo':'Jogar de novo';$('bemap').innerHTML='Mapa do Reino'+(save.mapN!=null?'<span class="bdg">novo</span>':'');$('bendc').textContent='Equipar melhores';$('bmenu').textContent=save.town?'Voltar à vila':'Menu';$('lvl').classList.remove('on');$('win').classList.remove('on');showHud(false);$('end').classList.add('on')}
 $('endi').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.it)showItem(+b.dataset.it)});

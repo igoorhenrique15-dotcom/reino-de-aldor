@@ -531,7 +531,7 @@ const jend=e=>{if(e.pointerId===joy.id)joy.on=false};cv.addEventListener('pointe
 // ================= UPDATE =================
 function update(dt){
  const p=G.p;if(G.dying>0){G.dying-=dt;for(const f of G.fx)f.life-=dt;for(const q of G.parts){q.life-=dt;q.x+=q.vx*dt;q.y+=q.vy*dt}cLife(G.fx);cLife(G.parts);G.shake=Math.max(0,G.shake-dt);G.hurt=Math.max(0,G.hurt-dt);if(G.dying<=0)endRun();return}
- G.t+=dt;let mx=0,my=0;
+ G.t+=dt;if(save.autoGame)G.aT=(G.aT||0)+dt;let mx=0,my=0;
  if(keys.w||keys.arrowup)my-=1;if(keys.s||keys.arrowdown)my+=1;if(keys.a||keys.arrowleft)mx-=1;if(keys.d||keys.arrowright)mx+=1;
  if(joy.on){const dx=joy.x-joy.ox,dy=joy.y-joy.oy,d=Math.hypot(dx,dy);if(d>6){const m=Math.min(1,d/45);mx=dx/d*m;my=dy/d*m}}
  buildHash();
@@ -604,13 +604,13 @@ function takeItem(it){const p=G.p;
 // ================= RUN SAVE / RESUME =================
 const RKEY='aldor_run_v2';
 function snapRun(){if(!G||G.over||G.co)return null;const b=G.boss;
- return{v:2,modo:G.modo||undefined,map:G.map,dif:G.dif,seed:G.seed,t:G.t,kills:G.kills,gold:G.gold,bossIdx:b&&!b.sec&&!G.endless?b.bi:G.bossIdx,endless:G.endless,won:G.won,cycle:b&&!b.sec&&G.endless?G.cycle-1:G.cycle,nextBoss:b&&G.endless?G.t+5:G.nextBoss,bossK:G.bossK,evo:G.evo,petK:G.petK,mega:G.mega&&!(b&&b.mega)?1:0,
+ return{v:2,modo:G.modo||undefined,aT:Math.round(G.aT||0),map:G.map,dif:G.dif,seed:G.seed,t:G.t,kills:G.kills,gold:G.gold,bossIdx:b&&!b.sec&&!G.endless?b.bi:G.bossIdx,endless:G.endless,won:G.won,cycle:b&&!b.sec&&G.endless?G.cycle-1:G.cycle,nextBoss:b&&G.endless?G.t+5:G.nextBoss,bossK:G.bossK,evo:G.evo,petK:G.petK,mega:G.mega&&!(b&&b.mega)?1:0,
   portal:Object.assign({},G.portal,b&&b.sec?{used:false,k:0}:{}),eliteT:G.eliteT,swarm:G.swarm,dmgBy:G.dmgBy,loot:G.loot,cards:G.cards,eggs:G.eggs,queue:G.queue.concat(G.modal&&G.modal!=='win'?[G.modal]:[]),winModal:G.modal==='win',p:JSON.parse(JSON.stringify(G.p)),nid:save.nid}}
 function storeRun(){try{const s=snapRun();if(s){save.best=Math.max(save.best||0,G.t);localStorage.setItem(RKEY,JSON.stringify(s));persist()}}catch(e){}}
 function clearRun(){try{localStorage.removeItem(RKEY)}catch(e){}}
 function loadRunSnap(){try{const s=JSON.parse(localStorage.getItem(RKEY));return s&&s.v===2&&s.p&&CLASSES[s.p.cls]&&MAPS[s.map]&&Object.keys(s.p.weapons).every(k=>SK[k])?s:null}catch(e){return null}}
 function resumeRun(s){const pm=save.map,pd=save.dif;save.map=s.map;save.dif=s.dif|0;RESU=1;MODP=s.modo&&modoDe(s.modo.id)?s.modo:null;try{newRun(s.p.cls)}finally{RESU=0;MODP=null}G.dif=s.dif|0;G.D=difOf(G.dif);G.lv=MAPS[s.map].lv+G.D.lv;save.map=pm;save.dif=pd;save.runs--;save.nid=Math.max(save.nid,s.nid||0);WSEED=s.seed||WSEED;
  Object.assign(G.p,s.p);G.p.inv=1.5;G.p.moving=false;for(const id in G.p.weapons)G.p.weapons[id].cd=.5;
- Object.assign(G,{seed:WSEED,t:s.t,kills:s.kills,gold:s.gold,bossIdx:s.bossIdx,endless:s.endless,won:s.won,cycle:s.cycle,nextBoss:s.nextBoss,mega:s.mega||0,megaW:s.mega||0,bossK:s.bossK||0,evo:s.evo||0,petK:s.petK||0,portal:s.portal||G.portal,eliteT:s.eliteT,swarm:Math.max(s.swarm,10),dmgBy:s.dmgBy||{},loot:s.loot||[],cards:s.cards||[],eggs:s.eggs||[],queue:s.queue||[],hint:0});
+ Object.assign(G,{seed:WSEED,aT:s.aT||0,t:s.t,kills:s.kills,gold:s.gold,bossIdx:s.bossIdx,endless:s.endless,won:s.won,cycle:s.cycle,nextBoss:s.nextBoss,mega:s.mega||0,megaW:s.mega||0,bossK:s.bossK||0,evo:s.evo||0,petK:s.petK||0,portal:s.portal||G.portal,eliteT:s.eliteT,swarm:Math.max(s.swarm,10),dmgBy:s.dmgBy||{},loot:s.loot||[],cards:s.cards||[],eggs:s.eggs||[],queue:s.queue||[],hint:0});
  G.pets.forEach((P,i)=>{P.x=G.p.x-30-i*20;P.y=G.p.y+10});
  modoH('volta');banner('Partida retomada!');storeRun();if(s.winModal){G.modal='win';$('win').classList.add('on')}else processQueue()}
