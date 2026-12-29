@@ -476,7 +476,7 @@ const CONJ={
  almas:{n:'das Almas',c:'#b46bff',ic:'sk_cranios',cls:'bruxo',b:[['+25% dano de pets',{petd:25}],['+20% dano',{dmg:20}],['+1,5% roubo de vida e +15% área',{roubo:1.5,area:15}]],pw:['Colheita','A cada 10 mortes, 3 caveiras perseguem a horda','São 6 caveiras, e cada colheita levanta um esqueleto (até 3)']},
 };
 // where each set shows up more often: 3 per place (order of MAPS). Bosses follow the same order; secret bosses always drop one of the three
-const CJMAP=[['fera','sangue','vento'],['fortuna','cacada','relampago'],['sombras','almas','sagrado'],['muralha','relampago','juramento'],['raizes','cacada','arcano'],['dragao','sangue','muralha'],['aurora','fortuna','harmonia'],['harmonia','sombras','vento'],['raizes','almas','fera'],['almas','juramento','arcano'],['relampago','muralha','dragao'],['sagrado','aurora','juramento'],['harmonia','fortuna','aurora']];
+const CJMAP=[['fera','sangue','vento'],['fortuna','cacada','relampago'],['sombras','almas','sagrado'],['muralha','relampago','juramento'],['raizes','cacada','arcano'],['dragao','sangue','muralha'],['aurora','fortuna','harmonia'],['harmonia','sombras','vento'],['raizes','almas','fera'],['almas','juramento','arcano'],['relampago','muralha','dragao'],['sagrado','aurora','juramento'],['harmonia','fortuna','aurora'],['fortuna','sombras','muralha']];
 // unique effects of mythic items
 const UNIQ={
  explosao:['Detonação','Inimigos mortos têm 15% de chance de explodir'],barreira:['Guarda Eterna','Ganha uma barreira de 15% da vida a cada 10 s'],eco:['Eco','20% de chance de a magia disparar duas vezes'],executor:['Executor','+50% de dano em inimigos com menos de 35% da vida'],

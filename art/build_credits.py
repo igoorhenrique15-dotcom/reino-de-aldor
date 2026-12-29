@@ -46,6 +46,16 @@ for k,f in (('Clock, Grandfather','Clock, Grandfather.png'),('Crate','Crate.png'
 for k,f in (('Coal Pile','Coal Piles.png'),('Forge','Forge A.png')):lr('Objects/Furniture/Smithing',k,[f])
 lr('Objects/Small Items','Fire, Camp',['Fire, Camp.png']);lr('Structure/Fences','Ornamental Fence B',['Ornamental Fence B.png']);lr('Structure/Floor','Floral Carpet A',['Floral Carpet A.png']);lr('Structure/Pillars','Floral Pillar A',['Floral Pillar A.png'])
 lr('Structure/Fences','Plain Fence A',['Plain Fence A.png']);lr('Structure/Bridges','Wood Bridge A (rails, no rails)',['Wood Bridge A - Rails.png'])
+# the locked flat
+lr('Structure/Doors','12-Panel Door, 15-Panel Door',['15 Panel Door A.png']);lr('Structure/Doors','Doorframe A',['Doorframe A.png']);lr('Structure/Windows','Ornamental Windows A',['Ornamental Windows A.png'])
+for k in ('Striped Wallpaper A','Painted Walls'):lr('Structure/Walls',k,[k+'.png'])
+for k in ('Tile B','Wood Floor A'):lr('Structure/Floor',k,[k+'.png'])
+for k in ('Bin','Cabinet','Countertop','Desk, Vanity','Dresser','End Table','Fridge','Mirror, Standing','Oven, Modern','Sink, Countertop'):lr('Objects/Furniture',k,[k+'.png'])
+lr('Objects/Furniture','Tables, Card',['Table, Card.png']);lr('Objects/Furniture','Tv, Widescreen; Tv, Widescreen - No Service display',['TV, Widescreen.png'])
+for k,fs in (('Chair, Dining (all)',['Chair, Dining D.png']),('Chair, Office',['Chair, Office.png']),('Loveseat, Casual (all)',['Loveseat, Small - Casual Solid A.png']),('Sofa Set, Casual',['Sofa, Casual A.png'])):lr('Objects/Furniture/Seating',k,fs)
+for k,fs in (('Double Beds',['Beds, Double B.png']),('Double Headboards',['Beds, Double Headboards.png']),('Double Mattresses',['Beds, Double Mattresses.png'])):lr('Objects/Furniture/Beds',k,fs)
+lr('Objects/Furniture/Rugs','Diamond Rug',['Diamond Rug, tiling.png'])
+for k in ('Curtains','Paintings, Landscape'):lr('Objects/Wall Items',k,[k+'.png'])
 LP='CC-BY-SA 3.0,GPL 3.0';LPU='https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles'
 for f in ('lava/lava.png','lava/lavarock.png','object/barrel.png','object/chests.png'): extra.append(['Liberated Pixel Cup: tileset/Sharm/'+f,'','Lanea Zimmerman (Sharm)',LP,LPU])
 for f in ('bat','bee','small_worm','big_worm','eyeball','ghost','man_eater_flower','pumpking'): extra.append(['Liberated Pixel Cup: sprite/CharlesGabriel/'+f+'.png','','Charles Sanchez (CharlesGabriel)',LP,LPU])

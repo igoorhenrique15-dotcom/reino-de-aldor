@@ -3,7 +3,7 @@
 let rkS=null,rkV={sem:true,cls:null},rkN=0,rkEnv=false;
 const RKQ='yngvar_pontos';
 function rkPts(d,ev){const b=[['Abates',d.abates*10],['Chefes',d.chefes*2500],['Tempo',d.tempo*8],['Nível',d.nivel*150]],x=[];let p=b.reduce((s,q)=>s+q[1],0);const mul=(k,t)=>{p=Math.floor(p*k/100);if(k>100)x.push([t,k/100])};
- mul(d.venceu?125:100,'vitória');if(!ev)mul(100+15*(d.mapa===12?d.ref|0:MAPS[d.mapa].pos),MAPS[d.mapa].nome);mul(100+50*d.dif,ev?evNv(d.dif):difOf(d.dif).n);mul(!ev&&d.jura?110:100,'juramento');return{p,b,x}}
+ mul(d.venceu?125:100,'vitória');if(!ev)mul(100+15*(MAPS[d.mapa].esp?d.ref|0:MAPS[d.mapa].pos),MAPS[d.mapa].nome);mul(100+50*d.dif,ev?evNv(d.dif):difOf(d.dif).n);mul(!ev&&d.jura?110:100,'juramento');return{p,b,x}}
 const rkNum=n=>Math.round(n).toLocaleString('pt-BR'),rkX=n=>'×'+n.toLocaleString('pt-BR');
 const rkLe=()=>{try{const l=JSON.parse(localStorage.getItem(RKQ)||'[]');return Array.isArray(l)?l:[]}catch(e){return[]}},rkGrava=l=>{try{localStorage.setItem(RKQ,JSON.stringify(l.slice(-12)))}catch(e){}};
 const rkOn=()=>CONTA_ON&&!!CU;

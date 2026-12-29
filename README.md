@@ -52,6 +52,8 @@ No site, ou com um servidor simples na pasta do projeto: `python3 -m http.server
 | `src/sprites.js`, `src/mapdata.js`, `src/icondata.js`, `src/hats.js`, `src/npcs.js`, `src/rbsdata.js` | Imagens já embutidas (geradas pelos scripts de `art/`) |
 | `art/` | Scripts Python que montam os sprites, mapas, ícones, chapéus, moradores e créditos |
 | `art/heroes_evo.py`, `art/evolib.py`, `art/fx_evo.py`, `art/build_evo.py` | Heróis da 2ª e 3ª evolução e os efeitos `ev*` das magias finais; `python3 art/build_evo.py` gera `src/sprites2.js` |
+| `src/apto.js`, `art/build_apto.py` | Mapa Apartamento Trancado (13): cômodos sem fim, portas com cadeado e móveis; as peças entram no atlas por `art/build_maps.py` seguido de `art/webp.py` |
+| `src/casal.js`, `src/casaldata.js`, `art/build_casal.py` | Chefe Casal do Apartamento: golpes, falas, moedas ao apanhar e a despedida dele pela porta |
 | `src/arvore.js`, `src/arvoredata.js`, `art/build_arvore.py` | Forma "Pele de Árvore" do Druida (id `urso`): desenho, raízes e transformação; `python3 art/build_arvore.py` (dentro de `art/`) gera o sprite e `... icone` troca só o ícone |
 | `art/webp.py` | Rode depois de qualquer script de `art/`: troca os PNG embutidos por WebP sem perda, para o arquivo ficar menor |
 | `build.py` | Monta `index.html` e a pasta `a/`: rode `python3 build.py` |
