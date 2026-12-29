@@ -26,7 +26,9 @@ function corChave(m,i){if(m.r!=='fim')return CORR[m.r].b[i];const v=Math.floor(i
 const corTot=m=>m.r==='fim'?0:CORR[m.r].b.length;
 const corHP=15000;
 function corForca(m){const i=m.k,k=corChave(m,i),B=BOSS[k],s=corPos(m.r,i),n=m.r==='fim'?i%CORV:i,bi=CORO[k][1],av=[2250,4150,5800,8900,12600,24500][Math.min(5,bi)];
- return{k,s,bi,mega:!!B.mega,hp:corHP*(1+.09*n)*corMul(s)*clamp(B.mega?2.6:B.sec?1.2:B.hp/av,.85,2.6),t:Math.min(6,2.6+n*.3),dm:corDm(s)*(B.mega?1.25:1),mul:corMul(s)}}
+ return{k,s,bi,mega:!!B.mega,hp:corHP*(m.r==='fim'?1:1.3)*(1+.09*n)*corMul(s)*clamp(B.mega?2.6:B.sec?1.2:B.hp/av,.85,2.6),t:Math.min(6,2.6+n*.3),dm:corDm(s)*(B.mega?1.25:1),mul:corMul(s)}}
+// no single blow takes a whole life here: 60% of it at most, more when the boss loses its patience
+const corTeto=v=>Math.min(v,Math.ceil(G.p.maxHp*Math.min(1.2,.6+.15*(G.modo.fr||0)+(G.modo.r==='fim'?.02*G.modo.k:0))));
 const corPod=r=>CORR[r].pw;
 const corTp=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 const corEst=(r,t)=>{const T=CORR[r].tp;return!T?0:t<=T[1]?3:t<=T[0]?2:1};
