@@ -33,7 +33,7 @@ button:disabled{opacity:.45;box-shadow:none}
 #tmenu{position:fixed;left:12px;top:12px;z-index:4;min-height:40px;padding:6px 14px;font-size:15px;width:auto}#tcur{position:fixed;right:12px;top:14px;z-index:4}#tact{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:4;width:auto;min-width:210px;padding:12px 22px;white-space:nowrap}
 #menu{background:linear-gradient(rgba(6,8,26,.05),rgba(6,8,26,.5))}
 .mwrap{width:100%;max-width:480px;margin:auto}
-.box{width:100%;max-width:480px;margin:auto;background:linear-gradient(#1d2654f2,#0f1538f5);border:2px solid var(--line);border-radius:18px;box-shadow:inset 0 0 0 2px #2a1d06,0 0 32px rgba(255,190,80,.2),0 22px 50px rgba(0,0,0,.65);overflow:hidden}
+.box{width:100%;max-width:480px;margin:auto;background:linear-gradient(#1d2654f2,#0f1538f5);border:2px solid var(--line);border-radius:18px;box-shadow:inset 0 0 0 2px #2a1d06,0 0 32px rgba(255,190,80,.2),0 22px 50px rgba(0,0,0,.65);overflow:hidden;overflow:clip}
 .hd{background:linear-gradient(#45320f,#1d1408);border-bottom:2px solid var(--line);padding:9px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;font:20px 'Lilita One',sans-serif;color:var(--gold);text-shadow:0 2px 0 #000,0 0 12px rgba(255,200,90,.55)}
 .hd span+span{font-size:15px;color:#ffe9a8;white-space:nowrap}
 .bd{padding:12px}
@@ -228,6 +228,8 @@ small.ef,.cbx small.ef{color:#9dffb4!important}.cael{margin:4px 0 8px;padding-le
 
 /* ranking */
 #pause .bd>.row:last-child{position:sticky;bottom:-1px;padding:8px 0 2px;background:linear-gradient(rgba(20,27,66,0),#141b42 30%);z-index:2}#sairi{margin:8px 0 12px}
+.cartw{position:sticky;top:6px;z-index:5}.cartw .cart{position:static}
+.cart{position:sticky;top:6px;z-index:5;display:flex;justify-content:center;gap:18px;padding:7px 10px;margin:0 0 9px;border-radius:12px;border:1.5px solid #6a5a20;background:rgba(20,16,40,.96);box-shadow:0 3px 8px rgba(0,0,0,.4);font-size:13.5px;color:#cdd6fa}.cart span{display:flex;align-items:center;gap:5px}.cart img{width:22px;height:22px}.cart b{font:18px/1 'Lilita One',sans-serif}.cart .g b{color:var(--gold)}.cart .p b{color:#e0b8ff}
 .li-b{margin:8px 0 10px;border-color:#ff8a7a;background:linear-gradient(#6a2420,#300f10)}.li-b small{display:block;font-size:12px;color:#ffc8be}
 .li-m{display:grid;grid-template-columns:1fr 1fr;gap:8px}.li-m button{padding:9px 8px}.li-m small{display:block;font-size:12px;line-height:1.2;color:var(--muted)}.li-m .on{border-color:#ffd45e;box-shadow:0 0 0 2px rgba(255,212,94,.35)}.li-m .on small{color:#5a3a00}
 .li-r{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.li-r button{padding:7px 1px;min-width:0;opacity:.6;border-color:var(--rc)}.li-r b{display:block;font-size:12.5px;color:var(--rc)}.li-r small{font-size:15px;color:#fff}.li-r .on{opacity:1;box-shadow:0 0 0 2px var(--rc);background:linear-gradient(#2a3470,#161d48)}
@@ -312,7 +314,7 @@ small.ef,.cbx small.ef{color:#9dffb4!important}.cael{margin:4px 0 8px;padding-le
 <div class="ov" id="sala"><div class="box"><div class="hd"><span id="salat">Jogar com amigo</span></div><div class="bd"><div id="salab"></div><div class="row"><button id="salav">Voltar</button></div></div></div></div>
 <div class="ov" id="conta"><div class="box"><div class="hd"><span id="ctt">Conta</span></div><div class="bd"><div id="ctb"></div><div class="row" id="ctvolta"><button id="ctv">Voltar</button></div></div></div></div>
 
-<div class="ov" id="shop"><div class="box"><div class="hd"><span>Loja do Acampamento</span><span id="sgold"></span></div><div class="bd">
+<div class="ov" id="shop"><div class="box"><div class="hd"><span>Loja do Acampamento</span><span id="sgold"></span></div><div class="bd"><div id="scart" class="cartw"></div>
  <button class="pri" id="bspend">Gastar o ouro sozinho<small style="display:block;font-size:11.5px">compra as melhorias que mais ajudam</small></button>
  <p class="sub" id="shopm" style="margin-top:10px"></p>
  <div id="shopl"></div>
@@ -327,7 +329,7 @@ small.ef,.cbx small.ef{color:#9dffb4!important}.cael{margin:4px 0 8px;padding-le
  <div class="row"><button data-back>Voltar</button></div>
 </div></div></div>
 
-<div class="ov" id="forge"><div class="box"><div class="hd"><span>Forja</span><span id="fgold"></span></div><div class="bd">
+<div class="ov" id="forge"><div class="box"><div class="hd"><span>Forja</span><span id="fgold"></span></div><div class="bd"><div id="fcart" class="cartw"></div>
  <div class="tabs" id="ftabs"><button data-t="ref">Refinar</button><button data-t="fun">Fundir</button><button data-t="cj">Conjunto</button><button data-t="des">Desmanchar</button></div>
  <p class="sub" id="fhelp"></p>
  <div id="fquick" class="chips"></div>
@@ -352,7 +354,7 @@ small.ef,.cbx small.ef{color:#9dffb4!important}.cael{margin:4px 0 8px;padding-le
  <div class="row"><button id="gvolta">Voltar</button></div>
 </div></div></div>
 
-<div class="ov" id="petso"><div class="box"><div class="hd"><span>Pets</span><span id="pgold"></span></div><div class="bd">
+<div class="ov" id="petso"><div class="box"><div class="hd"><span>Pets</span><span id="pgold"></span></div><div class="bd"><div id="pcart" class="cartw"></div>
  <p class="sub" id="phelp"></p>
  <div class="pets" id="plist"></div>
  <div class="row"><button data-back>Voltar</button></div>
@@ -5648,6 +5650,8 @@ function liCk(b){const D=b.dataset;if(D.m!=null){liF=D.m==='1';liOk=0;sfx('coin'
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function hideAll(){document.querySelectorAll('.ov').forEach(o=>o.classList.remove('on'))}
 function openOv(id){hideAll();const o=$(id);o.classList.add('on');bindPortraits(o)}
+// what the player has to spend; stays in sight while the screen scrolls
+const carteira=()=>`<div class="cart"><span class="g">${img('x:ouro')}<b>${fmtN(save.gold)}</b> ouro</span><span class="p">${img('x:magia')}<b>${fmtN(save.po)}</b> pó</span></div>`;
 const money=()=>fmtN(save.gold)+' ouro · '+fmtN(save.po)+' pó';
 const pbar=(v,c)=>`<div class="bar ${c||''}"><i style="width:${Math.max(0,Math.min(100,v*100))}%"></i></div>`;
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>TOWN?backTown():showMenu());
@@ -5713,7 +5717,7 @@ $('bcred').onclick=()=>{$('credt').innerHTML=CREDT;openOv('credo')};
 const CREDT=`<p><b>Heróis e monstros em estilo LPC</b> (CC-BY-SA 3.0, OGA-BY 3.0, GPL 3.0 e compatíveis): Universal LPC Spritesheet Character Generator e Liberated Pixel Cup. Autores: ${LPCA}.</p><p><b>Criaturas</b>: Charles Sanchez (CharlesGabriel) e Stephen Challener (Redshrike), estas encomendadas por William Thompson (William.Thompsonj).</p><p><b>Terrenos, árvores e construções</b> (OGA-BY 3.0 e CC-BY-SA 3.0): LPC Revised e Liberated Pixel Cup, de Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling), Hyptosis, bluecarrot16 e YuriNikolai.</p><p><b>Ícones, itens, efeitos e muitos monstros e chefes</b> (CC0): Dungeon Crawl Stone Soup. <b>Casas, castelos, deserto, adereços e pets</b> (CC0): RPG Pixel Pack, de Jaineil Rana (JaKing). <b>Chefes, monstros e explosões</b> (CC0): Superpowers Asset Packs, de Pixel-boy e Sparklin Labs.</p><p>Os desenhos foram recortados, recoloridos e misturados para este jogo. As artes LPC, incluindo as misturas feitas aqui, seguem a licença CC-BY-SA 3.0. A lista completa, arquivo por arquivo, está em CREDITS.csv, junto do código do jogo.</p><p>Reino de Yngvar é um jogo original de fã, sem ligação com nenhuma outra marca.</p>`;
 
 // ----- shop -----
-function drawShop(){$('sgold').textContent=fmtN(save.gold)+' de ouro';
+function drawShop(){$('sgold').textContent='';$('scart').innerHTML=carteira();
  $('shopl').innerHTML=SHOP.map(s=>{const l=save.up[s.id]||0,c=s.custo(l);return`<div class="shopi">${img(s.ic)}<div><b>${s.nome}</b><span class="tag">Nv ${l}</span><small>${s.desc}</small><small class="nx">${s.val(l)} <i>→ ${s.val(l+1)}</i></small></div><button data-s="${s.id}" class="${save.gold<c?'':'pri'}" ${save.gold<c?'disabled':''}>${fmtN(c)}<small>ouro</small></button></div>`}).join('')}
 // buys the best value for the gold until nothing worthwhile is affordable
 const SHOPW={dmg:3,hp:2.2,cd:2,def:2,chefe:1.6,area:1.4,crit:1.3,critd:1.3,ouro:1.2,reg:1.1,xp:1,rev:1,pet:.9,sorte:.7,spd:.5,ima:.25};
@@ -5753,7 +5757,7 @@ function showChar(t){if(t){ctab=t;hsel=null}hatTick();const cls=save.sel,C=CLASS
   h+=`<div class="hsel"><canvas data-p="hero:${cls}::${s}"></canvas><div><b>${S?S.n:'Visual da classe'}</b>${S?`<small class="${ok?'up':''}">${fmtSt(S.st[0],S.st[1])} para quem usar</small>`:'<small>O chapéu original do personagem, sem bônus</small>'}${ok?`<small>${(cur||'')===s?'Em uso':''}</small>`:`<small>${S.how}</small>${S.need>1?pbar(v/S.need,'b')+`<small>${fmtN(v)} / ${fmtN(S.need)}</small>`:''}`}</div></div><p class="sub">Chapéus: <b class="gold">${n}/${A.length}</b>. Toque para usar. Cada personagem guarda o seu.</p>`;
   h+='<div class="hats">'+[''].concat(A).map(k=>`<button data-hat="${k}" class="${save.hats[k]||!k?'':'lk'}${k===s?' sel':''}">${img(k?'hat:'+k:'cls:'+cls)}<span>${k?HATS[k].n:'Original'}</span>${save.hats[k]===1?'<span class="bdg">novo</span>':''}</button>`).join('')+'</div>';for(const k in save.hats)save.hats[k]=2;persist()}
  else{h+=`<p class="sub">Escolha um estilo: o jogo monta itens, magias, cartas e atributos para ele. Ou salve a montagem atual num espaço.</p>`+Object.keys(FOCO).map(k=>`<div class="bcard">${img(FOCO[k].ic)}<div><b>${FOCO[k].n}</b><small>${FOCO[k].d}</small></div><button data-bf="${k}" class="${L.foco===k?'on':''}">${L.foco===k?'Em uso':'Montar'}</button></div>`).join('')+'<h3>Minhas builds</h3>'+L.b.map((b,i)=>`<div class="bcard">${img(b?FOCO[b.foco].ic:'x:mochila')}<div><b>${b?'Build '+(i+1)+': '+FOCO[b.foco].n:'Espaço '+(i+1)}</b><small>${b?Object.values(b.eq).filter(findIt).length+' itens · '+(b.ca?Object.keys(b.ca).length+' cartas · ':'')+b.sk.map(id=>SK[id].nome).slice(0,3).join(', ')+'...':'vazio'}</small></div><button class="sm" data-bs="${i}">Salvar</button>${b?`<button class="sm pri" data-bu="${i}">Usar</button>`:''}</div>`).join('')}
- $('cbody').innerHTML=msg+guLink(ctab)+h;if(!$('char').classList.contains('on'))openOv('char');else{bindPortraits($('char'));$('char').scrollTop=y}}
+ $('cbody').innerHTML=(ctab==='it'||ctab==='sk'||ctab==='ev'?carteira():'')+msg+guLink(ctab)+h;if(!$('char').classList.contains('on'))openOv('char');else{bindPortraits($('char'));$('char').scrollTop=y}}
 function statGrid(p){const r=[['Vida',fmtN(p.maxHp)],['Dano',Math.round(p.dmgMul*100)+'%'],['Recarga',Math.round(p.cdMul*100)+'%'],['Área',Math.round(p.area*100)+'%'],['Crítico',Math.round(p.crit*100)+'%'],['Dano crítico',Math.round(p.critD*100)+'%'],['Armadura',Math.round(p.armor)],['Defesa',Math.round(p.dr*100)+'%'],['Esquiva',Math.round(p.esq*100)+'%'],['Regeneração',p.regen.toFixed(1)+'/s'],['Roubo de vida',p.roubo.toFixed(1)+'%'],['Velocidade',Math.round(p.spd*p.spdMul)],['Pets e invocações',Math.round(p.petMul*100)+'%'],['Dano em chefes',Math.round(p.bossMul*100)+'%'],['Sorte',Math.round(p.luck*100)+'%'],['Experiência',Math.round(p.xpMul*100)+'%'],['Coleta',Math.round(p.magMul*100)+'%'],['Ouro',Math.round((1+upv('ouro')+p.goldMul)*100)+'%']];return'<div class="grid tight">'+r.map(x=>`<div class="stat"><span>${x[0]}</span><b>${x[1]}</b></div>`).join('')+'</div>'}
 $('chd').addEventListener('click',e=>{const b=e.target.closest('button');if(b){save.sel=CK[(CK.indexOf(save.sel)+ +b.dataset.h+CK.length)%CK.length];persist();showChar()}});
 $('ctabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showChar(b.dataset.t)});
@@ -5779,10 +5783,10 @@ const refCost=it=>Math.round(20*(it.ref+1)*(it.rar+1)*(1+(it.tier||0)*.3)*(it.re
 const encCost=it=>4+it.rar*5;const desVal=it=>({ouro:Math.round(RARS[it.rar].des*(1+it.ref)*(1+(it.tier||0)*.4)),po:Math.round(RARS[it.rar].po*(1+it.ref*.25)*(1+(it.tier||0)*.2))});
 function showItem(id,msg){const it=findIt(id);if(!it){$('sheet').classList.remove('on');return}shId=id;const cls=save.sel,L=hLd(cls),R=RARS[it.rar],on=Object.keys(L.eq).find(s=>L.eq[s]===id),its=eqItems(cls),cur=on?null:its[it.slot==='acess'?(its.acess1&&its.acess2?(itPow(its.acess1,cls)<=itPow(its.acess2,cls)?'acess1':'acess2'):'')||'':it.slot],af=CLASSES[cls].af.includes(it.base),can=canEq(it,cls),d=cur?itPow(it,cls)-itPow(cur,cls):0,oth=!on&&isEq(id);
  const c=refCost(it),dv=desVal(it),S=sumItems(cls,its);
- $('shb').innerHTML=`<div class="ish"><img alt="" src="${itemIcon(it).url}"><div><b style="color:${R.c}">${esc(itName(it))}</b><small>${R.n} · ${it.slot==='acess'?'Acessório':SLOTS[it.slot]} · ${itFrom(it)}</small><small>Poder ${itPow(it,cls)}${cur&&can?` <span class="${d>=0?'up':'dn'}">(${d>=0?'+':''}${d} que o atual)</span>`:''}${af?` <span class="up">· combina com ${CLASSES[cls].nome} (+30%)</span>`:''}</small>${can?'':`<small class="dn">${CLASSES[cls].nome} não usa esta arma. Serve para: ${CK.filter(k=>canEq(it,k)).map(k=>CLASSES[k].nome).join(', ')}</small>`}</div></div>`+(msg?`<p class="sub gold" style="margin:8px 0 0">${msg}</p>`:'')+
+ $('shb').innerHTML=carteira()+`<div class="ish"><img alt="" src="${itemIcon(it).url}"><div><b style="color:${R.c}">${esc(itName(it))}</b><small>${R.n} · ${it.slot==='acess'?'Acessório':SLOTS[it.slot]} · ${itFrom(it)}</small><small>Poder ${itPow(it,cls)}${cur&&can?` <span class="${d>=0?'up':'dn'}">(${d>=0?'+':''}${d} que o atual)</span>`:''}${af?` <span class="up">· combina com ${CLASSES[cls].nome} (+30%)</span>`:''}</small>${can?'':`<small class="dn">${CLASSES[cls].nome} não usa esta arma. Serve para: ${CK.filter(k=>canEq(it,k)).map(k=>CLASSES[k].nome).join(', ')}</small>`}</div></div>`+(msg?`<p class="sub gold" style="margin:8px 0 0">${msg}</p>`:'')+
   '<div class="stl">'+Object.keys(it.st).map(k=>`<div><span>${STATS[k].n}${k===it.mn?' ★':''}</span><span>${STATS[k].neg?'-':'+'}${itVal(it,k).toLocaleString('pt-BR')}${STATS[k].u}</span></div>`).join('')+'</div>'+(it.uq?`<p class="sub gold" style="margin:4px 0">${UNIQ[it.uq][0]}: ${UNIQ[it.uq][1]}</p>`:'')+(it.cj?'<div class="cjs">'+cjTiers(it.cj,S.cj[it.cj]||0)+cjWhere(it.cj)+'</div>':'')+
   `<div class="row"><button class="pri" data-x="eq" ${can||on?'':'disabled'}>${on?'Tirar':'Equipar'}</button><button data-x="ref" ${save.gold>=c?'':'disabled'}>Refinar +${it.ref+1}<br><small>${fmtN(c)} ouro · ${refCh(it)}%</small></button></div>
-  <div class="row"><button class="sm" data-x="enc" ${save.po>=encCost(it)&&Object.keys(it.st).length>1?'':'disabled'}>Encantar<br><small>troca os bônus · ${encCost(it)} pó</small></button><button class="sm" data-x="lk">${it.lk?'Destravar':'Travar'}</button><button class="sm bad" data-x="des" ${it.lk||on||oth?'disabled':''}>Desmanchar<br><small>+${dv.po} pó, +${dv.ouro} ouro</small></button></div>${oth?'<p class="note">Em uso por outra classe.</p>':''}<div class="row">${cjBtn(it)}<button class="sm" data-x="x">Fechar · ${money()}</button></div>`;$('sheet').classList.add('on')}
+  <div class="row"><button class="sm" data-x="enc" ${save.po>=encCost(it)&&Object.keys(it.st).length>1?'':'disabled'}>Encantar<br><small>troca os bônus · ${encCost(it)} pó</small></button><button class="sm" data-x="lk">${it.lk?'Destravar':'Travar'}</button><button class="sm bad" data-x="des" ${it.lk||on||oth?'disabled':''}>Desmanchar<br><small>+${dv.po} pó, +${dv.ouro} ouro</small></button></div>${oth?'<p class="note">Em uso por outra classe.</p>':''}<div class="row">${cjBtn(it)}<button class="sm" data-x="x">Fechar</button></div>`;$('sheet').classList.add('on')}
 function closeSheet(){$('sheet').classList.remove('on');if($('char').classList.contains('on'))showChar();else if($('forge').classList.contains('on'))showForge()}
 $('sheet').addEventListener('click',e=>{if(e.target===$('sheet'))return closeSheet();const b=e.target.closest('button');if(!b||b.disabled)return;const it=findIt(shId),L=hLd(save.sel);if(!it)return closeSheet();
  switch(b.dataset.x){
@@ -5796,13 +5800,13 @@ $('sheet').addEventListener('click',e=>{if(e.target===$('sheet'))return closeShe
 
 // ----- forge -----
 let ftab='ref',fsel=[];
-function showForge(msg){$('fgold').textContent=money();document.querySelectorAll('#ftabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===ftab));
+function showForge(msg){document.querySelectorAll('#ftabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===ftab));
  let items=save.inv.slice().sort(invSort),help='',go='Selecione',ok=false,q='',s2='';const sel=fsel.map(findIt).filter(Boolean);
  if(ftab==='ref'){help='Refinar dá +10% em todos os atributos por nível, sem limite. Se falhar, você perde só o ouro.';const it=sel[0];if(it){const c=refCost(it);go=`Refinar +${it.ref+1} · ${fmtN(c)} ouro · ${refCh(it)}%`;ok=save.gold>=c;s2=itName(it)+' · '+itLine(it)}}
  else if(ftab==='fun'){help='Três itens da mesma raridade viram um da raridade acima. Se forem do mesmo tipo, o resultado também será.';items=items.filter(i=>i.rar<4&&!isEq(i.id)&&!i.lk&&(!sel.length||i.rar===sel[0].rar));go=`Fundir (${sel.length}/3)`;ok=sel.length===3;q='<button data-q="auto">Fundir todos os comuns e raros</button>'}
  else{help='Desmanchar transforma itens em pó mágico e ouro. O pó melhora magias e encanta itens.';items=items.filter(i=>!isEq(i.id)&&!i.lk).reverse();let g=0,p=0;for(const i of sel){const v=desVal(i);g+=v.ouro;p+=v.po}go=sel.length?`Desmanchar ${sel.length} · +${fmtN(p)} pó, +${fmtN(g)} ouro`:'Selecione';ok=sel.length>0;q=[0,1,2].map(r=>`<button data-q="${r}">Marcar ${['comuns','raros','épicos'][r]}</button>`).join('')+'<button data-q="n">Limpar</button><button data-q="li" class="pri">Em massa...</button>'}
  if(ftab==='cj'){const F=cjForge(sel[0]);help=F.help;items=F.items;go=F.go;ok=F.ok;q=F.q;s2=F.s2}
- $('fhelp').textContent=msg||help;$('fquick').innerHTML=q;$('fsel').textContent=s2;
+ $('fhelp').textContent=msg||help;$('fquick').innerHTML=q;$('fcart').innerHTML=carteira();$('fsel').textContent=s2;
  $('flist').innerHTML=items.length?items.slice(0,200).map(i=>cell(i,{at:'data-f="'+i.id+'"',sel:fsel.includes(i.id),eq:isEq(i.id)})).join(''):'<p class="note" style="grid-column:1/-1">Nenhum item disponível aqui.</p>';
  $('fgo').textContent=go;$('fgo').disabled=!ok;if(!$('forge').classList.contains('on'))openOv('forge')}
 function fuse(a){const r=a[0].rar,sl=a.every(i=>i.slot===a[0].slot)?a[0].slot:null,cj=a.every(i=>i.cj&&i.cj===a[0].cj)?a[0].cj:null,tier=Math.max(...a.map(i=>i.tier||0));save.inv=save.inv.filter(i=>!a.includes(i));const ni=genItem(r+1,{slot:sl,cj,tier,cls:save.sel});save.inv.push(ni);stAdd('fusao');return ni}
@@ -5820,7 +5824,7 @@ $('fgo').onclick=()=>{const sel=fsel.map(findIt).filter(Boolean);if(!sel.length)
 function showAlbum(){caAlbum()}
 
 // ----- pets -----
-function showPets(){$('pgold').textContent=fmtN(save.gold)+' de ouro';const n=Object.keys(save.pt).length,sl=petSlots();
+function showPets(){$('pgold').textContent='';$('pcart').innerHTML=carteira();const n=Object.keys(save.pt).length,sl=petSlots();
  $('phelp').textContent='Pets lutam ao seu lado, ganham experiência nas partidas e evoluem no nível '+PETEVO+'. '+(sl>1?'Você pode levar 2 de uma vez.':'Tenha 4 pets para levar 2 de uma vez.')+' Os ovos caem de chefes.';
  const from=id=>Object.keys(EGGS).filter(b=>EGGS[b]===id).map(b=>BOSS[b].sec?'chefe secreto de '+MAPS.find(m=>m.sec===b).nome:BOSS[b].n);
  $('plist').innerHTML=Object.entries(PETS).map(([k,P])=>{const S=save.pt[k],on=save.pet===k||save.pet2===k,f=S&&PETFOOD(S.lv);

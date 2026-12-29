@@ -33,7 +33,7 @@ button:disabled{opacity:.45;box-shadow:none}
 #tmenu{position:fixed;left:12px;top:12px;z-index:4;min-height:40px;padding:6px 14px;font-size:15px;width:auto}#tcur{position:fixed;right:12px;top:14px;z-index:4}#tact{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:4;width:auto;min-width:210px;padding:12px 22px;white-space:nowrap}
 #menu{background:linear-gradient(rgba(6,8,26,.05),rgba(6,8,26,.5))}
 .mwrap{width:100%;max-width:480px;margin:auto}
-.box{width:100%;max-width:480px;margin:auto;background:linear-gradient(#1d2654f2,#0f1538f5);border:2px solid var(--line);border-radius:18px;box-shadow:inset 0 0 0 2px #2a1d06,0 0 32px rgba(255,190,80,.2),0 22px 50px rgba(0,0,0,.65);overflow:hidden}
+.box{width:100%;max-width:480px;margin:auto;background:linear-gradient(#1d2654f2,#0f1538f5);border:2px solid var(--line);border-radius:18px;box-shadow:inset 0 0 0 2px #2a1d06,0 0 32px rgba(255,190,80,.2),0 22px 50px rgba(0,0,0,.65);overflow:hidden;overflow:clip}
 .hd{background:linear-gradient(#45320f,#1d1408);border-bottom:2px solid var(--line);padding:9px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;font:20px 'Lilita One',sans-serif;color:var(--gold);text-shadow:0 2px 0 #000,0 0 12px rgba(255,200,90,.55)}
 .hd span+span{font-size:15px;color:#ffe9a8;white-space:nowrap}
 .bd{padding:12px}
@@ -228,6 +228,8 @@ small.ef,.cbx small.ef{color:#9dffb4!important}.cael{margin:4px 0 8px;padding-le
 
 /* ranking */
 #pause .bd>.row:last-child{position:sticky;bottom:-1px;padding:8px 0 2px;background:linear-gradient(rgba(20,27,66,0),#141b42 30%);z-index:2}#sairi{margin:8px 0 12px}
+.cartw{position:sticky;top:6px;z-index:5}.cartw .cart{position:static}
+.cart{position:sticky;top:6px;z-index:5;display:flex;justify-content:center;gap:18px;padding:7px 10px;margin:0 0 9px;border-radius:12px;border:1.5px solid #6a5a20;background:rgba(20,16,40,.96);box-shadow:0 3px 8px rgba(0,0,0,.4);font-size:13.5px;color:#cdd6fa}.cart span{display:flex;align-items:center;gap:5px}.cart img{width:22px;height:22px}.cart b{font:18px/1 'Lilita One',sans-serif}.cart .g b{color:var(--gold)}.cart .p b{color:#e0b8ff}
 .li-b{margin:8px 0 10px;border-color:#ff8a7a;background:linear-gradient(#6a2420,#300f10)}.li-b small{display:block;font-size:12px;color:#ffc8be}
 .li-m{display:grid;grid-template-columns:1fr 1fr;gap:8px}.li-m button{padding:9px 8px}.li-m small{display:block;font-size:12px;line-height:1.2;color:var(--muted)}.li-m .on{border-color:#ffd45e;box-shadow:0 0 0 2px rgba(255,212,94,.35)}.li-m .on small{color:#5a3a00}
 .li-r{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.li-r button{padding:7px 1px;min-width:0;opacity:.6;border-color:var(--rc)}.li-r b{display:block;font-size:12.5px;color:var(--rc)}.li-r small{font-size:15px;color:#fff}.li-r .on{opacity:1;box-shadow:0 0 0 2px var(--rc);background:linear-gradient(#2a3470,#161d48)}
@@ -312,7 +314,7 @@ small.ef,.cbx small.ef{color:#9dffb4!important}.cael{margin:4px 0 8px;padding-le
 <div class="ov" id="sala"><div class="box"><div class="hd"><span id="salat">Jogar com amigo</span></div><div class="bd"><div id="salab"></div><div class="row"><button id="salav">Voltar</button></div></div></div></div>
 <div class="ov" id="conta"><div class="box"><div class="hd"><span id="ctt">Conta</span></div><div class="bd"><div id="ctb"></div><div class="row" id="ctvolta"><button id="ctv">Voltar</button></div></div></div></div>
 
-<div class="ov" id="shop"><div class="box"><div class="hd"><span>Loja do Acampamento</span><span id="sgold"></span></div><div class="bd">
+<div class="ov" id="shop"><div class="box"><div class="hd"><span>Loja do Acampamento</span><span id="sgold"></span></div><div class="bd"><div id="scart" class="cartw"></div>
  <button class="pri" id="bspend">Gastar o ouro sozinho<small style="display:block;font-size:11.5px">compra as melhorias que mais ajudam</small></button>
  <p class="sub" id="shopm" style="margin-top:10px"></p>
  <div id="shopl"></div>
@@ -327,7 +329,7 @@ small.ef,.cbx small.ef{color:#9dffb4!important}.cael{margin:4px 0 8px;padding-le
  <div class="row"><button data-back>Voltar</button></div>
 </div></div></div>
 
-<div class="ov" id="forge"><div class="box"><div class="hd"><span>Forja</span><span id="fgold"></span></div><div class="bd">
+<div class="ov" id="forge"><div class="box"><div class="hd"><span>Forja</span><span id="fgold"></span></div><div class="bd"><div id="fcart" class="cartw"></div>
  <div class="tabs" id="ftabs"><button data-t="ref">Refinar</button><button data-t="fun">Fundir</button><button data-t="cj">Conjunto</button><button data-t="des">Desmanchar</button></div>
  <p class="sub" id="fhelp"></p>
  <div id="fquick" class="chips"></div>
@@ -352,7 +354,7 @@ small.ef,.cbx small.ef{color:#9dffb4!important}.cael{margin:4px 0 8px;padding-le
  <div class="row"><button id="gvolta">Voltar</button></div>
 </div></div></div>
 
-<div class="ov" id="petso"><div class="box"><div class="hd"><span>Pets</span><span id="pgold"></span></div><div class="bd">
+<div class="ov" id="petso"><div class="box"><div class="hd"><span>Pets</span><span id="pgold"></span></div><div class="bd"><div id="pcart" class="cartw"></div>
  <p class="sub" id="phelp"></p>
  <div class="pets" id="plist"></div>
  <div class="row"><button data-back>Voltar</button></div>
