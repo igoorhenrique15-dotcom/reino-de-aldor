@@ -11,7 +11,7 @@ Jogo de sobrevivência em hordas (estilo "survivors"), offline, em pixel art, fe
 - **Vila de Yngvar**: uma cidade para andar, com moradores que abrem loja, forja, pets, conquistas e álbum. O céu segue o relógio do aparelho.
 - **94 monstros e 84 chefes**, sendo 12 secretos que só aparecem no portal escondido de cada lugar.
 - **173 conquistas** com prêmio: ouro, pó mágico, cartas, ovos de pet.
-- **Itens fora da partida**: 8 espaços de equipamento, 16 conjuntos com poder em 4 e 6 peças, itens míticos com efeito único, 3 builds por classe, botão "Equipar tudo sozinho", forja (refinar, fundir, desmanchar).
+- **Itens fora da partida**: 8 espaços de equipamento, 17 conjuntos com poder em 4 e 6 peças, itens míticos com efeito único, 3 builds por classe, botão "Equipar tudo sozinho", forja (refinar, fundir, desmanchar).
 - **54 chapéus** que aparecem no personagem em todas as animações, cada um com um bônus pequeno e um jeito próprio de desbloquear.
 - **34 pets** que atacam, curam, protegem ou juntam itens.
 - **Cartas equipadas**: uma por peça, 25 combos, caçada e troca por fragmentos.
@@ -55,6 +55,7 @@ No site, ou com um servidor simples na pasta do projeto: `python3 -m http.server
 | `src/apto.js`, `art/build_apto.py` | Mapa Apartamento Trancado (13): cômodos sem fim, portas com cadeado e móveis; as peças entram no atlas por `art/build_maps.py` seguido de `art/webp.py` |
 | `src/casal.js`, `src/casaldata.js`, `art/build_casal.py` | Chefe Casal do Apartamento: golpes, falas, moedas ao apanhar e a despedida dele pela porta |
 | `src/filosofo.js`, `src/filofx.js`, `src/filomac.js`, `src/filodata.js`, `art/build_filosofo.py` | Classe Filósofo: regras das magias, desenhos, camada macabra (mãos de osso, almas, corvos, correntes, raios negros), aura e o personagem tatuado |
+| `src/bolsa.js` | Bolsa: setas de melhor ou pior, marcar vários itens (travar, desmanchar) e montagens salvas na tela do mapa |
 | `src/arvore.js`, `src/arvoredata.js`, `art/build_arvore.py` | Forma "Pele de Árvore" do Druida (id `urso`): desenho, raízes e transformação; `python3 art/build_arvore.py` (dentro de `art/`) gera o sprite e `... icone` troca só o ícone |
 | `art/webp.py` | Rode depois de qualquer script de `art/`: troca os PNG embutidos por WebP sem perda, para o arquivo ficar menor |
 | `build.py` | Monta `index.html` e a pasta `a/`: rode `python3 build.py` |

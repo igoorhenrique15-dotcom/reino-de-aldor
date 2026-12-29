@@ -30,9 +30,9 @@ const CLASSES={
  paladino:{nome:'Paladino',hp:155,spd:150,arma:'martelo',armor:3,regen:.4,pref:58,mel:1,desc:'Martelos sagrados, escudo e luz',tipo:'Tanque sagrado',jobs:['cruzado','templario'],cor:'#5a9bff',af:['maca','espada','escudo']},
  sacerdote:{nome:'Sacerdote',hp:127,spd:150,arma:'raiosanto',armor:1,regen:1,pref:120,desc:'Raios de luz, anjo e curas',tipo:'Cura e luz',jobs:['arcebispo','exorcista'],cor:'#ffd86a',af:['cajado','maca']},
  druida:{nome:'Druida',hp:130,spd:154,arma:'espinhos',armor:1,regen:.6,pref:105,desc:'Espinhos, lobos e forças da natureza',tipo:'Natureza e feras',jobs:['guardiao','xama'],cor:'#5fd86a',af:['cajado']},
- mago:{nome:'Mago',hp:116,spd:146,arma:'fogo',armor:0,pref:150,desc:'Fogo, gelo, raio e arcano',tipo:'Dano em área',jobs:['feiticeiro','arcanista'],cor:'#6fa8ff',af:['cajado','grimorio']},
+ mago:{nome:'Mago',hp:128,spd:146,arma:'fogo',armor:0,pref:150,manto:.2,desc:'Fogo, gelo e raio, com um manto de mana que protege a cada 8 s',tipo:'Dano em área',jobs:['feiticeiro','arcanista'],cor:'#6fa8ff',af:['cajado','grimorio']},
  guerreiro:{nome:'Guerreiro',hp:165,spd:154,arma:'espada',armor:2,pref:50,mel:1,desc:'Espada, machado e força bruta',tipo:'Corpo a corpo',jobs:['lorde','berserker'],cor:'#ff6a5a',af:['espada','machado','escudo']},
- arqueiro:{nome:'Arqueiro',hp:117,spd:168,arma:'flecha',armor:0,pref:150,desc:'Flechas, armadilhas e precisão',tipo:'Distância e crítico',jobs:['cacador','patrulheiro'],cor:'#8fe06a',af:['arco','adaga']},
+ arqueiro:{nome:'Arqueiro',hp:138,spd:168,arma:'flecha',armor:0,pref:150,esq:.22,desc:'Flechas e armadilhas, e esquiva de 22% dos golpes',tipo:'Distância e crítico',jobs:['cacador','patrulheiro'],cor:'#8fe06a',af:['arco','adaga']},
  bardo:{nome:'Bardo',hp:122,spd:162,arma:'notas',armor:0,regen:.5,pref:110,desc:'Notas cortantes e canções de poder',tipo:'Suporte e controle',jobs:['trovador','maestro'],cor:'#ff9ad0',af:['alaude','adaga']},
  bruxo:{nome:'Bruxo',hp:109,spd:148,arma:'sombra',armor:0,pref:135,desc:'Maldições, caveiras e demônios',tipo:'Maldição e invocação',jobs:['necromante','demonologista'],cor:'#b46bff',af:['foice','grimorio','cajado']},
  filosofo:{nome:'Filósofo',hp:136,spd:156,arma:'punho',armor:1,regen:.4,pref:62,mel:1,desc:'Punhos de sombra e uma mente que nada abala',tipo:'Dano e resistência',jobs:['inabalavel'],cor:'#d8405e',af:['maca','grimorio']},
@@ -488,10 +488,10 @@ const CONJ={
  sangue:{n:'do Sangue',c:'#ff4a4a',ic:'sk_furia',cls:'guerreiro',b:[['+15% vida',{hp:15}],['+15% dano e +1% roubo de vida',{dmg:15,roubo:1}],['+40% dano crítico',{critd:40}]],pw:['Sede de Sangue','Cada morte dá +1% de dano, até 25%. Some se você parar de matar','Até 45%. Cheia, solta um golpe giratório a cada 1,5 s']},
  cacada:{n:'da Caçada',c:'#8fe06a',ic:'sk_flecha',cls:'arqueiro',b:[['+6% crítico',{crit:6}],['+15% dano e +8% velocidade',{dmg:15,spd:8}],['+40% dano crítico',{critd:40}]],pw:['Flechas Vivas','A cada 12 acertos, 4 flechas perseguem inimigos','São 8 flechas. +25% de dano em elites e chefes']},
  harmonia:{n:'da Harmonia',c:'#ff9ad0',ic:'sk_notas',cls:'bardo',b:[['-8% recarga',{cd:8}],['+15% área e +10% dano',{area:15,dmg:10}],['+10% velocidade e +10% esquiva',{spd:10,esq:10}]],pw:['Refrão','A cada 6 magias, uma onda de som fere e atordoa em volta','A cada 4 magias, e a onda dá +20% de dano por 4 s']},
- almas:{n:'das Almas',c:'#b46bff',ic:'sk_cranios',cls:'bruxo',b:[['+25% dano de pets',{petd:25}],['+20% dano',{dmg:20}],['+1,5% roubo de vida e +15% área',{roubo:1.5,area:15}]],pw:['Colheita','A cada 10 mortes, 3 caveiras perseguem a horda','São 6 caveiras, e cada colheita levanta um esqueleto (até 3)']},
+ almas:{n:'das Almas',c:'#b46bff',ic:'sk_cranios',cls:'bruxo',b:[['+25% dano de pets',{petd:25}],['+20% dano',{dmg:20}],['+1,5% roubo de vida e +15% área',{roubo:1.5,area:15}]],pw:['Colheita','A cada 10 mortes, 3 caveiras perseguem a horda','São 6 caveiras, e cada colheita levanta um esqueleto (até 3)']}, vazio:{n:'do Vazio',c:'#ff4a72',ic:'olho',cls:'filosofo',b:[['+15% vida',{hp:15}],['+15% dano e +8% defesa',{dmg:15,def:8}],['-10% recarga e +15% área',{cd:10,area:15}]],pw:['Olho do Vazio','A cada 6 s um olho negro se abre no maior grupo: puxa, fere e cura 3% da vida','São 3 olhos de cada vez, e você recebe 10% menos dano']},
 };
 // where each set shows up more often: 3 per place (order of MAPS). Bosses follow the same order; secret bosses always drop one of the three
-const CJMAP=[['fera','sangue','vento'],['fortuna','cacada','relampago'],['sombras','almas','sagrado'],['muralha','relampago','juramento'],['raizes','cacada','arcano'],['dragao','sangue','muralha'],['aurora','fortuna','harmonia'],['harmonia','sombras','vento'],['raizes','almas','fera'],['almas','juramento','arcano'],['relampago','muralha','dragao'],['sagrado','aurora','juramento'],['harmonia','fortuna','aurora'],['fortuna','sombras','muralha']];
+const CJMAP=[['fera','sangue','vento'],['fortuna','cacada','relampago'],['sombras','almas','sagrado'],['muralha','relampago','juramento'],['raizes','cacada','arcano'],['dragao','sangue','vazio'],['aurora','fortuna','harmonia'],['harmonia','sombras','vento'],['raizes','almas','fera'],['vazio','juramento','arcano'],['relampago','muralha','dragao'],['sagrado','aurora','juramento'],['harmonia','fortuna','aurora'],['fortuna','sombras','vazio']];
 // unique effects of mythic items
 const UNIQ={
  explosao:['Detonação','Inimigos mortos têm 15% de chance de explodir'],barreira:['Guarda Eterna','Ganha uma barreira de 15% da vida a cada 10 s'],eco:['Eco','20% de chance de a magia disparar duas vezes'],executor:['Executor','+50% de dano em inimigos com menos de 35% da vida'],
@@ -503,7 +503,7 @@ const FOCO={
  dano:{n:'Dano',d:'Máximo de dano e chefes',ic:'ps:forca',w:{dmg:1.3,critd:.7,crit:.8,cd:.8,area:.6,chefe:.7,roubo:.35,hp:.3,def:.2,arm:.2,petd:.15},s:['dragao','arcano','sangue','relampago'],tg:{a:1.2,s:1.1}},
  critico:{n:'Crítico',d:'Críticos rápidos e fortes',ic:'ps:precisao',w:{crit:1.5,critd:1.4,dmg:.9,cd:.7,spd:.3,roubo:.5,esq:.3,hp:.2},s:['sombras','relampago','cacada','dragao'],tg:{s:1.5,a:1}},
  magia:{n:'Magia',d:'Recarga baixa e área enorme',ic:'ps:area',w:{cd:1.5,area:1.4,dmg:.9,hp:.3,reg:.2,crit:.3},s:['arcano','harmonia','relampago','vento','aurora'],tg:{a:1.6,c:1}},
- tanque:{n:'Tanque',d:'Aguenta tudo no meio da horda',ic:'ps:armadura',w:{hp:1.4,def:1.4,arm:1.2,reg:1,esq:.9,roubo:.8,dmg:.35,cd:.3},s:['muralha','juramento','sagrado','aurora','raizes'],tg:{d:2.2,a:1,c:1}},
+ tanque:{n:'Tanque',d:'Aguenta tudo no meio da horda',ic:'ps:armadura',w:{hp:1.4,def:1.4,arm:1.2,reg:1,esq:.9,roubo:.8,dmg:.35,cd:.3},s:['muralha','juramento','sagrado','aurora','raizes','vazio'],tg:{d:2.2,a:1,c:1}},
  feras:{n:'Invocador',d:'Pets e invocações lutam por você',ic:'ps:dominio',w:{petd:1.7,cd:.8,dmg:.7,hp:.5,area:.3},s:['fera','almas','raizes'],tg:{i:3,a:1}},
  fortuna:{n:'Fortuna',d:'Mais ouro, experiência e itens raros',ic:'x:ouro',w:{ouro:1.3,sorte:1.4,xp:1.2,ima:.5,dmg:.6,spd:.4,hp:.3},s:['fortuna'],tg:{a:1.3,s:1}},
 };
@@ -638,6 +638,7 @@ const HATS={
  chifrudo:{n:'Elmo Chifrudo',st:['arm',6],how:'Derrote 50 chefes',val:()=>TOTB(),need:50},
  aureola:{n:'Auréola',st:['reg',2],how:'Vença com o Sacerdote',val:()=>VC('sacerdote'),need:1},
  bruxa:{n:'Chapéu de Bruxa',st:['area',5],how:'Vença com o Bruxo',val:()=>VC('bruxo'),need:1},
+ retorcida:{n:'Coroa Retorcida',st:['def',5],how:'Vença com o Filósofo',val:()=>VC('filosofo'),need:1},
  asas:{n:'Asas de Valquíria',st:['dmg',5],how:'Vença com o Paladino',val:()=>VC('paladino'),need:1},
  tiara:{n:'Tiara de Prata',st:['cd',3],how:'Evolua 10 magias',val:()=>ST('evo'),need:10},
  ovo:{n:'Casca de Ovo',st:['petd',15],how:'Tenha 3 pets',val:()=>Object.keys(save.pt).length,need:3},

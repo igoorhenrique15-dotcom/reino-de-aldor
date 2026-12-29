@@ -59,7 +59,8 @@ const FOLK=[
  {n:'Folhinha',cls:'druida',job:null,hat:'broto',x:-3.2,y:15.4,d:0,ln:['Não pise nas flores.','Meu lobo só quer carinho.']},
  {n:'Trovão',cls:'bardo',job:'trovador',hat:null,x:-1.2,y:2.7,d:0,ln:['Lá, lá, lá... ♪','Uma moeda por uma canção?']},
  {n:'Sentinela',cls:'paladino',job:'cruzado',hat:null,w:[[-3.4,-.2],[-3.4,-1.7],[3.4,-1.7],[3.4,2.4],[-3.4,2.4]],ln:['Tudo tranquilo na praça.','Eu seguro, vocês batem.']},
- {n:'Morgrim',cls:'bruxo',job:'necromante',hat:'pirata',w:[[9.4,.3],[-9.6,.3]],ln:['Meus esqueletos são mansos.','Hoje tem lua cheia?']}];
+ {n:'Morgrim',cls:'bruxo',job:'necromante',hat:'pirata',w:[[9.4,.3],[-9.6,.3]],ln:['Meus esqueletos são mansos.','Hoje tem lua cheia?']},
+ {n:'Mestre Nero',cls:'filosofo',job:'inabalavel',hat:null,x:5,y:.9,d:0,ln:['A dor passou por aqui. Não achou ninguém.','Perdi tudo ontem. Dormi muito bem.','Respire. Agora bata.']}];
 const TFOLK=FOLK.map((f,i)=>({D:f,x:(f.w?f.w[0][0]:f.x)*TT,y:(f.w?f.w[0][1]:f.y)*TT,mdir:f.d||0,face:f.f||1,anim:i,moving:false,wi:1,wt:i}));
 function townSolid(x,y){const tx=x/TT,ty=(y+12)/TT;if(tx<-T_W||tx>T_W||ty<T_N-.15||ty>T_S)return true;if(townLiq(Math.round(tx),Math.round(ty))&&Math.abs(tx)>1.2)return true;if(Math.abs(tx)<1.6&&Math.abs(tx)>1.2&&ty>8.6&&ty<13.4)return true;
  for(const[,ox,oy,o]of TOBJ)if(o.c&&Math.abs(tx-ox)<o.c[0]+.22&&ty>oy-o.c[1]&&ty<oy+.2)return true;for(const n of NPCS)if(Math.hypot(tx-n.x,(ty-n.y-.3)*1.3)<.5)return true;return false}
@@ -100,8 +101,8 @@ function drawTDeco(d){const T=TOWN;
  drawDeco(d,T.y+10<d.y&&T.y>d.y-d.h+20&&Math.abs(T.x-d.x)<d.w*.5?.45:null)}
 const drawNpc=n=>{shadow(n.x*TT,n.y*TT+15,16);drawActor('npc_'+n.id,n.A||(n.A={x:n.x*TT,y:n.y*TT,mdir:0,face:1,anim:0,moving:false}))};
 const folkSpr=a=>{const f=a.D,n=heroSpr(f.cls,f.job);return f.hat?hatVar(n,f.hat):n};
-const drawFolk=a=>{shadow(a.x,a.y+15,16);drawActor(folkSpr(a),a)};
-const drawMe=()=>{const T=TOWN;add(1);glow(T.x,T.y-4,54,CLASSES[save.sel].cor,.25);add(0);shadow(T.x,T.y+15,17);const q={x:T.x,y:T.y,ren:renDe(save.sel)};renAura(q,T.y+15,0);drawActor(heroVis(save.sel,''),T);renAura(q,T.y+15,1)};
+const drawFolk=a=>{shadow(a.x,a.y+15,16);if(a.D.cls==='filosofo')filFumo(a.x,a.y+15,1,TOWN.t,1);drawActor(folkSpr(a),a)};
+const drawMe=()=>{const T=TOWN;add(1);glow(T.x,T.y-4,54,CLASSES[save.sel].cor,.25);add(0);shadow(T.x,T.y+15,17);if(save.sel==='filosofo')filFumo(T.x,T.y+15,1,T.t,0);const q={x:T.x,y:T.y,ren:renDe(save.sel)};renAura(q,T.y+15,0);drawActor(heroVis(save.sel,''),T);renAura(q,T.y+15,1)};
 function drawTown(dt){const T=TOWN;updTown(dt);const bx=Math.max(0,14.9*TT-VW),y0=-17.6*TT+VH,y1=21*TT-VH,cx=clamp(T.x,-bx,bx),cy=y0<y1?clamp(T.y-14,y0,y1):T.y-14;beginWorld(cx,cy);drawGround(TMAP,cx,cy);drawDecoGlows();
  RLIST.length=0;RN=0;const on=(x,y)=>Math.abs(x-cx)<VW+70&&Math.abs(y-cy)<VH+90;for(const n of NPCS)if(on(n.x*TT,n.y*TT))rnode(n.y*TT,drawNpc,n);for(const a of TFOLK)if(on(a.x,a.y))rnode(a.y,drawFolk,a);for(const P of T.pets)rnode(P.y,drawPet,P);for(const P of T.pen)if(on(P.x,P.y))rnode(P.y,drawPet,P);rnode(T.y,drawMe,null);rnode(PORY,drawTPortal,null);
  TALL.length=0;tallNear(cx,cy,TALL);for(const d of TALL)rnode(d.y,drawTDeco,d);RLIST.sort(byY);for(const n of RLIST)n.f(n.o);

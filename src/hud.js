@@ -115,7 +115,7 @@ const XCOL={caveira:'#8a94c8',estrela:'#ffd24a',coroa:'#ffd24a',portal:'#b060ff'
 function paintIcon(key){const[kind,id,ex]=key.split(':');
  if(kind==='sk'){iconBg(SK[id].cor);if(SK[id].fin)finIcon(SK[id].fin);else if(FILIC[id])FILIC[id]();else if(ICO['sk_'+id])artRect(IMG.i,ICO['sk_'+id][0]);else{const c=bake('falcao',0),s=40/c.width;ctx.imageSmoothingEnabled=false;ctx.drawImage(c,4,24-c.height*s/2,40,c.height*s)}}
  else if(kind==='ps'){iconBg(PASSIVES[id].cor);artRect(IMG.i,ICO['ps_'+id][0],38)}
- else if(kind==='cj'){iconBg(CONJ[id].c);artRect(IMG.i,ICO[CONJ[id].ic][CONJ[id].ic==='adaga'?3:0],38)}
+ else if(kind==='cj'){iconBg(CONJ[id].c);if(CONJ[id].ic==='olho')filOlhoIc();else artRect(IMG.i,ICO[CONJ[id].ic][CONJ[id].ic==='adaga'?3:0],38)}
  else if(kind==='it'){iconBg(RARS[+ex||0].c,true);artRect(IMG.i,ICO[id][+ex||0])}
  else if(kind==='mon'){const B=MON[id];iconBg(MCOLS[B.s]||'#8a94c8',true);sprFit(B.s,B.c||null,f0(B.s),24,45,42,41)}
  else if(kind==='boss'){const B=BOSS[id];iconBg(B.cor,true);sprFit(B.s,B.c||null,f0(B.s),24,45,43,42)}

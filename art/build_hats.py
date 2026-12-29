@@ -173,7 +173,20 @@ def tormento(d):
     a=C();K=hexr('2a0a4a 5a1a9a a04af0 e8c0ff')
     for x,h,w,t in ((84,11,3,-4),(108,11,3,4),(89.5,17,3.4,-2),(102.5,17,3.4,2),(96,23,4,0)): poly(a,[(x-w,80),(x-w+t*.4,80-h*.6),(x+t,80-h),(x+w+t*.4,80-h*.6),(x+w,80)],K)
     m=(np.abs(YY-80)<2)&(np.abs(XX-96)<14.4);a[m]=(*BLK[1],255);a[m&(YY<79.4)]=(*BLK[2],255);ell(a,96,80,2.4,2.2,hexr('c01a5a ff5a9a ffd0e0'));return fin(a,(18,4,36))
+def retorcida(d):
+    """crown of twisted black branches that rise like horns, with red berries"""
+    R=Image.new('RGBA',(192,192),(0,0,0,0));LV=hexr('2a2036 4e3c62 8468a0 c8b0dc');L=[]
+    N={'s':[(-1.5,83,60),(-5,82,52),(-8.6,80.4,40),(-11.6,78,22),(-13.2,74.6,4)],'n':[(-1.5,81,62),(-5,80.6,54),(-8.6,79.6,40),(-11.6,77.6,22),(-13.2,74.6,4)]}
+    if d=='e': L=[(96+x,y,r) for x,y,r in ((-12.4,74.8,-8),(-11,78.4,-26),(-7.6,80.6,-44),(-3.4,81.8,-54),(1,82.4,-58),(5.4,82.2,-60),(9.4,81,-62))]
+    else:
+        for x,y,r in N[d]: L+=[(96+x,y,-r),(96-x,y,r)]
+    for i,(x,y,r) in enumerate(reversed(L)):
+        l=C();ell(l,x,y-2.6,1.9,4.1,LV,r*.62);px_(l,[(round(x),round(y-1))],LV[0]);R.alpha_composite(fin(l,(8,4,12)))
+    a=C()
+    for x,y in (((91,84),(101,84),(84,80)) if d=='s' else ((92,83.4),(101,83.4)) if d=='e' else ((96,82.6),)): ell(a,x,y,1.6,1.6,hexr('8a0c22 e0304a ffa0a8'))
+    R.alpha_composite(fin(a,(8,4,12)));return R
 CUSTOM={'coelho':coelho,'gosma':gosma,'cogumelo':cogu,'abobora':abobora,'aureola':halo,'broto':broto,'laco':laco,'ovo':ovo,'flores':flores,'palha':palha,'passaro':passaro,'estrela':estrela,'cerejeira':cerejeira,'sapinho':sapinho,'engenheiro':engenheiro,'sol':sol,'polvo':polvo,'rosa':rosa,'bobo':bobo,'antena':antena,'trevas':trevas,'inferno':inferno,'tormento':tormento}
+NOVOS={'retorcida':retorcida}# drawn last, so that the pieces of the older hats keep their numbers
 LPC={'cavaleiro':[('hat_helmet_close','iron'),('hat_accessory_plumage','purple')],'raposa':[('head_ears_wolf',['orange','white'])],'natal':[('hat_holiday_christmas','red'),('hat_holiday_santa','white')],'elfo':[('hat_holiday_christmas','green'),('hat_holiday_elf','yellow')],
  'gato':[('head_ears_cat',['black','pink'])],'lobo':[('head_ears_wolf',['gray','white'])],'viking':[('hat_helmet_spangenhelm_viking','gold')],'chifrudo':[('hat_helmet_horned','iron')],
  'coroa':[('hat_formal_crown','crown_gold')],'tiara':[('hat_formal_tiara','tiara_silver')],'cartola':[('hat_formal_tophat','black')],'coco':[('hat_formal_bowler','base_brown')],
@@ -234,6 +247,11 @@ if __name__=='__main__':
             else:q[ix]=0
         assert all(v is not None for v in f),n
         out['p'][n]={'f':[x for v in f for x in v],'q':q if any(q) else 0};print(n,N,'quadros',sum(1 for v in q if v),'com remendo; total de pecas',len(cell))
+    for k,f in NOVOS.items():
+        r=[]
+        for d in 'sen':
+            im=f(d);bb=im.getbbox();r.append([put(im.crop(bb)),bb[0]-AX,bb[1]-AY])
+        out['h'][k]=r
     order=sorted(range(len(cell)),key=lambda i:-cell[i].size[1]);W=512;x=y=rh=0;pos={}
     for i in order:
         w,h=cell[i].size

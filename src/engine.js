@@ -89,6 +89,8 @@ function itLine(it){return Object.keys(it.st).map(k=>fmtSt(k,itVal(it,k))).join(
 function itName(it){return it.nome+(it.cj?' '+CONJ[it.cj].n:'')+(it.ref?' +'+it.ref:'')}
 function itPow(it,cls){let s=0;for(const k in it.st)s+=itVal(it,k)/STATS[k].b;return Math.round(s*10*(cls&&CLASSES[cls].af.includes(it.base)?1.3:1)+(it.uq?30:0)+(it.cj?6:0))}
 function findIt(id){return save.inv.find(i=>i.id===id)}
+// in a saved loadout of any class: never offered to be destroyed, melted or sold
+function isBd(id){for(const c in save.ld)for(const b of save.ld[c].b||[])if(b&&b.eq)for(const s in b.eq)if(b.eq[s]===id)return true;return false}
 function isEq(id){for(const c in save.ld)for(const s in save.ld[c].eq)if(save.ld[c].eq[s]===id)return true;return false}
 function eqItems(cls,eq){const o={};eq=eq||hLd(cls).eq;for(const sl in SLOTS){const it=eq[sl]&&findIt(eq[sl]);if(it)o[sl]=it}return o}
 function sumItems(cls,its){const T={},uq={},cj={};
@@ -150,7 +152,7 @@ function mkPlayer(cls){
   cdMul:(1-upv('cd'))*(1-Math.min(60,g('cd'))/100)*(1-soft(A.agi*.3+A.int*.5,35,60)/100),magMul:1+upv('ima')+g('ima')/100,xpMul:1+upv('xp')+g('xp')/100,
   regen:(c.regen||0)+upv('reg')+g('reg')+A.vit*.06,armor:c.armor+g('arm'),crit:.08+upv('crit')+g('crit')/100+A.des*.005,critD:2+upv('critd')+g('critd')/100+A.sor*.03,
   dr:1-(1-upv('def'))*(1-Math.min(65,g('def'))/100),bossMul:1+upv('chefe')+g('chefe')/100+A.des*.01,goldMul:g('ouro')/100+A.sor*.01,luck:1+upv('sorte')+g('sorte')/100+A.sor*.01,
-  area:1+upv('area')+Math.min(120,g('area'))/100+soft(A.int*.8,60,60)/100,petMul:1+upv('pet')+g('petd')/100,esq:Math.min(.5,(g('esq')+A.agi*.2)/100),roubo:Math.min(6,g('roubo')),uq:E.uq,
+  area:1+upv('area')+Math.min(120,g('area'))/100+soft(A.int*.8,60,60)/100,petMul:1+upv('pet')+g('petd')/100,esq:Math.min(.5,(c.esq||0)+(g('esq')+A.agi*.2)/100),roubo:Math.min(6,g('roubo')),uq:E.uq,
   inv:0,disc:2,ban:{},fx:0,fy:1,face:1,dir:0,lv:1,xp:0,next:5,weapons:{},passives:{},revives:save.up.rev||0,fenix:E.uq.fenix?1:0,reroll:3,moving:false,anim:0,cast:0,castA:Math.PI/2,ut:0,slowT:0,buff:{}};
  p.sp=cjPow(E.cj);oathFx(p);p.xpj=E.uq.projetil?1:0;p.petCd=E.uq.matilha?1/1.4:1;p.maxHp=Math.round(p.baseHp*p.maxHpMul);p.hp=p.maxHp;
  return renHeroi(caHeroi(p,cls),cls)}
@@ -171,8 +173,8 @@ function mkPet(id,i){const P=PETS[id],S=save.pt[id];return{id,i,lv:S.lv,evo:S.lv
 function recalcHp(){const p=G.p,o=p.maxHp;p.maxHp=Math.round(p.baseHp*p.maxHpMul);p.hp=Math.min(p.maxHp,p.hp+Math.max(0,p.maxHp-o))}
 function addWeapon(id){const p=G.p;if(p.weapons[id])p.weapons[id].lv=Math.min(WMAX,p.weapons[id].lv+1);else p.weapons[id]={lv:1,cd:.3,cdMax:1,evo:false}}
 function banner(t){if(COS)return;if(NET&&NET.nw)NET.ev.push(['bn',t]);G.banner={t,life:2.6,max:2.6}}
-function wName(id){if(id==='uniao')return'Ataque em dupla';if(id==='pet')return G&&G.pets.length?G.pets.map(P=>PETS[P.id].nome).join(' e '):'Pet';if(id==='uq')return'Efeito de item';if(id==='set')return cjDmgName();if(CASRC[id])return id==='carta'?'Cartas':'Aliados das cartas';const w=G&&G.p.weapons[id];return w&&w.evo&&EVO[id]?EVO[id].nome:SK[id]?SK[id].nome:id}
-function wCol(id){return SK[id]?SK[id].cor:id==='uq'?'#ffa21a':'#d0a070'}
+function wName(id){if(id==='uniao')return'Ataque em dupla';if(id==='pet')return G&&G.pets.length?G.pets.map(P=>PETS[P.id].nome).join(' e '):'Pet';if(id==='uq')return'Efeito de item';if(id==='expl')return'Detonação';if(id==='bomba')return'Bomba sagrada';if(id==='set')return cjDmgName();if(CASRC[id])return id==='carta'?'Cartas':'Aliados das cartas';const w=G&&G.p.weapons[id];return w&&w.evo&&EVO[id]?EVO[id].nome:SK[id]?SK[id].nome:id}
+function wCol(id){return SK[id]?SK[id].cor:id==='uq'||id==='expl'||id==='bomba'?'#ffa21a':'#d0a070'}
 function heal(v,show){if(COS)return nShareHeal(v);const p=G.p;if(v<=0||p.hp>=p.maxHp||p.down)return;p.hp=Math.min(p.maxHp,p.hp+v);if(show)addNum(p.x,p.y-62,'+'+Math.round(v),false,'heal')}
 
 // ================= PERFORMANCE =================
@@ -231,17 +233,19 @@ function cracksN(n){const c=[];for(let i=0;i<n;i++)c.push(Math.random()*TAU);ret
 
 // ================= COMBAT =================
 // late-game class balance: fades in between levels 10 and 45
-const CLK={paladino:1.1,sacerdote:.85,druida:.95,mago:.44,guerreiro:2,arqueiro:1.4,bardo:1.35,bruxo:.95,filosofo:1.04},CLB={paladino:1.1,sacerdote:1.45,druida:2,mago:1.5,guerreiro:2,arqueiro:1.6,bardo:1.5,bruxo:1.3,filosofo:1.35},// second list: against bosses, where there is no crowd to hit
- clK=(p,b)=>1+(((b?CLB:CLK)[p.cls]||1)-1)*clamp((p.lv-10)/35,0,1);
-function hitEnemy(e,d,kx,ky,kb,src){
+const LATEK=.9,CLK={paladino:1.1,sacerdote:.85,druida:.95,mago:3.2,guerreiro:2,arqueiro:4.6,bardo:1.35,bruxo:.95,filosofo:1.04},CLB={paladino:1.1,sacerdote:1.45,druida:2,mago:1.5,guerreiro:2,arqueiro:1.6,bardo:1.5,bruxo:1.3,filosofo:1.35},// second list: against bosses, where there is no crowd to hit
+ // spells also grow against the crowd in the long matches, so that they lead the damage and not the effects of the items
+ clK=(p,b)=>(1+(((b?CLB:CLK)[p.cls]||1)-1)*clamp((p.lv-10)/35,0,1))*(b?1:1+LATEK*clamp((p.lv-30)/60,0,1));
+// 'expl' (item effect Detonação) is a share of the life of the enemy that died: no critical, no bonus on top
+function hitEnemy(e,d,kx,ky,kb,src){const ex=src==='expl';
  if(COS){if(!e.dead&&!e.prop&&!e.zz&&!(e.imm>0)){e.flash=.06;if(kb&&NET.host&&!e.boss){const m=e.elite?.4:e.r>17?.55:1;e.vx+=kx*kb*m;e.vy+=ky*kb*m}}return 0}
  if(e.dead||e.imm>0)return 0;const p=G.p;
  if(e.prop){if((e.ph2||0)>G.t)return 0;e.ph2=G.t+.12;e.hp--;e.flash=.08;if(e.hp<=0){nKilled(e);breakProp(e)}return 0}
- if(e.zz)wakeMimic(e);d*=clK(p,e.boss);
+ if(e.zz)wakeMimic(e);const d0=d;d*=clK(p,e.boss);
  const holy=HOLYSRC[src]&&e.und;if(holy)d*=1.5;if(p.rage>0)d*=p.rageK||1.3;if(p.song>0)d*=p.songK||1.2;if(p.buff.forca>0)d*=1.5;if(p.bk)d*=1+p.bk*.1;if(e.boss||e.elite)d*=p.bossMul;if(G.ms[src])d*=G.ms[src];if(SUMSRC[src])d*=p.petMul;
  if(e.arm)d*=e.arm;if(e.charm>0)d*=e.charmK||1.3;if(p.uq.executor&&e.hp<e.max*.35)d*=1.5;if(p.uq.furia&&p.hp<p.maxHp*.4)d*=1.6;
  if(p.elo)d*=eloD(p,e);if(p.ca)d*=caMul(p,e);if(p.sp)d*=cjMul(e,src);
- const crit=Math.random()<p.crit+(p.buff.furia>0?.25:0)+(p.elo==='arqueiro'?.12:0);let v=Math.max(1,Math.round(d*p.dmgMul*(crit?p.critD+Math.max(0,p.crit-1):1)));
+ const crit=!ex&&Math.random()<p.crit+(p.buff.furia>0?.25:0)+(p.elo==='arqueiro'?.12:0);let v=ex?Math.max(1,Math.round(d0)):Math.max(1,Math.round(d*p.dmgMul*(crit?p.critD+Math.max(0,p.crit-1):1)));
  if(e.boss){if(e.brk>0)v=Math.round(v*1.5);const over=v-e.bud;if(over>0){let lk=over*(e.mega?.004:.015);if(!e.mega){if(G.t>(e.lkT||-1)+.5){e.lkT=G.t;e.lk=e.max*.01}lk=Math.min(lk,e.lk);e.lk-=lk}v=Math.max(1,Math.round(Math.max(0,e.bud)+lk))}e.bud=Math.max(0,e.bud-v)}
  if(src){const re=Math.min(v,Math.max(0,e.hp));G.dmgBy[src]=(G.dmgBy[src]||0)+re;if(p.roubo)G.ls+=re*p.roubo/100}
  e.hp-=v;const nx=nOn()&&!NET.host;if(nx)nHit(e,v);else if(e.boss)guardHit(e,v,crit?1.5:1);e.flash=.07;e.sq=.12;if(kb&&!nx&&!e.boss){const m=e.elite?.4:e.r>17?.55:1;e.vx+=kx*kb*m;e.vy+=ky*kb*m}
@@ -265,7 +269,7 @@ function killEnemy(e,src){
  if(e.maldT>0)curseJump(e);if(p.sp&&src)cjKill(e,src);
  if(e.boss)return killBoss(e);
  dropGem(e.x,e.y,Math.max(1,Math.round(e.xp*(1+G.t/900))));
- if(p.uq.explosao&&Math.random()<.15&&G.later.length<24){const R=62*p.area,D=(18+e.max*.12)/p.dmgMul;G.later.push({t:.08,f(){fx('boom',e.x,e.y,R,.35,'#ffb04a');fxs('xboom',e.x,e.y-8,{s:R/60,life:.4,max:.4});hitArea(e.x,e.y,R,D,'uq',60)}})}
+ if(p.uq.explosao&&Math.random()<(src==='expl'?.08:.15)&&G.later.length<24){const R=62*p.area,D=18+e.max*.1;G.later.push({t:.08,f(){fx('boom',e.x,e.y,R,.35,'#ffb04a');fxs('xboom',e.x,e.y-8,{s:R/60,life:.4,max:.4});hitArea(e.x,e.y,R,D,'expl',60)}})}
  if(e.b==='spore'&&!nx&&G.ez.length<9&&Math.random()<.3)G.ez.push({k:'esporo',x:e.x,y:e.y,R:44,life:3,max:3,tt:.4,dmg:e.dmg*.45});
  if(ty==='duende'){stAdd('duende');banner('Tesouro do duende!');for(let i=0;i<16;i++)G.items.push({x:e.x+rnd(-60,60),y:e.y+rnd(-46,46),k:'moeda',v:4+Math.round(G.lv*3)});G.items.push({x:e.x,y:e.y,k:'equip',rar:rollRar(lootW([0,55,34,10,.6]))});sfx('evo');return}
  if(ty==='mimico'){for(let i=0;i<5;i++)G.items.push({x:e.x+rnd(-30,30),y:e.y+rnd(-24,24),k:'moeda',v:3+Math.round(G.lv)});if(Math.random()<.35)G.items.push({x:e.x,y:e.y,k:'equip',rar:rollRar(lootW([40,40,16,3,.2]))})}
@@ -291,7 +295,7 @@ function dropGem(x,y,v){if(G.gems.length>170){let b=G.gems[0],bd=1e12;for(let i=
 function hurtPlayer(raw){
  const p=G.p;if(COS||p.al||p.down||p.inv>0||G.over||G.dying>0)return;
  if(p.esq>0&&Math.random()<p.esq){p.inv=.3;addNum(p.x,p.y-62,'Esquiva',false,'esq');if(p.ca)caEsquiva();return}
- let v=Math.max(1,Math.round((raw-p.armor*(1+G.lv*.35))*(1-p.dr)*(p.urso>0?.55:1)*(p.elo==='paladino'?.85:p.elo==='filosofo'?.92:1)*(G.pets.some(P=>P.ab==='nova'&&P.evo)?.9:1)));
+ let v=Math.max(1,Math.round((raw-p.armor*(1+G.lv*.35))*(1-p.dr)*(p.sp&&p.sp.vazio>1?.9:1)*(p.urso>0?.55:1)*(p.elo==='paladino'?.85:p.elo==='filosofo'?.92:1)*(G.pets.some(P=>P.ab==='nova'&&P.evo)?.9:1)));
  if(G.modo&&G.modo.id==='corrida')v=corTeto(v);else if((!G.modo||G.modo.id==='evento')&&!G.endless&&G.dif<2)v=Math.min(v,Math.ceil(p.maxHp*.65));
  if(p.ca&&!(v=caDano(v)))return;if(p.sp)cjHurt();
  if(p.barrier>0){const ab=Math.min(p.barrier,v);p.barrier-=ab;v-=ab;fx('bhit',p.x,p.y,34,.25,'#cfeeff');if(p.barrier<=0)barrierPop();if(v<=0){p.inv=.3;return}}
@@ -559,6 +563,7 @@ function update(dt){
  if(p.regen>0&&!p.down)p.hp=Math.min(p.maxHp,p.hp+p.regen*dt);
  if(p.urso>0&&!p.down)p.hp=Math.min(p.maxHp,p.hp+p.maxHp*.006*dt);// Pele de Árvore
  if(G.ls>0&&!p.down){const h=Math.min(G.ls,p.maxHp*.06*dt);G.ls=Math.min(G.ls-h,p.maxHp*.15);p.hp=Math.min(p.maxHp,p.hp+h)}
+ const mt=CLASSES[p.cls].manto;if(mt&&!p.down&&(p.mt=(p.mt==null?4:p.mt)-dt)<=0){p.mt=8;if(!(p.barrier>p.maxHp*mt))giveBarrier(p.maxHp*mt,6,AR(110),20+p.lv*5)}// Manto de Mana, the protection of the mage
  if(p.ca&&!p.down)caTempo(dt);
  // unique item effects on a timer
  if((p.uq.barreira||p.uq.raio)&&!p.down){p.ut+=dt;if(p.uq.raio&&(p.ur=(p.ur||0)-dt)<=0){p.ur=2;const t=sortedTargets();if(t.length){const e=t[Math.floor(Math.random()*Math.min(12,t.length))];boltFx(e.x,e.y,'#ffe27a');hitArea(e.x,e.y,40*p.area,(30+p.lv*3),'uq')}}if(p.uq.barreira&&p.ut>=10){p.ut=0;if(!(p.barrier>0))giveBarrier(p.maxHp*.15,8)}}
@@ -608,7 +613,7 @@ function takeItem(it){const p=G.p;
  if(it.k==='moeda'){if(p.sp)cjCoin();G.gold+=it.v;addNum(p.x,p.y-62,'+'+it.v,false,'gold');sfx('coin')}
  else if(it.k==='carne')heal(p.maxHp*.3,1);
  else if(it.k==='ima'){G.magT=60;for(const g of G.gems)g.mag=true;banner('Ímã ativo por 1 minuto!');sfx('item')}
- else if(it.k==='bomba'){G.flash=.5;shakeIt(.4);sfx('boom');fx('ring',p.x,p.y,420,.6,'#ffd24a');banner('Bomba sagrada!');for(const e of G.enemies)if(!e.dead&&!e.prop&&inView(e))hitEnemy(e,e.boss?60:e.max*1.2/p.dmgMul,0,0,0,'uq')}
+ else if(it.k==='bomba'){G.flash=.5;shakeIt(.4);sfx('boom');fx('ring',p.x,p.y,420,.6,'#ffd24a');banner('Bomba sagrada!');for(const e of G.enemies)if(!e.dead&&!e.prop&&inView(e))hitEnemy(e,e.boss?60:e.max*1.2/p.dmgMul,0,0,0,'bomba')}
  else if(it.k==='card'){G.cards.push(it.ct);guAcheiCarta(it.ct);banner('Carta '+CARDS[it.ct][0]+'!');sfx('evo')}
  else if(it.k==='ovo'){G.eggs.push(it.pet);banner('Ovo de '+PETS[it.pet].nome+'!');sfx('evo')}
  else if(it.k==='equip'){const ni=genItem(it.rar,{cls:p.cls,bo:it.bo});G.loot.push(ni);guAcheiItem(ni);banner(RARS[it.rar].n+': '+itName(ni));sfx('item')}
