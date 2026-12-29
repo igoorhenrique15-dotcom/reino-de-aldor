@@ -51,7 +51,7 @@ const JOBS={
  templario:{nome:'Templário',desc:'+25% dano e +1 vida/s. Nova magia: Onda Sagrada',fx:p=>{p.dmgMul+=.25;p.regen+=1},arma:'onda'},
  arcebispo:{nome:'Arcebispo',desc:'+2 vida/s e +30% vida. Nova magia: Graça Divina',fx:p=>{p.regen+=2;p.maxHpMul+=.3},arma:'graca'},
  exorcista:{nome:'Exorcista',desc:'+30% dano. Nova magia: Exorcismo',fx:p=>{p.dmgMul+=.3},arma:'exorcismo'},
- guardiao:{nome:'Guardião da Mata',desc:'+40% vida e +1 armadura. Nova magia: Forma Bestial',fx:p=>{p.maxHpMul+=.4;p.armor+=1},arma:'urso'},
+ guardiao:{nome:'Guardião da Mata',desc:'+40% vida e +1 armadura. Nova magia: Pele de Árvore',fx:p=>{p.maxHpMul+=.4;p.armor+=1},arma:'urso'},
  xama:{nome:'Xamã',desc:'+25% dano e -8% recarga. Nova magia: Tempestade',fx:p=>{p.dmgMul+=.25;p.cdMul*=.92},arma:'tempestade'},
  feiticeiro:{nome:'Feiticeiro',desc:'+30% dano. Nova magia: Chuva de Meteoros',fx:p=>{p.dmgMul+=.3},arma:'meteoro'},
  arcanista:{nome:'Arcanista',desc:'-15% recarga. Nova magia: Mísseis Arcanos',fx:p=>{p.cdMul*=.85},arma:'misseis'},
@@ -110,7 +110,7 @@ const SK={
  lua:{nome:'Raio Lunar',cor:'#bfd8ff',tg:'s',pw:8,desc:'Feixe da lua que persegue os inimigos',cd:l=>4.4-l*.18},
  folhas:{nome:'Folhas Cortantes',cor:'#8fe07a',tg:'a',pw:7,desc:'Folhas afiadas giram ao seu redor',cd:()=>0,loop:true},
  cogumelo:{nome:'Cogumelos Explosivos',cor:'#ff8a7a',tg:'a',pw:7,desc:'Cogumelos que explodem em esporos venenosos',cd:l=>1.9-l*.08},
- urso:{nome:'Forma Bestial',cor:'#c88a52',tg:'ad',pw:9,desc:'Vira fera: garras em volta, menos dano recebido e mais velocidade',cd:l=>11-l*.5},
+ urso:{nome:'Pele de Árvore',cor:'#a8a04a',tg:'ad',pw:9,desc:'A casca cobre o corpo: raízes açoitam em volta, muito menos dano recebido e cura leve',cd:l=>11-l*.5},
  tempestade:{nome:'Tempestade',cor:'#9fe0ff',tg:'a',pw:9,desc:'Raios caem sem parar em volta de você',cd:l=>3-l*.12},
  // mago
  fogo:{nome:'Bola de Fogo',cor:'#ff7a2e',tg:'a',pw:9,desc:'Projétil que explode em área',cd:l=>1.3-l*.06},

@@ -5,7 +5,7 @@ Jogo de sobrevivência em hordas (estilo "survivors"), offline, em pixel art, fe
 ## O que tem no jogo
 
 - **8 classes**: Guerreiro, Paladino, Sacerdote, Druida, Mago, Arqueiro, Bardo e Bruxo. Cada uma tem 8 magias só dela, 2 caminhos com 3 evoluções cada (a última dá uma magia final) e os próprios tipos de arma.
-- **12 lugares**, cada um com terreno, cenário, luz, clima, música, monstros e chefes próprios: Campos de Yngvar, Costa dos Naufrágios, Dunas de Sarum, Vale das Cerejeiras, Cripta Esquecida, Pântano Sombrio, Pico Congelado, Jardins do Castelo, Bosque Rubro, Fortaleza de Engrenagens, Fenda Vulcânica e Templo Celestial.
+- **13 lugares**, cada um com terreno, cenário, luz, clima, música, monstros e chefes próprios: Campos de Yngvar, Costa dos Naufrágios, Dunas de Sarum, Vale das Cerejeiras, Cripta Esquecida, Pântano Sombrio, Pico Congelado, Jardins do Castelo, Bosque Rubro, Fortaleza de Engrenagens, Fenda Vulcânica e Templo Celestial.
 - **Dificuldades** por lugar: Normal, Difícil, Pesadelo, Inferno e Tormento 1, 2, 3... sem fim. Elites ganham poderes, chefes aprendem ataques novos e chegam com guarda-costas, e o prêmio cresce junto.
 - **Mapa do Reino**: tela para escolher o lugar e a dificuldade, com o poder recomendado de cada combinação.
 - **Vila de Yngvar**: uma cidade para andar, com moradores que abrem loja, forja, pets, conquistas e álbum. O céu segue o relógio do aparelho.
@@ -20,6 +20,9 @@ Jogo de sobrevivência em hordas (estilo "survivors"), offline, em pixel art, fe
 - **Entrada dos chefes** (`src/cine.js`): a câmera vai até o chefe e o nome cruza a tela; dá para pular com um toque ou desligar nas opções. As asas das evoluções batem (`src/asas.js`) e cada lugar, a Vila, os Desafios e o Vorath têm a própria música (`SONGS` em `src/core.js`).
 - **Ranking da semana** (`src/ranking.js`, `banco/ranking.sql`): cada partida vira pontos.
 - **Evento da Semana e Loja da Semana** (`src/semana.js`, `banco/evento.sql`): toda segunda-feira muda o lugar e a regra (8 regras), com ranking próprio e níveis que ajustam a força. As partidas dão Selos, trocados por 6 chapéus e 4 pets que só existem nessa loja.
+- **Praia do Pôr do Sol** (`src/moca.js`): lugar especial, sempre aberto, com a força do último lugar vencido e a Rainha dos Stories como chefe final (as falas ficam em `MOF`).
+- **Força dos monstros**: a cada 5 minutos de partida eles ganham vida, dano e XP (`FPASSO` em `src/engine.js`).
+- **Destruir itens em massa** (`src/limpa.js`): por raridade e só os que nenhuma classe usaria.
 - **Guia**: 16 builds e 8 de começo, com o que falta e onde cai (`src/guia.js`).
 - **Álbum** com 177 cartas de monstro e loja com 16 melhorias sem limite de nível, com botão que gasta o ouro sozinho.
 - Botão AUTO de habilidades e modo Auto Jogo.
@@ -49,6 +52,7 @@ No site, ou com um servidor simples na pasta do projeto: `python3 -m http.server
 | `src/sprites.js`, `src/mapdata.js`, `src/icondata.js`, `src/hats.js`, `src/npcs.js`, `src/rbsdata.js` | Imagens já embutidas (geradas pelos scripts de `art/`) |
 | `art/` | Scripts Python que montam os sprites, mapas, ícones, chapéus, moradores e créditos |
 | `art/heroes_evo.py`, `art/evolib.py`, `art/fx_evo.py`, `art/build_evo.py` | Heróis da 2ª e 3ª evolução e os efeitos `ev*` das magias finais; `python3 art/build_evo.py` gera `src/sprites2.js` |
+| `src/arvore.js`, `src/arvoredata.js`, `art/build_arvore.py` | Forma "Pele de Árvore" do Druida (id `urso`): desenho, raízes e transformação; `python3 art/build_arvore.py` (dentro de `art/`) gera o sprite e `... icone` troca só o ícone |
 | `art/webp.py` | Rode depois de qualquer script de `art/`: troca os PNG embutidos por WebP sem perda, para o arquivo ficar menor |
 | `build.py` | Monta `index.html` e a pasta `a/`: rode `python3 build.py` |
 

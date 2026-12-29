@@ -289,7 +289,7 @@ function dropGem(x,y,v){if(G.gems.length>170){let b=G.gems[0],bd=1e12;for(let i=
 function hurtPlayer(raw){
  const p=G.p;if(COS||p.al||p.down||p.inv>0||G.over||G.dying>0)return;
  if(p.esq>0&&Math.random()<p.esq){p.inv=.3;addNum(p.x,p.y-62,'Esquiva',false,'esq');if(p.ca)caEsquiva();return}
- let v=Math.max(1,Math.round((raw-p.armor*(1+G.lv*.35))*(1-p.dr)*(p.urso>0?.65:1)*(p.elo==='paladino'?.85:1)*(G.pets.some(P=>P.ab==='nova'&&P.evo)?.9:1)));
+ let v=Math.max(1,Math.round((raw-p.armor*(1+G.lv*.35))*(1-p.dr)*(p.urso>0?.55:1)*(p.elo==='paladino'?.85:1)*(G.pets.some(P=>P.ab==='nova'&&P.evo)?.9:1)));
  if(G.modo&&G.modo.id==='corrida')v=corTeto(v);else if((!G.modo||G.modo.id==='evento')&&!G.endless&&G.dif<2)v=Math.min(v,Math.ceil(p.maxHp*.65));
  if(p.ca&&!(v=caDano(v)))return;if(p.sp)cjHurt();
  if(p.barrier>0){const ab=Math.min(p.barrier,v);p.barrier-=ab;v-=ab;fx('bhit',p.x,p.y,34,.25,'#cfeeff');if(p.barrier<=0)barrierPop();if(v<=0){p.inv=.3;return}}
@@ -548,13 +548,14 @@ function update(dt){
  if(p.down)mx=my=0;let ml=Math.hypot(mx,my);if(ml>1){mx/=ml;my/=ml;ml=1}
  if(p.danca>0&&!p.down){const m=mocaPasso(mx,my);mx=m[0];my=m[1];ml=Math.max(.1,Math.hypot(mx,my));if(ml>1){mx/=ml;my/=ml;ml=1}}
  p.liq=liqAt(p.x,p.y+6);p.moving=ml>.05;
- const sp=p.spd*p.spdMul*(p.slowT>0?.55:1)*(SLOWL[p.liq]||1)*(p.song>0?1.15:1)*(p.urso>0?1.18:1)*(p.buff.vento>0?1.3:1)*(p.elo==='druida'?1.12:1);
+ const sp=p.spd*p.spdMul*(p.slowT>0?.55:1)*(SLOWL[p.liq]||1)*(p.song>0?1.15:1)*(p.urso>0?1.05:1)*(p.buff.vento>0?1.3:1)*(p.elo==='druida'?1.12:1);
  if(p.moving){p.fx=mx/ml;p.fy=my/ml;if(Math.abs(mx)>.15)p.face=mx>0?1:-1;p.anim+=dt*sp*ml/15;p.mdir=Math.abs(p.fx)>Math.abs(p.fy)*.85?1:p.fy>0?0:2;if(SLOWL[p.liq]&&Math.random()<dt*7)fx('ripple',p.x,p.y+10,18,.6,p.liq==='lodo'?'#b8d88a':'#dff4ff');else if(!LOW&&Math.random()<dt*5)part({k:'smoke',x:p.x-p.fx*8,y:p.y+14,vx:-p.fx*20,vy:-8,life:.4,max:.4,col:DUST[G.map],r:5})}
  p.x+=mx*sp*dt;p.y+=my*sp*dt;
  if(HOT[p.liq]&&(p.lvT=(p.lvT||0)-dt)<=0){p.lvT=.5;if(p.inv<=0){hurtPlayer((6+MAPS[G.map].lv*2)*G.D.dm+p.armor*(1+G.lv*.35));if(p.liq==='lava')flame(p.x,p.y+6,1);else puff(p.x,p.y+4,'#9aff5a',22,.4)}}
  for(const k of['inv','cast','hitT','slowT'])if(p[k]>0)p[k]=Math.max(0,p[k]-dt);for(const k of['rage','song','urso'])if(p[k]>0)p[k]-=dt;for(const k in p.buff)if(p.buff[k]>0)p.buff[k]-=dt;
  if(G.hint>0)G.hint=p.moving?Math.min(G.hint,.5)-dt:G.hint-dt;G.hurt=Math.max(0,G.hurt-dt);G.shake=Math.max(0,G.shake-dt);G.flash=Math.max(0,G.flash-dt*2);
  if(p.regen>0&&!p.down)p.hp=Math.min(p.maxHp,p.hp+p.regen*dt);
+ if(p.urso>0&&!p.down)p.hp=Math.min(p.maxHp,p.hp+p.maxHp*.006*dt);// Pele de Árvore
  if(G.ls>0&&!p.down){const h=Math.min(G.ls,p.maxHp*.06*dt);G.ls=Math.min(G.ls-h,p.maxHp*.15);p.hp=Math.min(p.maxHp,p.hp+h)}
  if(p.ca&&!p.down)caTempo(dt);
  // unique item effects on a timer

@@ -5,7 +5,7 @@ src='src/'
 head=open(src+'head.html').read()
 def ff(fam,w,f):return "@font-face{font-family:'%s';font-style:normal;font-weight:%s;font-display:swap;src:url(data:font/woff2;base64,%s) format('woff2')}"%(fam,w,base64.b64encode(open('fonts/'+f,'rb').read()).decode())
 head=head.replace('<!--FONTS-->','<style>'+ff('Lilita One',400,'lilita-one-latin-400-normal.woff2')+ff('Nunito','100 1000','nunito-latin-800-normal.woff2')+'</style>')
-FILES=['core.js','data.js','spritedata.js','rbsdata.js','sprites.js','sprites2.js','mapdata.js','icondata.js','hats.js','npcs.js','engine.js','skills.js','asas.js','world.js','fx.js','evolucao.js','finais.js','hud.js','town.js','mapui.js','extras.js','credits.js','conta.js','net.js','cartas.js','sets.js','cine.js','dupla.js','guia.js','modos.js','renascer.js','corrida.js','torre.js','missoes.js','mocadata.js','moca.js','ranking.js','amigos.js','semana.js','limpa.js','ui.js']
+FILES=['core.js','data.js','spritedata.js','rbsdata.js','sprites.js','sprites2.js','mapdata.js','icondata.js','hats.js','npcs.js','engine.js','skills.js','asas.js','world.js','fx.js','evolucao.js','finais.js','hud.js','town.js','mapui.js','extras.js','credits.js','conta.js','net.js','cartas.js','sets.js','cine.js','dupla.js','guia.js','modos.js','renascer.js','corrida.js','torre.js','missoes.js','mocadata.js','moca.js','arvoredata.js','arvore.js','ranking.js','amigos.js','semana.js','limpa.js','ui.js']
 js=''.join(open(src+f).read()+'\n' for f in FILES)
 html=head+'\n<script>\n{\n'+js+'}\n</script>\n</body>\n</html>\n'
 # the published page keeps only the code: each drawing goes to its own file in a/, named after its content, so a phone downloads it once and again only when it changes
