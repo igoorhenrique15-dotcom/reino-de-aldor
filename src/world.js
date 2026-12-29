@@ -219,19 +219,21 @@ function hatVar(n,h){const key=n+'@'+h;if(SPR[key])return key;const d=SPR[n],im=
  SPR[key]={i:key,h:d.h,w:d.w,A:d.A,F:F2,top:-y0};SIMG[key]=c;HATVQ.push(key);if(HATVQ.length>12){const k=HATVQ.shift();delete SPR[k];delete SIMG[k]}return key}
 const nVis=p=>{const n=asaN(heroSpr(p.cls,p.job,p.jt),p);return p.hat&&HATS[p.hat]?hatVar(n,p.hat):n};
 const heroVis=(cls,job,jt,p)=>{const s=heroSpr(cls,job,jt),n=p?asaN(s,p):s,h=hatOf(cls);return h?hatVar(n,h):n};
-function drawPlayer(){const p=G.p,col=CLASSES[p.cls].cor,n=p.al?nVis(p):heroVis(p.cls,p.job,p.jt,p),d=SPR[n],fy=p.y+15,wet=!!SLOWL[p.liq];
+function drawPlayer(){const p=G.p,col=CLASSES[p.cls].cor,tr=arvMuda(p),n=tr.on?'arvore':p.al?nVis(p):heroVis(p.cls,p.job,p.jt,p),d=SPR[n],fy=p.y+15,wet=!!SLOWL[p.liq],fo=arvForma(tr);
  add(1);glow(p.x,p.y-4,58,col,.3);add(0);if(!wet)shadow(p.x,fy,17);if(!wet&&!p.down)drawEvAura(p,fy);if(!p.down&&!(G.dying>0))renAura(p,fy,0);
- if(G.dying>0||p.down){const A=d.A.d,t=p.down?1:1-G.dying/1.2;sprDraw(n,null,0,A[Math.min(A.length-1,Math.floor(t*1.6*A.length))],p.x,fy,p.face<0,1,null,0);return}
+ if(G.dying>0||p.down){const A=d.A.d,t=p.down?1:1-G.dying/1.2;sprDraw(n,null,0,A[Math.min(A.length-1,Math.floor(t*1.6*A.length))],p.x,fy,p.face<0,tr.on?arvK():1,null,0);return}
  if(p.sp)cjAura(p,fy);
  if(p.circ>0&&!wet){const k=p.circ/.7,a=Math.min(1,k*3,(1-k)*7);ctx.save();ctx.translate(p.x,fy);ctx.scale(1,.42);ctx.rotate(G.t*2.2);ctx.imageSmoothingEnabled=true;const R=56*(1.12-.12*Math.min(1,(1-k)*5)),q=runeTex(p.circC);ctx.globalAlpha=a*.85;ctx.drawImage(q,-R,-R,R*2,R*2);add(1);ctx.globalAlpha=a*.6;ctx.drawImage(q,-R,-R,R*2,R*2);ctx.globalAlpha=1;add(0);ctx.restore()}
  if(p.rage>0){const ra=Math.min(1,p.rage*2);add(1);glow(p.x,p.y-22,46+Math.sin(G.t*14)*4,'#ff5a2a',.5*ra);ctx.save();ctx.translate(p.x,fy);ctx.scale(1,.35);ringGlow(0,0,24+Math.sin(G.t*9)*3,'#ff8a4a',ra,3);ctx.restore();add(0);if(!LOW&&Math.random()<.35)part({k:'ember',x:p.x+rnd(-13,13),y:p.y+rnd(-10,10),vx:rnd(-10,10),vy:-60-Math.random()*40,life:.5,max:.5,col:'#ff7a3a',r:2.6})}
  if(p.song>0){const a=Math.min(1,p.song);add(1);ctx.save();ctx.translate(p.x,fy);ctx.scale(1,.36);ringGlow(0,0,28+Math.sin(G.t*6)*3,'#ffe07a',a*.9,3);ctx.restore();add(0);for(let i=0;i<3;i++){const an=G.t*2.4+i*2.094;fxi('nota',i,p.x+Math.cos(an)*30,p.y-26+Math.sin(an)*10,Math.sin(G.t*4+i)*.3,.9,a)}}
- if(p.urso>0){add(1);glow(p.x,p.y-26,52+Math.sin(G.t*9)*4,'#ff9a4a',.5);add(0)}
+ if(tr.on)arvLuz(p);
  for(const k in p.buff)if(p.buff[k]>0){const c=k==='forca'?'#ff6a4a':'#c8a0ff';add(1);ctx.save();ctx.translate(p.x,fy);ctx.scale(1,.36);ringGlow(0,0,34,c,.8*Math.min(1,p.buff[k]),2.5);ctx.restore();add(0)}
- const cast=p.cast>0,dir=cast?(Math.abs(Math.cos(p.castA))>Math.abs(Math.sin(p.castA))*.85?1:Math.sin(p.castA)>0?0:2):(p.mdir||0),flip=dir===1&&(cast?Math.cos(p.castA)<0:p.face<0),A=d.A,W1=A.w[dir],T1=A.t[dir],wf=p.moving?1+Math.floor(p.anim)%8:0,al=p.inv>0&&G.t>1&&Math.floor(p.inv*20)%2?.5:null,fl=p.hitT>0?.7:0,y=fy+(wet?7:0)-(p.moving||wet?0:Math.sin(G.t*2.6)>.2?1.5:0),cut=wet?-6:null,ub=p.urso>0?qk(elK()):1;
+ const cast=p.cast>0,dir=cast?(Math.abs(Math.cos(p.castA))>Math.abs(Math.sin(p.castA))*.85?1:Math.sin(p.castA)>0?0:2):(p.mdir||0),flip=dir===1&&(cast?Math.cos(p.castA)<0:p.face<0),A=d.A,W1=A.w[dir],T1=A.t[dir],wf=p.moving?1+Math.floor(p.anim)%8:0,al=p.inv>0&&G.t>1&&Math.floor(p.inv*20)%2?.5:null,fl=p.hitT>0?.7:fo?fo.w:0,y=fy+(wet?7:0)-(p.moving||wet?0:Math.sin(G.t*2.6)>.2?1.5:0),cut=wet?-6:null,ub=tr.on?arvK():1;
+ if(fo){ctx.save();ctx.translate(p.x,fy);ctx.scale(fo.x,fo.y);ctx.translate(-p.x,-fy)}
  if(!p.moving&&!cast){sprDraw(n,null,0,W1[0],p.x,fy+(wet?7:0),flip,ub,al,fl,-19,cut);sprDraw(n,null,0,W1[0],p.x,y,flip,ub,al,fl,null,-18)}
  else if(cast){const tf=T1[Math.min(T1.length-1,Math.floor((1-p.cast/.3)*T1.length))];if(p.moving){sprDraw(n,null,0,W1[wf],p.x,y,flip,ub,al,fl,-19,cut);sprDraw(n,null,0,tf,p.x,y,flip,ub,al,fl,null,-19)}else sprDraw(n,null,0,tf,p.x,fy+(wet?7:0),flip,ub,al,fl,null,cut)}
  else sprDraw(n,null,0,W1[wf],p.x,y,flip,ub,al,fl,null,cut);
+ if(fo)ctx.restore();
  if(wet){ctx.strokeStyle='rgba(235,250,255,.7)';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(p.x,fy-1,15+Math.sin(G.t*5)*1.5,5,0,0,7);ctx.stroke()}
  if(cast){const k=p.cast/.3,x=p.x+Math.cos(p.castA)*20,yy=p.y-22+Math.sin(p.castA)*14;add(1);glow(x,yy,16*(1.3-k*.3),p.castC||col,k*.85,true);add(0)}
  if(p.slowT>0)fxi('web',0,p.x,fy-6,0,.55,.8);

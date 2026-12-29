@@ -179,7 +179,7 @@ SKI={
  'lua':moon(),
  'folhas':put((leaf('#7fd84a','#3a8a2a','#ffffff'),(1,2)),(leaf('#a8f06a','#4aa03a','#ffffff'),(17,5)),(leaf('#5fc04a','#2a7a2a','#ffffff'),(8,18))),
  'cogumelo':MN('fungi_plants/deathcap.png'),
- 'urso':seth(MN('animals/black_bear.png'),.07,.62,1.25,.2),
+ 'urso':o(os.path.join(os.path.dirname(os.path.abspath(__file__)),'arvore_icone.png')),# drawn by build_arvore.py
  'tempestade':spell('air/chain_lightning'),
  'fogo':spell('fire/fireball'),
  'esferas':hue(spell('air/conjure_ball_lightning'),-.42,1.3,1.05),

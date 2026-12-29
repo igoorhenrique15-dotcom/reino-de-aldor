@@ -140,7 +140,7 @@ function renOrn(n,T,f,hh,big,mx){const t=rnTier(n);if(!t)return;const c=RNT[t-1]
  else if(t>3&&!so){ctx.imageSmoothingEnabled=true;ctx.drawImage(rnHalo('#ffd86a'),-16,-(hh||66)-13+Math.sin(T*2)*1.5,32,16)}
  if(t<2){if(f){const x=24*(big?1.4:1),y=-50+Math.sin(T*2.2)*3,s=13;if(!LOW&&!so){add(1);glow(x,y,13,c,.6+Math.sin(T*3)*.2);add(0)}ctx.imageSmoothingEnabled=true;ctx.drawImage(rnStar(c),x-s/2,y-s/2,s,s)}return}
  const m=t>3?5:3,im=rnStar(t===2?'#9fe4ff':t>3?'#f0c8ff':'#ffd24a'),R=28*(big?1.25:1);for(let i=0;i<m;i++){const a=T*1.5+i*TAU/m,z=Math.sin(a);if((z>0)!==!!f)continue;const x=Math.cos(a)*R,y=-20+z*8,s=12+z*2;if(!LOW&&!so){add(1);glow(x,y,s*1.1,c,.6);add(0)}ctx.imageSmoothingEnabled=true;ctx.drawImage(im,x-s/2,y-s/2,s,s)}}
-function renAura(p,y,f){const n=p.ren&&p.ren.n;if(!n)return;const T=G?G.t:performance.now()/1000;const d=f&&n>9?SPR[p.al?nVis(p):heroVis(p.cls||save.sel,p.job,p.jt)]:null;ctx.save();ctx.translate(p.x,y);renOrn(n,T,f,d&&(d.top||d.h)*PX,p.jt>2);ctx.restore();ctx.globalAlpha=1}
+function renAura(p,y,f){const n=p.ren&&p.ren.n;if(!n)return;const T=G?G.t:performance.now()/1000;const ar=p.urso>0,d=f&&n>9?SPR[ar?'arvore':p.al?nVis(p):heroVis(p.cls||save.sel,p.job,p.jt)]:null;ctx.save();ctx.translate(p.x,y);renOrn(n,T,f,d&&(d.top||d.h)*PX*(ar?arvK():1),p.jt>2);ctx.restore();ctx.globalAlpha=1}
 // the same on the portraits of the menus: s = device pixels per art pixel
 function renRetrato(c,id,x,y,s,t,f){const n=c.dataset.rn!=null?+c.dataset.rn:renDe(id).n;if(!n)return;ctx.save();ctx.translate(x,y);ctx.scale(s/PX,s/PX);const d=SPR[heroVis(id,'')];renOrn(n,t,f,d&&(d.top||d.h)*PX,0,x/(s/PX)-4);ctx.restore();ctx.globalAlpha=1}
 renLimpa();
