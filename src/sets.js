@@ -81,7 +81,21 @@ function cjTab(cls){const its=eqItems(cls),eq=eqTotals(cls).cj,ids=new Set(Objec
   return`<div class="cjc${L?' lig':''}" style="--c:${C.c}"><button class="cjh" data-cj="${k}" aria-expanded="${op}">${img('cj:'+k)}<span><b>${C.n[0].toUpperCase()+C.n.slice(1)}${C.cls?`<span class="tag">${CLASSES[C.cls].nome}</span>`:''}</b><small>${C.pw[0]}: ${C.pw[1]}</small></span><em class="${L?'ok':''}">${c}/8</em></button>`+
    (c||op?`<div class="cjp">${Object.keys(SLOTS).map((s,i)=>{const it=row[k][i];return it?`<button data-it="${it.id}" class="${ids.has(it.id)?'us':''}"><img alt="${esc(itName(it))}" src="${itemIcon(it).url}"></button>`:`<span title="${SLOTS[s]}">${({arma:'arma',escudo:'escu',elmo:'elmo',armadura:'arm.',capa:'capa',botas:'bota'})[s]||'aces'}</span>`}).join('')}</div>`:'')+
    (op?`<div class="cjd"><div class="cjs">${cjTiers(k,n)}${cjWhere(k)}</div><button class="pri" data-cjm="${k}" ${c?'':'disabled'}>${c?'Montar este conjunto':'Você ainda não tem peças'}</button><button class="sm" data-cjf="${k}" style="margin-top:7px">Transformar um item na forja</button></div>`:'')+'</div>'}).join('')}
+// ----- the bag separated by set: one section for each, the ones in use first -----
+let cjBg='';const CJBMAX=24,cjNome=k=>{const n=CONJ[k].n;return n[0].toUpperCase()+n.slice(1)};
+const cjBagSeg=()=>`<div class="sgm"><button data-gr="0" class="${save.bagCj?'':'on'}" aria-pressed="${!save.bagCj}">Todos juntos</button><button data-gr="1" class="${save.bagCj?'on':''}" aria-pressed="${!!save.bagCj}">Por conjunto</button></div>`;
+function cjBag(cls,inv,on,eq){const so=Object.keys(SLOTS).map(s=>s.startsWith('acess')?'acess':s),by={},tem={},sl={};
+ for(const i of save.inv){const k=CONJ[i.cj]?i.cj:'-';tem[k]=(tem[k]||0)+1;if(k!=='-'&&canEq(i,cls))((sl[k]||(sl[k]={}))[i.slot]||(sl[k][i.slot]=[])).push(i)}
+ for(const i of inv)(by[CONJ[i.cj]?i.cj:'-']||(by[CONJ[i.cj]?i.cj:'-']=[])).push(i);
+ const pc=k=>Object.keys(sl[k]||{}).reduce((n,s)=>n+Math.min(sl[k][s].length,s==='acess'?2:1),0),K=Object.keys(tem).filter(k=>k!=='-').sort((a,b)=>(eq[b]||0)-(eq[a]||0)||(CONJ[b].cls===cls?1:0)-(CONJ[a].cls===cls?1:0)||pc(b)-pc(a)||tem[b]-tem[a]);
+ if(cjBg&&!tem[cjBg])cjBg='';if(tem['-'])K.push('-');if(!K.length)return'';
+ const chip=(k,t)=>`<button data-cg="${k}" class="${cjBg===k?'on':''}">${t}</button>`,V=K.filter(k=>(!cjBg||cjBg===k)&&(by[k]||cjBg===k));
+ return'<div class="chips" id="cgrp">'+chip('','Todos')+K.map(k=>chip(k,k==='-'?`Sem conjunto <small>${tem[k]}</small>`:img('cj:'+k)+cjNome(k)+` <small>${tem[k]}</small>`)).join('')+'</div>'+(V.length?V.map(k=>{const L=(by[k]||[]).sort((a,b)=>(canEq(b,cls)?1:0)-(canEq(a,cls)?1:0)||so.indexOf(a.slot)-so.indexOf(b.slot)||itPow(b,cls)-itPow(a,cls)),C=CONJ[k],n=pc(k),e=eq[k]||0,mx=cjBg?160:CJBMAX;
+  return`<section class="cjb" style="--c:${C?C.c:'#6a78b8'}"><div class="cjbh">${C?img('cj:'+k):''}<span><b>${C?cjNome(k):'Sem conjunto'}</b><small>${C?`${n} de 8 partes${e?` · <i>${e}&nbsp;em&nbsp;uso</i>`:''}${cjLv(e)?' · <i>poder&nbsp;ligado</i>':''}`:'não ativam bônus de conjunto'}</small></span>${C&&n?`<button class="sm pri" data-cjm="${k}" aria-label="Equipar conjunto ${C.n}">Equipar</button>`:''}</div>`+
+   (L.length?'<div class="inv">'+L.slice(0,mx).map(i=>cell(i,{at:'data-it="'+i.id+'"',eq:on.has(i.id),no:!canEq(i,cls)})).join('')+'</div>'+(L.length>mx&&!cjBg?`<button class="sm" data-cg="${k}" style="margin-top:7px">Ver os ${L.length}</button>`:''):'<p class="note">Nenhuma peça deste tipo.</p>')+'</section>'}).join(''):'<p class="note">Sem itens aqui.</p>')+'<p class="note">Equipar veste até 6 peças do conjunto e completa com os seus melhores itens. Toque num item para ver só ele.</p>'}
 function cjClick(D,cls){
+ if(D.gr!=null){save.bagCj=+D.gr;cjBg='';sfx('coin');persist();showChar();return true}
+ if(D.cg!=null){cjBg=D.cg;sfx('coin');showChar();return true}
  if(D.cj){cjSel=cjSel===D.cj?'':D.cj;sfx('coin');showChar();return true}
  if(D.cjm){const a=heroPow(cls),n=cjBuild(cls,D.cjm),d=heroPow(cls)-a;sfx('evo');cmsg=`Conjunto ${CONJ[D.cjm].n}: ${n} peça${n===1?'':'s'}`+(d?` (${d>0?'+':'-'}${fmtN(Math.abs(d))} de poder)`:'')+(n>=6?'. Poder no máximo!':n>=4?'. Poder ligado!':`. ${n===3?'Falta 1':'Faltam '+(4-n)} para ligar o poder.`);showChar();$('char').scrollTop=0;return true}
  if(D.cjf){cjTo=D.cjf;ftab='cj';fsel=[];showForge();return true}
