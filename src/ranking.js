@@ -2,23 +2,23 @@
 // the same sum is done by the database (banco/ranking.sql), which has the last word; keep both equal
 let rkS=null,rkV={sem:true,cls:null},rkN=0,rkEnv=false;
 const RKQ='yngvar_pontos';
-function rkPts(d){const b=[['Abates',d.abates*10],['Chefes',d.chefes*2500],['Tempo',d.tempo*8],['Nível',d.nivel*150]],x=[];let p=b.reduce((s,q)=>s+q[1],0);const mul=(k,t)=>{p=Math.floor(p*k/100);if(k>100)x.push([t,k/100])};
- mul(d.venceu?125:100,'vitória');mul(100+15*MAPS[d.mapa].pos,MAPS[d.mapa].nome);mul(100+50*d.dif,difOf(d.dif).n);mul(d.jura?110:100,'juramento');return{p,b,x}}
+function rkPts(d,ev){const b=[['Abates',d.abates*10],['Chefes',d.chefes*2500],['Tempo',d.tempo*8],['Nível',d.nivel*150]],x=[];let p=b.reduce((s,q)=>s+q[1],0);const mul=(k,t)=>{p=Math.floor(p*k/100);if(k>100)x.push([t,k/100])};
+ mul(d.venceu?125:100,'vitória');if(!ev)mul(100+15*MAPS[d.mapa].pos,MAPS[d.mapa].nome);mul(100+50*d.dif,ev?evNv(d.dif):difOf(d.dif).n);mul(!ev&&d.jura?110:100,'juramento');return{p,b,x}}
 const rkNum=n=>Math.round(n).toLocaleString('pt-BR'),rkX=n=>'×'+n.toLocaleString('pt-BR');
 const rkLe=()=>{try{const l=JSON.parse(localStorage.getItem(RKQ)||'[]');return Array.isArray(l)?l:[]}catch(e){return[]}},rkGrava=l=>{try{localStorage.setItem(RKQ,JSON.stringify(l.slice(-12)))}catch(e){}};
 const rkOn=()=>CONTA_ON&&!!CU;
 // end of a match: points on the screen at once, place in the ranking when the account answers (a match without connection waits in line)
-function rkFim(win){if(G.modo)return'';const d={cls:G.p.cls,mapa:G.map,dif:G.dif,abates:Math.floor(G.kills),chefes:G.bossK|0,tempo:Math.floor(G.t),nivel:G.p.lv,venceu:!!win,dupla:!!G.co,auto:(G.aT||0)>G.t*.5,jura:!!G.p.oath},r=rkPts(d);
- let s='Partidas com menos de 1 minuto não contam.';const id=++rkN;if(d.tempo>=60){if(rkOn()){s='Enviando para o ranking...';const l=rkLe();l.push({u:CU.id,d,id:Date.now()+'-'+id});rkGrava(l);rkManda(l[l.length-1].id)}else s='Entre na sua conta para aparecer no ranking.'}
- return`<button class="rk-fim" data-rk="1"><small>Pontuação</small><b>${rkNum(r.p)}</b><span class="rk-de">${r.b.map(q=>`${q[0]} ${rkNum(q[1])}`).join(' · ')}</span>${r.x.length?`<span class="rk-x">${r.x.map(q=>`${q[0]} ${rkX(q[1])}`).join(' · ')}</span>`:''}<i id="rkpos">${s}</i></button>`}
-async function rkManda(meu){if(rkEnv||!rkOn())return;rkEnv=true;try{for(let g=0;g<12;g++){const q=rkLe().find(x=>x.u===CU.id);if(!q)break;const r=await ctDados('POST','rpc/pontuar',{d:q.d}),e=q.id===meu&&$('rkpos');
+function rkFim(win){const ev=!!G.modo&&G.modo.id==='evento';if(G.modo&&!ev)return'';const d={cls:G.p.cls,mapa:G.map,dif:G.dif,abates:Math.floor(G.kills),chefes:G.bossK|0,tempo:Math.floor(G.t),nivel:G.p.lv,venceu:!!win,dupla:!!G.co,auto:(G.aT||0)>G.t*.5,jura:!!G.p.oath},r=(ev?d.dif=G.modo.d:0,rkPts(d,ev));if(ev)d.semana=semDt(G.modo.w);
+ let sl='',s='Partidas com menos de 1 minuto não contam.';const id=++rkN;if(d.tempo>=60){sl=semFim(r.p);if(rkOn()){s='Enviando para o ranking...';const l=rkLe();l.push({u:CU.id,d,ev:ev?1:0,id:Date.now()+'-'+id});rkGrava(l);rkManda(l[l.length-1].id)}else s='Entre na sua conta para aparecer no ranking.'}
+ return`<button class="rk-fim" data-rk="${ev?2:1}"><small>Pontuação</small><b>${rkNum(r.p)}</b><span class="rk-de">${r.b.map(q=>`${q[0]} ${rkNum(q[1])}`).join(' · ')}</span>${r.x.length?`<span class="rk-x">${r.x.map(q=>`${q[0]} ${rkX(q[1])}`).join(' · ')}</span>`:''}<i id="rkpos">${s}</i></button>${sl}`}
+async function rkManda(meu){if(rkEnv||!rkOn())return;rkEnv=true;try{for(let g=0;g<12;g++){const q=rkLe().find(x=>x.u===CU.id);if(!q)break;const r=await ctDados('POST',q.ev?'rpc/evento_pontuar':'rpc/pontuar',{d:q.d}),e=q.id===meu&&$('rkpos');
    if(!r.ok&&(r.st===0||r.st===401||r.st===429||r.st>=500||r.st===404)){if(e||$('rkpos')&&meu)$('rkpos').textContent='Sem conexão agora. Vai para o ranking depois.';break}
    rkGrava(rkLe().filter(x=>x.id!==q.id));rkS=null;const j=r.ok&&r.j;if(!e)continue;
    if(!j||j.erro){e.textContent='Esta partida não entrou no ranking.';continue}
-   e.innerHTML=(j.recorde?'<em>Novo recorde!</em> ':'')+`${j.semana}º lugar na semana · ${j.geral}º no geral`}}finally{rkEnv=false}if(rkOn()&&meu){const n=rkLe().filter(x=>x.u===CU.id);if(n.length&&n[n.length-1].id!==meu)rkManda(n[n.length-1].id)}}
-$('endi').addEventListener('click',e=>{if(e.target.closest('[data-rk]')){e.stopImmediatePropagation();if(!ctPorta())showRanking()}});
+   e.innerHTML=(j.recorde?'<em>Novo recorde!</em> ':'')+(q.ev?`${j.semana}º lugar no evento da semana`:`${j.semana}º lugar na semana · ${j.geral}º no geral`)}}finally{rkEnv=false}if(rkOn()&&meu){const n=rkLe().filter(x=>x.u===CU.id);if(n.length&&n[n.length-1].id!==meu)rkManda(n[n.length-1].id)}}
+$('endi').addEventListener('click',e=>{const B=e.target.closest('[data-rk]');if(B){e.stopImmediatePropagation();if(!ctPorta()){if(B.dataset.rk==='2'){evT='r';evTela();evBusca()}else showRanking()}}});
 
-const rkLinha=(q,o)=>`<div class="rk-l${q.eu?' eu':''}${q.lugar<4?' p'+q.lugar:''}"><b class="n">${q.lugar}º</b>${img('cls:'+q.cls)}<span class="t"><b>${esc(q.nome)}</b><small>${MAPS[q.mapa]?MAPS[q.mapa].nome:''} · <i style="color:${difOf(q.dif).c}">${difOf(q.dif).n}</i></small><small>Nv ${q.nivel} · ${fmt(q.tempo)} · ${fmtN(q.abates)} abates${q.dupla?' · <em>dupla</em>':''}${q.auto?' · <em>auto jogo</em>':''}</small></span><b class="v">${rkNum(q.pts)}</b></div>`;
+const rkLinha=(q,o)=>`<div class="rk-l${q.eu?' eu':''}${q.lugar<4?' p'+q.lugar:''}"><b class="n">${q.lugar}º</b>${img('cls:'+q.cls)}<span class="t"><b>${esc(q.nome)}</b><small>${o?`<i style="color:${evF(q.dif).D.c}">${evNv(q.dif)}</i>`:`${MAPS[q.mapa]?MAPS[q.mapa].nome:''} · <i style="color:${difOf(q.dif).c}">${difOf(q.dif).n}</i>`}</small><small>Nv ${q.nivel} · ${fmt(q.tempo)} · ${fmtN(q.abates)} abates${q.dupla?' · <em>dupla</em>':''}${q.auto?' · <em>auto jogo</em>':''}</small></span><b class="v">${rkNum(q.pts)}</b></div>`;
 function rkHtml(){const S=rkS,V=rkV,l=S&&S.r;let c='';
  if(!rkOn())c='<p class="sub">Entre na sua conta para ver o ranking.</p>';
  else if(!S)c='<p class="sub">Carregando...</p>';

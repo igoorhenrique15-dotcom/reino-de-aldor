@@ -12,13 +12,14 @@ Jogo de sobrevivência em hordas (estilo "survivors"), offline, em pixel art, fe
 - **94 monstros e 84 chefes**, sendo 12 secretos que só aparecem no portal escondido de cada lugar.
 - **173 conquistas** com prêmio: ouro, pó mágico, cartas, ovos de pet.
 - **Itens fora da partida**: 8 espaços de equipamento, 16 conjuntos com poder em 4 e 6 peças, itens míticos com efeito único, 3 builds por classe, botão "Equipar tudo sozinho", forja (refinar, fundir, desmanchar).
-- **45 chapéus** que aparecem no personagem em todas as animações, cada um com um bônus pequeno e um jeito próprio de desbloquear.
-- **30 pets** que atacam, curam, protegem ou juntam itens.
+- **54 chapéus** que aparecem no personagem em todas as animações, cada um com um bônus pequeno e um jeito próprio de desbloquear.
+- **34 pets** que atacam, curam, protegem ou juntam itens.
 - **Cartas equipadas**: uma por peça, 25 combos, caçada e troca por fragmentos.
 - **Renascer**: no nível 45 (depois 50, 55... até 100) a classe volta ao nível 1 e ganha uma estrela para sempre, 5 pontos numa árvore de 12 talentos e um enfeite no herói (`src/renascer.js`).
 - **Torre Sem Topo** (`src/torre.js`): andares curtos sem fim, com 8 objetivos, 17 regras, bênçãos, acampamento a cada 5 andares, recordes e prêmios. Cada andar sai do próprio número: é igual para todos.
 - **Entrada dos chefes** (`src/cine.js`): a câmera vai até o chefe e o nome cruza a tela; dá para pular com um toque ou desligar nas opções. As asas das evoluções batem (`src/asas.js`) e cada lugar, a Vila, os Desafios e o Vorath têm a própria música (`SONGS` em `src/core.js`).
 - **Ranking da semana** (`src/ranking.js`, `banco/ranking.sql`): cada partida vira pontos.
+- **Evento da Semana e Loja da Semana** (`src/semana.js`, `banco/evento.sql`): toda segunda-feira muda o lugar e a regra (8 regras), com ranking próprio e níveis que ajustam a força. As partidas dão Selos, trocados por 6 chapéus e 4 pets que só existem nessa loja.
 - **Guia**: 16 builds e 8 de começo, com o que falta e onde cai (`src/guia.js`).
 - **Álbum** com 177 cartas de monstro e loja com 16 melhorias sem limite de nível, com botão que gasta o ouro sozinho.
 - Botão AUTO de habilidades e modo Auto Jogo.

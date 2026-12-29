@@ -180,6 +180,9 @@ LPC={'cavaleiro':[('hat_helmet_close','iron'),('hat_accessory_plumage','purple')
  'pirata':[('hat_tricorne_captain','black'),('hat_tricorne_captain_skull','white')],'almirante':[('hat_bicorne_athwart_admiral','navy'),('hat_bicorne_athwart_admiral_trim','gold'),('hat_bicorne_athwart_admiral_cockade','red')],
  'bandana':[('hat_bandana_pirate','red'),('hat_bandana_pirate_skull','white')],'bruxa':[('hat_magic_wizard','black'),('hat_magic_wizard_belt','purple'),('hat_magic_wizard_buckle','gold')],
  'celeste':[('hat_magic_celestial_moon','navy'),('hat_magic_celestial_moon_trim','yellow')],'demonio':[('hat_accessory_horns_upward','red')],'asas':[('hat_accessory_wings','silver')],
+ # only in the shop of the week
+ 'ev_mosq':[('hat_cap_cavalier','red'),('hat_cap_cavalier_feather','white')],'ev_centu':[('hat_helmet_maximus','gold'),('hat_accessory_plumage_centurion','red')],'ev_capuz':[('hat_hood_cloth','purple')],
+ 'ev_comod':[('hat_bicorne_foreaft_commodore','white'),('hat_bicorne_foreaft_commodore_trim','gold')],'ev_morion':[('hat_helmet_morion','gold'),('hat_accessory_plumage_legion','blue')],'ev_alado':[('hat_helmet_spangenhelm','gold'),('hat_accessory_wings','silver')],
  'oculos':[('facial_glasses_shades','base')],'mascara':[('facial_mask_plain','white')],'elmo':[('hat_helmet_greathelm','gold'),('hat_accessory_plumage','red')]}
 OVER={'oculos','mascara'}
 def lpc_hat(items,d):
