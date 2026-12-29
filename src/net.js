@@ -20,7 +20,7 @@ function nRing(extra){const p=G.p,q=NET.al.p;let x,y;for(let i=0;i<8;i++){const 
 const nR=m=>{const c=NET&&NET.r;if(c&&c.readyState==='open')try{c.send(JSON.stringify(m))}catch(e){}};
 const nU=m=>{const c=NET&&NET.u;if(c&&c.readyState==='open'&&c.bufferedAmount<60000)try{c.send(typeof m==='string'||m instanceof ArrayBuffer?m:JSON.stringify(m))}catch(e){}};
 const nr1=v=>Math.round(v*10)/10,nr2=v=>Math.round(v*100)/100;
-const NVOL=new Set(['x','y','say','circ','cast','hitT','inv','hp','moving','anim','barrier','xp','ca']);
+const NVOL=new Set(['x','y','say','circ','cast','hitT','inv','hp','moving','anim','barrier','xp','ca','elo']);
 function nSheet(){const p=G.p,o={};for(const k in p)if(!NVOL.has(k))o[k]=p[k];o.hat=hatOf(p.cls);const w={};for(const k in p.weapons)w[k]={lv:p.weapons[k].lv,evo:p.weapons[k].evo?1:0};o.weapons=w;o.next=0;o.fx=0;o.fy=1;delete o.anim;delete o.ut;delete o.ur;delete o.castA;delete o.fx;delete o.fy;delete o.face;delete o.mdir;delete o.liq;delete o.lvT;delete o.rev;delete o.slowT;delete o.barT;for(const k of['rage','song','urso'])delete o[k];const b={};for(const k in p.buff)if(p.buff[k]>0)b[k]=1;o.buff=b;return{p:o,pets:G.pets.map(P=>({id:P.id,i:P.i,lv:P.lv,evo:P.evo}))}}
 function nWorld(){return{p:null,proj:[],eproj:[],hz:[],ez:[],fx:[],zones:[],traps:[],meteors:[],shields:[],smites:[],rings:[],fin:[],allies:[],cursed:[],angel:null,falcon:null,orbA:{},pets:[],later:[],dmgBy:{},ms:{},ls:0,sayT:0,autoMsg:null,flash:0,shake:0,hurt:0,queue:[],magT:0,gold:0,gems:[],items:[],loot:[],boss:null,kills:0,petK:0,dying:0}}
 function nGotSheet(s){const p0=G.p;let A=NET.al;const first=!A;if(first){A=nWorld();A.p={x:p0.x+(NET.host?60:-60),y:p0.y,fx:0,fy:1,face:1,dir:0,moving:false,anim:0,cast:0,castA:1.57,ut:0,slowT:0,inv:0,hp:1,xp:0,hitT:0,barrier:0,down:0};A.p.tx=A.p.x;A.p.ty=A.p.y}
@@ -94,10 +94,11 @@ function nRevive(dt){const p=G.p,q=NET&&NET.al&&NET.al.p;if(!p.down)return;p.hp=
 const nSendP2=()=>nR(['x']);
 
 // ----- every frame of a match together -----
-function nTick(dt){const p=G.p;NET.al&&nAlly(dt);if(NET.hac>=3){addNum(p.x,p.y-62,'+'+Math.round(NET.hac),false,'heal');NET.hac=0}
+function nTick(dt){const p=G.p;NET.al&&nAlly(dt);eloTick(dt);if(NET.hac>=3){addNum(p.x,p.y-62,'+'+Math.round(NET.hac),false,'heal');NET.hac=0}
  nRevive(dt);if(!NET)return;
  if(NET.pick>0&&G.modal){p.inv=Math.max(p.inv,.2);NET.pick-=dt;const s=Math.ceil(NET.pick);if(s!==NET.pickS){NET.pickS=s;$('lvls').textContent=(G.modal==='job'?'Escolha sua nova classe':G.modal==='job2'?'Escolha um talento':'Escolha uma melhoria')+' · '+s+'s'}if(NET.pick<=0)nAutoPick()}
  if((NET.a1=(NET.a1||0)-dt)<=0){NET.a1=.05;if(!NET.host)nFlush();else if(NET.al)nSendWorld()}
+ if((NET.a4=(NET.a4||0)-dt)<=0){NET.a4=.1;if(NET.al)pwSend()}
  if((NET.a2=(NET.a2||0)-dt)<=0){NET.a2=.066;nSendP()}
  if((NET.a3=(NET.a3||0)-dt)<=0){NET.a3=.5;const s=JSON.stringify(nSheet());if(s!==NET.sh){NET.sh=s;nR(['c',JSON.parse(s)])}}}
 function nAutoPick(){NET.pick=0;const k=G.modal;if(k==='job')applyJob(AUTOJOB[G.p.cls]);else if(k==='job2')applyPerk(autoPerk());else{const o=$('lvlo')._opts||rollOptions();let b=o[0],bs=-1;for(const x of o){const s=scoreOpt(x);if(s>bs){bs=s;b=x}}applyOpt(b)}$('lvl').classList.remove('on');G.modal=null;processQueue()}
@@ -107,14 +108,14 @@ function nWorldStep(dt){const p=G.p,Q=G.portal;nShrines(dt);if(Q&&Q.on&&!Q.used&
 function nShrines(dt){const p=G.p;for(const s of G.shrines){if(s.used){s.life-=dt;continue}const d=Math.hypot(s.x-p.x,s.y+14-p.y);if(d<40&&!p.down){s.ch=(s.ch||0)+dt;if(s.ch>=.9)useShrine(s)}else s.ch=Math.max(0,(s.ch||0)-dt)}}
 
 // ----- drawing the friend -----
-function nDrawGround(){if(nOn())nCos(drawGroundFX)}
+function nDrawGround(){if(nOn()){eloDraw();nCos(drawGroundFX)}}
 function nNodes(){if(!nOn())return;const A=NET.al;rnode(A.p.y,nDrawHero,null);for(const P of A.pets)rnode(P.y,drawPet,P);for(const a of A.allies)rnode(a.y,drawAlly,a);if(!mgOff())for(const z of A.fin)if(FN[z.k].md)rnode(z.y-(FN[z.k].bk||18),nFinNode,z)}
 function nDrawHero(){nCos(drawPlayer)}
 function nDrawSky(){if(nOn())nCos(()=>{const p=G.p;drawFinSky();if(!p.down)drawOrbitals();drawSpins();drawTornados();drawSolo();drawRings();drawProjectiles();drawShields();drawFalcon();drawAngel();drawSkyFX();drawFX()})}
 function nTags(){if(!nOn())return;const q=NET.al.p,p=G.p;tag(NET.nm,q.x,q.y+34,'#9fe8ff',11);
  for(const h of[p,q])if(h.down){const y=h.y+15;ctx.save();ctx.translate(h.x,y);ctx.scale(1,.42);ctx.lineWidth=5;ctx.strokeStyle='rgba(10,20,20,.6)';ctx.beginPath();ctx.arc(0,0,78,0,7);ctx.stroke();ctx.strokeStyle='#7dff9a';ctx.beginPath();ctx.arc(0,0,78,-Math.PI/2,-Math.PI/2+TAU*Math.min(1,h.rev||0));ctx.stroke();ctx.strokeStyle='rgba(125,255,154,.45)';ctx.lineWidth=2;ctx.setLineDash([8,8]);ctx.beginPath();ctx.arc(0,0,78,0,7);ctx.stroke();ctx.setLineDash([]);ctx.restore()}}
 function nHud(BY){if(!NET||!NET.run)return;if(!NET.al){hudText('Esperando '+(NET.nm||'seu amigo')+'...',W/2,H*.3,16,'#bfe6ff','center');return}
- const q=NET.al.p,x=12,y=BY||126,w=Math.min(150,W*.36),lo=q.hp/q.maxHp<=.35;ctx.imageSmoothingEnabled=true;ctx.drawImage(icon('cls:'+q.cls),x,y,28,28);hudText(NET.nm,x+34,y+12,12,'#9fe8ff');gloss(x+34,y+17,w-34,8,q.down?0:q.hp/q.maxHp,lo?'#ff9a8a':'#9dff7a',lo?'#c41a10':'#17a84a');hudText('Nv '+q.lv,x+w+6,y+26,11,'#ffffff');
+ const q=NET.al.p,x=12,y=BY||126,w=Math.min(150,W*.36),lo=q.hp/q.maxHp<=.35;ctx.imageSmoothingEnabled=true;ctx.drawImage(icon('cls:'+q.cls),x,y,28,28);hudText(NET.nm,x+34,y+12,12,'#9fe8ff');gloss(x+34,y+17,w-34,8,q.down?0:q.hp/q.maxHp,lo?'#ff9a8a':'#9dff7a',lo?'#c41a10':'#17a84a');hudText('Nv '+q.lv,x+w+6,y+26,11,'#ffffff');eloHud(x+34,y+27,w-34);
  edgeArrow(q.x,q.y,q.down?'#ff6a5a':'#7fe0ff',(ax,ay)=>{ctx.imageSmoothingEnabled=true;ctx.drawImage(icon('cls:'+q.cls),ax-11,ay-11,22,22)},'');
  if(G.p.down)hudText('Espere '+NET.nm+' chegar perto',W/2,H*.62,16,'#c8ffd8','center');
  if(NET.pz&&!G.paused)hudText(NET.nm+' pausou a partida',W/2,H*.45,20,'#ffe9a8','center');else if(NET.lag>2.5)hudText('Conexão instável...',W/2,H*.45,17,'#ffc08a','center')}
@@ -122,7 +123,7 @@ function nHud(BY){if(!NET||!NET.run)return;if(!NET.al){hudText('Esperando '+(NET
 // ----- starting, pausing, ending -----
 const nHalt=()=>!!(NET&&NET.run&&(NET.pz||(!NET.host&&NET.al&&NET.lag>2.5)));
 function nPauseState(){if(!NET||!NET.run)return;const v=(G&&G.paused)||document.hidden||(G&&G.modal==='win')?1:0;if(v!==NET.mz){NET.mz=v;nR(['z',v])}}
-function nStart(cfg){NET.cfg=cfg;Object.assign(NET,{run:true,al:null,ids:new Map(),gone:NET.gone||new Set(),dq:new Map(),kq:[],ev:[],pz:0,mz:0,sh:'',ps:0,seq:0,vw:VW,vh:VH,pick:0,lag:0,hac:0});newRun(save.sel);G.co=1;G.p.x=NET.host?-30:30;if(!NET.host)G.enemies.length=0;NET.sh=JSON.stringify(nSheet());nR(['c',JSON.parse(NET.sh)])}
+function nStart(cfg){NET.cfg=cfg;Object.assign(NET,{run:true,al:null,ids:new Map(),gone:NET.gone||new Set(),dq:new Map(),kq:[],ev:[],pz:0,mz:0,sh:'',ps:0,seq:0,vw:VW,vh:VH,pick:0,lag:0,hac:0,un:0,eb:0,uo:false,ut:0});newRun(save.sel);G.co=1;G.p.x=NET.host?-30:30;if(!NET.host)G.enemies.length=0;NET.sh=JSON.stringify(nSheet());nR(['c',JSON.parse(NET.sh)])}
 // the connection is over: who stays goes on alone, with the monsters that are already there
 function nSolo(){if(!NET)return;const nm=NET.nm||'Seu amigo',run=NET.run,h=NET.host;nClose();if(run&&G&&!G.over){for(const e of G.enemies){delete e.ntg;if(!h){e.vx=e.vy=0;e.bm=0;e.bt=1+Math.random()*2;if(e.boss&&e.mode!=='walk'){e.mode='walk';e.st=1.5;e.beam=0;e.imm=0;e.bur=0;e.z=0}}}G.eliteT=Math.max(G.eliteT,12);G.swarm=Math.max(G.swarm,15);if(!h&&G.modal==='win'&&$('bcont'))$('bcont').style.display='';$('lvl').classList.remove('mp');banner(nm+' saiu. A partida continua!')}
  else if($('sala').classList.contains('on'))nView('inicio',nm+' saiu da sala.',1)}
@@ -138,7 +139,7 @@ function nMsg(d){const N=NET;if(!N)return;N.last=performance.now();N.lag=0;if(ty
  if(k==='fim'){G.modal=null;$('win').classList.remove('on');endRun();return}
  if(k==='x'){if(G.p.down){G.p.down=0;G.dying=1.2}return}
  if(k==='go'){G.endless=true;G.nextBoss=G.t+60;if(G.modal==='win'){$('win').classList.remove('on');G.modal=null;processQueue()}G.noWin=1;banner('Modo infinito!');return}
- if(!N.al)return;if(k==='p')return nMsgP(m);
+ if(!N.al)return;if(k==='p')return nMsgP(m);if(k==='f')return pwGet(m[1]);if(k==='un')return eloAtaque(+m[1]||0,+m[2]||0);
  if(N.host){if(k==='h'){const L=m[1];for(let i=0;i<L.length;i+=2){const e=N.ids.get(L[i]),v=+L[i+1];if(!e||e.dead||!(v>0))continue;e.hp-=v;e.flash=.07;if(e.boss)guardHit(e,v,1);if(e.hp<=0)killEnemy(e,null)}}
   else if(k==='k'){for(const id of m[1]){const e=N.ids.get(id);if(!e||e.dead)continue;if(e.prop)breakProp(e);else if(!e.boss)killEnemy(e,null)}}
   else if(k==='y'){const e=N.ids.get(m[1]);if(e&&e.zz)wakeMimic(e)}return}
@@ -182,7 +183,7 @@ const NVW={
  criando:['Criando a sala',()=>'<p class="sub">Um instante...</p>'],
  espera:['Sala criada',()=>amEspera()+`<p class="sub">O seu amigo abre o jogo, toca em <b>Jogar com amigo</b> e digita este código:</p><div class="scod">${NET.cod}</div><button class="pri" data-n="cod">Copiar código</button><div class="row" style="margin-top:0"><button data-n="copia">Copiar link</button><button data-n="zap">WhatsApp</button></div><p class="sub">Esperando o seu amigo entrar... Deixe esta tela aberta. A sala vale por 20 minutos.</p>`],
  ligando:['Conectando',()=>'<p class="sub">Ligando os dois aparelhos...</p>'],
- grupo:['Grupo',()=>{const f=NET.fr||{cls:save.sel,lv:1},L=NET.host?nCfg():NET.lb||{map:0,dif:0},D=difOf(L.dif|0);return`<div class="sduo">${nCard({cls:save.sel,lv:hOf(save.sel).lv,pow:heroPow(save.sel)},'Você')}${nCard(f,NET.nm||'Amigo')}</div><div class="sfaces">${CK.map(k=>`<button data-k="${k}" class="${k===save.sel?'on':''}" aria-label="${CLASSES[k].nome}">${img('cls:'+k)}</button>`).join('')}</div>`+(NET.host?`<label>Lugar</label><div class="spick"><button data-m="-1" aria-label="Lugar anterior">‹</button><b>${MAPS[L.map].nome}</b><button data-m="1" aria-label="Próximo lugar">›</button></div><label>Dificuldade</label><div class="spick"><button data-d="-1" aria-label="Mais fácil">‹</button><b style="color:${D.c}">${D.n}</b><button data-d="1" aria-label="Mais difícil">›</button></div><button class="pri" data-n="comeca">Começar a partida</button>`:`<p class="sub">${MAPS[L.map].nome} · <b style="color:${D.c}">${D.n}</b></p><p class="sub"><b>${esc(NET.nm||'Seu amigo')}</b> escolhe o lugar e começa a partida.</p>`)+amGrupo()}]
+ grupo:['Grupo',()=>{const f=NET.fr||{cls:save.sel,lv:1},L=NET.host?nCfg():NET.lb||{map:0,dif:0},D=difOf(L.dif|0);return`<div class="sduo">${nCard({cls:save.sel,lv:hOf(save.sel).lv,pow:heroPow(save.sel)},'Você')}${nCard(f,NET.nm||'Amigo')}</div><div class="sfaces">${CK.map(k=>`<button data-k="${k}" class="${k===save.sel?'on':''}" aria-label="${CLASSES[k].nome}">${img('cls:'+k)}</button>`).join('')}</div>`+(NET.host?`<label>Lugar</label><div class="spick"><button data-m="-1" aria-label="Lugar anterior">‹</button><b>${MAPS[L.map].nome}</b><button data-m="1" aria-label="Próximo lugar">›</button></div><label>Dificuldade</label><div class="spick"><button data-d="-1" aria-label="Mais fácil">‹</button><b style="color:${D.c}">${D.n}</b><button data-d="1" aria-label="Mais difícil">›</button></div><button class="pri" data-n="comeca">Começar a partida</button>`:`<p class="sub">${MAPS[L.map].nome} · <b style="color:${D.c}">${D.n}</b></p><p class="sub"><b>${esc(NET.nm||'Seu amigo')}</b> escolhe o lugar e começa a partida.</p>`)+eloInfo(save.sel,f.cls)+amGrupo()}]
 };
 function nView(v,msg,er){NV=v;const V=NVW[v];$('salat').textContent=V[0];$('salab').innerHTML='<div class="ctf">'+(msg?`<p class="ctmsg ${er?'er':''}" role="${er?'alert':'status'}">${esc(msg)}</p>`:'')+V[1]()+'</div>';$('salav').textContent=v==='inicio'?'Voltar':v==='grupo'?'Sair do grupo':'Cancelar';if(G&&!G.over)return;if(!$('sala').classList.contains('on')){if(TOWN)leaveTown();openOv('sala')}else bindPortraits($('sala'))}
 function nLobby(){if(NET&&NET.up&&!NET.run&&NV==='grupo'&&$('sala').classList.contains('on'))nView('grupo');if(NET&&NET.host&&NET.up)nR(['l',nCfg()])}
