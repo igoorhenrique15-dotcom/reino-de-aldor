@@ -17,6 +17,8 @@ Jogo de sobrevivência em hordas (estilo "survivors"), offline, em pixel art, fe
 - **Cartas equipadas**: uma por peça, 25 combos, caçada e troca por fragmentos.
 - **Renascer**: no nível 45 (depois 50, 55... até 100) a classe volta ao nível 1 e ganha uma estrela para sempre, 5 pontos numa árvore de 12 talentos e um enfeite no herói (`src/renascer.js`).
 - **Torre Sem Topo** (`src/torre.js`): andares curtos sem fim, com 8 objetivos, 17 regras, bênçãos, acampamento a cada 5 andares, recordes e prêmios. Cada andar sai do próprio número: é igual para todos.
+- **Entrada dos chefes** (`src/cine.js`): a câmera vai até o chefe e o nome cruza a tela; dá para pular com um toque ou desligar nas opções. As asas das evoluções batem (`src/asas.js`) e cada lugar, a Vila, os Desafios e o Vorath têm a própria música (`SONGS` em `src/core.js`).
+- **Ranking da semana** (`src/ranking.js`, `banco/ranking.sql`): cada partida vira pontos.
 - **Guia**: 16 builds e 8 de começo, com o que falta e onde cai (`src/guia.js`).
 - **Álbum** com 177 cartas de monstro e loja com 16 melhorias sem limite de nível, com botão que gasta o ouro sozinho.
 - Botão AUTO de habilidades e modo Auto Jogo.
@@ -54,6 +56,8 @@ No site, com a conta de cada um: um cria a sala e passa o código de 4 números 
 
 - Os aparelhos se ligam direto um ao outro (WebRTC). A Neon só guarda o convite por alguns minutos (tabela `salas`). Por ser direto, cada aparelho conhece o endereço de internet do outro.
 - Quem cria a sala comanda os monstros. Cada um controla o próprio herói, as magias, os itens e o ouro.
+- **Amigos** (`src/amigos.js`, `banco/amigos.sql`): lista com recorde, quem está no jogo e convite direto.
+- **Elo** (`src/dupla.js`): perto um do outro, cada classe dá um bônus ao parceiro e os dois soltam um ataque em dupla.
 - Quem cai pode ser revivido. Se um sair, o outro continua a partida.
 - Algumas redes de celular bloqueiam a ligação direta; nesse caso o jogo avisa.
 

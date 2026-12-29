@@ -170,7 +170,7 @@ function vigTex(mi,df){df=df>1?Math.min(DTOR,df):0;const vk=mi+(LOW?'L':'')+'/'+
 function gfxResize(){VIG=[]}
 
 // ================= MONSTERS =================
-const vis=(x,y,m)=>{const p=nMe();return Math.abs(x-p.x)<VW+m&&Math.abs(y-p.y)<VH+m};
+const vis=(x,y,m)=>{const p=!COS&&cinCam()||nMe();return Math.abs(x-p.x)<VW+m&&Math.abs(y-p.y)<VH+m};
 const elK=()=>{const K=SK_();return(K+Math.max(1,Math.round(K/3)))/K};
 function mobFrame(e,d){const A=d.A,dir=d.side?1:e.dir;if(A.t&&e.at>0){const l=A.t[dir];if(l&&l.length)return l[e.at>.45?Math.floor(e.ph*9)%l.length:Math.min(l.length-1,Math.floor((1-e.at/.45)*l.length))]}
  if(A.h&&e.stun>0)return A.h[0];const w=A.w[dir],n=w.length,f=n>7?Math.max(5,e.spd/8.5):n>4?8:6;return w[Math.floor(e.ph*f)%n]}
@@ -210,9 +210,9 @@ function hatVar(n,h){const key=n+'@'+h;if(SPR[key])return key;const d=SPR[n],im=
   const q=Q&&Q[f];if(q){g.clearRect(ax+q[1],ay+q[2],R[q[0]*4+2],R[q[0]*4+3]);put(q[0],ax+q[1],ay+q[2])}
   const bk=part(f,1),fr=part(f,0);if(bk){g.globalCompositeOperation='destination-over';put(bk[0],ax+bk[1]+dx,ay+bk[2]+dy);g.globalCompositeOperation='source-over'}if(fr)put(fr[0],ax+fr[1]+dx,ay+fr[2]+dy);F2.push(X,Y,cw,ch,x0,y0)}
  SPR[key]={i:key,h:d.h,w:d.w,A:d.A,F:F2,top:-y0};SIMG[key]=c;HATVQ.push(key);if(HATVQ.length>12){const k=HATVQ.shift();delete SPR[k];delete SIMG[k]}return key}
-const nVis=p=>{const n=heroSpr(p.cls,p.job,p.jt);return p.hat&&HATS[p.hat]?hatVar(n,p.hat):n};
-const heroVis=(cls,job,jt)=>{const n=heroSpr(cls,job,jt),h=hatOf(cls);return h?hatVar(n,h):n};
-function drawPlayer(){const p=G.p,col=CLASSES[p.cls].cor,n=p.al?nVis(p):heroVis(p.cls,p.job,p.jt),d=SPR[n],fy=p.y+15,wet=!!SLOWL[p.liq];
+const nVis=p=>{const n=asaN(heroSpr(p.cls,p.job,p.jt),p);return p.hat&&HATS[p.hat]?hatVar(n,p.hat):n};
+const heroVis=(cls,job,jt,p)=>{const s=heroSpr(cls,job,jt),n=p?asaN(s,p):s,h=hatOf(cls);return h?hatVar(n,h):n};
+function drawPlayer(){const p=G.p,col=CLASSES[p.cls].cor,n=p.al?nVis(p):heroVis(p.cls,p.job,p.jt,p),d=SPR[n],fy=p.y+15,wet=!!SLOWL[p.liq];
  add(1);glow(p.x,p.y-4,58,col,.3);add(0);if(!wet)shadow(p.x,fy,17);if(!wet&&!p.down)drawEvAura(p,fy);if(!p.down&&!(G.dying>0))renAura(p,fy,0);
  if(G.dying>0||p.down){const A=d.A.d,t=p.down?1:1-G.dying/1.2;sprDraw(n,null,0,A[Math.min(A.length-1,Math.floor(t*1.6*A.length))],p.x,fy,p.face<0,1,null,0);return}
  if(p.sp)cjAura(p,fy);

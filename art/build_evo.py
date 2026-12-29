@@ -92,8 +92,8 @@ const SPR2=%s;
 const RBS2=%s;
 // the parts of a hero are put together (in SIMG) the first time it is drawn; only the last 12 are kept. bare=true leaves out what is worn on the head
 const EVQ=[];
-function evoMk(d,bare){const im=SIMG[d.pi];if(!im||!im.width)return null;const mk=()=>{const c=document.createElement('canvas');c.width=d.W;c.height=d.H;return c},c=mk(),g=c.getContext('2d'),R=d.r,F=d.F;g.imageSmoothingEnabled=false;
- d.o.forEach((l,f)=>{const X=F[f*6],Y=F[f*6+1];for(let i=0;i<l.length;i+=3){if(bare&&l[i]&1)continue;const q=(l[i]>>1)*4;g.drawImage(im,R[q],R[q+1],R[q+2],R[q+3],X+l[i+1],Y+l[i+2],R[q+2],R[q+3])}});
+function evoMk(d,bare,asa){const im=SIMG[d.pi];if(!im||!im.width)return null;const mk=()=>{const c=document.createElement('canvas');c.width=d.W;c.height=d.H;return c},c=mk(),g=c.getContext('2d'),R=d.r,F=d.F;g.imageSmoothingEnabled=false;
+ d.o.forEach((l,f)=>{const X=F[f*6],Y=F[f*6+1];for(let i=0;i<l.length;i+=3){if(bare&&l[i]&1)continue;const q=(l[i]>>1)*4,w=asa&&asa(l[i]>>1,f,l[i+1]);if(w){const Hm=Math.min(w.height,F[f*6+3]-l[i+2]);g.drawImage(w,0,0,w.width,Hm,X+l[i+1],Y+l[i+2],w.width,Hm);continue}g.drawImage(im,R[q],R[q+1],R[q+2],R[q+3],X+l[i+1],Y+l[i+2],R[q+2],R[q+3])}});
  if(d.g){const t=mk(),s=t.getContext('2d');s.imageSmoothingEnabled=false;for(const[x,y]of[[1,0],[-1,0],[0,1],[0,-1]])s.drawImage(c,x,y);s.globalCompositeOperation='source-in';s.fillStyle='rgb('+d.g+')';s.fillRect(0,0,d.W,d.H);g.globalCompositeOperation='destination-over';g.globalAlpha=.43;g.drawImage(t,0,0)}
  return c}
 {const o=SPRI.length;for(const u of SPRI2)SPRI.push(u);
