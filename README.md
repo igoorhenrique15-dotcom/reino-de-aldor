@@ -4,7 +4,7 @@ Jogo de sobrevivência em hordas (estilo "survivors"), offline, em pixel art, fe
 
 ## O que tem no jogo
 
-- **8 classes**: Guerreiro, Paladino, Sacerdote, Druida, Mago, Arqueiro, Bardo e Bruxo. Cada uma tem 8 magias só dela, 2 caminhos com 3 evoluções cada (a última dá uma magia final) e os próprios tipos de arma.
+- **9 classes**: Guerreiro, Paladino, Sacerdote, Druida, Mago, Arqueiro, Bardo, Bruxo e Filósofo. Cada uma tem 8 magias só dela, 2 caminhos com 3 evoluções cada (a última dá uma magia final) e os próprios tipos de arma.
 - **13 lugares**, cada um com terreno, cenário, luz, clima, música, monstros e chefes próprios: Campos de Yngvar, Costa dos Naufrágios, Dunas de Sarum, Vale das Cerejeiras, Cripta Esquecida, Pântano Sombrio, Pico Congelado, Jardins do Castelo, Bosque Rubro, Fortaleza de Engrenagens, Fenda Vulcânica e Templo Celestial.
 - **Dificuldades** por lugar: Normal, Difícil, Pesadelo, Inferno e Tormento 1, 2, 3... sem fim. Elites ganham poderes, chefes aprendem ataques novos e chegam com guarda-costas, e o prêmio cresce junto.
 - **Mapa do Reino**: tela para escolher o lugar e a dificuldade, com o poder recomendado de cada combinação.
@@ -54,6 +54,7 @@ No site, ou com um servidor simples na pasta do projeto: `python3 -m http.server
 | `art/heroes_evo.py`, `art/evolib.py`, `art/fx_evo.py`, `art/build_evo.py` | Heróis da 2ª e 3ª evolução e os efeitos `ev*` das magias finais; `python3 art/build_evo.py` gera `src/sprites2.js` |
 | `src/apto.js`, `art/build_apto.py` | Mapa Apartamento Trancado (13): cômodos sem fim, portas com cadeado e móveis; as peças entram no atlas por `art/build_maps.py` seguido de `art/webp.py` |
 | `src/casal.js`, `src/casaldata.js`, `art/build_casal.py` | Chefe Casal do Apartamento: golpes, falas, moedas ao apanhar e a despedida dele pela porta |
+| `src/filosofo.js`, `src/filofx.js`, `src/filomac.js`, `src/filodata.js`, `art/build_filosofo.py` | Classe Filósofo: regras das magias, desenhos, camada macabra (mãos de osso, almas, corvos, correntes, raios negros), aura e o personagem tatuado |
 | `src/arvore.js`, `src/arvoredata.js`, `art/build_arvore.py` | Forma "Pele de Árvore" do Druida (id `urso`): desenho, raízes e transformação; `python3 art/build_arvore.py` (dentro de `art/`) gera o sprite e `... icone` troca só o ícone |
 | `art/webp.py` | Rode depois de qualquer script de `art/`: troca os PNG embutidos por WebP sem perda, para o arquivo ficar menor |
 | `build.py` | Monta `index.html` e a pasta `a/`: rode `python3 build.py` |

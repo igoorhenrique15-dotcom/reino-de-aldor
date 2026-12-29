@@ -35,6 +35,7 @@ const CLASSES={
  arqueiro:{nome:'Arqueiro',hp:117,spd:168,arma:'flecha',armor:0,pref:150,desc:'Flechas, armadilhas e precisão',tipo:'Distância e crítico',jobs:['cacador','patrulheiro'],cor:'#8fe06a',af:['arco','adaga']},
  bardo:{nome:'Bardo',hp:122,spd:162,arma:'notas',armor:0,regen:.5,pref:110,desc:'Notas cortantes e canções de poder',tipo:'Suporte e controle',jobs:['trovador','maestro'],cor:'#ff9ad0',af:['alaude','adaga']},
  bruxo:{nome:'Bruxo',hp:109,spd:148,arma:'sombra',armor:0,pref:135,desc:'Maldições, caveiras e demônios',tipo:'Maldição e invocação',jobs:['necromante','demonologista'],cor:'#b46bff',af:['foice','grimorio','cajado']},
+ filosofo:{nome:'Filósofo',hp:136,spd:156,arma:'punho',armor:1,regen:.4,pref:62,mel:1,desc:'Punhos de sombra e uma mente que nada abala',tipo:'Dano e resistência',jobs:['inabalavel'],cor:'#d8405e',af:['maca','grimorio']},
 };
 const CLASS_SK={
  paladino:['martelo','escudo','golpe','circulo','ira','espadas','barreira','laminas'],
@@ -45,6 +46,7 @@ const CLASS_SK={
  arqueiro:['flecha','chuva','perfurante','armadilha','explosiva','espectral','ricochete','estrelar'],
  bardo:['notas','acorde','cancao','tambor','orbenotas','dissonancia','balada','serenata'],
  bruxo:['sombra','maldicao','cranios','drenar','imp','nuvem','pentagrama','tentaculos'],
+ filosofo:['punho','desapego','sombrain','ataraxia','retorno','memento','imperm','nirvana'],
 };
 const JOBS={
  cruzado:{nome:'Cruzado',desc:'+35% vida e +2 armadura. Nova magia: Cruz Sagrada',fx:p=>{p.maxHpMul+=.35;p.armor+=2},arma:'cruz'},
@@ -63,8 +65,9 @@ const JOBS={
  maestro:{nome:'Maestro',desc:'+25% área e +15% vida. Nova magia: Sinfonia',fx:p=>{p.area+=.25;p.maxHpMul+=.15},arma:'sinfonia'},
  necromante:{nome:'Necromante',desc:'+40% dano de invocações e +15% vida. Nova magia: Exército dos Mortos',fx:p=>{p.petMul+=.4;p.maxHpMul+=.15},arma:'mortos'},
  demonologista:{nome:'Demonologista',desc:'+30% dano. Nova magia: Chuva Infernal',fx:p=>{p.dmgMul+=.3},arma:'inferno'},
+ inabalavel:{nome:'Inabalável',desc:'+18% dano, +15% vida e +1 armadura. Nova magia: Amor Fati',fx:p=>{p.dmgMul+=.18;p.maxHpMul+=.15;p.armor+=1},arma:'amorfati'},
 };
-const AUTOJOB={paladino:'templario',sacerdote:'exorcista',druida:'guardiao',mago:'feiticeiro',guerreiro:'berserker',arqueiro:'cacador',bardo:'trovador',bruxo:'demonologista'};
+const AUTOJOB={paladino:'templario',sacerdote:'exorcista',druida:'guardiao',mago:'feiticeiro',guerreiro:'berserker',arqueiro:'cacador',bardo:'trovador',bruxo:'demonologista',filosofo:'inabalavel'};
 const WMAX=8,WCAP=6;
 // tg: a=area s=alvo d=defesa/cura c=controle i=invocação  ·  pw: rating used by "equipar melhores"
 const SK={
@@ -156,6 +159,16 @@ const SK={
  tentaculos:{nome:'Tentáculos do Abismo',cor:'#7a5aff',tg:'ac',pw:8,desc:'Tentáculos saem do chão e esmagam os inimigos',cd:l=>3.2-l*.13},
  mortos:{nome:'Exército dos Mortos',cor:'#d8f0c0',tg:'i',pw:10,desc:'Esqueletos guerreiros lutam por você',cd:l=>9-l*.35},
  inferno:{nome:'Chuva Infernal',cor:'#9aff4a',tg:'a',pw:10,desc:'Meteoros de fogo profano caem sobre os inimigos',cd:l=>3.1-l*.15},
+ // filosofo
+ punho:{nome:'Punho Estoico',cor:'#e0405e',tg:'a',pw:9,desc:'Estoicismo: três socos de sombra à frente, sem perder a calma',cd:l=>1.05-l*.05},
+ desapego:{nome:'Desapego',cor:'#c8c0e8',tg:'s',pw:8,desc:'Budismo: corte negro em linha, que acaba de vez com quem está fraco',cd:l=>1.8-l*.075},
+ sombrain:{nome:'Sombra Interior',cor:'#8a5aff',tg:'ac',pw:8,desc:'Jung: encare a própria sombra. Ela segura os inimigos e explode',cd:l=>4.6-l*.2},
+ ataraxia:{nome:'Ataraxia',cor:'#a070ff',tg:'a',pw:7,desc:'Epicuro: a paz da mente vira esferas negras que giram em volta',cd:()=>0,loop:true},
+ retorno:{nome:'Eterno Retorno',cor:'#ff4a70',tg:'a',pw:8,desc:'Nietzsche: a serpente negra vai, volta e vai de novo',cd:l=>3.2-l*.13},
+ memento:{nome:'Memento Mori',cor:'#ff7a5a',tg:'a',pw:8,desc:'Quem aceita a morte não tem medo: caveiras gigantes caem do céu',cd:l=>3.2-l*.14},
+ imperm:{nome:'Impermanência',cor:'#b04aff',tg:'ac',pw:8,desc:'Isso também passa: um vazio puxa os inimigos e some com eles',cd:l=>4.2-l*.18},
+ nirvana:{nome:'Nirvana',cor:'#ff8ac0',tg:'d',pw:7,desc:'O fim do sofrimento: uma lótus negra cura você e deixa os inimigos lentos',cd:l=>9-l*.4},
+ amorfati:{nome:'Amor Fati',cor:'#ff3a5a',tg:'ad',pw:10,desc:'A dor vira força: quanto menos vida, maior o golpe. E ganha barreira',cd:l=>4-l*.17},
 };
 const EVO={
  espada:{p:'forca',nome:'Lâmina Suprema',desc:'Golpes em 4 direções, +60% dano'},estocada:{p:'agilidade',nome:'Estocada Tripla',desc:'3 lanças de luz em leque'},impacto:{p:'armadura',nome:'Terremoto',desc:'Área 50% maior e atordoa'},redemoinho:{p:'botas',nome:'Tornado de Aço',desc:'Área 25% maior, gira mais tempo, +30% dano'},
@@ -174,6 +187,8 @@ const EVO={
  orbenotas:{p:'ima',nome:'Orquestra',desc:'+3 notas, +40% dano'},dissonancia:{p:'area',nome:'Grito do Abismo',desc:'Área 40% maior, atordoa mais, +60% dano'},balada:{p:'sorte',nome:'Rapsódia em Chamas',desc:'+3 notas, explosão maior'},serenata:{p:'precisao',nome:'Canto da Sereia',desc:'Dura mais e os encantados recebem +60% de dano'},
  sombra:{p:'area',nome:'Orbe do Vazio',desc:'+1 orbe, explosão 60% maior, +30% dano'},maldicao:{p:'sorte',nome:'Praga Negra',desc:'O dobro de alvos e +50% dano'},cranios:{p:'agilidade',nome:'Legião de Caveiras',desc:'+3 caveiras, +30% dano'},drenar:{p:'regen',nome:'Banquete Vampírico',desc:'+3 alvos e cura dobrada'},
  imp:{p:'dominio',nome:'Diabretes do Inferno',desc:'+2 diabretes, +40% dano'},nuvem:{p:'vitalidade',nome:'Peste',desc:'Nuvem 40% maior, dura mais, +40% dano'},pentagrama:{p:'forca',nome:'Selo do Inferno',desc:'2 selos, explosão 40% maior'},tentaculos:{p:'armadura',nome:'Kraken Desperto',desc:'+3 tentáculos, +40% dano'},
+ punho:{p:'forca',nome:'Mil Punhos',desc:'5 socos, +35% dano, e o último joga longe'},desapego:{p:'precisao',nome:'Corte do Apego',desc:'3 cortes, e acaba com quem tem menos de 30% da vida'},sombrain:{p:'area',nome:'Eu Sombrio',desc:'2 sombras, explosão 30% maior, +30% dano'},ataraxia:{p:'ima',nome:'Mente Vazia',desc:'+3 esferas, +40% dano'},
+ retorno:{p:'agilidade',nome:'Uróboro',desc:'2 serpentes, +30% dano'},memento:{p:'sorte',nome:'Dança da Morte',desc:'+2 caveiras e a última é gigante, +30% dano'},imperm:{p:'vitalidade',nome:'Tudo Passa',desc:'Maior, puxa mais forte e cura você, +30% dano'},nirvana:{p:'regen',nome:'Iluminação Negra',desc:'Cura dobrada e lótus 35% maior'},
 };
 const HOLYSRC={raiosanto:1,golpe:1,purificar:1,graca:1,onda:1,anjo:1,estrelas:1,barreira:1,escudo:1,circulo:1,ira:1,espadas:1,martelo:1,cruz:1,luz:1,exorcismo:1,aura:1,laminas:1,orbe:1};
 const SUMSRC={lobos:1,imp:1,mortos:1,anjo:1,falcao:1,enxame:1,pet:1};

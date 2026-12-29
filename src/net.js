@@ -96,7 +96,7 @@ const nSendP2=()=>nR(['x']);
 // ----- every frame of a match together -----
 function nTick(dt){const p=G.p;NET.al&&nAlly(dt);eloTick(dt);if(NET.hac>=3){addNum(p.x,p.y-62,'+'+Math.round(NET.hac),false,'heal');NET.hac=0}
  nRevive(dt);if(!NET)return;
- if(NET.pick>0&&G.modal){p.inv=Math.max(p.inv,.2);NET.pick-=dt;const s=Math.ceil(NET.pick);if(s!==NET.pickS){NET.pickS=s;$('lvls').textContent=(G.modal==='job'?'Escolha sua nova classe':G.modal==='job2'?'Escolha um talento':'Escolha uma melhoria')+' · '+s+'s'}if(NET.pick<=0)nAutoPick()}
+ if(NET.pick>0&&G.modal){p.inv=Math.max(p.inv,.2);NET.pick-=dt;const s=Math.ceil(NET.pick);if(s!==NET.pickS){NET.pickS=s;$('lvls').textContent=(G.modal==='job'?jobTxt():G.modal==='job2'?'Escolha um talento':'Escolha uma melhoria')+' · '+s+'s'}if(NET.pick<=0)nAutoPick()}
  if((NET.a1=(NET.a1||0)-dt)<=0){NET.a1=.05;if(!NET.host)nFlush();else if(NET.al)nSendWorld()}
  if((NET.a4=(NET.a4||0)-dt)<=0){NET.a4=.1;if(NET.al)pwSend()}
  if((NET.a2=(NET.a2||0)-dt)<=0){NET.a2=.066;nSendP()}

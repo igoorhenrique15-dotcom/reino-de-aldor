@@ -38,6 +38,8 @@ const EV={
   f:['Rio das Almas','#5ff0d0','ai','Um rio de almas arrasta os inimigos até a boca da morte']},
  demonologista:{n:['Pactuário das Chamas','Senhor do Portão'],b:[{d:.25,r:.06},{d:.35}],arma:'Os meteoros deixam o chão em chamas',pk:[['Pacto Cruel',{d:.3,v:-.1}],['Fome do Abismo',{r:.15,g:1.5}]],
   f:['Portão Infernal','#ff5a2a','ac','O portão do inferno puxa os inimigos e uma mão colossal os esmaga']},
+ inabalavel:{n:['Mente de Ferro','Aquele que Nada Abala'],b:[{d:.18,v:.12,a:1},{d:.25,v:.14,a:1}],arma:'O golpe volta uma segunda vez e cura',pk:[['Sangue Frio',{d:.12,k:.05}],['Pele de Pedra',{v:.15,a:2}]],
+  f:['Cidadela Interior','#ff3a5a','ad','Torres negras protegem você enquanto um olho gigante varre a horda']},
 };
 const evAll=j=>[JOBS[j].nome].concat(EV[j].n);
 const jtOf=p=>p&&p.job?p.jt||1:0;
@@ -82,6 +84,7 @@ const EVA={
  lanca(w){G.later.push({t:.24,f(){const p=G.p,R=AR(155+w.lv*10),a=p.castA+Math.PI;fx('sweep',p.x,p.y-10,R,.4,'#ffe08a',{a});fxs('fx6',p.x+Math.cos(a)*R*.5,p.y-10+Math.sin(a)*R*.5,{s:R/110,rot:a,life:.3,max:.3});fx('quake',p.x,p.y+6,R*.7,.45,'#ffc23a',{cracks:cracksN(6)});arcHit(R,a,1.35,34+w.lv*11,'lanca',170)}})},
  furia(w){const p=G.p,R=AR(140+w.lv*6);for(let i=0;i<4;i++){const a=i*Math.PI/2+Math.random();fx('claw',p.x+Math.cos(a)*R*.62,p.y-8+Math.sin(a)*R*.5,R*.55,.36,'#ff2a3a',{a})}near(p.x,p.y,R,e=>{if(tgOk(e)&&Math.hypot(e.x-p.x,e.y-p.y)<R+e.r){hitEnemy(e,12+w.lv*4,0,0,40,'furia');curse(e,3,10+w.lv*4,'furia','#ff4a4a',0)}})},
  rajada(w,n){const L=G.proj.slice(n).filter(q=>q.src==='rajada').map(q=>[q.vx,q.vy,q.dmg]);for(const q of G.proj.slice(n))if(q.src==='rajada')q.pierce+=1;G.later.push({t:.16,f(){const p=G.p;for(const[vx,vy,d]of L)proj({src:'rajada',k:'starrow',x:p.x,y:p.y-14,vx:vx*1.05,vy:vy*1.05,r:5,dmg:d*.55,pierce:2,life:.95,col:'#7affc8'})}})},
+ amorfati(w){G.later.push({t:.45,f(){filFati(w,.55);heal(G.p.maxHp*.03,1)}})},
  solo(){const z=G.zones[G.zones.length-1];if(z&&z.k==='solo'){z.nb=5;z.dmg*=.92}},
  sinfonia(w){G.later.push({t:1.05,f(){const p=G.p,R=AR(170+w.lv*7);fx('scream',p.x,p.y-10,R,.6,'#ffd86a');fx('ring',p.x,p.y,R*1.1,.6,'#ff9ad0');for(let i=0;i<8;i++){const a=i/8*TAU;fx('notepop',p.x+Math.cos(a)*R*.7,p.y+Math.sin(a)*R*.5,40,.45,NOTEC[i%4])}glyphs(p.x,p.y-14,'nota','#ffe9a0',8,170);sfx('nota');hitArea(p.x,p.y,R,34+w.lv*11,'sinfonia',130)}})},
  mortos(w){summon('esq',7+Math.floor(w.lv/2),15,30+w.lv*12,'mortos');const p=G.p;fx('ring',p.x,p.y,AR(150),.6,'#8fffc0');hitArea(p.x,p.y,AR(130),20+w.lv*7,'mortos',120)},

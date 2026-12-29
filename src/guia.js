@@ -36,6 +36,8 @@ const GUIA={
   pq:['{c:b_lich} e o combo {b:ossos} fazem monstros mortos lutarem por você.','O {j:almas} solta caveiras a cada 10 mortes e levanta esqueletos.','O dano de pets do {j:fera} vale para {s:mortos}, {s:imp} e os aliados das cartas.']},
  demonologista:{n:'Praga Lenta',i:'Envenene e deixe lento: todo monstro marcado recebe mais dano.',q:['Hordas','Chefes'],f:'dano',t:0,tw:'Você já se cura muito, então pode trocar vida por dano.',cj:[['almas',6],['dragao',2]],ca:'b_cobra b_jugger b_aranha b_bruxapant b_espantalho b_hipogrifo b_esfinge b_serafim',uq:['executor','eco'],sk:['sombra','maldicao','pentagrama','tentaculos','cranios','drenar'],
   pq:['{c:b_cobra} envenena e {c:b_aranha} deixa lento.','O combo {b:ninho} e {c:b_esfinge} dão dano extra em quem está envenenado, lento ou com {s:maldicao}.','{s:drenar} e o {j:almas} completo devolvem vida, então dá para ficar perto.']},
+ inabalavel:{n:'Nada me Abala',i:'Entre na horda, apanhe sem medo e devolva mais forte. Bate e aguenta na mesma medida.',q:['Hordas','Aguenta muito'],f:'dano',t:0,tw:'Você já aguenta muito, então pode pôr mais dano.',cj:[['sangue',6],['muralha',2]],ca:'b_carrasco b_jugger mariposa b_hidra b_espantalho b_hipogrifo orc b_farao',uq:['furia','fenix'],sk:['punho','ataraxia','desapego','sombrain','memento','nirvana'],
+  pq:['O {j:sangue} dá dano a cada morte, e {s:punho} mata muitos de uma vez.','{s:amorfati} fica mais forte com pouca vida e ainda levanta barreira.','{s:nirvana} cura no meio da horda, e {c:b_hidra} levanta você uma vez por partida.']},
 };
 // first builds: cards of the first place only, and the sets that show up there
 const GUCO={
@@ -55,6 +57,8 @@ const GUCO={
   pq:['{c:b_javali} dá dano enquanto você anda, e o {j:vento} solta tornados no caminho.','{s:cancao} cura e deixa você mais rápido.','{c:b_dragao} pode derrubar um meteoro a cada acerto.']},
  bruxo:{n:'Primeiro Pacto',i:'Tudo cai no primeiro lugar. Diabretes e feras seguram a horda longe de você.',ca:'b_dragao b_golem planta b_gosma goblin b_javali lobo b_abelha',cj:[['fera',4]],sk:['sombra','imp','maldicao','pentagrama','tentaculos','drenar'],
   pq:['{c:lobo} e o {j:fera} aumentam o dano do {s:imp}.','{s:drenar} e {c:b_gosma} devolvem vida.','{c:b_golem} dá uma barreira a cada 10 s.']},
+ filosofo:{n:'Primeira Lição',i:'Tudo cai no primeiro lugar. Fique calmo no meio dos monstros: ele aguenta.',ca:'b_orc b_golem planta b_gosma goblin b_javali orc b_abelha',cj:[['sangue',4]],sk:['punho','ataraxia','desapego','memento','sombrain','nirvana'],
+  pq:['{s:nirvana} cura e deixa os inimigos lentos: use para ficar no meio da horda.','O {j:sangue} dá dano a cada morte.','{c:b_golem} dá uma barreira a cada 10 s.']},
 };
 for(const k in GUCO)GUCO[k]=Object.assign({q:['Primeira build'],f:'dano',uq:[]},GUCO[k],{pq:GUCO[k].pq.concat('{c:b_gosma}, {c:goblin} e {c:b_javali} juntas ligam o combo {b:estrada}.')});
 const GUSL=Object.keys(SLOTS),guCls=j=>Object.keys(CLASSES).find(c=>CLASSES[c].jobs.includes(j));

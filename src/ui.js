@@ -28,7 +28,7 @@ function drawOpts(){const opts=rollOptions(),box=$('lvlo');box.innerHTML=opts.ma
 function processQueue(){
  evQueue();while((save.auto||save.autoGame)&&!G.modal&&!G.over&&G.queue.length&&G.queue[0]!=='job'){G.queue.shift();autoPick();evQueue()}
  if(G.modal||G.over||!G.queue.length)return;const q=G.queue.shift();G.modal=q;$('lvln').textContent='Nv '+G.p.lv;
- if(q==='job'){const c=CLASSES[G.p.cls];$('lvlt').textContent='Mudança de classe!';$('lvls').textContent='Escolha sua nova classe';$('lvlo').innerHTML=c.jobs.map(j=>`<button class="opt evo" data-j="${j}"><canvas data-p="hero:${G.p.cls}:${j}"></canvas><span><b>${JOBS[j].nome}</b><small>${JOBS[j].desc}</small></span></button>`).join('')}
+ if(q==='job'){const c=CLASSES[G.p.cls];$('lvlt').textContent='Mudança de classe!';$('lvls').textContent=jobTxt();$('lvlo').innerHTML=c.jobs.map(j=>`<button class="opt evo" data-j="${j}"><canvas data-p="hero:${G.p.cls}:${j}"></canvas><span><b>${JOBS[j].nome}</b><small>${JOBS[j].desc}</small></span></button>`).join('')}
  else if(q==='job2')evPanel();
  else{$('lvlt').textContent=q==='bau'?'Baú do tesouro!':'Subiu de nível!';$('lvls').textContent='Escolha uma melhoria';drawOpts()}
  $('lvl').classList.toggle('pc',PCK);$('lvl').classList.toggle('mp',!!(NET&&NET.run));if(NET&&NET.run){NET.pick=q==='job'||q==='job2'?12:9;NET.pickS=-1}$('lvl').classList.add('on');bindPortraits($('lvl'));sfx(q==='job'||q==='job2'?'evo':'lvl');if(q==='job'&&save.autoGame&&!(NET&&NET.run))jobCountdown();
@@ -42,9 +42,10 @@ $('lvlo').addEventListener('click',e=>{const b=e.target.closest('button');if(!b|
  $('lvl').classList.remove('on');G.modal=null;processQueue()});
 function applyJob(j){const p=G.p,J=JOBS[j];p.job=j;p.jt=1;J.fx(p);recalcHp();addWeapon(J.arma);banner('Agora você é '+J.nome+'!');fx('ring',p.x,p.y,170,.7,'#ffd24a');fx('pillar',p.x,p.y,34,.9,'#ffe9a0');stars(p.x,p.y-20,'#ffe9a0',16,220);G.flash=.4;evCheck()}
 let jobTimer=null;
-function jobCountdown(){if(jobTimer)clearInterval(jobTimer);let n=6;const tick=()=>{if(!G||G.modal!=='job'||!save.autoGame){clearInterval(jobTimer);jobTimer=null;if(G&&G.modal==='job')$('lvls').textContent='Escolha sua nova classe';return}
+const jobTxt=()=>CLASSES[G.p.cls].jobs.length>1?'Escolha sua nova classe':'Ele só conhece um caminho';
+function jobCountdown(){if(jobTimer)clearInterval(jobTimer);let n=6;const tick=()=>{if(!G||G.modal!=='job'||!save.autoGame){clearInterval(jobTimer);jobTimer=null;if(G&&G.modal==='job')$('lvls').textContent=jobTxt();return}
   if(n<=0){clearInterval(jobTimer);jobTimer=null;applyJob(AUTOJOB[G.p.cls]);$('lvl').classList.remove('on');G.modal=null;processQueue();return}
-  $('lvls').textContent='Escolha sua nova classe · automático em '+n+'s';n--};tick();jobTimer=setInterval(tick,1000)}
+  $('lvls').textContent=jobTxt()+' · automático em '+n+'s';n--};tick();jobTimer=setInterval(tick,1000)}
 
 // ----- menu -----
 const CK=Object.keys(CLASSES);

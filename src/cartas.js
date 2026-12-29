@@ -90,7 +90,7 @@ const CACB={
  estrada:{n:'Primeira Estrada',c:'#b8e07a',p:[[1,['gosma','b_gosma']],[1,['goblin']],[1,['javali','b_javali']]],b:'hp6 xp15 ouro15',f:['fortuna','tanque'],cl:['paladino','guerreiro']},
  colinas:{n:'Fúria das Colinas',c:'#ff9a5a',p:[[1,['minotauro','oni','b_orc','b_minotauro','b_oni']],[1,['troll','lagarto','brejo','b_troll','b_lagarto']],[1,['javali','b_javali','b_gigante','b_minhocao']]],b:'dmg5.5 hp8 !pisada75',f:['dano','tanque'],cl:['guerreiro']},
  matilha:{n:'Matilha do Luar',c:'#cfe8ff',p:[[1,['lobo']],[1,['b_loboalfa']],[1,['lobobranco','lobisomem','b_lobisomem']]],b:'petd18 crit3 !guarda100lobo',f:['feras'],cl:['druida','arqueiro']},
- corte:{n:'Corte Gelatinosa',c:'#7fe06a',p:[[1,['gosma','gosmazul','gosmarosa','b_gosma']],[1,['gosmametal','b_gosmagelo']],[1,['gosmaven']]],b:'hp9.5 cura.3 !colhe4',f:['tanque'],cl:['sacerdote','bardo','paladino']},
+ corte:{n:'Corte Gelatinosa',c:'#7fe06a',p:[[1,['gosma','gosmazul','gosmarosa','b_gosma']],[1,['gosmametal','b_gosmagelo']],[1,['gosmaven']]],b:'hp9.5 cura.3 !colhe4',f:['tanque'],cl:['sacerdote','bardo','paladino','filosofo']},
  raizes:{n:'Raízes do Mundo',c:'#7ac85a',p:[[1,['trepadeira','sapoesp','b_ente']],[1,['planta','cogumelo']],[1,['sanguessuga','b_sanguessuga','b_hidra']]],b:'def4.5 cura.3 !espelho100',f:['tanque'],cl:['druida']},
  ninho:{n:'Ninho de Veneno',c:'#9ad84a',p:[[1,['abelha','cobra','gosmaven','b_cobra']],[1,['aranha','bruxapant','b_aranha']],[1,['sanguessuga','b_sanguessuga','b_bruxapant','s_rosa']]],b:'crit3 !veneno30veneno !presa11',f:['critico','dano'],cl:['druida','bruxo','arqueiro']},
  maresia:{n:'Serenata da Maré',c:'#5fe0d0',p:[[1,['sereia','b_sereia']],[1,['caranguejo','tartaruga','b_caranguejo','b_tartaruga']],[1,['pirata','bucaneiro','b_capitao']]],b:'area6 cd3 !encanta8',f:['magia'],cl:['bardo']},
@@ -110,8 +110,8 @@ const CACB={
  engrenagem:{n:'Engrenagem Perfeita',c:'#ffa83a',p:[[1,['aranhamec','b_aranhamec']],[1,['drone','b_engenheiro']],[1,['automato','b_golemraio']],[1,['golemferro','gosmametal','b_jugger']]],b:'cd4.5 petd14 !mira75',f:['feras','magia'],cl:['arqueiro','bruxo']},
  alvorada:{n:'Juramento da Alvorada',c:'#ffe27a',p:[[1,['anjo','valquiria','b_arcanjo']],[1,['ofanim','b_ofanim']],[1,['guardiao']],[1,['querubim']]],b:'dmg8 cura.4 !pilar11',f:['dano','tanque'],cl:['sacerdote','paladino']},
  dragoes:{n:'Concílio dos Dragões',c:'#ffb04a',p:[[1,['b_dragao','b_dragaogelo']],[1,['b_dragaonegro']],[1,['b_seda']],[1,['s_dragao']]],b:'dmg8 area6 !meteoro11',f:['dano','magia'],cl:['mago','guerreiro']},
- segredos:{n:'Pacto dos Ocultos',c:'#d090ff',p:[[1,['s_ceifador','s_zero']],[1,['s_kraken','s_abismo']],[1,['s_yeti','s_rosa']],[1,['s_coelho','s_abobora']]],b:'dmg5 hp6 cd4.5 !eco5',f:['magia','critico'],cl:['bruxo','arqueiro','druida']},
- fim:{n:'Véspera do Fim',c:'#b06aff',p:[[1,['mega']],[1,['b_demonio','b_arcanjo']],[1,['b_sombra','s_caido']]],b:'dmg9.5 chefe16 !execut20',f:['dano'],cl:['guerreiro','bruxo','sacerdote']},
+ segredos:{n:'Pacto dos Ocultos',c:'#d090ff',p:[[1,['s_ceifador','s_zero']],[1,['s_kraken','s_abismo']],[1,['s_yeti','s_rosa']],[1,['s_coelho','s_abobora']]],b:'dmg5 hp6 cd4.5 !eco5',f:['magia','critico'],cl:['bruxo','arqueiro','druida','filosofo']},
+ fim:{n:'Véspera do Fim',c:'#b06aff',p:[[1,['mega']],[1,['b_demonio','b_arcanjo']],[1,['b_sombra','s_caido']]],b:'dmg9.5 chefe16 !execut20',f:['dano'],cl:['guerreiro','bruxo','sacerdote','filosofo']},
 };
 // "hp12 cura.3 !aura45fogo" -> {st:{hp:12,cura:.3},ef:[['aura',45,'fogo']]}
 function caLe(s){const o={st:{},ef:[]};for(const t of s.split(' ')){const m=/^(!?)([a-z]+)([\d.]+)([a-z]*)$/.exec(t);if(!m)continue;if(m[1])o.ef.push([m[2],+m[3],m[4]]);else o.st[m[2]]=+m[3]}return o}

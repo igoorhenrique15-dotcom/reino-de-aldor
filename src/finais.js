@@ -9,7 +9,7 @@ const finEv=(z,a,b,s,f)=>{for(let k=Math.max(0,Math.floor((z.o-a)/s));a+k*s<=z.t
 const finHit=(z,x,y,R,m,kb,st)=>hitArea(x,y,R,z.D*m,z.id,kb||0,0,st||0);
 const finEnv=z=>Math.min(1,z.t/.45,(z.dur-z.t)/.6);
 // damage of one cast for each line, tuned by simulation (evosim.js)
-const FINK={cruzado:5.3,templario:4.9,arcebispo:4.3,exorcista:5.3,guardiao:14.9,xama:8.9,feiticeiro:6.8,arcanista:12.7,lorde:2.5,berserker:8.5,cacador:3.3,patrulheiro:5.6,trovador:2.9,maestro:3.3,necromante:2.8,demonologista:5.3};
+const FINK={cruzado:5.3,templario:4.9,arcebispo:4.3,exorcista:5.3,guardiao:14.9,xama:8.9,feiticeiro:6.8,arcanista:12.7,lorde:2.5,berserker:8.5,cacador:3.3,patrulheiro:5.6,trovador:2.9,maestro:3.3,necromante:2.8,demonologista:5.3,inabalavel:4.4};
 for(const j in EV)FIRE[finId(j)]=w=>{const p=G.p,t=sortedTargets();if(!t.length||t[0].dq>330*330)return false;const id=finId(j),c=SK[id].cd(w.lv)*p.cdMul,z={k:j,id,t:0,o:-1,dur:4.2,x:p.x,y:p.y,R:190*Math.min(1.5,Math.sqrt(p.area)),D:60*FINK[j]*(1+w.lv*.1)*p.area*Math.max(1,FINCD/c),s:Math.random()*99};G.fin.push(z);if(FN[j].st&&FN[j].st(z,t)===false){G.fin.pop();return false}p.circ=.7;p.circC=SK[id].cor;sfx('evo');return true};
 function updFin(dt){for(const z of G.fin){z.o=z.t||-1e-6;z.t+=dt;if(z.follow){z.x=G.p.x;z.y=G.p.y}const F=FN[z.k];if(F.up)F.up(z,dt);z.life=z.dur-z.t}cLife(G.fin)}
 function drawFinGround(){for(const z of G.fin)if(FN[z.k].gr){ctx.save();add(0);FN[z.k].gr(z,z.t);ctx.restore();ctx.globalAlpha=1}add(0)}
@@ -443,8 +443,9 @@ function finIcon(j){const c=ctx,P=(col,f,w)=>{c.fillStyle=col;c.beginPath();f(c)
  case'trovador':I(dheadT(),23,24,46,32);break;
  case'maestro':add(1);I(clefT(),24,24,20,42);add(0);I(insT(4),10,34,13,16,-.2);I(insT(1),38,33,13,16,.2);break;
  case'necromante':I(jawT(),24,37,30,12);I(skullT(),24,22,32,37);add(1);I(skullT(),24,22,32,37);break;
+ case'inabalavel':filIcon(I,P,c);break;
  case'demonologista':add(0);I(hellT(),24,30,24,34);I(hgateT(),24,25,42,44);break}
  c.restore();add(0)}
 
 // ----- character screen: the two paths of the class -----
-function evTab(cls){const C=CLASSES[cls],lv=renLvs(cls);return'<p class="sub">Em cada partida a classe evolui três vezes. No nível '+lv[0]+' você escolhe o caminho. A evolução final dá uma magia que só ela tem.</p>'+C.jobs.map(j=>{const E=EV[j],T=evAll(j),f=finId(j),ok=(save.st.ev3||{})[j];return`<div class="evp"><h3>${T[0]}${ok?' <span class="tag">Dominado</span>':''}</h3>`+[0,1,2].map(i=>`<div class="evs"><canvas data-p="hero:${cls}:${j}_${i+1}"></canvas><div><b>${T[i]}</b><span class="tag">Nv ${lv[i]}</span><small>${i?evTx(E.b[i-1]):JOBS[j].desc.split('. ')[0]}</small><small class="gold">${i===0?'Nova magia: '+SK[JOBS[j].arma].nome:i===1?E.arma+'. Escolha: '+E.pk.map(k=>k[0]).join(' ou '):''}</small></div></div>`).join('')+`<div class="evf">${img('sk:'+f)}<div><b style="color:${SK[f].cor}">${SK[f].nome}</b><small>${SK[f].desc}</small></div></div></div>`}).join('')}
+function evTab(cls){const C=CLASSES[cls],lv=renLvs(cls);return'<p class="sub">Em cada partida a classe evolui três vezes. '+(C.jobs.length>1?'No nível '+lv[0]+' você escolhe o caminho.':'O caminho dele é um só, e começa no nível '+lv[0]+'.')+' A evolução final dá uma magia que só ela tem.</p>'+C.jobs.map(j=>{const E=EV[j],T=evAll(j),f=finId(j),ok=(save.st.ev3||{})[j];return`<div class="evp"><h3>${T[0]}${ok?' <span class="tag">Dominado</span>':''}</h3>`+[0,1,2].map(i=>`<div class="evs"><canvas data-p="hero:${cls}:${j}_${i+1}"></canvas><div><b>${T[i]}</b><span class="tag">Nv ${lv[i]}</span><small>${i?evTx(E.b[i-1]):JOBS[j].desc.split('. ')[0]}</small><small class="gold">${i===0?'Nova magia: '+SK[JOBS[j].arma].nome:i===1?E.arma+'. Escolha: '+E.pk.map(k=>k[0]).join(' ou '):''}</small></div></div>`).join('')+`<div class="evf">${img('sk:'+f)}<div><b style="color:${SK[f].cor}">${SK[f].nome}</b><small>${SK[f].desc}</small></div></div></div>`}).join('')}

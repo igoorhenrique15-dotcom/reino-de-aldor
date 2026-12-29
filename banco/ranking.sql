@@ -10,7 +10,7 @@ create unique index jogadores_nome on public.jogadores (lower(nome));
 create table public.pontos (
   user_id uuid not null references public.jogadores(user_id) on delete cascade,
   semana date not null,
-  cls text not null check (cls in ('paladino','sacerdote','druida','mago','guerreiro','arqueiro','bardo','bruxo')),
+  cls text not null check (cls in ('paladino','sacerdote','druida','mago','guerreiro','arqueiro','bardo','bruxo','filosofo')),
   pts bigint not null, mapa smallint not null, dif smallint not null, abates int not null, chefes int not null, tempo int not null, nivel int not null,
   venceu boolean not null, dupla boolean not null, auto boolean not null, jura boolean not null,
   em timestamptz not null default now(),
@@ -44,7 +44,7 @@ begin
     v := coalesce((d->>'venceu')::boolean, false); j := coalesce((d->>'jura')::boolean, false); q := least(11, greatest(0, coalesce((d->>'ref')::int, 0)));
   exception when others then return '{"erro":"invalida"}'::jsonb; end;
   -- números que nenhuma partida de verdade alcança ficam de fora
-  if c is null or c not in ('paladino','sacerdote','druida','mago','guerreiro','arqueiro','bardo','bruxo')
+  if c is null or c not in ('paladino','sacerdote','druida','mago','guerreiro','arqueiro','bardo','bruxo','filosofo')
     or m is null or m not between 0 and 13 or f is null or f not between 0 and 300 or t is null or t not between 30 and 43200
     or a is null or a < 0 or a > 500 + t * 100 or b is null or b < 0 or b > 10 + t / 3 or n is null or n not between 1 and 3000 then return '{"erro":"invalida"}'::jsonb; end if;
   -- a praia (12) e o apartamento (13) valem o lugar do reino que deu a força deles

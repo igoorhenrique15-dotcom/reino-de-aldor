@@ -221,7 +221,7 @@ function hatVar(n,h){const key=n+'@'+h;if(SPR[key])return key;const d=SPR[n],im=
 const nVis=p=>{const n=asaN(heroSpr(p.cls,p.job,p.jt),p);return p.hat&&HATS[p.hat]?hatVar(n,p.hat):n};
 const heroVis=(cls,job,jt,p)=>{const s=heroSpr(cls,job,jt),n=p?asaN(s,p):s,h=hatOf(cls);return h?hatVar(n,h):n};
 function drawPlayer(){const p=G.p,col=CLASSES[p.cls].cor,tr=arvMuda(p),n=tr.on?'arvore':p.al?nVis(p):heroVis(p.cls,p.job,p.jt,p),d=SPR[n],fy=p.y+15,wet=!!SLOWL[p.liq],fo=arvForma(tr);
- add(1);glow(p.x,p.y-4,58,col,.3);add(0);if(!wet)shadow(p.x,fy,17);if(!wet&&!p.down)drawEvAura(p,fy);if(!p.down&&!(G.dying>0))renAura(p,fy,0);
+ add(1);glow(p.x,p.y-4,58,col,.3);add(0);if(!wet)shadow(p.x,fy,17);if(!wet&&!p.down)drawEvAura(p,fy);if(!p.down&&!(G.dying>0))renAura(p,fy,0);if(p.cls==='filosofo'&&!p.down)filFumo(p.x,fy,1,G.t,jtOf(p));
  if(G.dying>0||p.down){const A=d.A.d,t=p.down?1:1-G.dying/1.2;sprDraw(n,null,0,A[Math.min(A.length-1,Math.floor(t*1.6*A.length))],p.x,fy,p.face<0,tr.on?arvK():1,null,0);return}
  if(p.sp)cjAura(p,fy);
  if(p.circ>0&&!wet){const k=p.circ/.7,a=Math.min(1,k*3,(1-k)*7);ctx.save();ctx.translate(p.x,fy);ctx.scale(1,.42);ctx.rotate(G.t*2.2);ctx.imageSmoothingEnabled=true;const R=56*(1.12-.12*Math.min(1,(1-k)*5)),q=runeTex(p.circC);ctx.globalAlpha=a*.85;ctx.drawImage(q,-R,-R,R*2,R*2);add(1);ctx.globalAlpha=a*.6;ctx.drawImage(q,-R,-R,R*2,R*2);ctx.globalAlpha=1;add(0);ctx.restore()}

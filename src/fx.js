@@ -101,6 +101,7 @@ function drawOrbitals(){const p=G.p;for(const id in ORB){const o=orbInfo(id);if(
    if(id==='laminas'){for(let k=3;k>0;k--){const q=at(k*.13);glow(q[0],q[1],17,'#7fc0ff',.34-k*.07)}glow(x,y,25*sc,'#7fc0ff',.6);add(0);fxi('sword',0,x,y,a+Math.PI*.75,1.1*sc)}
    else if(id==='folhas'){for(let k=3;k>0;k--){const q=at(k*.12);glow(q[0],q[1],13,'#5fe06a',.36-k*.08)}glow(x,y,18*sc,'#8fe07a',.55);add(0);fxi('leaf',0,x,y,a*2+G.t*7,1.5*sc)}
    else if(id==='orbenotas'){const c=NOTEC[i%4];for(let k=3;k>0;k--){const q=at(k*.12);glow(q[0],q[1],14,c,.36-k*.08)}glow(x,y,24*sc,c,.7,true);add(0);fxi(i%2?'nota':'notas',i%4,x,y,Math.sin(G.t*6+i)*.25,1.15*sc)}
+   else if(id==='ataraxia')filPensa(x,y,i,sc,at);
    else if(id==='esferas'){for(let k=1;k<=4;k++){const q=at(k*.13);glow(q[0],q[1],15-k*2.4,k%2?'#ff5a1a':'#ffa040',.55-k*.1)}glow(x,y,28*sc,'#ff7a2a',.95,true);glow(x,y,10,'#fff3c0',.9);ctx.strokeStyle=rgba('#ffb347',.85);ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(x,y,15*sc,a*3+G.t*6,a*3+G.t*6+2.2);ctx.stroke();add(0);const c=rbsFr('xflame2',Math.floor(G.t*14+i*1.3)%2,null);if(c){const f=c.f,s=1.15*sc;ctx.imageSmoothingEnabled=true;ctx.drawImage(c,x+f[4]*s,y-4+f[5]*s,f[2]*s,f[3]*s)}}
    else{for(let k=3;k>0;k--){const q=at(k*.12);glow(q[0],q[1],15,'#ffe680',.36-k*.08)}glow(x,y,26*sc,'#ffe680',.95,true);ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(x-9,y);ctx.lineTo(x+9,y);ctx.moveTo(x,y-9);ctx.lineTo(x,y+9);ctx.stroke();add(0)}}}}
 // ================= ONE-SHOT EFFECTS =================

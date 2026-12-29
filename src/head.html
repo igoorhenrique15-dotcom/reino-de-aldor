@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Reino de Yngvar</title>
-<meta name="claude:search" content="Jogo offline de sobrevivência contra hordas em pixel art, no estilo survivors-like e MMO clássico. O jogador escolhe entre oito classes (paladino, sacerdote, druida, mago, guerreiro, arqueiro, bardo e bruxo), monta builds com itens, conjuntos, magias, atributos e pets fora da partida, enfrenta chefes e chefes secretos em doze mapas com cinco dificuldades (Normal, Difícil, Pesadelo, Inferno e Tormento sem fim), ganha conquistas e cartas de monstro. Tem joystick na tela, auto jogo e botão de equipar tudo sozinho.">
+<meta name="claude:search" content="Jogo offline de sobrevivência contra hordas em pixel art, no estilo survivors-like e MMO clássico. O jogador escolhe entre nove classes (paladino, sacerdote, druida, mago, guerreiro, arqueiro, bardo, bruxo e filósofo), monta builds com itens, conjuntos, magias, atributos e pets fora da partida, enfrenta chefes e chefes secretos em doze mapas com cinco dificuldades (Normal, Difícil, Pesadelo, Inferno e Tormento sem fim), ganha conquistas e cartas de monstro. Tem joystick na tela, auto jogo e botão de equipar tudo sozinho.">
 <!--FONTS-->
 <style>
 :root{--gold:#ffd36b;--gold2:#e9a630;--ink:#eef2ff;--muted:#a3aed6;--line:#c9a24a}
@@ -51,7 +51,7 @@ canvas:not(#c){image-rendering:pixelated}
 .stage{position:relative;display:flex;align-items:center;justify-content:center;height:172px;margin-top:2px}.stage canvas{width:176px;height:172px}
 .stage .arr{position:absolute;top:58px;width:52px;height:56px;font:30px/1 'Lilita One',sans-serif;padding:0 0 4px}.stage .arr.l{left:6px}.stage .arr.r{right:6px}
 .hname{text-align:center;margin-top:-6px}.hname b{font:27px/1 'Lilita One',sans-serif;color:var(--cc,#fff);text-shadow:0 3px 0 #000,0 0 16px var(--cc)}.hname small{display:block;font-weight:800;color:#dfe6ff;font-size:13px;text-shadow:0 1px 3px #000}
-.faces{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;margin:8px 0}.faces button{padding:0;min-height:0;border-radius:11px;background:none;border:2px solid transparent;box-shadow:none;aspect-ratio:1}.faces img{display:block;width:100%;height:100%}.faces button.on{border-color:#fff2c0;box-shadow:0 0 14px rgba(255,210,110,.9)}
+.faces{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px;margin:8px 0}.faces button{padding:0;min-height:0;border-radius:11px;background:none;border:2px solid transparent;box-shadow:none;aspect-ratio:1}.faces img{display:block;width:100%;height:100%}.faces button.on{border-color:#fff2c0;box-shadow:0 0 14px rgba(255,210,110,.9)}
 .hlv{display:flex;align-items:center;gap:8px;font-weight:800;font-size:13px;margin-bottom:8px}.hlv .bar{flex:1;margin:0}.hlv b{font:16px 'Lilita One',sans-serif;color:var(--gold)}
 .big{min-height:60px;font:26px/1 'Lilita One',sans-serif}
 .cont{margin-top:8px;font:18px 'Lilita One',sans-serif;line-height:1.1}.cont small{display:block;font:800 12px Nunito,sans-serif;margin-top:3px;opacity:.85}
@@ -110,7 +110,7 @@ canvas:not(#c){image-rendering:pixelated}
 #lvl.mp{background:none;align-items:flex-end;pointer-events:none;overflow:hidden}#lvl.mp .box{pointer-events:auto;max-height:62vh;overflow:auto;margin:0}#lvl.mp .hd{padding-top:5px;padding-bottom:5px}#lvl.mp .opt{margin-bottom:6px;padding:4px 8px}
 div.scod{font:60px 'Lilita One',sans-serif;letter-spacing:14px;padding-left:14px;text-align:center;color:var(--gold);user-select:text;-webkit-user-select:text}#scod{text-align:center;letter-spacing:12px;font-size:28px}
 .sduo{display:grid;grid-template-columns:1fr 1fr;gap:10px}.scard{border:2px solid #5466b8;border-radius:14px;padding:8px;text-align:center;background:rgba(10,14,42,.6);min-width:0}.scard canvas{width:100%;height:96px;display:block}.scard b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.scard small{font-weight:700;color:#dfe6ff}
-.sfaces{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}.sfaces button{padding:2px;min-height:0;aspect-ratio:1;min-width:0}.sfaces img{width:100%;height:100%;display:block}.sfaces .on{outline:3px solid var(--gold)}
+.sfaces{display:grid;grid-template-columns:repeat(9,1fr);gap:4px}.sfaces button{padding:2px;min-height:0;aspect-ratio:1;min-width:0}.sfaces img{width:100%;height:100%;display:block}.sfaces .on{outline:3px solid var(--gold)}
 .spick{display:grid;grid-template-columns:50px 1fr 50px;align-items:center;text-align:center;gap:8px}
 @media(min-width:900px) and (min-height:560px){
 .mwrap,.ov:not(#mapo)>.box,.hb,#ctnota,#thud>*{zoom:var(--k,1)}#lvl.mp .box{max-height:calc(62vh/var(--k,1))}

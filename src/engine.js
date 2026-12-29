@@ -231,7 +231,7 @@ function cracksN(n){const c=[];for(let i=0;i<n;i++)c.push(Math.random()*TAU);ret
 
 // ================= COMBAT =================
 // late-game class balance: fades in between levels 10 and 45
-const CLK={paladino:1.1,sacerdote:.85,druida:.95,mago:.44,guerreiro:2,arqueiro:1.4,bardo:1.35,bruxo:.95},CLB={paladino:1.1,sacerdote:1.45,druida:2,mago:1.5,guerreiro:2,arqueiro:1.6,bardo:1.5,bruxo:1.3},// second list: against bosses, where there is no crowd to hit
+const CLK={paladino:1.1,sacerdote:.85,druida:.95,mago:.44,guerreiro:2,arqueiro:1.4,bardo:1.35,bruxo:.95,filosofo:1.04},CLB={paladino:1.1,sacerdote:1.45,druida:2,mago:1.5,guerreiro:2,arqueiro:1.6,bardo:1.5,bruxo:1.3,filosofo:1.35},// second list: against bosses, where there is no crowd to hit
  clK=(p,b)=>1+(((b?CLB:CLK)[p.cls]||1)-1)*clamp((p.lv-10)/35,0,1);
 function hitEnemy(e,d,kx,ky,kb,src){
  if(COS){if(!e.dead&&!e.prop&&!e.zz&&!(e.imm>0)){e.flash=.06;if(kb&&NET.host&&!e.boss){const m=e.elite?.4:e.r>17?.55:1;e.vx+=kx*kb*m;e.vy+=ky*kb*m}}return 0}
@@ -291,7 +291,7 @@ function dropGem(x,y,v){if(G.gems.length>170){let b=G.gems[0],bd=1e12;for(let i=
 function hurtPlayer(raw){
  const p=G.p;if(COS||p.al||p.down||p.inv>0||G.over||G.dying>0)return;
  if(p.esq>0&&Math.random()<p.esq){p.inv=.3;addNum(p.x,p.y-62,'Esquiva',false,'esq');if(p.ca)caEsquiva();return}
- let v=Math.max(1,Math.round((raw-p.armor*(1+G.lv*.35))*(1-p.dr)*(p.urso>0?.55:1)*(p.elo==='paladino'?.85:1)*(G.pets.some(P=>P.ab==='nova'&&P.evo)?.9:1)));
+ let v=Math.max(1,Math.round((raw-p.armor*(1+G.lv*.35))*(1-p.dr)*(p.urso>0?.55:1)*(p.elo==='paladino'?.85:p.elo==='filosofo'?.92:1)*(G.pets.some(P=>P.ab==='nova'&&P.evo)?.9:1)));
  if(G.modo&&G.modo.id==='corrida')v=corTeto(v);else if((!G.modo||G.modo.id==='evento')&&!G.endless&&G.dif<2)v=Math.min(v,Math.ceil(p.maxHp*.65));
  if(p.ca&&!(v=caDano(v)))return;if(p.sp)cjHurt();
  if(p.barrier>0){const ab=Math.min(p.barrier,v);p.barrier-=ab;v-=ab;fx('bhit',p.x,p.y,34,.25,'#cfeeff');if(p.barrier<=0)barrierPop();if(v<=0){p.inv=.3;return}}

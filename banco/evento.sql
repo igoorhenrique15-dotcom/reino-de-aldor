@@ -18,7 +18,7 @@ begin
     c := d->>'cls'; m := (d->>'mapa')::int; f := (d->>'dif')::int; a := (d->>'abates')::int; b := (d->>'chefes')::int; t := (d->>'tempo')::int; n := (d->>'nivel')::int; w := (d->>'semana')::date;
     v := coalesce((d->>'venceu')::boolean, false);
   exception when others then return '{"erro":"invalida"}'::jsonb; end;
-  if c is null or c not in ('paladino','sacerdote','druida','mago','guerreiro','arqueiro','bardo','bruxo')
+  if c is null or c not in ('paladino','sacerdote','druida','mago','guerreiro','arqueiro','bardo','bruxo','filosofo')
     or m is null or m not between 0 and 11 or f is null or f not between 0 and 300 or t is null or t not between 30 and 2400
     or a is null or a < 0 or a > 500 + t * 100 or b is null or b < 0 or b > 10 or n is null or n not between 1 and 3000 or w is null then return '{"erro":"invalida"}'::jsonb; end if;
   -- quem começou no domingo e acabou na madrugada de segunda ainda conta na semana em que começou
