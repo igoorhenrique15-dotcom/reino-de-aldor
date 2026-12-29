@@ -8,7 +8,7 @@ function cinAbre(type,nome,sub){const B=BOSS[type];if(!B)return;const l=B.mega?3
 const cinStop=()=>!!(CIN&&CIN.full&&CIN.g===G&&!G.paused);
 // true while the match has to wait
 function cinTick(dt){const C=CIN;if(!C)return false;if(C.g!==G||G.over){CIN=null;return false}if(G.modal)return false;C.l-=dt;if(!C.full){if(C.l<=0)CIN=null;return false}
- const a=C.m-C.l,ease=t=>{t=t<0?0:t>1?1:t;return t*t*(3-2*t)};C.k=ease(a/.42)*ease(C.l/.4);const b=C.b;b.ph+=dt*2.2;if(C.ad)mocaUpd(dt);G.p.inv=Math.max(G.p.inv,1.2);G.shake=Math.max(0,G.shake-dt*2);if(C.mega&&a>.4&&!C.r){C.r=1;shakeIt(.9);sfx('boss')}if(G.flash>0)G.flash-=dt*2.2;
+ const a=C.m-C.l,ease=t=>{t=t<0?0:t>1?1:t;return t*t*(3-2*t)};C.k=ease(a/.42)*ease(C.l/.4);const b=C.b;b.ph+=dt*2.2;if(C.ad){mocaUpd(dt);for(const f of G.fx)f.life-=dt;cLife(G.fx)}G.p.inv=Math.max(G.p.inv,1.2);G.shake=Math.max(0,G.shake-dt*2);if(C.mega&&a>.4&&!C.r){C.r=1;shakeIt(.9);sfx('boss')}if(G.flash>0)G.flash-=dt*2.2;
  if(C.l<=0){C.full=0;C.l=C.m=.5;C.fim=1}return true}
 function cinPula(){const C=CIN;if(C&&C.full&&C.m-C.l>.3&&C.l>.4)C.l=.4}
 addEventListener('pointerdown',cinPula);addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'||e.key==='Escape')cinPula()});
