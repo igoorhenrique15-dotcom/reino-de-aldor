@@ -69,10 +69,10 @@ async function ctSync(){if(!CU||CROW)return;if(CBUSY||ctRun())return ctDepois();
   if(ctFp(save)===CT.fp)return ctPull(row);return ctEscolher(row)}
  if(CT.uid){ctGuarda();return ctPull(row)}
  return ctTem(save)?ctEscolher(row):ctPull(row)}
-async function ctPull(row){if(CBUSY)return;CBUSY=true;ctEstado('salvando');const r=await ctDados('GET','progresso?user_id=eq.'+CU.id+'&select=dados,versao,atualizado_em');CBUSY=false;const d=r.ok&&r.j&&r.j[0];
+async function ctPull(row,aviso){if(CBUSY)return;CBUSY=true;ctEstado('salvando');const r=await ctDados('GET','progresso?user_id=eq.'+CU.id+'&select=dados,versao,atualizado_em');CBUSY=false;const d=r.ok&&r.j&&r.j[0];
  if(!d||!d.dados||typeof d.dados!=='object'){if(r.st===401)return ctCaiu();ctEstado('offline');return false}
  if(ctRun()){ctDepois();return false}
- ctTroca(d.dados,{uid:CU.id,email:CU.email,base:d.versao,sujo:0,fp:ctFp(Object.assign({},save0(),d.dados)),em:Date.parse(d.atualizado_em)||Date.now()},'Progresso da sua conta carregado.');return true}
+ ctTroca(d.dados,{uid:CU.id,email:CU.email,base:d.versao,sujo:0,fp:ctFp(Object.assign({},save0(),d.dados)),em:Date.parse(d.atualizado_em)||Date.now()},aviso||'Progresso da sua conta carregado.');return true}
 const save0=()=>({runs:0,gold:0,po:0,inv:[],nid:1,up:Object.assign({},UP0),hero:{},ach:{},vit:0,pt:{},ms:{},cards:{},dw:{},mapU:{}});
 // replaces the progress of this device and starts the game again with it
 function ctTroca(s,ct,aviso){CTR=-1;clearTimeout(CTM);try{if(CT.uid!==ct.uid)localStorage.removeItem(RKEY);localStorage.setItem(SKEY,JSON.stringify(Object.assign({},s,{mute:save.mute,music:save.music,lowfx:save.lowfx,mg:save.mg||0})));localStorage.setItem(CTK,JSON.stringify(Object.assign({uid:null,email:'',base:0,sujo:0,fp:0,em:0,on:ct.uid?1:0},ct)));if(aviso)sessionStorage.setItem('aldor_aviso',(ct.uid?'n':'t')+aviso)}catch(e){}G=null;location.reload()}
@@ -95,14 +95,14 @@ const CTV={
  esqueci:['Esqueci a senha',()=>'<p class="sub">Escreva o e-mail da conta. Você recebe um link para criar outra senha.</p>'+ctMail()+'<button class="pri" type="submit">Enviar link</button>'],
  enviado:['Confira o seu e-mail',()=>'<p class="sub">Se existe uma conta com <b>'+esc(CMAIL)+'</b>, o link para criar outra senha chega em alguns minutos e vale por 1 hora.</p><p class="sub">Quem envia é <b>'+CTREM+'</b>. Não chegou? Olhe a caixa de spam.</p>'],
  nova:['Criar outra senha',()=>ctSenha('ctn','Senha nova (8 caracteres ou mais)',1)+'<button class="pri" type="submit">Salvar senha nova</button>'],
- logado:['Minha conta',()=>'<p class="ctm1"><b>'+esc(CU.email)+'</b></p><p class="ctst '+(CST||'ok')+'">'+(CST==='salvando'?'Salvando o progresso...':CST==='offline'?'Sem conexão: salvo neste aparelho. Vai para a conta quando a internet voltar.':CT.em?'Progresso salvo na conta '+ctQuando(CT.em)+'.':'Conectado.')+'</p><button type="button" data-v="trocar">Trocar a senha</button><button type="button" data-v="sair">Sair da conta</button><button type="button" class="lnk" data-v="apagar">Apagar conta</button>'],
+ logado:['Minha conta',()=>'<p class="ctm1"><b>'+esc(CU.email)+'</b></p><p class="ctst '+(CST||'ok')+'">'+(CST==='salvando'?'Salvando o progresso...':CST==='offline'?'Sem conexão: salvo neste aparelho. Vai para a conta quando a internet voltar.':CT.em?'Progresso salvo na conta '+ctQuando(CT.em)+'.':'Conectado.')+'</p><button type="button" data-v="copias">Recuperar progresso</button><button type="button" data-v="trocar">Trocar a senha</button><button type="button" data-v="sair">Sair da conta</button><button type="button" class="lnk" data-v="apagar">Apagar conta</button>'],
  trocar:['Trocar a senha',()=>'<input type="text" name="email" autocomplete="username" value="'+esc(CU.email)+'" hidden>'+ctSenha('cts','Senha atual')+ctSenha('ctn','Senha nova (8 caracteres ou mais)',1)+'<button class="pri" type="submit">Trocar a senha</button><button type="button" class="lnk" data-v="esqueci">Esqueci a senha atual</button>'],
  sair:['Sair da conta',()=>'<p class="sub">O progresso continua guardado na conta e sai deste aparelho. É só entrar de novo para continuar.</p><button class="pri" type="submit">Sair</button>'],
  apagar:['Apagar conta',()=>'<p class="sub">A conta <b>'+esc(CU.email)+'</b> e o progresso guardado nela são apagados para sempre. O progresso deste aparelho fica como está.</p>'+ctSenha('cts','Senha, para confirmar')+'<button class="bad" type="submit">Apagar para sempre</button>'],
  escolha:['Qual progresso você quer?',()=>'<p class="sub">Este aparelho e a sua conta têm progressos diferentes. O escolhido passa a valer nos dois.</p>'+ctCard('Neste aparelho',ctResumo(save),'','aqui')+ctCard('Na sua conta',(CROW&&CROW.resumo)||{},CROW?'salvo '+ctQuando(Date.parse(CROW.atualizado_em)):'','conta')]
 };
 function ctTela(){const v=CTV[CV];$('ctt').textContent=v[0];$('ctb').innerHTML='<form class="ctf" novalidate>'+(CMSG?`<p class="ctmsg ${CERR?'er':''}" role="${CERR?'alert':'status'}">${CMSG}</p>`:'')+v[1]()+'</form>';$('ctvolta').style.display=CV==='escolha'||CV==='inicio'?'none':'';$('ctv').textContent=CV==='logado'?'Voltar ao jogo':'Voltar'}
-function ctVai(v,msg,er){const e=$('cte');if(e)CMAIL=e.value.trim().toLowerCase();CV=v;CMSG=msg||'';CERR=!!er;ctTela();$('conta').scrollTop=0}
+function ctVai(v,msg,er){if(v==='copias')cpBusca();const e=$('cte');if(e)CMAIL=e.value.trim().toLowerCase();CV=v;CMSG=msg||'';CERR=!!er;ctTela();$('conta').scrollTop=0}
 function ctAbre(v,msg,er){if(TOWN)leaveTown();CV=v;CMSG=msg||'';CERR=!!er;ctTela();openOv('conta')}
 function ctFalha(m){CMSG=m;CERR=true;const f=$('ctb').querySelector('.ctf'),p=f.querySelector('.ctmsg');if(p){p.className='ctmsg er';p.textContent=m}else f.insertAdjacentHTML('afterbegin','<p class="ctmsg er" role="alert">'+esc(m)+'</p>');$('conta').scrollTop=0;sfx('hurt')}
 async function ctEntrou(u,msg){CU={id:u.id,email:u.email};CJ=null;CST='salvando';CT.on=1;ctSave();ctPill();sfx('evo');ctVai('logado',msg);CTL=true;try{await ctSync()}finally{CTL=false}if(CU&&!CROW&&CTR>0&&CV==='logado'&&$('conta').classList.contains('on')){showMenu();ctNota(msg);nInvite()}}
@@ -111,6 +111,7 @@ async function ctEnvia(){const g=i=>{const e=$(i);return e?e.value:''},m=g('cte'
  switch(CV){
   case'entrar':r=await capi('sign-in/email',{email:m,password:s});if(!r.ok||!r.j||!r.j.user)return ctErro(r);await ctEntrou(r.j.user,'Bem-vindo de volta!');return;
   case'criar':r=await capi('sign-up/email',{email:m,password:s,name:ctNome(m)});if(!r.ok||!r.j||!r.j.user)return ctErro(r);await ctEntrou(r.j.user,'Conta criada!');return;
+  case'copia':return cpVolta();
   case'esqueci':r=await capi('request-password-reset',{email:m,redirectTo:location.origin+'/?conta=senha'});if(!r.ok)return ctErro(r);ctVai('enviado');return;
   case'nova':r=await capi('reset-password',{newPassword:n,token:CTOK});if(!r.ok){if(r.j&&r.j.code==='INVALID_TOKEN'){CTOK='';ctVai('esqueci',CERRO.INVALID_TOKEN,1);return}return ctErro(r)}CTOK='';ctCaiu(1);ctVai('entrar','Senha nova salva. Entre com ela.');return;
   case'trocar':r=await capi('change-password',{currentPassword:s,newPassword:n,revokeOtherSessions:true});if(!r.ok)return ctErro(r);CJ=null;ctVai('logado','Senha trocada. Os outros aparelhos vão pedir a senha nova.');return;
@@ -126,7 +127,7 @@ if(CONTA_ON){
    else{CTL=false;CT=Object.assign(CT,{uid:CU.id,email:CU.email,base:row.versao,sujo:1});ctSave();showMenu();ctNota('Pronto! Este progresso agora vale na conta.');ctPush()}}});
  $('mcur').addEventListener('click',e=>{if(e.target.closest('#bconta'))ctAbre(CU?'logado':'entrar')});
  // from an inner screen it goes back one step; from the first one, to the menu
- $('ctv').onclick=()=>{const c=CU?'logado':'entrar';if(/criar|esqueci|enviado|trocar|sair|apagar/.test(CV))return ctVai(CV==='criar'&&ctTrava()?'inicio':c);if(ctTrava()&&!CT.on)return ctVai('inicio');showMenu();if(!CU&&CT.on)ctInicio(true)};
+ $('ctv').onclick=()=>{const c=CU?'logado':'entrar';if(/criar|esqueci|enviado|trocar|sair|apagar|copia/.test(CV))return ctVai(CV==='copia'?'copias':CV==='criar'&&ctTrava()?'inicio':c);if(ctTrava()&&!CT.on)return ctVai('inicio');showMenu();if(!CU&&CT.on)ctInicio(true)};
  addEventListener('online',()=>{if(CU)ctSync();else ctInicio(true)});
  // who has an account waits for the first check before playing, so nobody plays over an old progress
  document.addEventListener('click',e=>{if(!CT0)return;const b=e.target.closest('#bplay,#bcontrun,#btown');if(!b)return;e.stopPropagation();e.preventDefault();if(b.dataset.esp)return;b.dataset.esp=1;ctNota('Carregando o progresso da conta...');Promise.race([CT0,new Promise(f=>setTimeout(f,5000))]).then(()=>{CT0=null;delete b.dataset.esp;if(!CROW&&CTR>0&&$('menu').classList.contains('on'))b.click()})},true);

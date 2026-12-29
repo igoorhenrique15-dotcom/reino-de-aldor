@@ -216,6 +216,14 @@ small.ef,.cbx small.ef{color:#9dffb4!important}.cael{margin:4px 0 8px;padding-le
 .tor-de{display:flex;gap:6px}.tor-de button{flex:1;padding:6px 2px;font:18px 'Lilita One',sans-serif}.tor-go{margin-top:12px}
 .tor-fim{text-align:center;padding:8px;margin-bottom:10px;border-radius:14px;border:2px solid var(--line);background:rgba(255,211,107,.1)}.tor-fim>b{display:block;font:22px 'Lilita One',sans-serif;color:var(--gold)}.tor-fim>small{font-size:13px;font-weight:700;color:#dfe6ff}
 
+/* friends */
+.am-l{display:flex;flex-wrap:wrap;align-items:center;gap:7px;padding:6px 7px;border:2px solid #35427f;border-radius:13px;background:linear-gradient(#202a5e,#141b42)}.am-l.on{border-color:#4fbf72}.am-l.esp{opacity:.75}.am-l .t{flex:1;min-width:0}.am-l .t b{display:block;font-size:16px;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.am-l .t small{display:block;font-size:12.5px;line-height:1.3;color:var(--muted);font-weight:700}.am-l .t i{font-style:normal}.am-l .t i.on{color:#7dff9a}.am-l>button{flex:none;width:auto;padding:8px 12px;min-height:42px}
+.am-l>.am-f{flex:1;min-width:0;display:flex;align-items:center;gap:9px;text-align:left;background:none;border:0;box-shadow:none;padding:0;min-height:44px}.am-f img{flex:none;width:40px;height:40px;border-radius:9px}
+.am-d{flex-basis:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,.13);text-align:center;font-size:12.5px;color:var(--muted)}.am-d span b{display:block;font-size:15px;color:var(--gold)}.am-d button{grid-column:1/-1;min-height:40px;padding:6px}
+.am-a{display:grid;grid-template-columns:1fr auto;gap:7px}.am-a input{min-width:0}.am-a button{width:auto;padding:8px 13px}.am-t{display:inline;width:auto;min-height:0;padding:3px 6px;background:none;border:0;box-shadow:none;color:#a9d4ff;text-decoration:underline;font-size:inherit}
+#bsala{position:relative}
+#amconv{position:fixed;z-index:60;left:50%;top:12px;transform:translate(-50%,-150%);width:min(420px,calc(100vw - 20px));box-sizing:border-box;padding:12px 14px;border:3px solid #ffd45e;border-radius:16px;background:linear-gradient(#2c3778,#151c48);box-shadow:0 10px 30px rgba(0,0,0,.6);text-align:center;visibility:hidden;transition:transform .25s}#amconv.on{transform:translate(-50%,0);visibility:visible}#amconv p{margin:0 0 8px;font-size:17px;font-weight:700}#amconv b{color:var(--gold)}#amconv .row{margin:0}
+
 /* ranking */
 .rk-ln{border-color:#ffd45e!important}.rk-ln small{color:#ffe9a8}
 .rk-fim{display:block;width:100%;text-align:center;padding:10px 12px 11px;margin:0 0 10px;border-color:#ffd45e;background:linear-gradient(#4a3208,#1f1404)}.rk-fim small{display:block;font-size:13px;color:#ffe9a8}.rk-fim>b{display:block;font:38px/1.05 'Lilita One',sans-serif;color:var(--gold);text-shadow:0 2px 0 #3a2404}.rk-de,.rk-x{display:block;font-size:12.5px;line-height:1.35;font-weight:700;color:#e8dcc0}.rk-x{color:#9dffb0}.rk-fim i{display:block;margin-top:5px;font-style:normal;font-size:14.5px;font-weight:800;color:#fff}.rk-fim em{font-style:normal;color:#8dff9a}
@@ -3430,10 +3438,10 @@ async function ctSync(){if(!CU||CROW)return;if(CBUSY||ctRun())return ctDepois();
   if(ctFp(save)===CT.fp)return ctPull(row);return ctEscolher(row)}
  if(CT.uid){ctGuarda();return ctPull(row)}
  return ctTem(save)?ctEscolher(row):ctPull(row)}
-async function ctPull(row){if(CBUSY)return;CBUSY=true;ctEstado('salvando');const r=await ctDados('GET','progresso?user_id=eq.'+CU.id+'&select=dados,versao,atualizado_em');CBUSY=false;const d=r.ok&&r.j&&r.j[0];
+async function ctPull(row,aviso){if(CBUSY)return;CBUSY=true;ctEstado('salvando');const r=await ctDados('GET','progresso?user_id=eq.'+CU.id+'&select=dados,versao,atualizado_em');CBUSY=false;const d=r.ok&&r.j&&r.j[0];
  if(!d||!d.dados||typeof d.dados!=='object'){if(r.st===401)return ctCaiu();ctEstado('offline');return false}
  if(ctRun()){ctDepois();return false}
- ctTroca(d.dados,{uid:CU.id,email:CU.email,base:d.versao,sujo:0,fp:ctFp(Object.assign({},save0(),d.dados)),em:Date.parse(d.atualizado_em)||Date.now()},'Progresso da sua conta carregado.');return true}
+ ctTroca(d.dados,{uid:CU.id,email:CU.email,base:d.versao,sujo:0,fp:ctFp(Object.assign({},save0(),d.dados)),em:Date.parse(d.atualizado_em)||Date.now()},aviso||'Progresso da sua conta carregado.');return true}
 const save0=()=>({runs:0,gold:0,po:0,inv:[],nid:1,up:Object.assign({},UP0),hero:{},ach:{},vit:0,pt:{},ms:{},cards:{},dw:{},mapU:{}});
 // replaces the progress of this device and starts the game again with it
 function ctTroca(s,ct,aviso){CTR=-1;clearTimeout(CTM);try{if(CT.uid!==ct.uid)localStorage.removeItem(RKEY);localStorage.setItem(SKEY,JSON.stringify(Object.assign({},s,{mute:save.mute,music:save.music,lowfx:save.lowfx,mg:save.mg||0})));localStorage.setItem(CTK,JSON.stringify(Object.assign({uid:null,email:'',base:0,sujo:0,fp:0,em:0,on:ct.uid?1:0},ct)));if(aviso)sessionStorage.setItem('aldor_aviso',(ct.uid?'n':'t')+aviso)}catch(e){}G=null;location.reload()}
@@ -3456,14 +3464,14 @@ const CTV={
  esqueci:['Esqueci a senha',()=>'<p class="sub">Escreva o e-mail da conta. Você recebe um link para criar outra senha.</p>'+ctMail()+'<button class="pri" type="submit">Enviar link</button>'],
  enviado:['Confira o seu e-mail',()=>'<p class="sub">Se existe uma conta com <b>'+esc(CMAIL)+'</b>, o link para criar outra senha chega em alguns minutos e vale por 1 hora.</p><p class="sub">Quem envia é <b>'+CTREM+'</b>. Não chegou? Olhe a caixa de spam.</p>'],
  nova:['Criar outra senha',()=>ctSenha('ctn','Senha nova (8 caracteres ou mais)',1)+'<button class="pri" type="submit">Salvar senha nova</button>'],
- logado:['Minha conta',()=>'<p class="ctm1"><b>'+esc(CU.email)+'</b></p><p class="ctst '+(CST||'ok')+'">'+(CST==='salvando'?'Salvando o progresso...':CST==='offline'?'Sem conexão: salvo neste aparelho. Vai para a conta quando a internet voltar.':CT.em?'Progresso salvo na conta '+ctQuando(CT.em)+'.':'Conectado.')+'</p><button type="button" data-v="trocar">Trocar a senha</button><button type="button" data-v="sair">Sair da conta</button><button type="button" class="lnk" data-v="apagar">Apagar conta</button>'],
+ logado:['Minha conta',()=>'<p class="ctm1"><b>'+esc(CU.email)+'</b></p><p class="ctst '+(CST||'ok')+'">'+(CST==='salvando'?'Salvando o progresso...':CST==='offline'?'Sem conexão: salvo neste aparelho. Vai para a conta quando a internet voltar.':CT.em?'Progresso salvo na conta '+ctQuando(CT.em)+'.':'Conectado.')+'</p><button type="button" data-v="copias">Recuperar progresso</button><button type="button" data-v="trocar">Trocar a senha</button><button type="button" data-v="sair">Sair da conta</button><button type="button" class="lnk" data-v="apagar">Apagar conta</button>'],
  trocar:['Trocar a senha',()=>'<input type="text" name="email" autocomplete="username" value="'+esc(CU.email)+'" hidden>'+ctSenha('cts','Senha atual')+ctSenha('ctn','Senha nova (8 caracteres ou mais)',1)+'<button class="pri" type="submit">Trocar a senha</button><button type="button" class="lnk" data-v="esqueci">Esqueci a senha atual</button>'],
  sair:['Sair da conta',()=>'<p class="sub">O progresso continua guardado na conta e sai deste aparelho. É só entrar de novo para continuar.</p><button class="pri" type="submit">Sair</button>'],
  apagar:['Apagar conta',()=>'<p class="sub">A conta <b>'+esc(CU.email)+'</b> e o progresso guardado nela são apagados para sempre. O progresso deste aparelho fica como está.</p>'+ctSenha('cts','Senha, para confirmar')+'<button class="bad" type="submit">Apagar para sempre</button>'],
  escolha:['Qual progresso você quer?',()=>'<p class="sub">Este aparelho e a sua conta têm progressos diferentes. O escolhido passa a valer nos dois.</p>'+ctCard('Neste aparelho',ctResumo(save),'','aqui')+ctCard('Na sua conta',(CROW&&CROW.resumo)||{},CROW?'salvo '+ctQuando(Date.parse(CROW.atualizado_em)):'','conta')]
 };
 function ctTela(){const v=CTV[CV];$('ctt').textContent=v[0];$('ctb').innerHTML='<form class="ctf" novalidate>'+(CMSG?`<p class="ctmsg ${CERR?'er':''}" role="${CERR?'alert':'status'}">${CMSG}</p>`:'')+v[1]()+'</form>';$('ctvolta').style.display=CV==='escolha'||CV==='inicio'?'none':'';$('ctv').textContent=CV==='logado'?'Voltar ao jogo':'Voltar'}
-function ctVai(v,msg,er){const e=$('cte');if(e)CMAIL=e.value.trim().toLowerCase();CV=v;CMSG=msg||'';CERR=!!er;ctTela();$('conta').scrollTop=0}
+function ctVai(v,msg,er){if(v==='copias')cpBusca();const e=$('cte');if(e)CMAIL=e.value.trim().toLowerCase();CV=v;CMSG=msg||'';CERR=!!er;ctTela();$('conta').scrollTop=0}
 function ctAbre(v,msg,er){if(TOWN)leaveTown();CV=v;CMSG=msg||'';CERR=!!er;ctTela();openOv('conta')}
 function ctFalha(m){CMSG=m;CERR=true;const f=$('ctb').querySelector('.ctf'),p=f.querySelector('.ctmsg');if(p){p.className='ctmsg er';p.textContent=m}else f.insertAdjacentHTML('afterbegin','<p class="ctmsg er" role="alert">'+esc(m)+'</p>');$('conta').scrollTop=0;sfx('hurt')}
 async function ctEntrou(u,msg){CU={id:u.id,email:u.email};CJ=null;CST='salvando';CT.on=1;ctSave();ctPill();sfx('evo');ctVai('logado',msg);CTL=true;try{await ctSync()}finally{CTL=false}if(CU&&!CROW&&CTR>0&&CV==='logado'&&$('conta').classList.contains('on')){showMenu();ctNota(msg);nInvite()}}
@@ -3472,6 +3480,7 @@ async function ctEnvia(){const g=i=>{const e=$(i);return e?e.value:''},m=g('cte'
  switch(CV){
   case'entrar':r=await capi('sign-in/email',{email:m,password:s});if(!r.ok||!r.j||!r.j.user)return ctErro(r);await ctEntrou(r.j.user,'Bem-vindo de volta!');return;
   case'criar':r=await capi('sign-up/email',{email:m,password:s,name:ctNome(m)});if(!r.ok||!r.j||!r.j.user)return ctErro(r);await ctEntrou(r.j.user,'Conta criada!');return;
+  case'copia':return cpVolta();
   case'esqueci':r=await capi('request-password-reset',{email:m,redirectTo:location.origin+'/?conta=senha'});if(!r.ok)return ctErro(r);ctVai('enviado');return;
   case'nova':r=await capi('reset-password',{newPassword:n,token:CTOK});if(!r.ok){if(r.j&&r.j.code==='INVALID_TOKEN'){CTOK='';ctVai('esqueci',CERRO.INVALID_TOKEN,1);return}return ctErro(r)}CTOK='';ctCaiu(1);ctVai('entrar','Senha nova salva. Entre com ela.');return;
   case'trocar':r=await capi('change-password',{currentPassword:s,newPassword:n,revokeOtherSessions:true});if(!r.ok)return ctErro(r);CJ=null;ctVai('logado','Senha trocada. Os outros aparelhos vão pedir a senha nova.');return;
@@ -3487,7 +3496,7 @@ if(CONTA_ON){
    else{CTL=false;CT=Object.assign(CT,{uid:CU.id,email:CU.email,base:row.versao,sujo:1});ctSave();showMenu();ctNota('Pronto! Este progresso agora vale na conta.');ctPush()}}});
  $('mcur').addEventListener('click',e=>{if(e.target.closest('#bconta'))ctAbre(CU?'logado':'entrar')});
  // from an inner screen it goes back one step; from the first one, to the menu
- $('ctv').onclick=()=>{const c=CU?'logado':'entrar';if(/criar|esqueci|enviado|trocar|sair|apagar/.test(CV))return ctVai(CV==='criar'&&ctTrava()?'inicio':c);if(ctTrava()&&!CT.on)return ctVai('inicio');showMenu();if(!CU&&CT.on)ctInicio(true)};
+ $('ctv').onclick=()=>{const c=CU?'logado':'entrar';if(/criar|esqueci|enviado|trocar|sair|apagar|copia/.test(CV))return ctVai(CV==='copia'?'copias':CV==='criar'&&ctTrava()?'inicio':c);if(ctTrava()&&!CT.on)return ctVai('inicio');showMenu();if(!CU&&CT.on)ctInicio(true)};
  addEventListener('online',()=>{if(CU)ctSync();else ctInicio(true)});
  // who has an account waits for the first check before playing, so nobody plays over an old progress
  document.addEventListener('click',e=>{if(!CT0)return;const b=e.target.closest('#bplay,#bcontrun,#btown');if(!b)return;e.stopPropagation();e.preventDefault();if(b.dataset.esp)return;b.dataset.esp=1;ctNota('Carregando o progresso da conta...');Promise.race([CT0,new Promise(f=>setTimeout(f,5000))]).then(()=>{CT0=null;delete b.dataset.esp;if(!CROW&&CTR>0&&$('menu').classList.contains('on'))b.click()})},true);
@@ -3668,12 +3677,12 @@ function nPeer(host){const pc=new RTCPeerConnection({iceServers:NICE});const N={
 const nIce=pc=>new Promise(f=>{if(pc.iceGatheringState==='complete')return f();const t=setTimeout(f,3500);pc.addEventListener('icegatheringstatechange',()=>{if(pc.iceGatheringState==='complete'){clearTimeout(t);f()}})});
 function nUp(N){if(N.up||NET!==N)return;N.up=true;clearTimeout(N.to);clearInterval(N.iv);N.last=performance.now();if(N.host&&N.cod){nApi('sala_fechar',{codigo:N.cod});N.cod=''}
  N.iv=setInterval(()=>{if(NET!==N){clearInterval(N.iv);return}nR(['o']);nPauseState();N.lag=(performance.now()-N.last)/1000;if(N.lag>14&&!(N.run&&N.pz&&N.lag<300))nSolo()},700);sfx('evo');nHello();nView('grupo')}
-const nHello=()=>nR(['i',{nm:ctNome(CU&&CU.email||'Amigo'),cls:save.sel,lv:hOf(save.sel).lv,hat:hatOf(save.sel),pow:heroPow(save.sel)}]);
+const nHello=()=>{if(!amNome())amVe().then(()=>{if(amNome()&&NET&&NET.up)nHello()});nR(['i',{nm:amNome()||'Amigo',cls:save.sel,lv:hOf(save.sel).lv,hat:hatOf(save.sel),pow:heroPow(save.sel)}])};
 const nCfg=()=>({map:save.map,dif:save.dif});
 function nFail(){nClose();nView('inicio','Os dois aparelhos não conseguiram se conectar. Isso acontece em algumas redes de celular: tente com um dos dois no Wi-Fi.',1)}
 async function nCreate(){if(!window.RTCPeerConnection)return nView('inicio','Este navegador não permite jogar em dupla.',1);nClose();const N=NET=nPeer(true);nView('criando');
  try{await N.pc.setLocalDescription(await N.pc.createOffer());await nIce(N.pc);if(NET!==N)return;const r=await nApi('sala_abrir',{oferta:N.pc.localDescription.sdp});if(NET!==N)return;if(!r.ok||typeof r.j!=='string'){nClose();return nView('inicio',r.st===0?CSEM:'Não deu para criar a sala agora. Tente de novo em alguns minutos.',1)}
-  N.cod=r.j;N.t0=Date.now();nView('espera');const ver=async()=>{if(NET!==N||N.up||!N.cod)return;if(Date.now()-N.t0>18*60000){nClose();return nView('inicio','A sala venceu. Crie outra.',1)}
+  N.cod=r.j;N.t0=Date.now();N.pa=amPara;nView('espera');amChama(N);amPara='';const ver=async()=>{if(NET!==N||N.up||!N.cod)return;if(Date.now()-N.t0>18*60000){nClose();return nView('inicio','A sala venceu. Crie outra.',1)}
    const v=await nApi('sala_ver',{codigo:N.cod});if(NET!==N||N.up)return;const a=v.ok&&v.j&&v.j.resposta;if(a){nView('ligando');N.to=setTimeout(()=>{if(NET===N&&!N.up)nFail()},25000);try{await N.pc.setRemoteDescription({type:'answer',sdp:a})}catch(e){nFail()}return}setTimeout(ver,Date.now()-N.t0<120000?1500:3000)};setTimeout(ver,1500)}
  catch(e){console.error(e);if(NET===N){nClose();nView('inicio','Não deu para criar a sala agora. Tente de novo.',1)}}}
 const CSEM='Sem conexão. Confira a internet e tente de novo.',NERR={nao:'Não achei essa sala. Confira o código ou peça outro.',cheia:'Essa sala já está cheia.',muitas:'Muitas tentativas. Espere 10 minutos e tente de novo.',propria:'Essa sala é da sua própria conta. O seu amigo entra com a conta dele.'};
@@ -3685,21 +3694,21 @@ let NV='inicio';
 const nLink=()=>location.origin+'/?sala='+NET.cod;
 const nCard=(o,n)=>`<div class="scard"><canvas data-p="hero:${o.cls}:"></canvas><b>${esc(n)}</b><small>${CLASSES[o.cls]?CLASSES[o.cls].nome:''} Nv ${o.lv|0}<br>Poder ${fmtN(+o.pow||0)}</small></div>`;
 const NVW={
- inicio:['Jogar com amigo',()=>'<p class="sub">Dois jogadores na mesma partida, cada um no seu aparelho e com a sua conta.</p><button class="pri" data-n="criar">Criar sala</button><hr><label for="scod">Já tem um código? Digite os 4 números</label><input id="scod" maxlength="4" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="0000"><button data-n="entrar">Entrar na sala</button>'],
+ inicio:['Jogar com amigo',()=>'<p class="sub">Dois jogadores na mesma partida, cada um no seu aparelho e com a sua conta.</p>'+amHtml()+'<hr><button data-n="criar">Criar sala com código</button><label for="scod">Já tem um código? Digite os 4 números</label><input id="scod" maxlength="4" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="0000"><button data-n="entrar">Entrar na sala</button>'],
  criando:['Criando a sala',()=>'<p class="sub">Um instante...</p>'],
- espera:['Sala criada',()=>`<p class="sub">O seu amigo abre o jogo, toca em <b>Jogar com amigo</b> e digita este código:</p><div class="scod">${NET.cod}</div><button class="pri" data-n="cod">Copiar código</button><div class="row" style="margin-top:0"><button data-n="copia">Copiar link</button><button data-n="zap">WhatsApp</button></div><p class="sub">Esperando o seu amigo entrar... Deixe esta tela aberta. A sala vale por 20 minutos.</p>`],
+ espera:['Sala criada',()=>amEspera()+`<p class="sub">O seu amigo abre o jogo, toca em <b>Jogar com amigo</b> e digita este código:</p><div class="scod">${NET.cod}</div><button class="pri" data-n="cod">Copiar código</button><div class="row" style="margin-top:0"><button data-n="copia">Copiar link</button><button data-n="zap">WhatsApp</button></div><p class="sub">Esperando o seu amigo entrar... Deixe esta tela aberta. A sala vale por 20 minutos.</p>`],
  ligando:['Conectando',()=>'<p class="sub">Ligando os dois aparelhos...</p>'],
- grupo:['Grupo',()=>{const f=NET.fr||{cls:save.sel,lv:1},L=NET.host?nCfg():NET.lb||{map:0,dif:0},D=difOf(L.dif|0);return`<div class="sduo">${nCard({cls:save.sel,lv:hOf(save.sel).lv,pow:heroPow(save.sel)},'Você')}${nCard(f,NET.nm||'Amigo')}</div><div class="sfaces">${CK.map(k=>`<button data-k="${k}" class="${k===save.sel?'on':''}" aria-label="${CLASSES[k].nome}">${img('cls:'+k)}</button>`).join('')}</div>`+(NET.host?`<label>Lugar</label><div class="spick"><button data-m="-1" aria-label="Lugar anterior">‹</button><b>${MAPS[L.map].nome}</b><button data-m="1" aria-label="Próximo lugar">›</button></div><label>Dificuldade</label><div class="spick"><button data-d="-1" aria-label="Mais fácil">‹</button><b style="color:${D.c}">${D.n}</b><button data-d="1" aria-label="Mais difícil">›</button></div><button class="pri" data-n="comeca">Começar a partida</button>`:`<p class="sub">${MAPS[L.map].nome} · <b style="color:${D.c}">${D.n}</b></p><p class="sub"><b>${esc(NET.nm||'Seu amigo')}</b> escolhe o lugar e começa a partida.</p>`)}]
+ grupo:['Grupo',()=>{const f=NET.fr||{cls:save.sel,lv:1},L=NET.host?nCfg():NET.lb||{map:0,dif:0},D=difOf(L.dif|0);return`<div class="sduo">${nCard({cls:save.sel,lv:hOf(save.sel).lv,pow:heroPow(save.sel)},'Você')}${nCard(f,NET.nm||'Amigo')}</div><div class="sfaces">${CK.map(k=>`<button data-k="${k}" class="${k===save.sel?'on':''}" aria-label="${CLASSES[k].nome}">${img('cls:'+k)}</button>`).join('')}</div>`+(NET.host?`<label>Lugar</label><div class="spick"><button data-m="-1" aria-label="Lugar anterior">‹</button><b>${MAPS[L.map].nome}</b><button data-m="1" aria-label="Próximo lugar">›</button></div><label>Dificuldade</label><div class="spick"><button data-d="-1" aria-label="Mais fácil">‹</button><b style="color:${D.c}">${D.n}</b><button data-d="1" aria-label="Mais difícil">›</button></div><button class="pri" data-n="comeca">Começar a partida</button>`:`<p class="sub">${MAPS[L.map].nome} · <b style="color:${D.c}">${D.n}</b></p><p class="sub"><b>${esc(NET.nm||'Seu amigo')}</b> escolhe o lugar e começa a partida.</p>`)+amGrupo()}]
 };
 function nView(v,msg,er){NV=v;const V=NVW[v];$('salat').textContent=V[0];$('salab').innerHTML='<div class="ctf">'+(msg?`<p class="ctmsg ${er?'er':''}" role="${er?'alert':'status'}">${esc(msg)}</p>`:'')+V[1]()+'</div>';$('salav').textContent=v==='inicio'?'Voltar':v==='grupo'?'Sair do grupo':'Cancelar';if(G&&!G.over)return;if(!$('sala').classList.contains('on')){if(TOWN)leaveTown();openOv('sala')}else bindPortraits($('sala'))}
 function nLobby(){if(NET&&NET.up&&!NET.run&&NV==='grupo'&&$('sala').classList.contains('on'))nView('grupo');if(NET&&NET.host&&NET.up)nR(['l',nCfg()])}
-function nOpen(){if(NET&&NET.up)nView('grupo');else nView('inicio')}
+function nOpen(){amMsg='';amSel='';if(NET&&NET.up)nView('grupo');else{nView('inicio');amMenu()}}
 const nBotao=()=>CONTA_ON?'':'none';
 if(CONTA_ON){
  $('bsala').onclick=nOpen;
  $('salav').onclick=()=>{if(NET){nR(['bye']);const N=NET;setTimeout(()=>{if(NET===N||!NET)try{N.pc.close()}catch(e){}},300);nClose0(N)}if(NV==='inicio')showMenu();else nView('inicio')};
  $('salab').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const D=b.dataset;
-  if(D.n==='criar')nCreate();else if(D.n==='entrar')nJoin($('scod').value);
+  if(D.n==='criar'){amPara='';nCreate()}else if(D.n==='entrar')nJoin($('scod').value);
   else if(D.n==='zap'){const t='Bora jogar Reino de Yngvar comigo? O código da sala é '+NET.cod+' ou entra direto: '+nLink();if(navigator.share&&/Android|iPhone|iPad/.test(navigator.userAgent)){try{await navigator.share({text:t});return}catch(x){if(x&&x.name==='AbortError')return}}window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank','noopener')}
   else if(D.n==='cod'){try{await navigator.clipboard.writeText(NET.cod);ctNota('Código copiado!')}catch(x){ctNota('Código: '+NET.cod)}}
   else if(D.n==='copia'){try{await navigator.clipboard.writeText(nLink());ctNota('Link copiado!')}catch(x){ctNota(nLink())}}
@@ -5221,17 +5230,67 @@ function rkHtml(){const S=rkS,V=rkV,l=S&&S.r;let c='';
  <div class="rk-cl"><button data-r="cl" class="${V.cls?'':'on'}">Todas</button>${CK.map(k=>`<button data-r="cl" data-k="${k}" class="${V.cls===k?'on':''}" aria-label="${CLASSES[k].nome}">${img('cls:'+k)}</button>`).join('')}</div>${nm}${c}
  <p class="note">Vale a sua melhor partida, sozinho ou em dupla. ${V.sem?'A semana recomeça na segunda-feira. ':''}Lugar e dificuldade maiores multiplicam os pontos. Corrida de Chefes e Torre têm recordes próprios.</p>`}
 function rkTela(){if($('mdo').classList.contains('on')&&$('mdb').dataset.t==='Ranking'||rkV.abre){rkV.abre=0;mdTela('Ranking',rkHtml(),rkCk,{volta:()=>{rkV.ed=0;showMenu()}})}}
-async function rkBusca(){const k=(rkV.sem?1:0)+'|'+(rkV.cls||''),n=++rkN;rkS=null;rkTela();if(!rkOn())return;await rkManda();const r=await ctDados('POST','rpc/ranking',{semanal:rkV.sem,classe:rkV.cls});if(n!==rkN||k!==(rkV.sem?1:0)+'|'+(rkV.cls||''))return;rkS=r.ok&&r.j&&r.j.lista?{r:r.j}:{erro:1};rkTela()}
-function showRanking(){rkV.abre=1;rkV.ed=0;rkBusca()}
+async function rkBusca(){const k=(rkV.sem?1:0)+'|'+(rkV.cls||''),n=++rkN;rkS=null;rkTela();if(!rkOn())return;await rkManda();const r=await ctDados('POST','rpc/ranking',{semanal:rkV.sem,classe:rkV.cls});if(n!==rkN||k!==(rkV.sem?1:0)+'|'+(rkV.cls||''))return;rkS=r.ok&&r.j&&r.j.lista?{r:r.j}:{erro:1};if(rkS.r&&rkS.r.nome)amEu(rkS.r.nome);if(rkV.ab2&&rkS.r&&rkS.r.nome){rkV.ab2=0;rkV.ed=1;rkV.txt=null;rkV.er=''}rkTela()}
+function showRanking(ed){rkV.abre=1;rkV.ed=0;rkV.ab2=ed===1;rkBusca()}
 async function rkCk(b){const r=b.dataset.r;if(r==='sem'||r==='ger'){rkV.sem=r==='sem';rkV.ed=0;return rkBusca()}if(r==='cl'){rkV.cls=b.dataset.k||null;rkV.ed=0;return rkBusca()}if(r==='de')return rkBusca();
  if(r==='nome'){rkV.ed=1;rkV.er='';rkV.txt=null;rkTela();const i=$('rknm');if(i){i.focus();i.select()}return}if(r==='nao'){rkV.ed=0;return rkTela()}
  if(r==='ok'){const t=$('rknm').value.trim();rkV.txt=t;if(rkS&&rkS.r&&t===rkS.r.nome){rkV.ed=0;return rkTela()}b.disabled=true;const q=await ctDados('POST','rpc/ranking_nome',{novo:t});
-  if(q.ok&&q.j&&q.j.nome){rkV.ed=0;return rkBusca()}rkV.er=q.ok&&q.j&&q.j.erro==='existe'?'Esse nome já é de outro jogador.':q.ok&&q.j&&q.j.erro==='formato'?'Use de 3 a 16 letras ou números. Pode ter espaço, ponto, traço e _ no meio.':'Sem conexão agora. Tente de novo.';rkTela()}}
+  if(q.ok&&q.j&&q.j.nome){rkV.ed=0;amEu(q.j.nome);amT=0;return rkBusca()}rkV.er=q.ok&&q.j&&q.j.erro==='existe'?'Esse nome já é de outro jogador.':q.ok&&q.j&&q.j.erro==='formato'?'Use de 3 a 16 letras ou números. Pode ter espaço, ponto, traço e _ no meio.':'Sem conexão agora. Tente de novo.';rkTela()}}
 XCOL.trofeu='#ffd84a';XI.trofeu=()=>{const g=ctx.createLinearGradient(12,0,36,0);g.addColorStop(0,'#fff0a8');g.addColorStop(.45,'#ffc53a');g.addColorStop(1,'#b86a10');ctx.lineJoin='round';ctx.strokeStyle='#5a3206';ctx.lineWidth=5.5;ctx.beginPath();ctx.arc(14,16,5.5,1.2,4.9);ctx.moveTo(35.6,11);ctx.arc(34,16,5.5,-1.8,1.9);ctx.stroke();ctx.strokeStyle='#ffc53a';ctx.lineWidth=2.6;ctx.stroke();
  ctx.fillStyle=g;ctx.strokeStyle='#5a3206';ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(14,8);ctx.lineTo(34,8);ctx.bezierCurveTo(34,20,31,26,26,28);ctx.lineTo(26,33);ctx.lineTo(32,36);ctx.lineTo(32,40);ctx.lineTo(16,40);ctx.lineTo(16,36);ctx.lineTo(22,33);ctx.lineTo(22,28);ctx.bezierCurveTo(17,26,14,20,14,8);ctx.closePath();ctx.fill();ctx.stroke();
  ctx.fillStyle='rgba(255,255,255,.75)';ctx.fillRect(18,11,2.6,10)};
 const rkMenu=()=>CONTA_ON?`<button class="mis-ln rk-ln" data-rkm="1">${img('x:trofeu')}<b>Ranking</b><small>pontos da semana</small></button>`:'';
 $('mnav').addEventListener('click',e=>{if(e.target.closest('[data-rkm]')){e.stopImmediatePropagation();showRanking()}});
+
+// ================= FRIENDS =================
+// list, requests and invitations (banco/amigos.sql). Everybody is known by the ranking name; it is asked for only while a menu is open.
+let AM=null,amT=0,amTm=0,amUso=Date.now(),amPara='',amMsg='',amEr=0,amSel='',amBusy=false,amNao={};
+const amOn=()=>CONTA_ON&&!!CU,amNome=()=>CT.nome||'';
+function amEu(n){if(n&&CT.nome!==n){CT.nome=n;ctSave()}}
+async function amVe(){if(!amOn()||amBusy)return;amBusy=true;amT=Date.now();const u=CU.id,r=await nApi('amigos_ver',{});amBusy=false;if(!CU||CU.id!==u||!r.ok||!r.j||!r.j.nome)return;AM=r.j;amEu(AM.nome);amPinta()}
+// new data on the screen, without taking the field from who is typing
+function amPinta(){const n=AM?AM.pedidos.length+AM.convites.length:0,b=$('bsala');let g=b.querySelector('.bdg');if(n){if(!g){g=document.createElement('span');g.className='bdg';b.appendChild(g)}g.textContent=n}else if(g)g.remove();
+ const f=document.activeElement;if($('sala').classList.contains('on')&&NV==='inicio'&&!NET&&!(f&&f.tagName==='INPUT'&&$('salab').contains(f)&&f.value)&&!$('salab').querySelector('.er'))nView('inicio');amConvite()}
+const amTela=()=>!document.hidden&&(!G||G.over)&&!(NET&&NET.up)&&($('menu').classList.contains('on')||$('sala').classList.contains('on'));
+function amMenu(){if(!amOn())return;if(AM)amPinta();if(Date.now()-amT>20000)amVe();clearTimeout(amTm);const vai=()=>{if(!amOn())return;if(amTela()&&Date.now()-amUso<720000&&AM&&(AM.amigos.length||AM.enviados.length)&&Date.now()-amT>22000)amVe();else amConvite();amTm=setTimeout(vai,8000)};amTm=setTimeout(vai,8000)}
+// invitation: a card over the menu
+function amConvite(){let e=$('amconv');const c=amTela()&&!NET&&AM&&AM.convites.find(q=>amNao[q.nome]!==q.codigo);if(!c){if(e)e.className='';return}
+ if(!e){e=document.createElement('div');e.id='amconv';e.setAttribute('role','alertdialog');document.body.appendChild(e);e.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const n=e._n,k=e._c;amNao[n]=k;e.className='';if(b.dataset.a==='sim')nJoin(k);else nApi('convite_recusar',{nome:n})})}
+ if(e._n===c.nome&&e._c===c.codigo&&e.className)return;e._n=c.nome;e._c=c.codigo;e.innerHTML=`<p><b>${esc(c.nome)}</b> chamou você para jogar!</p><div class="row"><button data-a="nao">Agora não</button><button class="pri" data-a="sim">Entrar</button></div>`;e.className='on';sfx('evo')}
+const amPl=q=>`<small>${q.on?'<i class="on">Online</i>':'<i>Fora do jogo</i>'}${q.cls&&CLASSES[q.cls]?' · '+CLASSES[q.cls].nome+' Nv '+(q.nv|0):''}</small>`;
+function amHtml(){if(!amOn())return'';const M=amMsg?`<p class="ctmsg ${amEr?'er':''}">${esc(amMsg)}</p>`:'';if(!AM)return M+'<p class="sub">Carregando os amigos...</p>';
+ return M+AM.pedidos.map(n=>`<div class="am-l"><span class="t"><b>${esc(n)}</b><small>quer ser seu amigo</small></span><button data-am="nao" data-q="${esc(n)}">Não</button><button class="pri" data-am="sim" data-q="${esc(n)}">Aceitar</button></div>`).join('')
+  +(AM.amigos.length?AM.amigos.map(q=>`<div class="am-l${q.on?' on':''}"><button class="am-f" data-am="ver" data-q="${esc(q.nome)}" aria-expanded="${amSel===q.nome}">${img('cls:'+(CLASSES[q.cls]?q.cls:'guerreiro'))}<span class="t"><b>${esc(q.nome)}</b>${amPl(q)}</span></button><button class="${q.on?'pri':''}" data-am="chama" data-q="${esc(q.nome)}">Chamar</button>${amSel===q.nome?`<div class="am-d"><span>Semana <b>${q.sem?rkNum(q.sem):'-'}</b></span><span>Recorde <b>${q.ger?rkNum(q.ger):'-'}</b></span><span>Torre <b>${q.torre?'andar '+q.torre:'-'}</b></span><button data-am="tira" data-q="${esc(q.nome)}">Desfazer amizade</button></div>`:''}</div>`).join(''):'<p class="sub">Você ainda não tem amigos aqui. Peça o nome dele no jogo e adicione abaixo.</p>')
+  +AM.enviados.map(n=>`<div class="am-l esp"><span class="t"><b>${esc(n)}</b><small>esperando aceitar</small></span><button data-am="nao" data-q="${esc(n)}">Cancelar</button></div>`).join('')
+  +`<label for="amn">Adicionar amigo pelo nome</label><div class="am-a"><input id="amn" maxlength="16" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Nome dele no jogo"><button class="pri" data-am="add">Adicionar</button></div><p class="sub">O seu nome no jogo é <b>${esc(AM.nome)}</b>. <button type="button" class="am-t" data-am="nome">Trocar</button></p>`}
+const AMER={nao:'Não achei esse nome. Confira com o seu amigo: ele aparece na tela Jogar com amigo dele.',eu:'Esse é o seu próprio nome.',ja:'Vocês já são amigos.',espera:'O pedido já foi enviado. Falta ele aceitar.',cheio:'A lista de amigos está cheia.'};
+function amDiz(m,er){amMsg=m||'';amEr=er?1:0;if($('sala').classList.contains('on')&&NV==='inicio')nView('inicio')}
+async function amPede(n){const r=await nApi('amigo_pedir',{nome:n}),j=r.ok&&r.j;return!j?[CSEM,1]:j.ok==='amigos'?['Vocês agora são amigos!']:j.ok?['Pedido enviado para '+n+'.']:[AMER[j.erro]||CSEM,1]}
+async function amCk(b){const k=b.dataset.am,q=b.dataset.q;amUso=Date.now();amMsg='';
+ if(k==='ver'){amSel=amSel===q?'':q;return nView('inicio')}if(k==='nome')return showRanking(1);
+ if(k==='chama'){amPara=q;return nCreate()}
+ if(k==='tira'&&!b.dataset.ok){b.dataset.ok=1;b.textContent='Toque de novo para confirmar';b.classList.add('bad');return}
+ b.disabled=true;if(k==='add'){const n=$('amn').value.trim();if(n.length<3){b.disabled=false;return amDiz('Escreva o nome do seu amigo.',1)}const[m,e]=await amPede(n);amDiz(m,e);return amVe()}
+ const r=await nApi('amigo_responder',{nome:q,aceita:k==='sim'});amDiz(r.ok?k==='sim'?'Você e '+q+' agora são amigos!':'':CSEM,!r.ok);amSel='';amVe()}
+// the room is open: the invitation goes with its code
+async function amChama(N){const q=amPara;if(!q)return;N.pa=q;const r=await nApi('amigo_chamar',{nome:q,codigo:N.cod});if(NET!==N||N.up)return;N.pe=r.ok&&r.j===true?0:1;if(NV==='espera')nView('espera')}
+const amEspera=()=>{const N=NET,q=N&&N.pa;if(!q)return'';const f=AM&&AM.amigos.find(a=>a.nome===q);return N.pe===0?`<p class="ctmsg">Convite enviado para <b>${esc(q)}</b>.${f&&f.on?' Aparece na tela dele em instantes.':' Ele está fora do jogo: avise também pelo WhatsApp.'}</p>`:N.pe?'<p class="ctmsg er">O convite não foi. Mande o código abaixo.</p>':`<p class="sub">Enviando o convite para <b>${esc(q)}</b>...</p>`};
+const amGrupo=()=>{const n=NET&&NET.nm;return!AM||!n||n==='Amigo'||AM.amigos.some(a=>a.nome===n)||AM.enviados.includes(n)?'':`<button data-am="addg" data-q="${esc(n)}">Adicionar ${esc(n)} aos amigos</button>`};
+if(CONTA_ON){addEventListener('pointerdown',()=>{amUso=Date.now()},{passive:true});
+ $('salab').addEventListener('click',async e=>{const b=e.target.closest('[data-am]');if(!b||b.disabled)return;e.stopImmediatePropagation();if(b.dataset.am==='addg'){b.disabled=true;const[m]=await amPede(b.dataset.q);ctNota(m);await amVe();if(NET&&NET.up&&!NET.run&&NV==='grupo')nView('grupo');return}amCk(b)},true);
+ $('salab').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='amn'){const b=$('salab').querySelector('[data-am=add]');if(b)amCk(b)}})}
+
+// ================= GOING BACK TO AN EARLIER PROGRESS =================
+let CPS=null,CPI=null;
+async function cpBusca(){CPS=null;const r=await nApi('copias_ver',{});CPS=r.ok&&Array.isArray(r.j)?r.j.filter(c=>c.dados&&typeof c.dados==='object'):{erro:1};if(CV==='copias')ctTela()}
+const cpCard=(t,r,b)=>`<div class="ctc"><b>${t}</b><small>${CLASSES[r.cls]?CLASSES[r.cls].nome:'Herói'} Nv ${r.nv|0} · ${r.lug|0} ${r.lug===1?'lugar':'lugares'} · ${r.vit|0} ${r.vit===1?'vitória':'vitórias'}<br>${fmtN(+r.ouro||0)} de ouro · ${r.itens|0} itens</small>${b||''}</div>`;
+Object.assign(CTV,{
+ copias:['Recuperar progresso',()=>'<p class="sub">O jogo guarda uma cópia por dia jogado, as 5 últimas. Use se algo deu errado com o seu progresso.</p>'+(!CPS?'<p class="sub">Carregando...</p>':CPS.erro?'<p class="sub">Sem conexão agora.</p><button type="button" data-cp="de">Tentar de novo</button>':!CPS.length?'<p class="sub">Ainda não há cópias. A primeira aparece depois do próximo dia de jogo.</p>':cpCard('Agora',ctResumo(save))+CPS.map((c,i)=>cpCard('Cópia de '+ctQuando(Date.parse(c.em)).replace(/^em /,''),ctResumo(c.dados),`<button type="button" data-cp="${i}">Voltar para esta</button>`)).join(''))],
+ copia:['Voltar para esta cópia?',()=>{const c=CPS[CPI];return cpCard('Agora',ctResumo(save))+cpCard('Fica assim',ctResumo(c.dados))+'<p class="sub">O progresso de agora também vira uma cópia. Se mudar de ideia, é só voltar para ele nesta mesma tela.</p><button class="pri" type="submit">Voltar para esta cópia</button>'}]});
+async function cpVolta(){const c=CPS&&CPS[CPI];if(!c)return'Escolha a cópia de novo.';for(let i=0;CBUSY&&i<40;i++)await new Promise(f=>setTimeout(f,150));if(CT.sujo)await ctPush();if(CROW)return;if(CT.sujo)return'Sem conexão. Confira a internet e tente de novo.';
+ const d=Object.assign({},save0(),c.dados),r=await nApi('copia_voltar',{copia:c.id,versao:CT.base,resumo:Object.assign(ctResumo(c.dados),{fp:ctFp(d)})});if(!r.ok)return ctErro(r);if(typeof r.j!=='number'){CPS=null;cpBusca();return'O progresso mudou em outro aparelho. Feche e abra o jogo e tente de novo.'}
+ try{localStorage.removeItem(RKEY)}catch(e){}if(await ctPull(null,'Progresso recuperado.')===false)return'A cópia já vale na sua conta. Feche e abra o jogo para carregar.'}
+if(CONTA_ON)$('ctb').addEventListener('click',e=>{const b=e.target.closest('[data-cp]');if(!b)return;e.stopImmediatePropagation();if(b.dataset.cp==='de'){cpBusca();return ctTela()}CPI=+b.dataset.cp;ctVai('copia')},true);
 
 // ================= UI =================
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -5291,7 +5350,7 @@ function showMenu(){G=null;showHud(false);leaveTown();if(hatTick().length)persis
  const n=achOpen().length;$('mnav').innerHTML=guMenu()+misMenu()+rkMenu()+mdMenu()+[['char','cls:'+cls,'Personagem',H.pt||hatNew()],['shop','x:ouro','Loja'],['forge','x:forja','Forja'],['petso',save.pet?'pet:'+save.pet:'pet:gosmo','Pets'],['acho','x:coroa','Conquistas',n],['albumo','x:carta','Álbum']].map(([k,ic,t,b])=>`<button data-o="${k}">${img(ic)}${t}${b?`<span class="bdg">${b}</span>`:''}</button>`).join('');
  const lk=MORD.find(id=>!save.mapU[id]),nx=lk!=null?`Próximo lugar: ${MAPS[lk].nome}`:'Todos os lugares abertos';$('mbest').textContent='Melhor tempo: '+fmt(save.best)+(save.vit?' · Vitórias: '+save.vit:'')+' · '+nx;
  const rs=loadRunSnap(),cb=$('bcontrun');if(rs){cb.style.display='';cb.innerHTML='Continuar partida<small>'+evTit(rs.p)+' · Nv '+rs.p.lv+' · '+fmt(rs.t)+' · '+MAPS[rs.map].nome+(rs.dif?' · '+difOf(rs.dif).n:'')+'</small>';cb.onclick=()=>resumeRun(rs)}else cb.style.display='none';
- const y=$('menu').scrollTop;$('bsala').style.display=nBotao();openOv('menu');$('menu').scrollTop=y;ctPorta();nInvite()}
+ const y=$('menu').scrollTop;$('bsala').style.display=nBotao();openOv('menu');$('menu').scrollTop=y;ctPorta();nInvite();amMenu()}
 $('bplay').onclick=()=>{if(NET)nClose();save.town=false;newRun(save.sel)};$('btown').onclick=()=>enterTown();
 $('maps').addEventListener('click',e=>{if(e.target.closest('button'))showMap()});
 const selHero=k=>{save.sel=k;persist();sfx('coin');showMenu()};

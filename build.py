@@ -5,7 +5,7 @@ src='src/'
 head=open(src+'head.html').read()
 def ff(fam,w,f):return "@font-face{font-family:'%s';font-style:normal;font-weight:%s;font-display:swap;src:url(data:font/woff2;base64,%s) format('woff2')}"%(fam,w,base64.b64encode(open('fonts/'+f,'rb').read()).decode())
 head=head.replace('<!--FONTS-->','<style>'+ff('Lilita One',400,'lilita-one-latin-400-normal.woff2')+ff('Nunito','100 1000','nunito-latin-800-normal.woff2')+'</style>')
-FILES=['core.js','data.js','spritedata.js','rbsdata.js','sprites.js','sprites2.js','mapdata.js','icondata.js','hats.js','npcs.js','engine.js','skills.js','world.js','fx.js','evolucao.js','finais.js','hud.js','town.js','mapui.js','extras.js','credits.js','conta.js','net.js','cartas.js','sets.js','guia.js','modos.js','renascer.js','corrida.js','torre.js','missoes.js','ranking.js','ui.js']
+FILES=['core.js','data.js','spritedata.js','rbsdata.js','sprites.js','sprites2.js','mapdata.js','icondata.js','hats.js','npcs.js','engine.js','skills.js','world.js','fx.js','evolucao.js','finais.js','hud.js','town.js','mapui.js','extras.js','credits.js','conta.js','net.js','cartas.js','sets.js','guia.js','modos.js','renascer.js','corrida.js','torre.js','missoes.js','ranking.js','amigos.js','ui.js']
 js=''.join(open(src+f).read()+'\n' for f in FILES)
 html=head+'\n<script>\n{\n'+js+'}\n</script>\n</body>\n</html>\n'
 open('index.html','w').write(html)
@@ -18,6 +18,6 @@ HOOK+='Object.assign(window.__dbg,{torTela,torSubir,torToca,torRegras,torOb,torT
 HOOK+='Object.assign(window.__dbg,{MISMD,MISK,misS,misHoje,misSem,misVira,misVe,misTick,misFim,misTela,misBau,misPega,misTroca,misAbre,misOps,misN,misVal,misTx,misIco,misRw,misRen,misIni,misP,misCombo,misConj,misZera(){MISV=null;MISO=null},togglePause,endRun,STB,TOTB,ST,stAdd,stIn,useShrine,fuse,oathWins,mdN,showItem});'
 HOOK+='Object.assign(window.__dbg,{CORR,CORO,CORD,CORP,corS,corRec,corTela,corJoga,corChave,corForca,corPod,corAbre,corVem,corMuda,corEst,showEnd:endRun,setCor(t,s){corTab=t;if(s)corSel=s;corTela()},corArte});'
 HOOK+='Object.assign(window.__dbg,{renDe,renFaz,renAuto,renXp,renTot,showRen,showRenConf,rnPode,rnLivre,rnProva,rnMais,rnZera,rnGasto,rnDa,rnPreco,rnMin,rnA,rnTd,renLimpa,RNK,RNT,RN0,finId,heroXp,hNeed,giveBarrier,skillPool,renOrn,achOpen,autoAttr,nSheet});'
-HOOK+='Object.assign(window.__dbg,{rkPts,rkFim,showRanking,rkManda});'
+HOOK+='Object.assign(window.__dbg,{amVe,amMenu,get AM(){return AM},rkPts,rkFim,showRanking,rkManda});'
 open(SAIDA+'/test.html','w').write(html.replace(MARK,'resize();'+HOOK+'\nfunction boot()'))
 print(len(html),'bytes')
