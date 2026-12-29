@@ -240,5 +240,5 @@ function loop(now){requestAnimationFrame(loop);const raw=(now-last)/1000,dt=Math
 resize();
 function boot(){const l=$('load');if(l)l.remove();torArte();showMenu();ctInicio();const hot=window.claude&&window.claude.hot;try{if(hot&&hot.snapshot)hot.snapshot(()=>({run:snapRun()}));if(hot&&hot.ready)hot.ready(d=>{if(d&&d.run&&d.run.v===2&&!G)resumeRun(d.run)})}catch(e){}}
 if(document.fonts&&document.fonts.load)document.fonts.load('20px "Lilita One"').catch(()=>{});
-if(typeof Image!=='undefined')loadArt(k=>{const b=$('loadb');if(b)b.style.width=Math.round(k*100)+'%'},boot);else boot();
+if(typeof Image!=='undefined')loadArt(k=>{const b=$('loadb');if(b)b.style.width=Math.round(k*100)+'%'},boot,()=>{const l=$('load');if(l){l.insertAdjacentHTML('beforeend','<p style="margin:14px 0 8px;font-weight:800">A internet falhou no meio do caminho.</p><button id="lrep" style="width:240px">Tentar de novo</button>');$('lrep').onclick=()=>location.reload()}});else boot();
 requestAnimationFrame(loop);

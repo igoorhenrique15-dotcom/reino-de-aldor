@@ -42,8 +42,12 @@ function rbsFr(name,i,tint){const d=RBS[name];const SRC=d&&d.si!=null?SIMG[d.si]
  if(tint){if(tint[0]==='!'){g.globalCompositeOperation='source-atop';g.fillStyle=tint.slice(1);g.fillRect(0,0,f[2],f[3])}else{g.globalCompositeOperation='color';g.fillStyle=tint;g.fillRect(0,0,f[2],f[3]);g.globalCompositeOperation='destination-in';g.drawImage(SRC,f[0],f[1],f[2],f[3],0,0,f[2],f[3])}}
  const w=mkCanvas(f[2],f[3]),wg=w.getContext('2d');wg.drawImage(c,0,0);wg.globalCompositeOperation='source-in';wg.fillStyle='#fff';wg.fillRect(0,0,f[2],f[3]);c.white=w;c.f=f;RBC[k]=c;return c}
 function crown(x,y,s){ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.beginPath();ctx.moveTo(-14,0);ctx.lineTo(-16,-14);ctx.lineTo(-7,-6);ctx.lineTo(0,-17);ctx.lineTo(7,-6);ctx.lineTo(16,-14);ctx.lineTo(14,0);ctx.closePath();gfl('#fff2a0','#e0a020',-17,0);ctx.fillStyle='#ff4a6a';ctx.beginPath();ctx.arc(0,-5,2.6,0,7);ctx.fill();ctx.restore()}
-function loadArt(prog,cb){const jobs=[['t',TERI],['d',DECI],['i',ICI],['r',RBS_IMG],['h',HATI]].concat(SPRI.map((u,i)=>[i,u]));let n=0,done=false;const fin=()=>{if(done)return;done=true;RBSI=IMG.r||null;ARTOK=true;cb()};
- const step=()=>{n++;prog(n/jobs.length);if(n>=jobs.length)fin()};for(const[k,u]of jobs){const im=new Image();im.onload=()=>{if(typeof k==='number')SIMG[k]=im;else IMG[k]=im;step()};im.onerror=step;im.src=u}setTimeout(fin,12000)}
+// The drawings of the evolutions (EVI0 on) come after the game has opened. A file that fails is asked for again; if it still does not come, falha() tells the player.
+const EVI0=()=>SPRI.indexOf(SPRI2[0]);
+function pegaArte(k,u,ok,ruim,n){const im=new Image();im.onload=()=>{if(typeof k==='number')SIMG[k]=im;else IMG[k]=im;ok()};im.onerror=()=>{if((n||0)<3)setTimeout(()=>pegaArte(k,u,ok,ruim,(n||0)+1),600*((n||0)+1));else ruim()};im.src=u}
+function loadArt(prog,cb,falha){const e0=EVI0(),e1=e0+SPRI2.length,L=SPRI.map((u,i)=>[i,u]),jobs=[['t',TERI],['d',DECI],['i',ICI],['r',RBS_IMG],['h',HATI]].concat(L.filter(q=>q[0]<e0||q[0]>=e1)),later=L.slice(e0,e1);let n=0,bad=0;
+ const step=()=>{n++;prog(n/jobs.length);if(n>=jobs.length){if(bad)return falha&&falha();RBSI=IMG.r||null;ARTOK=true;cb();depois(0);depois(0);depois(0)}};
+ const depois=()=>{const q=later.shift();if(q)pegaArte(q[0],q[1],depois,depois)};for(const[k,u]of jobs)pegaArte(k,u,step,()=>{bad++;step()})}
 // hue shift + saturation + light, one lookup per distinct colour
 function recolor(d,c){const M=new Map(),[dh,sm,lm]=c;for(let i=0;i<d.length;i+=4){if(d[i+3]<8)continue;const key=d[i]<<16|d[i+1]<<8|d[i+2];let v=M.get(key);if(v===undefined){
   const r=d[i]/255,g=d[i+1]/255,b=d[i+2]/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),D=mx-mn;let h=0,l=(mx+mn)/2,s=0;if(D>0){s=l>.5?D/(2-mx-mn):D/(mx+mn);h=(mx===r?(g-b)/D+(g<b?6:0):mx===g?(b-r)/D+2:(r-g)/D+4)*60}
@@ -198,7 +202,7 @@ function drawCorpse(c){const d=SPR[c.s];if(!d)return;const A=d.A,t=1-c.life/c.ma
 
 // ================= HERO, PETS, ALLIES =================
 // jt = stage of the evolution (also written at the end of job, as in 'lorde_3'); a missing drawing falls back to the stage below
-const heroSpr=(cls,job,jt)=>{if(job&&!jt){const m=/^(.*)_([123])$/.exec(job);if(m){job=m[1];jt=+m[2]}}const k=cls+'_'+job;for(let s=jt|0;s>1;s--)if(SPR[k+'_'+s])return k+'_'+s;return SPR[k]?k:cls};
+const heroSpr=(cls,job,jt)=>{if(job&&!jt){const m=/^(.*)_([123])$/.exec(job);if(m){job=m[1];jt=+m[2]}}const k=cls+'_'+job;for(let s=jt|0;s>1;s--){const d=SPR[k+'_'+s];if(d&&(d.pi==null||SIMG[d.pi]))return k+'_'+s}return SPR[k]?k:cls};
 // hero wearing a hat: the class hat is taken off with the "bare head" patches and the new one follows the head in every frame
 const HATVQ=[];
 function hatVar(n,h){const key=n+'@'+h;if(SPR[key])return key;const d=SPR[n],im=d.bare&&!HATS[h].over?d.bare():SIMG[d.i],P=HATD.p[n]||d.hp,H=HATD.h[h],R=HATD.r;if(!im||!IMG.h||!P||!H)return n;

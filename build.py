@@ -8,7 +8,17 @@ head=head.replace('<!--FONTS-->','<style>'+ff('Lilita One',400,'lilita-one-latin
 FILES=['core.js','data.js','spritedata.js','rbsdata.js','sprites.js','sprites2.js','mapdata.js','icondata.js','hats.js','npcs.js','engine.js','skills.js','asas.js','world.js','fx.js','evolucao.js','finais.js','hud.js','town.js','mapui.js','extras.js','credits.js','conta.js','net.js','cartas.js','sets.js','cine.js','dupla.js','guia.js','modos.js','renascer.js','corrida.js','torre.js','missoes.js','ranking.js','amigos.js','ui.js']
 js=''.join(open(src+f).read()+'\n' for f in FILES)
 html=head+'\n<script>\n{\n'+js+'}\n</script>\n</body>\n</html>\n'
-open('index.html','w').write(html)
+# the published page keeps only the code: each drawing goes to its own file in a/, named after its content, so a phone downloads it once and again only when it changes
+import re,hashlib
+os.makedirs('a',exist_ok=True);guarda=set()
+def fora(m):
+    d=base64.b64decode(m.group(2));n=hashlib.sha256(d).hexdigest()[:16]+'.'+m.group(1);guarda.add(n)
+    if not os.path.exists('a/'+n):open('a/'+n,'wb').write(d)
+    return 'a/'+n
+pub=re.sub(r'data:image/(webp|png);base64,([A-Za-z0-9+/=]{4000,})',fora,html)
+for n in os.listdir('a'):
+    if n not in guarda:os.remove('a/'+n)
+open('index.html','w').write(pub);print('pagina',len(pub),'desenhos',len(guarda),sum(os.path.getsize('a/'+n) for n in guarda))
 open(SAIDA+'/g.js','w').write('{\n'+js+'}\n')
 MARK='resize();\nfunction boot()'
 assert MARK in html

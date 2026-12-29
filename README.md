@@ -26,13 +26,14 @@ Jogo de sobrevivência em hordas (estilo "survivors"), offline, em pixel art, fe
 
 ## Jogar
 
-Abra `index.html` no navegador.
+No site, ou com um servidor simples na pasta do projeto: `python3 -m http.server` e `http://localhost:8000`.
 
 ## Estrutura
 
 | Pasta/arquivo | O que é |
 |---|---|
-| `index.html` | O jogo pronto, em um arquivo só |
+| `index.html` | O jogo pronto (só o código; é o que se baixa de novo a cada atualização) |
+| `a/` | Os desenhos, um arquivo por imagem com o nome tirado do conteúdo: o navegador guarda e só baixa de novo o que mudou. Gerada pelo `build.py` |
 | `src/data.js` | Tabelas do jogo: classes, magias, monstros, chefes, mapas, itens, pets, conquistas |
 | `src/engine.js` | Regras: herói, itens, inimigos, chefes, pets, conquistas, auto jogo |
 | `src/cartas.js` | Cartas equipadas: tabela de efeitos, combos, escolha automática, fragmentos e telas |
@@ -48,7 +49,7 @@ Abra `index.html` no navegador.
 | `art/` | Scripts Python que montam os sprites, mapas, ícones, chapéus, moradores e créditos |
 | `art/heroes_evo.py`, `art/evolib.py`, `art/fx_evo.py`, `art/build_evo.py` | Heróis da 2ª e 3ª evolução e os efeitos `ev*` das magias finais; `python3 art/build_evo.py` gera `src/sprites2.js` |
 | `art/webp.py` | Rode depois de qualquer script de `art/`: troca os PNG embutidos por WebP sem perda, para o arquivo ficar menor |
-| `build.py` | Junta tudo em `index.html`: rode `python3 build.py` |
+| `build.py` | Monta `index.html` e a pasta `a/`: rode `python3 build.py` |
 
 ## Jogar com amigo
 
