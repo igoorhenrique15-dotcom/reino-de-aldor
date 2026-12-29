@@ -1,6 +1,6 @@
 // ================= KINGDOM MAP =================
 // one picture per map, painted with the terrain and scenery of the game itself (built once, when it is first shown)
-const SCN={},SCSEED=7551,SCLM=[1,1,0,2,0,0,0,0,0,0,0,0];let SCQ=[],SCR=false;
+const SCN={},SCSEED=7551,SCLM=[1,1,0,2,0,0,0,0,0,0,0,0,0];let SCQ=[],SCR=false;
 function buildScene(mi){const old=WSEED;WSEED=SCSEED;const W0=640,H0=230,S=.8,c=mkCanvas(W0,H0),g=c.getContext('2d');let sx=3,sy=0,best=1e9;
  for(let cy=-34;cy<=34;cy++)for(let cx=-34;cx<=34;cx++)if(lmOf(mi,cx,cy)===SCLM[mi]){const d=cx*cx+cy*cy;if(d<best&&d>8){best=d;sx=cx;sy=cy}}
  const ox=sx*256+128-W0/S/2,oy=sy*256+186-168/S,tall=[],gl=[];g.imageSmoothingEnabled=true;g.setTransform(S,0,0,S,-ox*S,-oy*S);
@@ -21,11 +21,11 @@ const lockSvg='<svg viewBox="0 0 20 22" width="15" height="17" aria-hidden="true
 const recPow=(id,d)=>Math.round(95*Math.pow(MAPS[id].mult*difOf(d).hp,.62)*Math.pow(MAPS[id].dm*difOf(d).dm,.35)/10)*10;
 const wonTag=id=>{const w=save.dw[id]||0;if(!w)return'';const D=difOf(w-1);return`<span class="won" style="--dc:${D.c}">${crownSvg(D.c)}${D.n}</span>`};
 let wsel=0,wdif=0;
-function mapCard(id,o){const m=MAPS[id],op=save.mapU[id],pv=MAPS[MORD[m.pos-1]];
- return`<button class="wm${o.on?' on':''}${op?'':' lk'}" ${o.at||''}="${id}"><canvas data-sc="${id}" width="640" height="230"></canvas><span class="nm">${op?m.pos+1:lockSvg}</span>${save.mapN===id&&op?'<span class="bdg">novo</span>':''}<span class="tx"><b>${m.nome}</b><small>${op?(o.sub||`Chefes derrotados: ${m.bosses.concat(m.sec).filter(k=>STB(k)).length} de 7`):`Para abrir, derrote ${BOSS[pv.bosses[BUNLOCK]].n} (${pv.nome})`}</small></span>${wonTag(id)}</button>`}
-function showMap(){const nw=save.mapN!=null&&save.mapU[save.mapN];wsel=nw?save.mapN:save.map;wdif=nw?0:save.dif;hideAll();$('mapo').classList.add('on');drawMap(true)}
+function mapCard(id,o){const m=MAPS[id],op=save.mapU[id],pv=MAPS[MORD[m.pos-1]];if(m.esp)o=Object.assign({sub:'Lugar especial · força do seu último lugar vencido'},o);
+ return`<button class="wm${o.on?' on':''}${op?'':' lk'}" ${o.at||''}="${id}"><canvas data-sc="${id}" width="640" height="230"></canvas><span class="nm">${op?m.esp?'★':m.pos+1:lockSvg}</span>${save.mapN===id&&op?'<span class="bdg">novo</span>':''}<span class="tx"><b>${m.nome}</b><small>${op?(o.sub||`Chefes derrotados: ${m.bosses.concat(m.sec).filter(k=>STB(k)).length} de 7`):`Para abrir, derrote ${BOSS[pv.bosses[BUNLOCK]].n} (${pv.nome})`}</small></span>${wonTag(id)}</button>`}
+function showMap(){praForca();const nw=save.mapN!=null&&save.mapU[save.mapN];wsel=nw?save.mapN:save.map;wdif=nw?0:save.dif;hideAll();$('mapo').classList.add('on');drawMap(true)}
 function drawMap(all){const m=MAPS[wsel],mx=difMax(wsel),open=!!save.mapU[wsel];wdif=clamp(wdif,0,mx);const D=difOf(wdif);
- if(all){$('mapn').textContent=Object.keys(save.mapU).length+' de '+MAPS.length;$('wlist').innerHTML=MORD.map(id=>mapCard(id,{at:'data-w',on:id===wsel})).join('');bindScenes($('wlist'));const b=$('wlist').querySelector('.on');if(b)$('wlist').scrollTop=b.offsetTop-$('wlist').clientHeight/2+b.offsetHeight/2}
+ if(all){$('mapn').textContent=Object.keys(save.mapU).length+' de '+MAPS.length;$('wlist').innerHTML=[PRAIA].concat(MORD).map(id=>mapCard(id,{at:'data-w',on:id===wsel})).join('');bindScenes($('wlist'));const b=$('wlist').querySelector('.on');if(b)$('wlist').scrollTop=b.offsetTop-$('wlist').clientHeight/2+b.offsetHeight/2}
  else $('wlist').querySelectorAll('[data-w]').forEach(b=>b.classList.toggle('on',+b.dataset.w===wsel));
  const bk=k=>STB(k)>0,pw=heroPow(save.sel),rp=recPow(wsel,wdif),q=pw/rp;
  $('wsel').innerHTML=`<div class="wh"><b>${m.nome}</b><small>${m.d}</small></div><div class="wic">${m.en.map(e=>`<img alt="${esc(MON[e[0]].n)}" title="${esc(MON[e[0]].n)}" src="${iconUrl('mon:'+e[0])}">`).join('')}</div><div class="wic bs">${m.bosses.concat(m.sec).map((k,i)=>`<img class="${bk(k)?'':'no'}${i===6?' sc':''}" alt="${bk(k)?esc(BOSS[k].n):'Chefe ainda não derrotado'}" src="${iconUrl('boss:'+k)}">`).join('')}</div>`+

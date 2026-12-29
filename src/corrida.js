@@ -21,7 +21,7 @@ const corInt=(k,s)=>{const L=MORD.map(i=>MAPS[i][k]),a=clamp(Math.floor(s),0,10)
 const corMul=s=>corInt('mult',s)*(1.5+.16*Math.min(s,11))*Math.pow(1.42,Math.max(0,s-11)),corDm=s=>corInt('dm',s)*Math.pow(1.12,Math.max(0,s-11)),corLoot=s=>corInt('loot',s)*Math.pow(1.05,Math.max(0,s-11));
 const corPos=(r,i)=>r==='fim'?1+i*.3+i*i*.012:CORR[r].s[0]+(CORR[r].s[1]-CORR[r].s[0])*i/(CORR[r].b.length-1);
 // endless: laps of 8 bosses: one of each strength, then a secret one, then another secret or, on every second lap, Vorath
-function corChave(m,i){if(m.r!=='fim')return CORR[m.r].b[i];const v=Math.floor(i/CORV),j=i%CORV,P=MAPS.map((M,q)=>[hsh(m.sd+q*7919,(v>>1)*31+5),q]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+function corChave(m,i){if(m.r!=='fim')return CORR[m.r].b[i];const v=Math.floor(i/CORV),j=i%CORV,P=MAPS.filter(M=>!M.esp).map((M,q)=>[hsh(m.sd+q*7919,(v>>1)*31+5),q]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
  if(j<6)return MAPS[P[j+(v%2)*6]].bosses[j];if(j===7&&v%2)return'mega';return MAPS[P[(v%2)*2+j-6]].sec}
 const corTot=m=>m.r==='fim'?0:CORR[m.r].b.length;
 const corHP=15000;

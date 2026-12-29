@@ -44,9 +44,12 @@ const SONGS=[
  // Vorath, trials of the bosses, the tower
  {bpm:158,ch:[[45,48,52,57],[44,47,52,56],[41,45,48,53],[40,44,47,52]],lead:'sawtooth',w:'square',drums:2,a:[0,0,3,0,2,0,1,0],m:'7---6---7-6-5---6---5---6---4---7---6-7-6-5-4---5-6-5-4-4---5-6-'},
  {bpm:140,ch:[[52,55,59,64],[50,54,57,62],[48,52,55,60],[47,51,54,59]],lead:'square',w:'sawtooth',drums:2,a:[0,2,0,3,0,2,0,1],m:'4-4-5-4-3-3-4-3-4-4-5-6-5---4---4-4-5-4-6-5-4-3-4-5-4-3-3-------'},
- {bpm:120,ch:[[50,53,57,60],[46,50,53,57],[48,52,55,58],[45,49,52,55]],lead:'triangle',w:'square',drums:1,a:[0,2,1,3,2,3,1,2],m:'4---3-4-5---4---3---2-3-4-------4---5-4-6---5---4-3-4-5-4-------'}];
+ {bpm:120,ch:[[50,53,57,60],[46,50,53,57],[48,52,55,58],[45,49,52,55]],lead:'triangle',w:'square',drums:1,a:[0,2,1,3,2,3,1,2],m:'4---3-4-5---4---3---2-3-4-------4---5-4-6---5---4-3-4-5-4-------'},
+ // the beach at sunset, and its boss
+ {bpm:100,ch:[[60,64,67,71],[57,60,64,67],[62,65,69,72],[55,59,62,65]],lead:'triangle',w:'sine',a:[0,2,1,3,0,2,3,1],m:'4--3--4-3---2---3--2--3-2-------4--3--5-4---3---2--3--2-1-------'},
+ {bpm:128,ch:[[57,60,64,69],[53,57,60,65],[60,64,67,72],[55,59,62,67]],lead:'square',w:'square',drums:2,a:[0,2,3,2,0,3,2,3],m:'4-4--4--5-4-3---4-4--4--3-2-3---5-5--5--4-3-4---3-3-4-5-4-------'}];
 const SONGBOSS=6,SONGSEC=7,SONGMEGA=15;
-const songDe=()=>G&&!G.over?(G.boss&&G.boss.mega?SONGMEGA:G.modo&&G.modo.id==='corrida'?16:G.boss?(G.boss.sec?SONGSEC:SONGBOSS):G.modo&&G.modo.id==='torre'?17:MAPS[G.map].song):TOWN?8:(MAPS[save.map||0].song);
+const songDe=()=>G&&!G.over?(G.boss&&G.boss.mega?SONGMEGA:G.boss&&G.boss.type==='moca'?19:G.modo&&G.modo.id==='corrida'?16:G.boss?(G.boss.sec?SONGSEC:SONGBOSS):G.modo&&G.modo.id==='torre'?17:MAPS[G.map].song):TOWN?8:(MAPS[save.map||0].song);
 const ARP=[0,1,2,3,2,1,2,3];
 function nt(type,midi,t,dur,vol){const a=AC,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=440*Math.pow(2,(midi-69)/12);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(MUS.bus);o.start(t);o.stop(t+dur+.05)}
 function hat(t,vol,dur){const a=AC;if(!MUS.noise){const b=a.createBuffer(1,Math.floor(a.sampleRate*.2),a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;MUS.noise=b}const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=MUS.noise;f.type='highpass';f.frequency.value=6000;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f);f.connect(g);g.connect(MUS.bus);s.start(t);s.stop(t+dur)}

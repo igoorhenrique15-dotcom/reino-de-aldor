@@ -3,12 +3,12 @@
 let rkS=null,rkV={sem:true,cls:null},rkN=0,rkEnv=false;
 const RKQ='yngvar_pontos';
 function rkPts(d,ev){const b=[['Abates',d.abates*10],['Chefes',d.chefes*2500],['Tempo',d.tempo*8],['Nível',d.nivel*150]],x=[];let p=b.reduce((s,q)=>s+q[1],0);const mul=(k,t)=>{p=Math.floor(p*k/100);if(k>100)x.push([t,k/100])};
- mul(d.venceu?125:100,'vitória');if(!ev)mul(100+15*MAPS[d.mapa].pos,MAPS[d.mapa].nome);mul(100+50*d.dif,ev?evNv(d.dif):difOf(d.dif).n);mul(!ev&&d.jura?110:100,'juramento');return{p,b,x}}
+ mul(d.venceu?125:100,'vitória');if(!ev)mul(100+15*(d.mapa===12?d.ref|0:MAPS[d.mapa].pos),MAPS[d.mapa].nome);mul(100+50*d.dif,ev?evNv(d.dif):difOf(d.dif).n);mul(!ev&&d.jura?110:100,'juramento');return{p,b,x}}
 const rkNum=n=>Math.round(n).toLocaleString('pt-BR'),rkX=n=>'×'+n.toLocaleString('pt-BR');
 const rkLe=()=>{try{const l=JSON.parse(localStorage.getItem(RKQ)||'[]');return Array.isArray(l)?l:[]}catch(e){return[]}},rkGrava=l=>{try{localStorage.setItem(RKQ,JSON.stringify(l.slice(-12)))}catch(e){}};
 const rkOn=()=>CONTA_ON&&!!CU;
 // end of a match: points on the screen at once, place in the ranking when the account answers (a match without connection waits in line)
-const rkDe=win=>({cls:G.p.cls,mapa:G.map,dif:G.modo?G.modo.d|0:G.dif,abates:Math.floor(G.kills),chefes:G.bossK|0,tempo:Math.floor(G.t),nivel:G.p.lv,venceu:!!win,dupla:!!G.co,auto:(G.aT||0)>G.t*.5,jura:!!G.p.oath});
+const rkDe=win=>({cls:G.p.cls,mapa:G.map,dif:G.modo?G.modo.d|0:G.dif,abates:Math.floor(G.kills),chefes:G.bossK|0,tempo:Math.floor(G.t),nivel:G.p.lv,venceu:!!win,dupla:!!G.co,auto:(G.aT||0)>G.t*.5,jura:!!G.p.oath,ref:MAPS[G.map].pos});
 function rkFim(win){const ev=!!G.modo&&G.modo.id==='evento';if(G.modo&&!ev)return'';const d=rkDe(win),r=rkPts(d,ev);if(ev)d.semana=semDt(G.modo.w);
  let sl='',s='Partidas com menos de 1 minuto não contam.';const id=++rkN;if(d.tempo>=60){sl=semFim(r.p);if(rkOn()){s='Enviando para o ranking...';const l=rkLe();l.push({u:CU.id,d,ev:ev?1:0,id:Date.now()+'-'+id});rkGrava(l);rkManda(l[l.length-1].id)}else s='Entre na sua conta para aparecer no ranking.'}
  return`<button class="rk-fim" data-rk="${ev?2:1}"><small>Pontuação</small><b>${rkNum(r.p)}</b><span class="rk-de">${r.b.map(q=>`${q[0]} ${rkNum(q[1])}`).join(' · ')}</span>${r.x.length?`<span class="rk-x">${r.x.map(q=>`${q[0]} ${rkX(q[1])}`).join(' · ')}</span>`:''}<i id="rkpos">${s}</i></button>${sl}`}
