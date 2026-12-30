@@ -18,7 +18,7 @@ const supAuto=()=>!!save.autoGame||!!save.supa;
 function supMais(v){const p=G.p;if(COS||p.al)return;p.ulq=Math.min(6,(p.ulq||0)+v)}
 {const f=killEnemy;killEnemy=(e,s)=>{f(e,s);if(!COS&&G&&s!=='supremo'&&!e.prop)supMais(e.boss?18:e.elite?4:.5)}}
 function supTick(dt){const p=G.p;if(p.down||G.over)return;if(p.ul==null)p.ul=G.modo&&G.modo.id==='torre'&&SUPT&&SUPT[0]===p.cls?SUPT[1]:0;
- if(p.ul<100){if(G.boss&&!G.boss.dead)supMais(1.1*dt);const v=Math.min(p.ulq||0,SUPCAP*dt);p.ulq=(p.ulq||0)-v;p.ul=Math.min(100,p.ul+v);if(p.ul>=100){p.ulq=0;sfx('ach');vibra(50);if(!supAuto()&&(save.supu||0)<3)banner('Golpe supremo pronto! Toque no botão')}}
+ if(p.ul<100){if(G.boss&&!G.boss.dead)supMais(1.1*dt);const v=Math.min(p.ulq||0,SUPCAP*dt);p.ulq=(p.ulq||0)-v;p.ul=Math.min(100,p.ul+v);if(p.ul>=100){p.ulq=0;sfx('ach');vibra(50);if(!supAuto()&&(save.supu||0)<3)banner(PCK?'Golpe supremo pronto! Aperte Q':'Golpe supremo pronto! Toque no botão')}}
  {const w=p.ul>=80?3:p.ul>=65?2:p.ul>=50?1:0;if(w&&supQ!==p.cls+w){supQ=p.cls+w;supAquece(p.cls,[.5,1.12,1.75][w-1])}}
  if(G.modo&&G.modo.id==='torre')SUPT=[p.cls,p.ul];
  if(p.ul>=100&&supAuto()&&(p.ulw=(p.ulw||0)-dt)<=0){p.ulw=.35;const b=G.boss;let n=0;for(const e of G.enemies)if(!e.dead&&!e.prop&&!e.zz&&inView(e))n+=e.elite?5:1;if(b&&!(b.imm>0)&&inView(b)||n>=18||p.hp<p.maxHp*.4&&n>5)supUsa()}
@@ -182,4 +182,4 @@ addEventListener('keydown',e=>{if(e.repeat||/^(INPUT|TEXTAREA|SELECT)$/.test(e.t
 {const f=update;update=dt=>{f(dt);if(G&&!G.over&&!(G.dying>0))supTick(dt)}}
 {const f=opcHtml;opcHtml=()=>f()+`<button data-op="sup" aria-pressed="${!!save.supa}">Golpe supremo: ${save.supa?'solta sozinho':'eu solto no botão'}</button>`}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[data-op=sup]');if(!b)return;save.supa=save.supa?0:1;persist();optPinta();sfx('coin')});
-const supCard=c=>`<div class="shopi supc" style="--c:${SUP[c].c}">${img('x:sup_'+c)}<div><small class="gold">Golpe supremo</small><b>${SUP[c].n}</b><small>${SUP[c].d}</small><small>A barra enche matando. Quando brilhar, toque no botão (no PC, Q ou espaço).</small></div></div>`;
+const supCard=c=>`<div class="shopi supc" style="--c:${SUP[c].c}">${img('x:sup_'+c)}<div><small class="gold">Golpe supremo</small><b>${SUP[c].n}</b><small>${SUP[c].d}</small><small>A barra enche matando. Quando brilhar, ${PCK?'aperte Q ou espaço':'toque no botão'}.</small></div></div>`;

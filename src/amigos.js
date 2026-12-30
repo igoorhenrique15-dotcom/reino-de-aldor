@@ -25,7 +25,7 @@ async function amPede(n){const r=await nApi('amigo_pedir',{nome:n}),j=r.ok&&r.j;
 async function amCk(b){const k=b.dataset.am,q=b.dataset.q;amUso=Date.now();amMsg='';
  if(k==='ver'){amSel=amSel===q?'':q;return nView('inicio')}if(k==='nome')return showRanking(1);
  if(k==='chama'){amPara=q;return nCreate()}
- if(k==='tira'&&!b.dataset.ok){b.dataset.ok=1;b.textContent='Toque de novo para confirmar';b.classList.add('bad');return}
+ if(k==='tira'&&!b.dataset.ok){b.dataset.ok=1;b.textContent=TQ[0]+' de novo para confirmar';b.classList.add('bad');return}
  b.disabled=true;if(k==='add'){const n=$('amn').value.trim();if(n.length<3){b.disabled=false;return amDiz('Escreva o nome do seu amigo.',1)}const[m,e]=await amPede(n);amDiz(m,e);return amVe()}
  const r=await nApi('amigo_responder',{nome:q,aceita:k==='sim'});amDiz(r.ok?k==='sim'?'Você e '+q+' agora são amigos!':'':CSEM,!r.ok);amSel='';amVe()}
 // the room is open: the invitation goes with its code

@@ -19,7 +19,7 @@ if(PCK){
  document.addEventListener('mousemove',e=>{const t=e.target,b=t.closest&&t.closest('[data-it],#flist [data-f]');
   if(b){const it=findIt(+(b.dataset.it||b.dataset.f));if(it)return dicaPoe('it'+it.id+'.'+it.ref+save.sel,dicaItem(it,!!b.dataset.it&&!!b.closest('#cbody')&&!bolM),e.clientX,e.clientY)}
   if(t===cv&&G&&!G.over&&!G.modal&&HUDW.length){const k=UIK,x=e.clientX/k,y=e.clientY/k,w=HUDW.find(q=>x>=q[1]&&x<=q[1]+q[3]&&y>=q[2]&&y<=q[2]+q[3]);if(w){const w2=G.p.weapons[w[0]];if(w2)return dicaPoe('sk'+w[0]+w2.lv+!!w2.evo,dicaMagia(w[0]),e.clientX,e.clientY,(w[2]-8)*k)}}
-  dicaTira()});
+  if(!(pcOn()&&t.closest&&t.closest('[data-dica]')))dicaTira()});
  for(const n of['mousedown','wheel','blur'])addEventListener(n,dicaTira,{passive:true});document.addEventListener('mouseleave',dicaTira);
  // right button: puts on or takes off
  $('cbody').addEventListener('contextmenu',e=>{const b=e.target.closest('[data-it]');if(!b)return;e.preventDefault();if(bolM)return;const it=findIt(+b.dataset.it),L=hLd(save.sel);if(!it)return;if(!canEq(it,save.sel)&&!Object.values(L.eq).includes(it.id))return sfx('hit');dicaTira();eqTroca(it);sfx('item');persist();showChar()});
@@ -27,7 +27,7 @@ if(PCK){
 // ----- keys -----
 const pcTopo=()=>[...document.querySelectorAll('.ov.on')].sort((a,b)=>(+getComputedStyle(a).zIndex||0)-(+getComputedStyle(b).zIndex||0)).pop();
 function pcVolta(){const o=pcTopo();if(!o||['menu','pause','lvl','win','end','torp'].includes(o.id))return false;if(o.id==='sheet'){closeSheet();return true}
- const b=o.querySelector('[data-back],#mdv,#gvolta,#salav,#ctv,#bfica')||[...o.querySelectorAll('button')].find(q=>/^(Fechar|Voltar|Cancelar)$/.test(q.textContent.trim()));if(b&&b.offsetParent){b.click();return true}return false}
+ const b=o.querySelector('[data-back],#mdv,#gvolta,#salav,#ctv,#bfica')||[...o.querySelectorAll('button')].find(q=>/^(Fechar|Voltar|Cancelar)$/.test(q.textContent.trim()));if(b&&b.style.display!=='none'&&!b.hidden&&b.parentElement.style.display!=='none'){b.click();return true}return false}
 addEventListener('keydown',e=>{if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target&&e.target.tagName||'')||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();
  if(e.key==='Escape'){dicaTira();if(pcVolta()){e.preventDefault();e.stopImmediatePropagation()}return}
  if(e.repeat)return;if(k==='f'){e.preventDefault();return pcCheia()}
@@ -37,4 +37,34 @@ addEventListener('keydown',e=>{if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target&&e.t
 function pcCheia(){const d=document;if(d.fullscreenElement){d.exitFullscreen();return}const r=d.documentElement.requestFullscreen;if(!r)return;Promise.resolve(r.call(d.documentElement)).then(()=>{if(navigator.keyboard&&navigator.keyboard.lock)navigator.keyboard.lock(['Escape']).catch(()=>{})}).catch(()=>{})}
 $('bfull').onclick=pcCheia;document.addEventListener('fullscreenchange',()=>{$('bfull').textContent=document.fullscreenElement?'Sair da tela cheia':'Tela cheia (F)'});if(!document.documentElement.requestFullscreen)$('bfull').hidden=true;
 for(const el of document.querySelectorAll('.teclas'))el.innerHTML=PCT.map(([a,b])=>`<span><kbd>${a}</kbd> ${b}</span>`).join('');
-for(const[i,n]of[['pb','Pausar (Esc)'],['sb','Velocidade (V)'],['db','Painel de dano (C)'],['mb','Som (M)'],['ab','Escolha automática (H)'],['gb','Auto jogo (G)'],['xb','Sair e guardar tudo'],['fb','Efeitos das magias'],['ub','Golpe supremo (Q)']])$(i).title=n;
+// ----- finishing touches: one look for every panel on a computer -----
+const pcOn=()=>document.documentElement.classList.contains('tpc');
+// close button in the corner instead of a wide "Voltar" at the bottom
+for(const id of['shop','char','forge','albumo','guia','petso','acho','credo','opto','mdo','mapo']){const b=document.createElement('button');b.className='pcx';b.textContent='✕';b.setAttribute('aria-label','Voltar');b.dataset.dica='Voltar|Esc';b.onclick=()=>pcVolta();$(id).querySelector('.box').appendChild(b)}
+// a panel that has just opened comes in softly; one that is only redrawn stays still
+{let antes=new Set(),calmo=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+ if(typeof MutationObserver==='function')new MutationObserver(()=>{const ag=new Set([...document.querySelectorAll('.ov.on')].map(o=>o.id));if(pcOn()&&!calmo)for(const id of ag)if(!antes.has(id)&&id!=='menu'){const b=$(id).querySelector('.box');if(b&&b.animate)b.animate(id==='mapo'?[{opacity:.2},{opacity:1}]:[{opacity:0,transform:'translateY(10px) scale(.985)'},{opacity:1,transform:'none'}],{duration:170,easing:'cubic-bezier(.2,.8,.3,1)'})}
+  if(ag.size!==antes.size||[...ag].some(i=>!antes.has(i)))dicaTira();antes=ag}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']})}
+// character: the nine heroes in the header and a drawing on each tab
+const PCTAB={it:'x:mochila',sk:'x:magia',ca:'x:carta',cj:'x:conj',at:'ps:forca',bd:'x:forja',vi:'x:heroi',ev:'x:estrela',ma:'x:trofeu'};
+showChar=(f=>function(){f.apply(this,arguments);if(!pcOn())return;const c=save.sel,i0=CK.indexOf(c),C=CLASSES[c];
+ $('chd').innerHTML=`<span class="pc-n" style="color:${C.cor}">${C.nome}${renEst(c)} <span class="tag">Nv ${hOf(c).lv}</span></span><span class="pc-f">${CK.map((k,i)=>`<button data-h="${i-i0}" class="${k===c?'on':''}" data-dica="${CLASSES[k].nome}, nível ${hOf(k).lv}" aria-label="${CLASSES[k].nome}">${img('cls:'+k)}</button>`).join('')}</span>`;
+ for(const b of $('ctabs').children)b.insertAdjacentHTML('afterbegin',img(PCTAB[b.dataset.t]))})(showChar);
+// map: a large picture of the chosen place
+drawMap=(f=>function(){f.apply(this,arguments);if(!pcOn())return;const w=$('wsel'),h=w.querySelector('.wh');if(!h)return;if(wsel===MENTE&&!save.mapU[wsel])return;
+ h.classList.add('capa');h.classList.toggle('lk',!save.mapU[wsel]);h.insertAdjacentHTML('afterbegin',`<canvas data-sc="${wsel}" width="640" height="230"></canvas>`);bindScenes(h);for(const g of w.querySelectorAll('.wic img')){g.dataset.dica=g.alt;g.removeAttribute('title')}})(drawMap);
+$('wlist').addEventListener('dblclick',e=>{const b=e.target.closest('[data-w]'),p=$('wplay');if(pcOn()&&b&&p&&+b.dataset.w===wsel)p.click()});
+// supreme blow: right after the last spell, however many there are
+{let ux=-1;hudIn=(f=>function(){f.apply(this,arguments);if(!pcOn()||!HUDW.length)return;const l=HUDW[HUDW.length-1],x=Math.round(l[1]+l[3]+24);if(x!==ux){ux=x;$('ub').style.setProperty('--ubx',x+'px')}})(hudIn)}
+// small labels: the name of the button and its key
+for(const[i,n]of[['pb','Pausar|Esc'],['sb','Velocidade|V'],['db','Painel de dano|C'],['mb','Som|M'],['ab','Escolha automática|H'],['gb','Auto jogo|G'],['xb','Sair e guardar tudo'],['fb','Efeitos das magias'],['ub','Golpe supremo|Q']]){$(i).removeAttribute('title');$(i).dataset.dica=n}
+if(PCK){
+ document.addEventListener('mousemove',e=>{const b=e.target.closest&&e.target.closest('[data-dica]');if(!b||!pcOn())return;const[t,k]=b.dataset.dica.split('|'),r=b.getBoundingClientRect();dicaPoe('q'+b.dataset.dica,`<span class="dc-p">${esc(t)}${k?` <kbd>${k}</kbd>`:''}</span>`,e.clientX,e.clientY,r.top>70?r.top:null)});
+ // the pointer leaves the way while playing
+ let mp=0;const some=()=>{cv.style.cursor=G&&!G.over&&!G.modal&&!G.paused&&performance.now()-mp>2200?'none':''};addEventListener('mousemove',()=>{mp=performance.now();if(cv.style.cursor)cv.style.cursor=''},{passive:true});setInterval(some,600);
+ // Enter: the main button of the screen
+ addEventListener('keydown',e=>{if(e.key!=='Enter'||e.repeat||!pcOn())return;const a=document.activeElement;if(a&&a!==document.body&&a!==cv)return;const o=pcTopo(),b=o&&$({menu:'bplay',mapo:'wplay',pause:'bres',end:'bagain'}[o.id]||'');if(b&&b.offsetParent&&!b.disabled){e.preventDefault();b.click()}});
+ // pointer drawn for the game
+ const seta=(a,b)=>{const c=mkCanvas(32,32),g=c.getContext('2d');g.lineJoin='round';g.beginPath();g.moveTo(3,3);g.lineTo(3,23);g.lineTo(8.5,18.5);g.lineTo(12,26.5);g.lineTo(16.5,24.5);g.lineTo(13,17);g.lineTo(20,16.5);g.closePath();g.lineWidth=4.5;g.strokeStyle='#0a0e28';g.stroke();const q=g.createLinearGradient(3,3,14,24);q.addColorStop(0,a);q.addColorStop(1,b);g.fillStyle=q;g.fill();g.lineWidth=1.2;g.strokeStyle='rgba(255,255,255,.65)';g.stroke();return`url(${c.toDataURL()}) 3 3,`};
+ try{const s=document.documentElement.style;s.setProperty('--cu1',seta('#ffffff','#9fb4ff')+'default');s.setProperty('--cu2',seta('#fff6c8','#f0a020')+'pointer')}catch(e){}
+}
