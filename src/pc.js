@@ -1,10 +1,10 @@
 // ================= COMPUTER: mouse, keys and full screen =================
 // Only with a real mouse: a card follows the pointer over items and spells, the right button equips, keys work in every screen.
-const PCT=[['WASD ou setas','andar'],['Q ou espaço','golpe supremo'],['Esc ou P','pausar e voltar'],['F','tela cheia'],['G','auto jogo'],['H','escolha automática'],['V','velocidade'],['C','painel de dano'],['M','som'],['1 a 9','escolher melhoria']];
-const PCB={g:'gb',h:'ab',v:'sb',c:'db',m:'mb'};
+const PCF=[['WASD ou setas','andar'],['Espaço','golpe supremo'],['Esc','pausar e voltar'],['1 a 9','escolher melhoria']],PCT=[['sup','golpe supremo'],['pause','pausar'],['full','tela cheia'],['gb','auto jogo'],['ab','escolha automática'],['sb','velocidade'],['db','painel de dano'],['mb','som']];
+const PCB=['gb','ab','sb','db','mb'];let kbPede='';
 {const el=document.createElement('div');el.id='dica';el.setAttribute('role','tooltip');document.body.appendChild(el)}
 const dica=$('dica');let dcK='';
-function dicaPoe(k,h,x,y,acima){if(dcK!==k){dcK=k;dica.innerHTML=h;dica.classList.add('on')}const z=parseFloat(getComputedStyle(dica).zoom)||1,r=dica.getBoundingClientRect(),w=r.width,a=r.height;let X=x+18,Y=y+18;if(X+w>innerWidth-8)X=x-w-14;if(X<8)X=8;if(acima!=null)Y=acima-a-10;else if(Y+a>innerHeight-8)Y=Math.max(8,innerHeight-a-8);dica.style.left=X/z+'px';dica.style.top=Y/z+'px'}
+function dicaPoe(k,h,x,y,acima){if(dg&&dg.on)return;if(dcK!==k){dcK=k;dica.innerHTML=h;dica.classList.add('on')}const z=parseFloat(getComputedStyle(dica).zoom)||1,r=dica.getBoundingClientRect(),w=r.width,a=r.height;let X=x+18,Y=y+18;if(X+w>innerWidth-8)X=x-w-14;if(X<8)X=8;if(acima!=null)Y=acima-a-10;else if(Y+a>innerHeight-8)Y=Math.max(8,innerHeight-a-8);dica.style.left=X/z+'px';dica.style.top=Y/z+'px'}
 function dicaTira(){if(dcK){dcK='';dica.classList.remove('on')}}
 // ----- item: what it gives, and what changes against the one in use -----
 function itAtual(it,cls){const L=hLd(cls);if(Object.values(L.eq).includes(it.id))return null;const E=eqItems(cls);if(it.slot!=='acess')return E[it.slot]||null;const a=E.acess1,b=E.acess2;return!a||!b?null:itPow(a,cls)<=itPow(b,cls)?a:b}
@@ -26,21 +26,27 @@ if(PCK){
 }
 // ----- keys -----
 const pcTopo=()=>[...document.querySelectorAll('.ov.on')].sort((a,b)=>(+getComputedStyle(a).zIndex||0)-(+getComputedStyle(b).zIndex||0)).pop();
-function pcVolta(){const o=pcTopo();if(!o||['menu','pause','lvl','win','end','torp'].includes(o.id))return false;if(o.id==='sheet'){closeSheet();return true}
+function pcVolta(){const o=pcTopo();if(!o||['menu','pause','lvl','win','end','torp'].includes(o.id))return false;if(o.id==='sheet'){closeSheet();return true}if(o.id==='sala'&&$('salav').textContent==='Sair do grupo')return false;
  const b=o.querySelector('[data-back],#mdv,#gvolta,#salav,#ctv,#bfica')||[...o.querySelectorAll('button')].find(q=>/^(Fechar|Voltar|Cancelar)$/.test(q.textContent.trim()));if(b&&b.style.display!=='none'&&!b.hidden&&b.parentElement.style.display!=='none'){b.click();return true}return false}
-addEventListener('keydown',e=>{if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target&&e.target.tagName||'')||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();
+addEventListener('keydown',e=>{if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target&&e.target.tagName||'')||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();if(kbPede){e.preventDefault();e.stopImmediatePropagation();return kbTroca(k)}
  if(e.key==='Escape'){dicaTira();if(pcVolta()){e.preventDefault();e.stopImmediatePropagation()}return}
- if(e.repeat)return;if(k==='f'){e.preventDefault();return pcCheia()}
+ if(e.repeat)return;if(k===kb('full')){e.preventDefault();return pcCheia()}
  const o=pcTopo();if(o&&o.id==='char'&&/^[1-9]$/.test(k)){const b=$('ctabs').children[+k-1];if(b){b.click();e.stopImmediatePropagation()}return}
- if(G&&!G.over&&!G.modal&&!G.paused&&!o&&PCB[k])$(PCB[k]).click()},true);
+ if(o&&o.id==='lvl'&&!o.classList.contains('mp')&&/^arrow(left|right)$/.test(k)){const L=[...$('lvlo').querySelectorAll('.opt')],i=L.indexOf(document.activeElement),n=L.length;if(n){L[i<0?0:(i+(k==='arrowright'?1:n-1))%n].focus();e.preventDefault();e.stopImmediatePropagation()}return}
+ const bt=PCB.find(a=>kb(a)===k);if(G&&!G.over&&!G.modal&&!G.paused&&!o&&bt)$(bt).click()},true);
 // ----- full screen -----
 function pcCheia(){const d=document;if(d.fullscreenElement){d.exitFullscreen();return}const r=d.documentElement.requestFullscreen;if(!r)return;Promise.resolve(r.call(d.documentElement)).then(()=>{if(navigator.keyboard&&navigator.keyboard.lock)navigator.keyboard.lock(['Escape']).catch(()=>{})}).catch(()=>{})}
-$('bfull').onclick=pcCheia;document.addEventListener('fullscreenchange',()=>{$('bfull').textContent=document.fullscreenElement?'Sair da tela cheia':'Tela cheia (F)'});if(!document.documentElement.requestFullscreen)$('bfull').hidden=true;
-for(const el of document.querySelectorAll('.teclas'))el.innerHTML=PCT.map(([a,b])=>`<span><kbd>${a}</kbd> ${b}</span>`).join('');
+$('bfull').onclick=pcCheia;document.addEventListener('fullscreenchange',()=>{$('bfull').textContent=document.fullscreenElement?'Sair da tela cheia':'Tela cheia ('+kb('full').toUpperCase()+')'});if(!document.documentElement.requestFullscreen)$('bfull').hidden=true;
+// list of keys: the ones in a button can be changed
+function teclas(){const m=k=>k.toUpperCase();for(const el of document.querySelectorAll('.teclas'))el.innerHTML='<b>Teclas</b><small>'+(kbPede?'Aperte a nova tecla. Esc cancela.':'Clique em uma para trocar.')+'</small><div>'+PCT.map(([a,t])=>`<button class="kbt${kbPede===a?' pede':''}" data-kb="${a}"><kbd>${kbPede===a?'...':m(kb(a))}</kbd>${t}</button>`).join('')+PCF.map(([a,t])=>`<span class="kbt"><kbd>${a}</kbd>${t}</span>`).join('')+'</div>'+(save.kb?'<button class="kbt kbz" data-kb="">Voltar às teclas originais</button>':'');
+ for(const[i,t,a]of[['pb','Pausar','Esc'],['sb','Velocidade'],['db','Painel de dano'],['mb','Som'],['ab','Escolha automática'],['gb','Auto jogo'],['ub','Golpe supremo',m(kb('sup'))]])$(i).dataset.dica=t+'|'+(a||m(kb(i)));$('ub').dataset.k=m(kb('sup'));if(!document.fullscreenElement)$('bfull').textContent='Tela cheia ('+m(kb('full'))+')'}
+function kbTroca(k){const a=kbPede;if(k==='escape'){kbPede='';return teclas()}if(!/^[a-zç]$/.test(k)||'wasd'.includes(k)){sfx('hurt');for(const s of document.querySelectorAll('.teclas small'))s.textContent='Essa tecla não dá. Use uma letra que não seja W, A, S ou D.';return}
+ const N={};for(const[q]of PCT)N[q]=kb(q);const d=Object.keys(N).find(q=>q!==a&&N[q]===k);if(d)N[d]=N[a];N[a]=k;save.kb=Object.keys(N).every(q=>N[q]===KBD[q])?undefined:N;kbPede='';persist();sfx('coin');teclas()}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-kb]');if(!b){if(kbPede){kbPede='';teclas()}return}b.blur();if(!b.dataset.kb){delete save.kb;kbPede='';persist()}else kbPede=kbPede===b.dataset.kb?'':b.dataset.kb;sfx('coin');teclas()});
 // ----- finishing touches: one look for every panel on a computer -----
 const pcOn=()=>document.documentElement.classList.contains('tpc');
 // close button in the corner instead of a wide "Voltar" at the bottom
-for(const id of['shop','char','forge','albumo','guia','petso','acho','credo','opto','mdo','mapo']){const b=document.createElement('button');b.className='pcx';b.textContent='✕';b.setAttribute('aria-label','Voltar');b.dataset.dica='Voltar|Esc';b.onclick=()=>pcVolta();$(id).querySelector('.box').appendChild(b)}
+for(const id of['shop','char','forge','albumo','guia','petso','acho','credo','opto','mdo','mapo','sala','conta']){const b=document.createElement('button');b.className='pcx';b.textContent='✕';b.setAttribute('aria-label','Voltar');b.dataset.dica='Voltar|Esc';b.onclick=()=>pcVolta();$(id).querySelector('.box').appendChild(b)}
 // a panel that has just opened comes in softly; one that is only redrawn stays still
 {let antes=new Set(),calmo=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion:reduce)').matches;
  if(typeof MutationObserver==='function')new MutationObserver(()=>{const ag=new Set([...document.querySelectorAll('.ov.on')].map(o=>o.id));if(pcOn()&&!calmo)for(const id of ag)if(!antes.has(id)&&id!=='menu'){const b=$(id).querySelector('.box');if(b&&b.animate)b.animate(id==='mapo'?[{opacity:.2},{opacity:1}]:[{opacity:0,transform:'translateY(10px) scale(.985)'},{opacity:1,transform:'none'}],{duration:170,easing:'cubic-bezier(.2,.8,.3,1)'})}
@@ -57,7 +63,8 @@ $('wlist').addEventListener('dblclick',e=>{const b=e.target.closest('[data-w]'),
 // supreme blow: right after the last spell, however many there are
 {let ux=-1;hudIn=(f=>function(){f.apply(this,arguments);if(!pcOn()||!HUDW.length)return;const l=HUDW[HUDW.length-1],x=Math.round(l[1]+l[3]+24);if(x!==ux){ux=x;$('ub').style.setProperty('--ubx',x+'px')}})(hudIn)}
 // small labels: the name of the button and its key
-for(const[i,n]of[['pb','Pausar|Esc'],['sb','Velocidade|V'],['db','Painel de dano|C'],['mb','Som|M'],['ab','Escolha automática|H'],['gb','Auto jogo|G'],['xb','Sair e guardar tudo'],['fb','Efeitos das magias'],['ub','Golpe supremo|Q']]){$(i).removeAttribute('title');$(i).dataset.dica=n}
+for(const[i,n]of[['xb','Sair e guardar tudo'],['fb','Efeitos das magias']]){$(i).removeAttribute('title');$(i).dataset.dica=n}
+teclas();
 if(PCK){
  document.addEventListener('mousemove',e=>{const b=e.target.closest&&e.target.closest('[data-dica]');if(!b||!pcOn())return;const[t,k]=b.dataset.dica.split('|'),r=b.getBoundingClientRect();dicaPoe('q'+b.dataset.dica,`<span class="dc-p">${esc(t)}${k?` <kbd>${k}</kbd>`:''}</span>`,e.clientX,e.clientY,r.top>70?r.top:null)});
  // the pointer leaves the way while playing

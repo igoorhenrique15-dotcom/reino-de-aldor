@@ -62,6 +62,7 @@ No site, ou com um servidor simples na pasta do projeto: `python3 -m http.server
 | `src/par.js` | Chefe da Semana em dupla: provas, tela no grupo, resultado e ranking |
 | `src/supremo.js` | Golpe supremo: carga, botão, faixa com o herói e os 9 golpes (`FN.s_<classe>`) |
 | `src/pc.js` | Computador: cartão do item e da magia no mouse, botão direito equipa, teclas, tela cheia e acabamento dos painéis (classe `tpc` no html) |
+| `src/pcmesa.js` | Computador: cartas da subida de nível, comparação de itens, arrastar com o mouse, bancada da Forja |
 | `src/maestria.js` | Maestria por classe: nível próprio, títulos, auras e cor das magias (troca de cor feita na hora de desenhar) |
 | `src/vila.js` | Pedidos dos moradores (4 para cada um) e a Vila que cresce: bandeirinhas, luzes, barracas, estátua e fogos |
 | `src/opcoes.js` | Volumes de música e sons, quantidade de efeitos das magias e vibração |
