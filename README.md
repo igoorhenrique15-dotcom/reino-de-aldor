@@ -56,6 +56,10 @@ No site, ou com um servidor simples na pasta do projeto: `python3 -m http.server
 | `src/casal.js`, `src/casaldata.js`, `art/build_casal.py` | Chefe Casal do Apartamento: golpes, falas, moedas ao apanhar e a despedida dele pela porta |
 | `src/filosofo.js`, `src/filofx.js`, `src/filomac.js`, `src/filodata.js`, `art/build_filosofo.py` | Classe Filósofo: regras das magias, desenhos, camada macabra (mãos de osso, almas, corvos, correntes, raios negros), aura e o personagem tatuado |
 | `src/bolsa.js` | Bolsa: setas de melhor ou pior, marcar vários itens (travar, desmanchar) e montagens salvas na tela do mapa |
+| `src/maestria.js` | Maestria por classe: nível próprio, títulos, auras e cor das magias (troca de cor feita na hora de desenhar) |
+| `src/vila.js` | Pedidos dos moradores (4 para cada um) e a Vila que cresce: bandeirinhas, luzes, barracas, estátua e fogos |
+| `src/opcoes.js` | Volumes de música e sons, quantidade de efeitos das magias e vibração |
+| `src/fumaca.js` | Passo de Fumaça, a magia de proteção do Arqueiro |
 | `src/arvore.js`, `src/arvoredata.js`, `art/build_arvore.py` | Forma "Pele de Árvore" do Druida (id `urso`): desenho, raízes e transformação; `python3 art/build_arvore.py` (dentro de `art/`) gera o sprite e `... icone` troca só o ícone |
 | `art/webp.py` | Rode depois de qualquer script de `art/`: troca os PNG embutidos por WebP sem perda, para o arquivo ficar menor |
 | `build.py` | Monta `index.html` e a pasta `a/`: rode `python3 build.py` |

@@ -129,6 +129,11 @@ div.scod{font:60px 'Lilita One',sans-serif;letter-spacing:14px;padding-left:14px
 #ftabs button{flex:1 1 auto;width:auto;padding:6px 4px;font-size:clamp(11px,3.4vw,14px)}
 /* character screen */
 .cjc{border:2px solid #46549c;border-radius:14px;margin-bottom:8px;background:rgba(10,14,42,.5);overflow:hidden}.cjc.lig{border-color:var(--c)}
+.optl{display:grid;grid-template-columns:1fr auto;gap:3px 10px;align-items:center;margin:4px 0 10px;text-align:left;font:800 15px Nunito,sans-serif}.optl output{color:#ffd24a;font-size:14px}.optl input{grid-column:1/-1;width:100%;height:36px;margin:0;-webkit-appearance:none;appearance:none;background:none;touch-action:pan-y}.optl input::-webkit-slider-runnable-track{height:12px;border-radius:9px;border:2px solid #5466b8;background:linear-gradient(90deg,#ffc83a var(--v),#0a0e2a var(--v))}.optl input::-moz-range-track{height:10px;border-radius:9px;border:2px solid #5466b8;background:linear-gradient(90deg,#ffc83a var(--v),#0a0e2a var(--v))}.optl input::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-10px;border-radius:50%;background:#fff3c0;border:3px solid #b8741a;box-shadow:0 2px 6px rgba(0,0,0,.5)}.optl input::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff3c0;border:3px solid #b8741a}.optd{margin:-6px 0 10px;min-height:2.6em}.optb button{margin-bottom:8px}
+.mae-t{display:flex;gap:12px;align-items:center;text-align:left;margin:4px 0 8px}.mae-t canvas{width:104px;height:120px;flex:none}.mae-t>div{flex:1;min-width:0}.mae-t b{display:block;font:22px/1.1 'Lilita One',sans-serif;color:#ffd24a}.mae-t b small{display:inline;font-size:14px}.mae-t small{display:block;color:var(--muted);font:700 13px/1.35 Nunito,sans-serif}.mae-t em,.mae-n{display:block;font:italic 800 14.5px/1.3 Nunito,sans-serif;color:#9fe8ff}
+.mae-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:7px}.mae-g button{display:flex;align-items:center;gap:8px;margin:0;padding:6px 9px;min-height:46px;font-size:14.5px;text-align:left}.mae-g i{flex:none;width:18px;height:18px;border-radius:50%;box-shadow:0 0 0 2px rgba(0,0,0,.4)}.mae-g small{display:block;font:700 12px Nunito,sans-serif;opacity:.8}.mae-g .lk{opacity:.55}
+.mae-f{margin:6px 0 10px;padding:8px 10px;border-radius:12px;background:rgba(10,14,42,.55);text-align:left}.mae-f b{display:block;margin-bottom:5px}.mae-f small{display:block;margin-top:4px;color:var(--muted)}
+.vil-p{margin:0 0 9px;padding:9px 11px;border-radius:13px;border:2px solid #5466b8;background:rgba(10,14,42,.6);text-align:left}.vil-p.ok{border-color:#ffd24a}.vil-p>b{display:flex;align-items:center;gap:8px;font:18px/1.15 'Lilita One',sans-serif}.vil-p>b img{width:30px;height:30px}.vil-p p{margin:5px 0;font:700 14.5px/1.35 Nunito,sans-serif}.vil-p small{display:block;color:var(--muted);font:700 13px/1.35 Nunito,sans-serif;margin:3px 0}.vil-p button{margin:8px 0 0;width:100%}.vil-n{margin:0 0 8px}
 .sgm{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:0 0 9px}.sgm button{margin:0;min-height:40px;padding:5px 8px;font-size:14px}
 .ic s{position:absolute;left:2px;top:2px;width:18px;height:18px;border-radius:50%;background:#0a0e2ae6;box-shadow:0 0 0 1.5px #000}.ic s:after{content:'';position:absolute;left:3.5px;top:4px;width:11px;height:9px;background:#5dff7e;clip-path:polygon(50% 0,100% 100%,0 100%)}.ic s.menos:after{top:5px;background:#ff5a5a;clip-path:polygon(0 0,100% 0,50% 100%)}
 .ic.mk{outline:3px solid #7fd0ff;outline-offset:1px}.ic.mk:after{content:'';position:absolute;inset:0;border-radius:12px;background:rgba(60,150,255,.35)}.ic.mk:before{content:'✓';position:absolute;z-index:1;right:2px;top:2px;width:20px;height:20px;border-radius:50%;background:#7fd0ff;color:#05204a;font:900 14px/20px Nunito,sans-serif;text-align:center}
@@ -309,7 +314,7 @@ small.ef,.cbx small.ef{color:#9dffb4!important}.cael{margin:4px 0 8px;padding-le
   <div class="maps" id="maps"></div>
   <div class="mnav" id="mnav"></div>
   <p class="note" id="mbest"></p>
-  <button class="autob" id="bcred" style="margin-top:10px">Créditos dos desenhos</button>
+  <div class="row" style="margin-top:10px"><button id="bopt">Som e efeitos</button><button class="autob" id="bcred">Créditos dos desenhos</button></div>
  </div></div>
 </div></div>
 
@@ -330,7 +335,7 @@ small.ef,.cbx small.ef{color:#9dffb4!important}.cael{margin:4px 0 8px;padding-le
 <div class="ov" id="char"><div class="box"><div class="hd" id="chd"></div><div class="bd">
  <button class="pri" id="bauto">Equipar tudo sozinho<small style="display:block;font-size:11.5px">itens, magias, cartas, atributos e pets</small></button>
  <div class="chips" id="cfoco" style="margin-top:10px"></div>
- <div class="tabs" id="ctabs"><button data-t="it">Itens</button><button data-t="sk">Magias</button><button data-t="ca">Cartas</button><button data-t="cj">Conjuntos</button><button data-t="at">Atributos</button><button data-t="bd">Builds</button><button data-t="vi">Visual</button><button data-t="ev">Evolução</button></div>
+ <div class="tabs" id="ctabs"><button data-t="it">Itens</button><button data-t="sk">Magias</button><button data-t="ca">Cartas</button><button data-t="cj">Conjuntos</button><button data-t="at">Atributos</button><button data-t="bd">Builds</button><button data-t="vi">Visual</button><button data-t="ev">Evolução</button><button data-t="ma">Maestria</button></div>
  <div id="cbody"></div>
  <div class="row"><button data-back>Voltar</button></div>
 </div></div></div>
@@ -390,10 +395,12 @@ small.ef,.cbx small.ef{color:#9dffb4!important}.cael{margin:4px 0 8px;padding-le
 
 <div class="ov" id="pause"><div class="box"><div class="hd"><span>Pausado</span></div><div class="bd">
  <div id="pinfo" class="list"></div>
- <div class="row"><button id="bgfx">Gráficos: completos</button><button id="bmg">Magias: completas</button></div>
- <div class="row"><button id="bcine">Entrada do chefe: câmera</button></div>
+ <div class="optb"></div>
+ <div class="row"><button id="bgfx">Gráficos: completos</button><button id="bcine">Entrada do chefe: câmera</button></div>
  <div class="row"><button class="pri" id="bres">Continuar</button><button id="bquit">Sair e guardar tudo</button></div>
 </div></div></div>
+
+<div class="ov" id="opto"><div class="box"><div class="hd"><span>Som e efeitos</span></div><div class="bd"><div class="optb"></div><p class="note">As mesmas opções aparecem quando você pausa a partida.</p><div class="row"><button data-back>Voltar</button></div></div></div></div>
 
 <div class="ov" id="sair"><div class="box"><div class="hd"><span>Sair da partida?</span></div><div class="bd">
  <p>Você fica com tudo o que ganhou até aqui, sem precisar cair.</p><div id="sairi" class="list"></div>

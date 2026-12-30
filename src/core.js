@@ -64,14 +64,16 @@ function musNote(step,t){const S=SONGS[MUS.mode],bar=Math.floor(step/8)%S.ch.len
  if(i===0||i===4)nt('triangle',ch[0]-24,t,e*3.5,.15);
  if(i===0)for(const m of ch)nt('sine',m,t,e*8,.03);
  if(S.drums){if(i%4===0||S.drums>1&&i===6)kick(t);hat(t,i%2?.05:.025,.05);if(S.drums>1&&i%4===2)hat(t,.09,.12)}else if(i%2===1)hat(t,.008,.03)}
-function musTick(){const a=AC;if(!a||!MUS.bus)return;const want=!save.mute&&save.music!==false&&!document.hidden;MUS.bus.gain.setTargetAtTime(want?.35:0,a.currentTime,.25);
+function musTick(){const a=AC;if(!a||!MUS.bus)return;const want=!save.mute&&save.music!==false&&!document.hidden;MUS.bus.gain.setTargetAtTime(want?.35*volDe('vm'):0,a.currentTime,.25);
  if(!want||a.state!=='running'){MUS.next=a.currentTime+.05;return}if(MUS.next<a.currentTime)MUS.next=a.currentTime+.05;
  while(MUS.next<a.currentTime+.35){if(MUS.step%8===0){const m=songDe();if(m!==MUS.mode){MUS.mode=m;MUS.step=0}}musNote(MUS.step,MUS.next);MUS.next+=60/SONGS[MUS.mode].bpm/2;MUS.step++}}
 function musStart(){const a=ac();if(!a||MUS.timer)return;try{MUS.bus=a.createGain();MUS.bus.gain.value=0;const comp=a.createDynamicsCompressor();MUS.bus.connect(comp);comp.connect(a.destination);MUS.next=a.currentTime+.1;MUS.timer=setInterval(musTick,100)}catch(e){}}
 // how much of the player's magic is drawn: 0 all · 1 light · 2 hidden (damage, warnings and enemy shots never change)
 let MG=clamp0(save.mg),LOW=!!save.lowfx||MG>0;function clamp0(v){return v===1||v===2?v:0}
 function setGfx(){LOW=!!save.lowfx||MG>0;resize()}
-function tone(f,d,type,vol,slide){const a=ac();if(!a||save.mute)return;try{const t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+// volume chosen by the player, from 0 to 10 (the ear hears the square better than the straight line)
+const volDe=k=>{const v=save[k];return v==null?1:Math.pow(clamp(+v||0,0,10)/10,1.6)};
+function tone(f,d,type,vol,slide){const a=ac();if(!a||save.mute)return;vol*=volDe('vs');if(vol<.0003)return;try{const t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
 const sfxT={},SFXGAP={hit:70,gem:45,coin:60,boom:90,zap:90,holy:110,shield:100,heal:400,nota:80,dark:120,leaf:110,drum:120};
 function sfx(k){if(COS)return;const n=performance.now();if(sfxT[k]&&n-sfxT[k]<(SFXGAP[k]||0))return;sfxT[k]=n;
  if(k==='hit')tone(240+Math.random()*80,.05,'square',.018,120);
