@@ -16,7 +16,7 @@ function modoIni(id,o){if(typeof NET!=='undefined'&&NET)nClose();o=Object.assign
  try{newRun(save.sel)}finally{MODP=null;save.map=pm;save.dif=pd;persist()}}
 // one screen shared by all: title, html and what to do with a click (gets the button)
 let mdCk=null,mdBack=null;
-function mdTela(t,html,ck,o){o=o||{};mdCk=ck||null;mdBack=o.volta||showModos;$('mdt').textContent=t;$('mdc').innerHTML=o.cur||'';const was=$('mdo').classList.contains('on')&&$('mdb').dataset.t===t,y=$('mdo').scrollTop;$('mdb').dataset.t=t;$('mdb').innerHTML=html;openOv('mdo');$('mdo').scrollTop=was?y:0}
+function mdTela(t,html,ck,o){o=o||{};mdCk=ck||null;mdBack=o.volta||showModos;$('mdt').textContent=t;$('mdc').innerHTML=o.cur||'';const was=$('mdo').classList.contains('on')&&$('mdb').dataset.t===t,y=$('mdo').scrollTop,B=$('mdb').parentNode,yb=B.scrollTop;$('mdb').dataset.t=t;$('mdb').innerHTML=html;openOv('mdo');$('mdo').scrollTop=was?y:0;B.scrollTop=was?yb:0}
 $('mdb').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled&&mdCk)mdCk(b)});
 $('mdv').onclick=()=>(mdBack||showMenu)();
 const mdN=()=>MODOS.reduce((s,m)=>s+(+(m.badge&&m.badge())||0),0);
