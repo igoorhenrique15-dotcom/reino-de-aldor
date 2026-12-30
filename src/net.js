@@ -163,7 +163,7 @@ const nIce=pc=>new Promise(f=>{if(pc.iceGatheringState==='complete')return f();c
 function nUp(N){if(N.up||NET!==N)return;N.up=true;clearTimeout(N.to);clearInterval(N.iv);N.last=performance.now();if(N.host&&N.cod){nApi('sala_fechar',{codigo:N.cod});N.cod=''}
  N.iv=setInterval(()=>{if(NET!==N){clearInterval(N.iv);return}nR(['o']);nPauseState();N.lag=(performance.now()-N.last)/1000;if(N.lag>14&&!(N.run&&N.pz&&N.lag<300))nSolo()},700);sfx('evo');nHello();nView('grupo')}
 const nHello=()=>{if(!amNome())amVe().then(()=>{if(amNome()&&NET&&NET.up)nHello()});nR(['i',{nm:amNome()||'Amigo',cls:save.sel,lv:hOf(save.sel).lv,hat:hatOf(save.sel),pow:heroPow(save.sel),mt:maeUs(save.sel).t,ma:maeUs(save.sel).a,mc:maeUs(save.sel).c}])};
-const nCfg=()=>({map:save.map,dif:save.dif});
+let nCfg=()=>({map:save.map,dif:save.dif});
 function nFail(){nClose();nView('inicio','Os dois aparelhos não conseguiram se conectar. Isso acontece em algumas redes de celular: tente com um dos dois no Wi-Fi.',1)}
 async function nCreate(){if(!window.RTCPeerConnection)return nView('inicio','Este navegador não permite jogar em dupla.',1);nClose();const N=NET=nPeer(true);nView('criando');
  try{await N.pc.setLocalDescription(await N.pc.createOffer());await nIce(N.pc);if(NET!==N)return;const r=await nApi('sala_abrir',{oferta:N.pc.localDescription.sdp});if(NET!==N)return;if(!r.ok||typeof r.j!=='string'){nClose();return nView('inicio',r.st===0?CSEM:'Não deu para criar a sala agora. Tente de novo em alguns minutos.',1)}

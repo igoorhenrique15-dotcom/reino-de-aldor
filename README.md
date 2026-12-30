@@ -20,6 +20,7 @@ Jogo de sobrevivência em hordas (estilo "survivors"), offline, em pixel art, fe
 - **Entrada dos chefes** (`src/cine.js`): a câmera vai até o chefe e o nome cruza a tela; dá para pular com um toque ou desligar nas opções. As asas das evoluções batem (`src/asas.js`) e cada lugar, a Vila, os Desafios e o Vorath têm a própria música (`SONGS` em `src/core.js`).
 - **Ranking da semana** (`src/ranking.js`, `banco/ranking.sql`): cada partida vira pontos.
 - **Evento da Semana e Loja da Semana** (`src/semana.js`, `banco/evento.sql`): toda segunda-feira muda o lugar e a regra (8 regras), com ranking próprio e níveis que ajustam a força. As partidas dão Selos, trocados por 6 chapéus e 4 pets que só existem nessa loja.
+- **Chefe da Semana** (`src/par.js`, `banco/par.sql`): só em dupla. São 75 segundos para ficar forte e 5 minutos para derrubar o chefe, com provas que pedem os dois (selos, corrente, repulsa e marca), nível ajustável e ranking próprio.
 - **Praia do Pôr do Sol** (`src/moca.js`): lugar especial, sempre aberto, com a força do último lugar vencido e a Rainha dos Stories como chefe final (as falas ficam em `MOF`).
 - **Força dos monstros**: a cada 5 minutos de partida eles ganham vida, dano e XP (`FPASSO` em `src/engine.js`).
 - **Destruir itens em massa** (`src/limpa.js`): por raridade e só os que nenhuma classe usaria.
@@ -56,6 +57,7 @@ No site, ou com um servidor simples na pasta do projeto: `python3 -m http.server
 | `src/casal.js`, `src/casaldata.js`, `art/build_casal.py` | Chefe Casal do Apartamento: golpes, falas, moedas ao apanhar e a despedida dele pela porta |
 | `src/filosofo.js`, `src/filofx.js`, `src/filomac.js`, `src/filodata.js`, `art/build_filosofo.py` | Classe Filósofo: regras das magias, desenhos, camada macabra (mãos de osso, almas, corvos, correntes, raios negros), aura e o personagem tatuado |
 | `src/bolsa.js` | Bolsa: setas de melhor ou pior, marcar vários itens (travar, desmanchar) e montagens salvas na tela do mapa |
+| `src/par.js` | Chefe da Semana em dupla: provas, tela no grupo, resultado e ranking |
 | `src/maestria.js` | Maestria por classe: nível próprio, títulos, auras e cor das magias (troca de cor feita na hora de desenhar) |
 | `src/vila.js` | Pedidos dos moradores (4 para cada um) e a Vila que cresce: bandeirinhas, luzes, barracas, estátua e fogos |
 | `src/opcoes.js` | Volumes de música e sons, quantidade de efeitos das magias e vibração |

@@ -29,7 +29,7 @@ function render0(dt){
  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.imageSmoothingEnabled=true;mocaCeu();if(G.mo&&G.mo.f&&!G.mo.f.a){const sk=G.shake;G.shake=0;beginWorld(cx,cy);mocaFala();G.shake=sk;ctx.setTransform(DPR,0,0,DPR,0,0)}ctx.drawImage(vigTex(mi,G.dif),0,0,W,H);
  if(G.flash>0){add(1);ctx.fillStyle=rgba('#fff3c0',G.flash*.5);ctx.fillRect(0,0,W,H);add(0)}
  if(G.hurt>0||p.hp<p.maxHp*.25){const a=Math.max(G.hurt*1.4,p.hp<p.maxHp*.25?.18+Math.sin(G.t*6)*.08:0),gr=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.hypot(W,H)/2);gr.addColorStop(0,'rgba(255,0,0,0)');gr.addColorStop(1,'rgba(255,20,20,'+a+')');ctx.fillStyle=gr;ctx.fillRect(0,0,W,H)}
- if(!(CIN&&CIN.full&&CIN.g===G&&CIN.m-CIN.l>.1&&CIN.l>.12))hud();cinHud();mocaCaixa()}
+ if(!(CIN&&CIN.full&&CIN.g===G&&CIN.m-CIN.l>.1&&CIN.l>.12))hud();if(G.modo)modoH('hud');cinHud();mocaCaixa()}
 // menu background: the chosen map scrolling by, with its monsters
 let demo={t:0,mobs:[],mi:-1};
 function renderDemo(dt){demo.t+=dt;const mi=save.map||0,cx=demo.t*20+400,cy=demo.t*8+300;beginWorld(cx,cy);drawGround(mi,cx,cy);drawDecoGlows();

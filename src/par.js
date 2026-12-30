@@ -1,0 +1,83 @@
+// ================= BOSS OF THE WEEK, only for two =================
+// A short match of the pair: 75 seconds of horde to grow, then one boss that can only be beaten by playing together.
+// Who owns the room runs the boss and the shared trials, and tells the friend about each one (['par',trial]); each device only hurts its own hero.
+// G.modo = {id:'par',w: week,d: level,f: 0 horde 1 boss 2 over,tb: seconds of the fight,mk: the running trial,i: trials so far,fr: life of the boss 0-1}
+const PARB=[['b_dragao','Ignar, o Dragão de Dois Corações','#ff7a3a'],['b_shogun','Xogum da Lua Partida','#c8d0ff'],['b_hidra','Hidra dos Gêmeos','#7aff9a'],['b_titamec','Titã das Duas Chaves','#ffc23a'],['b_dragaogelo','Skadra, o Inverno em Dobro','#8ae0ff'],['b_morte','Cavaleiro do Elo Negro','#b08aff'],['b_serafim','Serafim da Balança','#ffe9a0'],['b_leviata','Leviatã das Duas Marés','#5ab8ff']];
+const PARH=75,PART=300,PARO=['selos','perto','marca','selos','longe','marca'];
+const PARX={selos:['Dois selos','O chefe se fecha num escudo. Cada um pisa num selo ao mesmo tempo, e o escudo quebra.','x:altar'],perto:['Corrente','Uma corrente liga vocês. Fiquem perto até ela sumir.','sk:vinhas'],longe:['Repulsa','O contrário: fiquem bem longe um do outro.','sk:onda'],marca:['A marca','O chefe persegue quem está marcado. O outro bate o dobro.','x:caveira']};
+const parDe=w=>PARB[w%8],parMp=w=>MORD[(w*7+1)%12];
+const parM=()=>G&&G.modo&&G.modo.id==='par'?G.modo:null;
+let parOn=0,parD=null,parT='c',parS=null,parN=0;
+const parPw=()=>Math.min(heroPow(save.sel),NET&&NET.fr&&+NET.fr.pow||1e9);
+function parNv(){const X=evDif(parPw());if(parD==null||parD>X.mx)parD=X.su;return X}
+function parBase(){const m=G.modo,F=evF(m.d),T=F.M,A=MAPS[G.map],q=T.loot/A.loot;G.dif=Math.max(0,m.d-11);G.D=Object.assign({},F.D,{n:evNv(m.d),hp:F.D.hp*T.mult/A.mult*T.bh/A.bh,dm:F.D.dm*T.dm/A.dm,loot:F.D.loot*q,gn:F.D.gn*Math.pow(q,1.2)});G.lv=T.lv+F.D.lv}
+const parPts=(d,win,t,fr)=>Math.floor((win?20000+Math.max(0,PART-t)*80:12000*(1-fr))*(1+.5*d));
+// a trial starts, ends well or badly: the same function on both devices
+function parVem(o){const m=parM();if(!m)return;const p=G.p,b=G.boss;
+ if(o.k==='ok'){m.mk=null;banner('Escudo quebrado! Ataquem!');G.flash=.5;heal(p.maxHp*.2,1);sfx('evo');vibra(60);if(b){fx('ring',b.x,b.y,260,.8,'#ffe08a');shards(b.x,b.y-20,'#c8e8ff',26,320)}return}
+ if(o.k==='falha'){m.mk=null;banner('Tarde demais!');if(b)fx('boom',b.x,b.y,420,.8,'#ff3a5a');shakeIt(1);sfx('boom');parDor(.5);return}
+ if(o.k==='nada'){m.mk=null;return}
+ if(o.k==='fim'){m.f=2;return}
+ m.mk=Object.assign({t0:o.t},o);m.dt=1.6;banner(PARX[o.k][0]+(o.k==='marca'?(parMarc()?': é você, corra!':': bata, o chefe está com o seu amigo!'):o.k==='selos'?': um em cada selo!':o.k==='perto'?': fiquem juntos!':': afastem-se!'));sfx('boss');vibra(80)}
+const parMarc=()=>{const m=parM();return!!(m&&m.mk&&m.mk.k==='marca'&&(NET&&NET.host?m.mk.q===0:m.mk.q===1))};
+function parDor(k){const p=G.p;if(p.down||G.over||G.dying>0||G.modal&&p.inv>0)return;let v=Math.round(p.maxHp*k);if(p.barrier>0){const a=Math.min(p.barrier,v);p.barrier-=a;v-=a}if(v<=0)return;p.hp-=v;p.hitT=.18;G.hurt=.25;addNum(p.x,p.y-62,v,false,'hurt');sfx('hurt');if(p.hp<=0){p.hp=1;p.inv=0;p.barrier=0;const e=p.esq;p.esq=0;hurtPlayer(p.maxHp*9+1e6);p.esq=e}}
+const parDiz=o=>{parVem(o);if(NET&&NET.run)NET.ev.push(['par',o])};
+{const f=nEv;nEv=v=>{const r=[];for(const a of v)if(a[0]==='par'){if(a[1]&&(PARX[a[1].k]||/^(ok|falha|nada|fim)$/.test(a[1].k)))parVem(a[1])}else r.push(a);f(r)}}
+{const f=nTgt;nTgt=e=>{const m=e.boss&&parM();if(m&&m.mk&&m.mk.k==='marca'){const p=G.p,q=NET.al.p,o=m.mk.q===0?p:q;if(!o.down)return o}return f(e)}}
+{const f=hitEnemy;hitEnemy=(e,d,a,b,c,s)=>{if(e.boss&&!COS){const m=parM();if(m&&m.mk&&m.mk.k==='marca')d*=parMarc()?.5:2}return f(e,d,a,b,c,s)}}
+{const f=nStart;nStart=c=>{if(c.par&&MAPS[c.map])MODP={id:'par',w:c.par.w|0,d:clamp(c.par.d|0,0,300),f:0,tb:0,i:0,mk:null,fr:1};try{f(c)}finally{MODP=null}}}
+MODOS.push({id:'par',n:'Chefe da Semana',ic:'x:elo',ord:.5,d:()=>parDe(SEMN())[1]+'. Só em dupla. Acaba em '+evFalta(),badge:()=>'',abre(){parT='c';parTela();parBusca()},
+ ini(){parBase();G.bossIdx=99;G.portal=null;G.mega=G.megaW=1;G.p.xpMul*=7;G.eliteT=22;banner('Fiquem fortes! O chefe chega em '+PARH+' segundos')},
+ passo(dt){const m=G.modo,p=G.p,b=G.boss;G.bossIdx=99;G.portal=null;
+  if(m.f===2){if((m.fw=(m.fw==null?3.6:m.fw)-dt)<=0&&!G.over)endRun();return}
+  if(!nOn()&&!m.sim){if((m.so=(m.so||0)+dt)>(NET&&NET.run?12:2.5)&&!G.over){banner('Este chefe só cai em dupla');G.sai=1;endRun()}return}m.so=0;
+  const q=m.sim?p:NET.al.p,H=m.sim||NET.host,dd=Math.hypot(p.x-q.x,p.y-q.y);
+  if(m.f===0){if(b&&b.par){m.f=1;m.tb=0;p.xpMul/=4}else if(H&&G.t>=PARH&&!b){const B=parDe(m.w),D=BOSS[B[0]];spawnBoss(B[0],5,24000/D.hp*PARK,{nome:B[1]});const e=G.boss;e.k=1.25;e.r*=1.2;e.par=1;e.hp=e.max}return}
+  if(!b)return;m.tb+=dt;m.fr=b.hp/b.max;const k=m.mk;
+  if(k){k.t-=dt;
+   if((k.k==='perto'&&dd>200||k.k==='longe'&&dd<250)&&!p.down&&!q.down){if((m.dt-=dt)<=0){m.dt=.5;parDor(.07)}}else m.dt=Math.max(m.dt,.45);
+   if(k.k==='selos'){const n=(o,x,y)=>!o.down&&Math.hypot(o.x-x,(o.y-y)*1.25)<58,a=n(p,k.x1,k.y1)&&n(q,k.x2,k.y2)||n(p,k.x2,k.y2)&&n(q,k.x1,k.y1);k.p=clamp((k.p||0)+(a?dt/1.8:-dt/3),0,1);b.imm=Math.max(b.imm||0,.4)}
+   if(H){if(k.k==='selos'){if(k.p>=1){b.imm=0;b.brk=6;b.mode='walk';b.beam=0;guardOpen(b);parDiz({k:'ok'});m.w8=11}else if(p.down||q.down){b.imm=0;parDiz({k:'nada'});m.w8=9}else if(k.t<=0){b.imm=0;b.hp=Math.min(b.max,b.hp+b.max*.05);parDiz({k:'falha'});m.w8=9}}
+    else if(k.t<=0||(p.down||q.down)&&k.k!=='marca'){parDiz({k:'nada'});m.w8=7}}return}
+  if(H&&!m.sim&&(m.w8=(m.w8==null?7:m.w8)-dt)<=0&&!p.down&&!q.down&&!(b.brk>0)&&b.mode==='walk'&&!b.bur){const n=PARO[m.i++%PARO.length],o={k:n,t:n==='selos'?15:n==='marca'?12:9};
+   if(n==='selos'){let a=Math.random()*TAU;const cx=(p.x+q.x)/2,cy=(p.y+q.y)/2;for(let i=0;i<14;i++){const x=Math.cos(a)*140,y=Math.sin(a)*115;Object.assign(o,{x1:Math.round(cx+x),y1:Math.round(cy+y),x2:Math.round(cx-x),y2:Math.round(cy-y)});if(!liqAt(o.x1,o.y1)&&!liqAt(o.x2,o.y2))break;a+=.45}}
+   else if(n==='marca')o.q=m.i%4<2?0:1;parDiz(o)}
+  if(m.tb>PART){if((m.fu=(m.fu||0)-dt)<=0){m.fu=4;banner('O chefe perdeu a paciência!');parDor(.3)}}},
+ chefe(e){const m=G.modo;if(!e.par)return true;m.f=2;m.mk=null;m.win=1;m.fr=0;G.won=true;G.p.inv=Math.max(G.p.inv,9);for(const q of G.enemies)if(!q.boss&&!q.prop){q.dead=true;puff(q.x,q.y-8,'#ffe0a0',22,.4)}sfx('ach');vibra([80,60,80,60,160]);G.later.push({t:.8,f(){banner('Vocês venceram!')}});return true},
+ titulo(){return G.modo.win?'Vitória em dupla!':G.modo.f===0?'Partida encerrada':'O chefe resistiu...'},
+ fim(){return parFim()},chao(){parChao()},ceu(){parCeu()},hud(){parHud()},pausa(){return`<p class="sub">${parDe(G.modo.w)[1]} · ${evNv(G.modo.d)}</p>`}});
+let PARK=5.8;
+// ----- result -----
+function parFim(){const m=G.modo;if(m.f===0&&!m.win)return'<p class="sub">O chefe nem chegou a aparecer: esta não conta.</p>';const t=Math.round(m.tb),p=parPts(m.d,!!m.win,t,m.fr),S=semS();let n=m.win?35:10,x='';if(m.win&&S.pv!==m.w){S.pv=m.w;n+=60;x='primeira vitória da semana'}semDa(n);
+ let s='Entre na sua conta para aparecer no ranking.';if(rkOn()){s='Enviando para o ranking...';const l=rkLe(),id=Date.now()+'-p'+(++rkN);l.push({u:CU.id,ev:2,id,d:{semana:semDt(m.w),cls:G.p.cls,cls2:(NET&&NET.fr&&NET.fr.cls||m.c2||'mago'),amigo:String(NET&&NET.nm||m.nm||'Amigo').slice(0,16),dif:m.d,tempo:t,dano:m.win?100:Math.floor((1-m.fr)*100),venceu:!!m.win}});rkGrava(l);rkManda(id)}
+ return`<div class="rk-fim"><small>${parDe(m.w)[1]}</small><b>${rkNum(p)}</b><small>${m.win?'Derrotado em '+fmt(t):'Faltaram '+Math.ceil(m.fr*100)+'% da vida'} · ${evNv(m.d)}</small><small id="rkpos">${s}</small></div><p class="sub sem-g">${img('x:selo')} <b>+${n} ${SEMC}</b>${x?'<br>'+x:''}</p>`}
+// ----- drawing: seals, chain, marks -----
+const parSel=c=>circT('parsel'+c,c,g=>{for(const r of[240,224,120])cir(g,r);for(let i=0;i<6;i++){const a=i/6*TAU,b=a+TAU/3;g.moveTo(Math.cos(a)*224,Math.sin(a)*224);g.lineTo(Math.cos(b)*224,Math.sin(b)*224)}for(let i=0;i<24;i++){const a=i/24*TAU;g.moveTo(Math.cos(a)*226,Math.sin(a)*226);g.lineTo(Math.cos(a)*(i%2?234:250),Math.sin(a)*(i%2?234:250))}});
+function parChao(){const m=G.modo,k=m.mk;if(!k||!nOn())return;const p=G.p,q=NET.al.p,t=G.t;
+ if(k.k==='selos')for(const[x,y,c]of[[k.x1,k.y1,'#ff5a7a'],[k.x2,k.y2,'#5ab8ff']]){const d=o=>!o.down&&Math.hypot(o.x-x,(o.y-y)*1.25)<58,on=d(p)||d(q);const pu=.5+.5*Math.sin(t*5);add(0);ell(x,y,.8,()=>{ctx.beginPath();ctx.arc(0,0,60,0,TAU);ctx.fillStyle='rgba(8,8,30,.62)';ctx.fill();ctx.globalAlpha=on?.55:.22+.12*pu;ctx.fillStyle=c;ctx.fill();ctx.globalAlpha=1;ctx.lineWidth=7;ctx.strokeStyle='rgba(8,8,30,.9)';ctx.stroke();ctx.lineWidth=4;ctx.strokeStyle=c;ctx.stroke();if(k.p>0){ctx.beginPath();ctx.arc(0,0,60,-Math.PI/2,-Math.PI/2+TAU*k.p);ctx.lineWidth=7;ctx.strokeStyle='#fff';ctx.stroke()}});add(1);flo(parSel(c),x,y,58,1,t*(on?1.6:.5),.8);flo(parSel(c),x,y,58,1,t*(on?1.6:.5),.8);if(on)ell(x,y,.8,()=>glow(0,0,90,c,.8));add(0);if(!on){const a=Math.sin(t*6)*5;ctx.beginPath();ctx.moveTo(x-13,y-44+a);ctx.lineTo(x+13,y-44+a);ctx.lineTo(x,y-24+a);ctx.closePath();ctx.lineWidth=5;ctx.strokeStyle='#0a0a1c';ctx.stroke();ctx.fillStyle=c;ctx.fill()}}
+ if((k.k==='perto'||k.k==='longe')&&!q.down&&!p.down){const d=Math.hypot(p.x-q.x,p.y-q.y),ruim=k.k==='perto'?d>200:d<250;add(1);for(const o of[p,q])ell(o.x,o.y+14,.42,()=>ringGlow(0,0,k.k==='perto'?100:125,ruim?'#ff4a4a':k.k==='perto'?'#ffd86a':'#8ac8ff',.55,3));add(0)}}
+function parCeu(){const m=G.modo,k=m.mk,b=G.boss;if(!nOn())return;const p=G.p,q=NET.al.p,t=G.t;
+ if(k&&k.k==='perto'&&!q.down&&!p.down){const r=Math.hypot(p.x-q.x,p.y-q.y)>200;filCorr(p.x,p.y-10,q.x,q.y-10,1,1,.9);add(1);for(let i=0;i<8;i++){const u=(i/8+t*.6)%1;glow(p.x+(q.x-p.x)*u,p.y-10+(q.y-p.y)*u,9,r?'#ff4a4a':'#ffd86a',.7)}add(0)}
+ if(k&&k.k==='longe'&&!q.down&&!p.down){const d=Math.hypot(p.x-q.x,p.y-q.y);if(d<250&&!LOW)filRaio(p.x,p.y-16,q.x,q.y-16,'#8ac8ff',2.2,.9,Math.floor(t*16))}
+ if(k&&k.k==='marca'){const o=parMarc()?p:q;if(!o.down){const y=o.y-86+Math.sin(t*5)*3;add(1);glow(o.x,y,44,'#ff3a4a',1);add(0);ctx.beginPath();ctx.arc(o.x,y,17,0,TAU);ctx.fillStyle='#5a0a18';ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#ff5a6a';ctx.stroke();skull(o.x,y,1.7);add(1);ell(o.x,o.y+14,.42,()=>ringGlow(0,0,44+Math.sin(t*8)*4,'#ff3a4a',1,5));add(0)}}
+ if(k&&k.k==='selos'){for(const[x,y,c]of[[k.x1,k.y1,'#ff5a7a'],[k.x2,k.y2,'#5ab8ff']]){add(1);ctx.globalAlpha=.55;ctx.imageSmoothingEnabled=true;ctx.drawImage(beamT(c),x-36,y-190,72,200);ctx.globalAlpha=1;add(0)}if(b){add(1);const R=b.r*2.1+Math.sin(t*4)*3;ell(b.x,b.y-b.r*.5,1,()=>{ringGlow(0,0,R,'#c8e8ff',.8,4);glow(0,0,R*1.1,'#7ab8ff',.32)});add(0)}}}
+function parHud(){const m=G.modo,k=m.mk;if(G.over)return;const y=H-(G.boss?158:128);if(m.f===0&&nOn()){const s=Math.ceil(PARH-G.t);if(s>0&&s<=PARH)hudText('O chefe chega em '+s+' s',W/2,y,15,'#ffe08a','center');return}
+ if(m.f===1&&!k&&m.tb>PART-60)hudText('Restam '+Math.max(0,Math.ceil(PART-m.tb))+' s',W/2,y,15,'#ffb08a','center');
+ if(!k)return;const q=NET&&NET.al&&NET.al.p,d=q?Math.hypot(G.p.x-q.x,G.p.y-q.y):0,ok=k.k==='perto'?d<=200:k.k==='longe'?d>=250:1,T=k.k==='selos'?'Um em cada selo!':k.k==='perto'?(ok?'Continuem juntos':'Cheguem perto!'):k.k==='longe'?(ok?'Continuem longe':'Afastem-se!'):parMarc()?'Você está marcado: corra!':'Bata: dano em dobro!',c=ok?'#ffe08a':'#ff7a6a',w=Math.min(230,W*.56);
+ hudText(T,W/2,y,19,c,'center');gloss(W/2-w/2,y+10,w,9,k.k==='selos'?k.p||0:k.t/k.t0,k.k==='selos'?'#aef0ff':'#ffe9a0',k.k==='selos'?'#2a9ad8':'#d8891a');if(k.k==='selos')hudText(Math.max(0,Math.ceil(k.t))+' s',W/2+w/2+18,y+19,13,'#ffffff','center')}
+XI.elo=()=>{for(const[x,y,c]of[[18,20,'#ff6a8a'],[30,28,'#6ab8ff']]){ctx.beginPath();ctx.ellipse(x,y,11.5,8,.7,0,7);ctx.lineWidth=6.5;ctx.strokeStyle='#14102a';ctx.stroke();ctx.lineWidth=3.6;ctx.strokeStyle=c;ctx.stroke()}};XCOL.elo='#c8a0ff';
+// ----- its own screen -----
+function parCena(){const w=SEMN(),B=parDe(w),nx=parDe(w+1);return`<div class="ev-c">${img('boss:'+B[0])}<div><b>${B[1]}</b><small>${MAPS[parMp(w)].nome} · acaba em ${evFalta()}</small></div></div><p class="sub">Só dá para vencer em dupla. Vocês têm ${PARH} segundos para ficar fortes e ${PART/60} minutos para derrubar o chefe.</p>
+ ${Object.values(PARX).map(x=>`<div class="shopi">${img(x[2])}<div><b>${x[0]}</b><small>${x[1]}</small></div></div>`).join('')}
+ <button class="pri" data-go="1">${NET&&NET.up?'Voltar ao grupo':'Chamar um amigo'}</button><p class="note">No grupo, quem criou a sala escolhe Chefe da Semana e o nível. Vencer dá 35 selos, e a primeira vitória da semana dá mais 60. Semana que vem: ${nx[1]}.</p>`}
+function parRank(){const S=parS,l=S&&S.r;if(!rkOn())return'<p class="sub">Entre na sua conta para ver o ranking.</p>';if(!S)return'<p class="sub">Carregando...</p>';if(S.erro)return'<p class="sub">Sem conexão agora.</p><button data-de="1">Tentar de novo</button>';const L=q=>`<div class="rk-l${q.eu?' eu':''}${q.lugar<4?' p'+q.lugar:''}"><b class="n">${q.lugar}º</b>${img('cls:'+q.cls)}<span class="t"><b>${esc(q.nome)} e ${esc(q.amigo)}</b><small><i style="color:${evF(q.dif).D.c}">${evNv(q.dif)}</i> · ${CLASSES[q.cls].nome} e ${CLASSES[q.cls2]?CLASSES[q.cls2].nome:''}</small><small>${q.venceu?'Venceram em '+fmt(q.tempo):'Tiraram '+q.dano+'% da vida'}</small></span><b class="v">${rkNum(q.pts)}</b></div>`;
+ return(l.lista.length?'<div class="rk-li">'+l.lista.map(L).join('')+(l.eu&&!l.lista.some(q=>q.eu)?'<div class="rk-pt">...</div>'+L(l.eu):'')+'</div>':'<p class="sub">Nenhuma dupla enfrentou o chefe desta semana ainda.</p>')+'<p class="note">Vale a melhor luta de cada jogador na semana. Recomeça na segunda-feira.</p>'}
+function parTela(){mdTela('Chefe da Semana',`<div class="cor-tab">${[['c','Chefe'],['r','Ranking']].map(([k,n])=>`<button class="sm${k===parT?' on':''}" data-tab="${k}">${n}</button>`).join('')}</div>`+(parT==='c'?parCena():parRank()),b=>{const D=b.dataset;if(D.tab){parT=D.tab;sfx('coin');parTela();if(parT==='r')parBusca()}else if(D.de)parBusca();else if(D.go){if(ctPorta())return;parOn=1;nOpen()}})}
+async function parBusca(){const n=++parN;parS=null;if(!rkOn())return;await rkManda();const r=await ctDados('POST','rpc/par_ranking',{});if(n!==parN)return;parS=r.ok&&r.j&&r.j.lista?{r:r.j}:{erro:1};if($('mdo').classList.contains('on')&&$('mdb').dataset.t==='Chefe da Semana'&&parT==='r')parTela()}
+// ----- in the group -----
+{const f=nCfg;nCfg=()=>{const c=f();if(parOn){parNv();const w=SEMN();c.map=parMp(w);c.dif=0;c.par={w,d:parD}}return c}}
+function parGrupo(L){const w=SEMN(),B=parDe(w);if(!NET.host)return L.par?`<div class="ev-c">${img('boss:'+parDe(L.par.w|0)[0])}<div><b>${parDe(L.par.w|0)[1]}</b><small>Chefe da Semana · ${evNv(L.par.d|0)}</small></div></div><p class="sub"><b>${esc(NET.nm||'Seu amigo')}</b> começa a luta.</p>`:'';
+ const X=parOn?parNv():0,F=parOn&&evF(parD),q=parOn&&parPw()/F.rec;return`<div class="sgm"><button data-pm="0" class="${parOn?'':'on'}">Partida normal</button><button data-pm="1" class="${parOn?'on':''}">Chefe da Semana</button></div>`+(parOn?`<div class="ev-c">${img('boss:'+B[0])}<div><b>${B[1]}</b><small>${MAPS[parMp(w)].nome}</small></div></div><div class="ev-d"><button data-pd="-1" ${parD>0?'':'disabled'} aria-label="Mais fácil">−</button><div><b style="color:${F.D.c}">${evNv(parD)}</b><small>Poder pedido para cada um <span class="${q>=1?'up':q>=.75?'gold':'dn'}">${fmtN(F.rec)}</span> · o menor de vocês ${fmtN(parPw())}</small></div><button data-pd="1" ${parD<X.mx?'':'disabled'} aria-label="Mais difícil">+</button></div><button class="pri" data-pg="1">Enfrentar o chefe</button>`:'')}
+{const V=NVW.grupo,f=V[1];V[1]=()=>{const L=NET.host?nCfg():NET.lb||{map:0,dif:0};let h=f();const cort='</div>',g=parGrupo(L);if(!g)return h;const a='<div class="sfaces">',i=h.indexOf(a),j=h.indexOf(cort,i)+cort.length;let r=h.slice(j);if(NET.host?parOn:L.par){const k=NET.host?r.indexOf('Começar a partida</button>')+26:r.indexOf('começa a partida.</p>')+21;r=r.slice(k)}return h.slice(0,j)+g+r}}
+$('salab').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled||!NET||!NET.up||!NET.host)return;const D=b.dataset;if(D.pm!=null){parOn=+D.pm;sfx('coin');nView('grupo');nLobby()}else if(D.pd){parNv();parD=Math.max(0,parD+ +D.pd);sfx('coin');nView('grupo');nLobby()}
+ else if(D.pg){const c=Object.assign(nCfg(),{rf:(praForca(),MAPS[PRAIA].ref),seed:Math.floor(Math.random()*4000)*9});nR(['start',c]);hideAll();nStart(c)}});
