@@ -239,7 +239,7 @@ const LATEK=.9,CLK={paladino:1.1,sacerdote:.85,druida:.95,mago:3.2,guerreiro:2,a
  // spells also grow against the crowd in the long matches, so that they lead the damage and not the effects of the items
  clK=(p,b)=>(1+(((b?CLB:CLK)[p.cls]||1)-1)*clamp((p.lv-10)/35,0,1))*(b?1:1+LATEK*clamp((p.lv-30)/60,0,1));
 // 'expl' (item effect Detonação) is a share of the life of the enemy that died: no critical, no bonus on top
-function hitEnemy(e,d,kx,ky,kb,src){const ex=src==='expl';
+function hitEnemy(e,d,kx,ky,kb,src){const ex=src==='expl'||src==='supremo';
  if(COS){if(!e.dead&&!e.prop&&!e.zz&&!(e.imm>0)){e.flash=.06;if(kb&&NET.host&&!e.boss){const m=e.elite?.4:e.r>17?.55:1;e.vx+=kx*kb*m;e.vy+=ky*kb*m}}return 0}
  if(e.dead||e.imm>0)return 0;const p=G.p;
  if(e.prop){if((e.ph2||0)>G.t)return 0;e.ph2=G.t+.12;e.hp--;e.flash=.08;if(e.hp<=0){nKilled(e);breakProp(e)}return 0}

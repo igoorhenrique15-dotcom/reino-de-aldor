@@ -6,6 +6,7 @@ Jogo de sobrevivência em hordas (estilo "survivors"), offline, em pixel art, fe
 
 - **9 classes**: Guerreiro, Paladino, Sacerdote, Druida, Mago, Arqueiro, Bardo, Bruxo e Filósofo. Cada uma tem 8 magias só dela, 2 caminhos com 3 evoluções cada (a última dá uma magia final) e os próprios tipos de arma.
 - **13 lugares**, cada um com terreno, cenário, luz, clima, música, monstros e chefes próprios: Campos de Yngvar, Costa dos Naufrágios, Dunas de Sarum, Vale das Cerejeiras, Cripta Esquecida, Pântano Sombrio, Pico Congelado, Jardins do Castelo, Bosque Rubro, Fortaleza de Engrenagens, Fenda Vulcânica e Templo Celestial.
+- **Golpe supremo** (`src/supremo.js`): um por classe, com barra que enche matando (cerca de um por minuto) e botão na tela (no PC, Q ou espaço). Limpa os monstros comuns da tela, fere elites e tira no máximo 5% da vida de um chefe. No auto jogo, sai sozinho.
 - **Dificuldades** por lugar: Normal, Difícil, Pesadelo, Inferno e Tormento 1, 2, 3... sem fim. Elites ganham poderes, chefes aprendem ataques novos e chegam com guarda-costas, e o prêmio cresce junto.
 - **Mapa do Reino**: tela para escolher o lugar e a dificuldade, com o poder recomendado de cada combinação.
 - **Vila de Yngvar**: uma cidade para andar, com moradores que abrem loja, forja, pets, conquistas e álbum. O céu segue o relógio do aparelho.
@@ -59,6 +60,7 @@ No site, ou com um servidor simples na pasta do projeto: `python3 -m http.server
 | `src/filosofo.js`, `src/filofx.js`, `src/filomac.js`, `src/filodata.js`, `art/build_filosofo.py` | Classe Filósofo: regras das magias, desenhos, camada macabra (mãos de osso, almas, corvos, correntes, raios negros), aura e o personagem tatuado |
 | `src/bolsa.js` | Bolsa: setas de melhor ou pior, marcar vários itens (travar, desmanchar) e montagens salvas na tela do mapa |
 | `src/par.js` | Chefe da Semana em dupla: provas, tela no grupo, resultado e ranking |
+| `src/supremo.js` | Golpe supremo: carga, botão, faixa com o herói e os 9 golpes (`FN.s_<classe>`) |
 | `src/maestria.js` | Maestria por classe: nível próprio, títulos, auras e cor das magias (troca de cor feita na hora de desenhar) |
 | `src/vila.js` | Pedidos dos moradores (4 para cada um) e a Vila que cresce: bandeirinhas, luzes, barracas, estátua e fogos |
 | `src/opcoes.js` | Volumes de música e sons, quantidade de efeitos das magias e vibração |
