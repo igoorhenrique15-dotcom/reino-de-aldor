@@ -49,10 +49,12 @@ function loadArt(prog,cb,falha){const e0=EVI0(),e1=e0+SPRI2.length,L=SPRI.map((u
  const step=()=>{n++;prog(n/jobs.length);if(n>=jobs.length){if(bad)return falha&&falha();RBSI=IMG.r||null;ARTOK=true;cb();depois(0);depois(0);depois(0)}};
  const depois=()=>{const q=later.shift();if(q)pegaArte(q[0],q[1],depois,depois)};for(const[k,u]of jobs)pegaArte(k,u,step,()=>{bad++;step()})}
 // hue shift + saturation + light, one lookup per distinct colour
-function recolor(d,c){const M=new Map(),[dh,sm,lm]=c;for(let i=0;i<d.length;i+=4){if(d[i+3]<8)continue;const key=d[i]<<16|d[i+1]<<8|d[i+2];let v=M.get(key);if(v===undefined){
+function recolor(d,c,w){if(c[0]==='s')return sombrear(d,c,w);const M=new Map(),[dh,sm,lm]=c;for(let i=0;i<d.length;i+=4){if(d[i+3]<8)continue;const key=d[i]<<16|d[i+1]<<8|d[i+2];let v=M.get(key);if(v===undefined){
   const r=d[i]/255,g=d[i+1]/255,b=d[i+2]/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),D=mx-mn;let h=0,l=(mx+mn)/2,s=0;if(D>0){s=l>.5?D/(2-mx-mn):D/(mx+mn);h=(mx===r?(g-b)/D+(g<b?6:0):mx===g?(b-r)/D+2:(r-g)/D+4)*60}
   h+=dh;s=Math.min(1,s*sm);l=Math.min(1,l*lm);const q=l<.5?l*(1+s):l+s-l*s,p=2*l-q,f=t=>{t=((t%360)+360)%360;return t<60?p+(q-p)*t/60:t<180?q:t<240?p+(q-p)*(240-t)/60:p};
   v=Math.round(f(h+120)*255)<<16|Math.round(f(h)*255)<<8|Math.round(f(h-120)*255);M.set(key,v)}d[i]=v>>16;d[i+1]=v>>8&255;d[i+2]=v&255}}
+// shadow look: everything goes from dark indigo to lilac; what is bright red stays alight
+function sombrear(d,c,w){const L=w*4,N=d.length,E=[];for(let i=0;i<N;i+=4)if(d[i+3]>7&&(!(d[i-1]>7)||!(d[i+7]>7)||!(d[i+3-L]>7)||!(d[i+3+L]>7)))E.push(i);const M=new Map(),K=c[1];for(let i=0;i<d.length;i+=4){if(d[i+3]<8)continue;const key=d[i]<<16|d[i+1]<<8|d[i+2];let v=M.get(key);if(v===undefined){const r=d[i],g=d[i+1],b=d[i+2],l=(r*.3+g*.55+b*.15)/255,q=Math.min(1,Math.pow(l,.85)*K);if(c[2]&&r>150&&r>g*1.9&&r>b*1.5)v=c[2]>=1?0xfff0ff:0xff7ac0;else v=Math.round(14+q*180)<<16|Math.round(6+q*140)<<8|Math.round(34+q*216);M.set(key,v)}d[i]=v>>16;d[i+1]=v>>8&255;d[i+2]=v&255}for(const i of E){d[i]=186;d[i+1]=140;d[i+2]=255}}
 // Scale2x / Scale3x: bigger bosses without blur
 function epx(src,w,h,n){const S=new Uint32Array(src.data.buffer),O=new Uint32Array(w*h*n*n),W2=w*n,g=(x,y)=>x<0||y<0||x>=w||y>=h?0:S[y*w+x];
  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const E=S[y*w+x],B=g(x,y-1),D=g(x-1,y),F=g(x+1,y),H=g(x,y+1),o=y*n*W2+x*n;
@@ -61,7 +63,7 @@ function epx(src,w,h,n){const S=new Uint32Array(src.data.buffer),O=new Uint32Arr
  return new ImageData(new Uint8ClampedArray(O.buffer),W2,h*n)}
 const SATL=new Map(),BIGQ=[];
 function atlasOf(n,c,up){const d=SPR[n],im=d&&SIMG[d.i];if(!im)return null;if(!c&&!up)return im;const k=n+'|'+(c||'')+'|'+(up||0);let a=SATL.get(k);if(a)return a;const w=im.width,h=im.height;a=mkCanvas(w,h);let g=a.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);
- let id=g.getImageData(0,0,w,h);if(c)recolor(id.data,c);if(up>=2){const e=epx(id,w,h,up);a=mkCanvas(e.width,e.height);a.getContext('2d').putImageData(e,0,0);BIGQ.push(k);if(BIGQ.length>4)SATL.delete(BIGQ.shift())}else g.putImageData(id,0,0);SATL.set(k,a);return a}
+ let id=g.getImageData(0,0,w,h);if(c)recolor(id.data,c,w);if(up>=2){const e=epx(id,w,h,up);a=mkCanvas(e.width,e.height);a.getContext('2d').putImageData(e,0,0);BIGQ.push(k);if(BIGQ.length>4)SATL.delete(BIGQ.shift())}else g.putImageData(id,0,0);SATL.set(k,a);return a}
 const qk=k=>{const K=SK_();return Math.max(1,Math.round(k*K))/K};// scale that keeps whole device pixels
 // x,y = feet position · y0/y1 = rows to draw (art pixels from the feet) · qx,qy = squash
 function sprDraw(n,c,up,fi,x,y,flip,k,al,fl,y0,y1,qx,qy){const d=SPR[n],im=atlasOf(n,c,up);if(!im)return;const F=d.F,o=fi*6,U=up||1,S=PX*U*(k||1);let sx=F[o],sy=F[o+1],w=F[o+2],h=F[o+3],ox=F[o+4],oy=F[o+5];if(w===undefined)return;
@@ -122,12 +124,14 @@ function buildChunk(mi,cx,cy){const T=TER[mi],V=MAPVIS[mi],D=DM[mi],cn=mkCanvas(
  for(let j=0;j<N;j++)for(let i=0;i<N;i++){lq[j*N+i]=terLiq(mi,i0+i,j0+j)?1:0;tp[j*N+i]=terTop(mi,i0+i,j0+j)?1:0;if(dp)dp[j*N+i]=terDeep(mi,i0+i,j0+j)?1:0}
  const R=srand(hsh(cx*7+mi*1001+WSEED,cy*13+5));for(let i=0;i<4;i++)R();
  const put=(q,x,y)=>{if(q>=0)g.drawImage(IMG.t,(q&15)*32,(q>>4)*32,32,32,x*32,y*32,32,32)},full=(s,r)=>{const f=TERS[s].f;return f[Math.floor((r<.8?r/.8*.5:.5+(r-.8)*2.5)*f.length)]},mk=(a,x,y)=>a[y*N+x]|a[y*N+x+1]<<1|a[(y+1)*N+x]<<2|a[(y+1)*N+x+1]<<3;
+ if(mi===MENTE)menVazio(g,cx,cy);
  if(IMG.t)for(let y=0;y<CH;y++)for(let x=0;x<CH;x++){const a=T.l1?mk(tp,x,y):0,b=mk(lq,x,y);
-  if(a!==15){let s=T.base;if(mi===2&&vnoise((i0+x)*.16,(j0+y)*.16,31)>.18)s='lajeb';put(full(s,R()),x,y)}
+  if(a!==15&&mi!==MENTE){let s=T.base;if(mi===2&&vnoise((i0+x)*.16,(j0+y)*.16,31)>.18)s='lajeb';put(full(s,R()),x,y)}
   if(a)put(a===15?full(T.l1,R()):TERS[T.l1].m[a],x,y);
   if(b){put(b===15?full(T.l2,R()):TERS[T.l2].m[b],x,y);if(b===15&&T.liq&&R()<.5)wat.push([(i0+x+R())*TILE,(j0+y+R())*TILE,R()*9])}
   if(dp){const d=mk(dp,x,y);if(d)put(d===15?full(T.l3,R()):TERS[T.l3].m[d],x,y)}
   if(mi===TMAP&&townPave(i0+x,j0+y))put(full((i0+x+j0+y)%7===0?'pracab':'praca',R()),x,y)}
+ if(mi===MENTE)menPiso(g,cx,cy);
  const vt=(x,y)=>{const i=Math.round(x/32),j=Math.round(y/32),k=Math.max(0,Math.min(CH,j))*N+Math.max(0,Math.min(CH,i));return lq[k]?2:tp[k]?1:0};
  const spr=(n,x,y)=>{const f=DECS[n]&&DECS[n][0];if(!f||!IMG.d)return;x=Math.round(Math.max(f[2]/2+1,Math.min(CPX-f[2]/2-1,x)));y=Math.round(Math.max(f[3]+1,Math.min(CPX-1,y)));g.drawImage(IMG.d,f[0],f[1],f[2],f[3],x-Math.round(f[2]/2),y-f[3],f[2],f[3]);const G_=DGLOW[n];if(G_)gl.push([cx*CW+x*PX,cy*CW+y*PX+G_[2]*.6,G_[1],G_[0]])};
  const shd=(x,y,w)=>{g.fillStyle=V.sh;g.beginPath();g.ellipse(x,y,w,w*.36,0,0,7);g.fill()};
@@ -152,6 +156,7 @@ function buildChunk(mi,cx,cy){const T=TER[mi],V=MAPVIS[mi],D=DM[mi],cn=mkCanvas(
 const VISC=[];
 function drawGround(mi,cx,cy){VISC.length=0;ctx.imageSmoothingEnabled=false;const mg=mi===APTO?60:8,x0=Math.floor((cx-VW-mg)/CW),x1=Math.floor((cx+VW+mg)/CW),y0=Math.floor((cy-VH-8)/CW),y1=Math.floor((cy+VH+8)/CW);
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const c=chunk(mi,x,y);VISC.push(c);ctx.drawImage(c.c,snap(c.x),snap(c.y),CW,CW)}
+ if(mi===MENTE)menOlhos(cx,cy);
  // sparkles on water, bubbles on lava
  if(!LOW){const t=performance.now()/1000,lv=LIQGL[TER[mi].liq];for(const c of VISC)for(const w of c.wat){const k=(t*(lv?.5:.7)+w[2])%3;if(k<1){const a=Math.sin(k*Math.PI);if(lv){add(1);glow(w[0],w[1],16+k*14,TER[mi].liq==='acido'?'#d8ff7a':'#ffb040',a*.5);add(0)}else{ctx.fillStyle='rgba(235,250,255,'+(a*.6)+')';ctx.fillRect(snap(w[0]-4.5),snap(w[1]),9,1.5);ctx.fillRect(snap(w[0]+1.5),snap(w[1]+4.5),6,1.5)}}}}}
 function tallNear(cx,cy,out){const X=VW+80,Y=VH+10;for(const c of VISC)for(const d of c.tall)if(Math.abs(d.x-cx)<X+(d.w>200?80:0)&&d.y>cy-Y&&d.y-d.h<cy+Y)out.push(d);
@@ -181,7 +186,7 @@ const vis=(x,y,m)=>{const p=!COS&&cinCam()||nMe();return Math.abs(x-p.x)<VW+m&&M
 const elK=()=>{const K=SK_();return(K+Math.max(1,Math.round(K/3)))/K};
 function mobFrame(e,d){const A=d.A,dir=d.side?1:e.dir;if(A.t&&e.at>0){const l=A.t[dir];if(l&&l.length)return l[e.at>.45?Math.floor(e.ph*9)%l.length:Math.min(l.length-1,Math.floor((1-e.at/.45)*l.length))]}
  if(A.h&&e.stun>0)return A.h[0];const w=A.w[dir],n=w.length,f=n>7?Math.max(5,e.spd/8.5):n>4?8:6;return w[Math.floor(e.ph*f)%n]}
-function drawEnemy(e){const p=G.p;if(e.dead&&e.type==='casal')return;
+function drawEnemy(e){const p=G.p;if(e.dead&&(e.type==='casal'||e.type==='filosombra'))return;
  if(e.prop){decSpr(e.dn,0,e.x+(e.flash>0?Math.sin(G.t*90)*2:0),e.y+10,1);return}
  if(e.zz){decSpr('bau',0,e.x,e.y+10,1);if(Math.sin(G.t*3+e.x)>.94){add(1);glow(e.x+6,e.y-16,12,'#fff0a0',.9,true);add(0)}return}
  const d=SPR[e.s];if(!d)return;const k=e.boss?1:e.elite?qk((e.k||1)*elK()):e.k&&e.k!==1?qk(e.k):1,fy=e.y+e.r*.55,hv=e.fly?e.fly+Math.sin(e.ph*4)*3:0,z=(e.z||0)+hv,flip=e.face<0&&(d.side||e.dir===1);
@@ -190,7 +195,7 @@ function drawEnemy(e){const p=G.p;if(e.dead&&e.type==='casal')return;
  let qx=1,qy=1;if(e.sq>0&&!e.boss){const s=e.sq/.12;qx=1+.16*s;qy=1-.16*s}else if(e.b==='hop'&&e.z<=0&&!e.stun){qx=1.1;qy=.88}else if(e.bm===1&&(e.b==='lunge'||e.b==='charge')){qx=1.1;qy=.9}
  const tele=e.bm===1&&(e.b==='lunge'||e.b==='charge'||e.b==='slam')||(e.boss&&e.mode==='tele'),sx=tele?Math.sin(G.t*60)*1.5:0,wet=e.liq&&!e.fly&&z<2;
  sprDraw(e.type==='casal'&&casVoa()?'casal_f':e.s,e.c,e.up,mobFrame(e,d),e.x+sx,fy-z+(wet?5:0),flip,k,e.b==='ghost'?.72:null,e.flash>0?(e.boss?.3:.75):tele?.22+.22*Math.sin(G.t*28):0,null,wet?-5:null,qx,qy);
- if(e.type==='moca')mocaBarco(e);else if(e.type==='casal')casRoda(e);
+ if(e.type==='moca')mocaBarco(e);else if(e.type==='filosombra')euIcone(e);else if(e.type==='casal')casRoda(e);
  if(wet&&!LOW){ctx.strokeStyle='rgba(230,248,255,.55)';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(e.x,fy+1,e.r*.9+Math.sin(e.ph*5)*1.5,e.r*.32,0,0,7);ctx.stroke()}
  if(e.type==='b_gosma'||e.type==='b_gosmagelo')crown(e.x+(flip?-6:6),fy-z-d.h*PX*qy+8,1.1);
  const top=fy-z-d.h*PX*(e.up||1)*k;

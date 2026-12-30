@@ -35,10 +35,10 @@ const TER=[
  {base:'apma',l1:null,l2:null,t1:9,t2:9,liq:null,pf:()=>false}];
 function av(v,n){return((v%n)+n)%n}
 const HOT={lava:1,acido:1},SLOWL={agua:.86,lodo:.76};
-let MODREF;const APTO=13,TMAP=14;// index of the village in the terrain tables
+let MODREF;const APTO=13,MENTE=14,TMAP=15;// index of the village in the terrain tables
 let WSEED=0;
 // landmarks: houses, towers, ruins and camps, always the same place for the same world
-const lmOf=(mi,cx,cy)=>{if(mi>=APTO||Math.abs(cx)+Math.abs(cy)<2)return -1;const h=hsh(cx*53+mi*977+WSEED*3,cy*71+11);return h%13===0?(h>>>8)%LMK[mi].length:-1};
+const lmOf=(mi,cx,cy)=>{if(mi===APTO||mi>=TMAP||Math.abs(cx)+Math.abs(cy)<2)return -1;const h=hsh(cx*53+mi*977+WSEED*3,cy*71+11);return h%13===0?(h>>>8)%LMK[mi].length:-1};
 const lmDist=(mi,i,j)=>{const cx=Math.floor(i/8),cy=Math.floor(j/8);return lmOf(mi,cx,cy)<0?99:Math.hypot(i-cx*8-4,(j-cy*8-4.6)*1.1)};
 function terLiq(mi,i,j){if(mi===TMAP)return townLiq(i,j);const T=TER[mi];if(T.pf)return T.pf(i,j)||lmDist(mi,i,j)<4.6;if(mi===2){const a=((i%22)+22)%22,b=((j%30)+30)%30;return(a>8&&a<13)||(b>13&&b<17)}
  const r=Math.hypot(i,j);if(r<7||lmDist(mi,i,j)<4.7)return false;if(T.pg&&T.pg(i,j)<0)return false;return liqN(mi,i,j)>T.t2+(r<11?.35:0)}
@@ -285,7 +285,7 @@ function killBoss(e){const p=G.p;const br=e.def&&e.def.brinca;if(br)mocaFim(e);
  shakeIt(.7);G.flash=.6;sfx('boom');G.bossK++;stIn('b',e.type);G.items.push({x:e.x,y:e.y,k:'bau'});for(const q of G.eproj)q.life=Math.min(q.life,.25);G.hz.length=0;
  const n=e.sec?4:G.endless?3:2;for(let i=0;i<n;i++)G.items.push({x:e.x+(i-1)*34,y:e.y+28,k:'equip',bo:e.type,rar:e.sec?rollRar(lootW([0,0,45,45,6])):rollRar(lootW([0,40,45,15,.8]))});
  for(let i=0;i<(e.sec?24:12);i++)G.items.push({x:e.x+rnd(-60,60),y:e.y+rnd(-55,55),k:'moeda',v:5+Math.round(G.lv*2)});
- const eg=EGGS[e.type];if(eg&&Math.random()<(e.sec?(save.pt[eg]?.4:1):.14*Math.min(2.5,p.luck)))G.items.push({x:e.x,y:e.y-26,k:'ovo',pet:eg});
+ const eg=EGGS[e.type];if(eg&&Math.random()<(e.sec||e.type==='filosombra'?(save.pt[eg]?.4:1):.14*Math.min(2.5,p.luck)))G.items.push({x:e.x,y:e.y-26,k:'ovo',pet:eg});
  fx('boom',e.x,e.y,170,.7,'#ffe28a');fx('ring',e.x,e.y,240,.8,'#fff3c0');sparks(e.x,e.y,'#ffd24a',30,420);
  if(e.clean){stAdd('semdano');}if(p.hp<p.maxHp*.1)stAdd('perto');
  if(e.mega){stAdd('mega');for(let i=0;i<8;i++)G.items.push({x:e.x+Math.cos(i*.785)*60,y:e.y+Math.sin(i*.785)*46,k:'equip',bo:e.type,rar:rollRar(lootW([0,0,15,60,25]))});for(let i=0;i<40;i++)G.items.push({x:e.x+rnd(-120,120),y:e.y+rnd(-100,100),k:'moeda',v:30+Math.round(G.lv*12)});G.flash=1;fx('boom',e.x,e.y,320,1,'#c890ff');G.nextBoss=Math.max(G.nextBoss,G.t+90)}
@@ -319,7 +319,7 @@ function stunE(e,s){if(e.boss)guardStun(e);if(!e.boss&&!e.dead&&!e.prop)e.stun=M
 
 // ================= SPAWN =================
 function ringPos(extra){if(nOn())return nRing(extra);const p=G.p,a=Math.random()*TAU,d=Math.hypot(VW,VH)+44+(extra||0);return[p.x+Math.cos(a)*d,p.y+Math.sin(a)*d]}
-const mapTint=ty=>{const t=MAPS[G.map].tint;return t&&ty in t?t[ty]:MON[ty].c||null};
+let mapTint=ty=>{const t=MAPS[G.map].tint;return t&&ty in t?t[ty]:MON[ty].c||null};
 // kinds of monster that count together for achievements
 const KGRP={gosmazul:'gosma',gosmarosa:'gosma',gosmaven:'gosma',gosmametal:'gosma',morcegosom:'morcego',morcegofogo:'morcego',aranhamec:'aranha',aranhafogo:'aranha',golemgelo:'golem',golemlava:'golem',golemferro:'golem',golemraio:'golem',guardiao:'golem',lobobranco:'lobo',esqgelo:'esqueleto',goblinxama:'goblin',vampira:'vampiro'};
 const MCOLS={gosma:'#7fe06a',abelha:'#ffd23f',cogumelo:'#ff5a4a',goblin:'#7fa84a',javali:'#c88a4a',lobo:'#a9acb8',planta:'#ffb84a',orc:'#6a9a4a',golem:'#9aa6b0',cobra:'#d05a6a',minhoca:'#e0a878',salamandra:'#ff8a3a',mumia:'#e8dcb8',lagarto:'#7fc06a',minotauro:'#a8744a',morcego:'#9a6ad8',esqueleto:'#e8e4d8',esqarq:'#e8e4d8',zumbi:'#7fa06a',fantasma:'#d8f0d0',olho:'#d04a4a',mimico:'#c88a3a',vampiro:'#c02a3a',bruxagelo:'#9fe0ff',imp:'#d04a3a',troll:'#7fa8c8',aranha:'#8a6a9a',espantalho:'#e0a840',goblinxama:'#7fa84a',lobisomem:'#8a7a6a',cultista:'#a02a3a',demonio:'#d03a2a',gosmazul:'#4a90e0',caranguejo:'#d06a4a',aguaviva:'#5ae0ff',tartaruga:'#a8a030',pirata:'#b0a890',sereia:'#4ac07a',tubarao:'#7a9ac8',bucaneiro:'#a06a40',enguia:'#6af0ff',borboleta:'#c06aff',tengu:'#8a7ab8',ninja:'#5a5a6a',raiju:'#4ac8e8',mariposa:'#ff5af0',samurai:'#c86a40',kitsune:'#ff9a3a',oni:'#d8503a',sapo:'#4ac84a',mosquito:'#c04a5a',sanguessuga:'#b05a5a',gosmaven:'#a0d040',sapoesp:'#d0a840',lanceiro:'#4a8a4a',brejo:'#6a7a3a',bruxapant:'#6a9a4a',trepadeira:'#9a9a6a',vermepant:'#a8c050',morcegosom:'#5a4a80',caveira:'#e8e8e8',espectro:'#d8d8f0',cao:'#c03a20',espada:'#6af0d8',necro:'#6a5ac8',armadura:'#a0a8b8',vampira:'#c02a4a',gosmametal:'#b0b0c0',esfera:'#a8b0c0',drone:'#6a7080',aranhamec:'#a0a8b8',torreta:'#5a6070',automato:'#d0a860',golemferro:'#909098',golemraio:'#7af0ff',querubim:'#ffffff',raioglobo:'#5a7aff',harpia:'#b08a50',vento:'#a8d8d8',ofanim:'#ffd86a',anjo:'#ffffff',grifo:'#d8a060',valquiria:'#e8e8ff',guardiao:'#d8d8f0'};

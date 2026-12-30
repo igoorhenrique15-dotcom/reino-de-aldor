@@ -54,6 +54,7 @@ No site, ou com um servidor simples na pasta do projeto: `python3 -m http.server
 | `art/` | Scripts Python que montam os sprites, mapas, ícones, chapéus, moradores e créditos |
 | `art/heroes_evo.py`, `art/evolib.py`, `art/fx_evo.py`, `art/build_evo.py` | Heróis da 2ª e 3ª evolução e os efeitos `ev*` das magias finais; `python3 art/build_evo.py` gera `src/sprites2.js` |
 | `src/apto.js`, `art/build_apto.py` | Mapa Apartamento Trancado (13): cômodos sem fim, portas com cadeado e móveis; as peças entram no atlas por `art/build_maps.py` seguido de `art/webp.py` |
+| `src/mentedata.js`, `src/mente.js` | A Mente do Filósofo (lugar secreto, abre com uma vitória do Filósofo): chão, frases, olhos e a sombra que copia as magias do jogador |
 | `src/casal.js`, `src/casaldata.js`, `art/build_casal.py` | Chefe Casal do Apartamento: golpes, falas, moedas ao apanhar e a despedida dele pela porta |
 | `src/filosofo.js`, `src/filofx.js`, `src/filomac.js`, `src/filodata.js`, `art/build_filosofo.py` | Classe Filósofo: regras das magias, desenhos, camada macabra (mãos de osso, almas, corvos, correntes, raios negros), aura e o personagem tatuado |
 | `src/bolsa.js` | Bolsa: setas de melhor ou pior, marcar vários itens (travar, desmanchar) e montagens salvas na tela do mapa |

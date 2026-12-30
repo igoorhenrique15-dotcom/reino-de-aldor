@@ -198,7 +198,7 @@ if(CONTA_ON){
   else if(D.n==='cod'){try{await navigator.clipboard.writeText(NET.cod);ctNota('Código copiado!')}catch(x){ctNota('Código: '+NET.cod)}}
   else if(D.n==='copia'){try{await navigator.clipboard.writeText(nLink());ctNota('Link copiado!')}catch(x){ctNota(nLink())}}
   else if(D.k){save.sel=D.k;persist();sfx('coin');nHello();nView('grupo')}
-  else if(D.m){const L=MORD.filter(id=>save.mapU[id]).concat(ESPS),i=(L.indexOf(save.map)+ +D.m+L.length)%L.length;save.map=L[i];fixDif();persist();sfx('coin');nView('grupo');nLobby()}
+  else if(D.m){const L=MORD.filter(id=>save.mapU[id]).concat(ESPS.filter(id=>save.mapU[id])),i=(L.indexOf(save.map)+ +D.m+L.length)%L.length;save.map=L[i];fixDif();persist();sfx('coin');nView('grupo');nLobby()}
   else if(D.d){save.dif=(save.dif|0)+ +D.d;fixDif();persist();sfx('coin');nView('grupo');nLobby()}
   else if(D.n==='comeca'&&NET&&NET.up){const c={map:save.map,dif:save.dif,rf:(praForca(),MAPS[PRAIA].ref),seed:Math.floor(Math.random()*4000)*9};nR(['start',c]);hideAll();nStart(c)}});
  $('salab').addEventListener('input',e=>{if(e.target.id==='scod'){const v=e.target.value=e.target.value.replace(/\D/g,'').slice(0,4);if(v.length===4)nJoin(v)}});
