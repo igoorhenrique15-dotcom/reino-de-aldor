@@ -180,6 +180,6 @@ addEventListener('keydown',e=>{if(e.repeat||/^(INPUT|TEXTAREA|SELECT)$/.test(e.t
 {const f=addNum;addNum=(x,y,v,c,k)=>{if(supNum&&++supNum%7)return;f(x,y,v,c,k)}}
 {const f=wName;wName=id=>id==='supremo'?'Golpe supremo':f(id)}
 {const f=update;update=dt=>{f(dt);if(G&&!G.over&&!(G.dying>0))supTick(dt)}}
-{const f=opcHtml;opcHtml=()=>f()+`<button data-op="sup" aria-pressed="${!!save.supa}">Golpe supremo: ${save.supa?'solta sozinho':'eu solto no botão'}</button>`}
+{const f=opcHtml;opcHtml=()=>f()+`<button data-op="fora" aria-pressed="${save.fora!==0}">Com o jogo fechado: ${save.fora!==0?'a partida continua':'fica pausado'}</button><button data-op="sup" aria-pressed="${!!save.supa}">Golpe supremo: ${save.supa?'solta sozinho':'eu solto no botão'}</button>`}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[data-op=sup]');if(!b)return;save.supa=save.supa?0:1;persist();optPinta();sfx('coin')});
 const supCard=c=>`<div class="shopi supc" style="--c:${SUP[c].c}">${img('x:sup_'+c)}<div><small class="gold">Golpe supremo</small><b>${SUP[c].n}</b><small>${SUP[c].d}</small><small>A barra enche matando. Quando brilhar, ${PCK?'aperte '+kb('sup').toUpperCase()+' ou espaço':'toque no botão'}.</small></div></div>`;

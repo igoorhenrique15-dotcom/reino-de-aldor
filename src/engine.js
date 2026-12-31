@@ -1,6 +1,6 @@
 // ================= ENGINE: helpers =================
 const pick=a=>a[Math.floor(Math.random()*a.length)],rnd=(a,b)=>a+Math.random()*(b-a),TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
-const angd=(a,b)=>{const d=a-b;return Math.atan2(Math.sin(d),Math.cos(d))};
+const angd=(a,b)=>{const d=(a-b)%TAU;return d>Math.PI?d-TAU:d<-Math.PI?d+TAU:d};
 function hsh(x,y){let h=(x*73856093)^(y*19349663);h=Math.imul(h^(h>>>13),1274126177);return(h^(h>>>16))>>>0}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function stAdd(k,n){save.st[k]=(save.st[k]||0)+(n==null?1:n)}
@@ -184,8 +184,8 @@ function cDead(a){let j=0;for(let i=0;i<a.length;i++){const x=a[i];if(!x.dead)a[
 function cLife(a){let j=0;for(let i=0;i<a.length;i++){const x=a[i];if(x.life>0)a[j++]=x}a.length=j}
 function cGot(a){let j=0;for(let i=0;i<a.length;i++){const x=a[i];if(!x.got)a[j++]=x}a.length=j}
 // ================= SPATIAL HASH =================
-const CELL=64,hash=new Map();
-function buildHash(){if(hash.size>3000)hash.clear();else for(const a of hash.values())a.length=0;for(const e of G.enemies){if(e.dead)continue;const k=Math.floor(e.x/CELL)*100003+Math.floor(e.y/CELL);let a=hash.get(k);if(!a){a=[];hash.set(k,a)}a.push(e)}}
+const CELL=64,hash=new Map(),HUSO=[];
+function buildHash(){for(const a of HUSO)a.length=0;HUSO.length=0;if(hash.size>3000)hash.clear();for(const e of G.enemies){if(e.dead)continue;const k=Math.floor(e.x/CELL)*100003+Math.floor(e.y/CELL);let a=hash.get(k);if(!a){a=[];hash.set(k,a)}if(!a.length)HUSO.push(a);a.push(e)}}
 function near(x,y,r,cb){const m=r+52,x0=Math.floor((x-m)/CELL),x1=Math.floor((x+m)/CELL),y0=Math.floor((y-m)/CELL),y1=Math.floor((y+m)/CELL);
  for(let cx=x0;cx<=x1;cx++)for(let cy=y0;cy<=y1;cy++){const a=hash.get(cx*100003+cy);if(a)for(let i=0;i<a.length;i++){const e=a[i];if(!e.dead)cb(e)}}}
 function inView(e){const p=G.p;return Math.abs(e.x-p.x)<VW+20&&Math.abs(e.y-p.y)<VH+20}

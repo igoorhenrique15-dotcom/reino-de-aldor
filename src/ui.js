@@ -65,7 +65,7 @@ function showMenu(){G=null;showHud(false);leaveTown();if(hatTick().length)persis
  const n=achOpen().length;$('mnav').innerHTML=guMenu()+misMenu()+rkMenu()+mdMenu()+[['char','cls:'+cls,'Personagem',H.pt||hatNew()],['shop','x:ouro','Loja'],['forge','x:forja','Forja'],['petso',save.pet?'pet:'+save.pet:'pet:gosmo','Pets'],['acho','x:coroa','Conquistas',n],['albumo','x:carta','Álbum']].map(([k,ic,t,b])=>`<button data-o="${k}">${img(ic)}${t}${b?`<span class="bdg">${b}</span>`:''}</button>`).join('');
  const lk=MORD.find(id=>!save.mapU[id]),nx=lk!=null?`Próximo lugar: ${MAPS[lk].nome}`:'Todos os lugares abertos';$('mbest').textContent='Melhor tempo: '+fmt(save.best)+(save.vit?' · Vitórias: '+save.vit:'')+' · '+nx;
  {const n=vilProntos();$('btown').innerHTML='Passear na Vila de Yngvar'+(n?`<span class="bdg">${n}</span>`:'')+`<small>${n?(n>1?n+' pedidos prontos para entregar':'um pedido pronto para entregar'):'pedidos dos moradores, loja, forja e pets'}</small>`}
- const rs=loadRunSnap(),cb=$('bcontrun');if(rs){cb.style.display='';cb.innerHTML='Continuar partida<small>'+evTit(rs.p)+' · Nv '+rs.p.lv+' · '+fmt(rs.t)+' · '+MAPS[rs.map].nome+(rs.dif?' · '+difOf(rs.dif).n:'')+'</small>';cb.onclick=()=>resumeRun(rs)}else cb.style.display='none';
+ const rs=loadRunSnap(),cb=$('bcontrun');if(rs){cb.style.display='';cb.innerHTML='Continuar partida<small>'+evTit(rs.p)+' · Nv '+rs.p.lv+' · '+fmt(rs.t)+' · '+MAPS[rs.map].nome+(rs.dif?' · '+difOf(rs.dif).n:'')+'</small>';cb.onclick=()=>foraRetoma(rs)}else cb.style.display='none';
  const y=$('menu').scrollTop;$('bsala').style.display=nBotao();openOv('menu');$('menu').scrollTop=y;ctPorta();nInvite();amMenu()}
 $('bplay').onclick=()=>{if(NET)nClose();save.town=false;newRun(save.sel)};$('btown').onclick=()=>enterTown();
 $('maps').addEventListener('click',e=>{if(e.target.closest('button'))showMap()});
@@ -216,7 +216,7 @@ function dmgHtml(){const ent=Object.entries(G.dmgBy).sort((a,b)=>b[1]-a[1]);if(!
 function togglePause(){if(!G||G.over||G.modal||G.dying>0)return;G.paused=!G.paused;
  if(G.paused){const p=G.p;storeRun();gfxTx();$('pinfo').innerHTML=`${modoH('pausa')||''}<div class="stat"><span>Mapa</span><b>${MAPS[G.map].nome}</b></div><div class="stat"><span>Dificuldade</span><b style="color:${G.D.c}">${G.D.n}</b></div><div class="stat"><span>Tempo</span><b>${fmt(G.t)}</b></div>${forcaN()?`<div class="stat"><span>Força dos monstros</span><b>vida ${pct(forcaHp())} · dano ${pct(forcaDm())} · XP ${pct(forcaXp())}</b></div>`:''}<div class="stat"><span>Vida</span><b>${Math.ceil(p.hp)}/${p.maxHp}</b></div>${misPausa()}<h3>Magias</h3>${buildHtml()}${caPausa()}<h3>Status</h3>${statGrid(p)}${dmgHtml()}`;$('pause').classList.add('on')}
  else{$('pause').classList.remove('on');$('sair').classList.remove('on')}}
-$('pb').onclick=togglePause;$('bres').onclick=togglePause;
+$('pb').onclick=$('bres').onclick=()=>togglePause();
 const MGN=['completas','leves','escondidas'],gfxTx=()=>{$('bgfx').textContent='Gráficos: '+(save.lowfx?'leves':'completos');optPinta();$('bcine').textContent='Entrada do chefe: '+(save.cine===false?'só o nome':'câmera')};$('bcine').onclick=()=>{save.cine=save.cine===false;persist();gfxTx()};
 function setMg(v,auto){MG=v;save.mg=v;if(!auto)save.mgm=1;setGfx();FT.bad=0;if(v||!auto&&save.fxn<2)save.fxn=v?2-v:4;optFx();persist();syncBtns();gfxTx()}
 $('bgfx').onclick=()=>{save.lowfx=!save.lowfx;setGfx();persist();gfxTx()};
@@ -246,20 +246,20 @@ function endRun(){
 $('endi').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.it)showItem(+b.dataset.it)});
 $('bendc').onclick=()=>{const c=save.sel,a=heroPow(c);equipBest(c);const d=heroPow(c)-a;sfx('evo');$('bendc').textContent=d>0?'Equipado! +'+fmtN(d)+' de poder':'Já está com os melhores'};
 $('bagain').onclick=()=>{if(NET&&NET.up)return nView('grupo');if(!ctPorta()){const m=G&&G.modo,M=m&&modoDe(m.id);if(M)return M.denovo?M.denovo(m):M.abre();newRun(save.sel)}};const leaveEnd=()=>save.town?enterTown([0,-6.4]):showMenu();$('bmenu').onclick=leaveEnd;$('bemap').onclick=()=>{leaveEnd();showMap()};
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&!G.over){storeRun();if(!G.paused&&!G.modal)togglePause()}});
-addEventListener('pagehide',()=>{if(G&&!G.over)storeRun()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&!G.over){if(foraSai())return;storeRun();if(!G.paused&&!G.modal)togglePause()}});
+addEventListener('pagehide',()=>{if(G&&!G.over&&!foraSai())storeRun()});
 
 // ================= LOOP =================
 let last=performance.now(),storeT=0;const FT={acc:0,n:0,bad:0};
 // one bad frame must never freeze the game: note it, clean the canvas and go on
 let ERRN=0;
 function loop(now){requestAnimationFrame(loop);const raw=(now-last)/1000,dt=Math.min(.05,raw);last=now;try{
- if(G&&!G.paused&&!G.over&&(!G.modal||NET&&NET.run&&G.modal!=='win')&&!nHalt()&&!cinTick(dt)){update(dt);if(save.spd2&&!NET&&G&&!G.modal&&!G.over&&!cinStop())update(dt);
+ const fq=FRA?foraQuadro():true;if(!FRA&&G&&!G.paused&&!G.over&&(!G.modal||NET&&NET.run&&G.modal!=='win')&&!nHalt()&&!cinTick(dt)){update(dt);if(save.spd2&&!NET&&G&&!G.modal&&!G.over&&!cinStop())update(dt);
   if(raw<.2){FT.acc+=raw;FT.n++;FT.q=(FT.q||0)+raw;FT.qn=(FT.qn||0)+1;if(FT.qn>=30){const qa=FT.q/FT.qn;FT.q=0;FT.qn=0;if(qa>1/48)PQ=Math.max(.3,PQ-.12);else if(qa<1/57)PQ=Math.min(PQM,PQ+.04)}if(FT.n>=90){const avg=FT.acc/FT.n;FT.acc=0;FT.n=0;if(avg>1/34){if(++FT.bad>=3){FT.bad=0;if(!save.lowfx){save.lowfx=true;setGfx();persist();banner('Modo leve ativado')}else if(!MG&&!save.mgm){setMg(1,1);banner('Magias leves ativadas')}}}else FT.bad=0}}
   if((storeT+=raw)>4){storeT=0;storeRun()}}
- render(dt);if(NET)nPauseState();if(!G||G.modal)drawPortraits(now/1000);}catch(e){if(ERRN++<5)console.error(e);try{if(ctx.reset)ctx.reset()}catch(_){}}}
+ if(fq)render(dt);if(NET)nPauseState();if(!G||G.modal)drawPortraits(now/1000);}catch(e){if(ERRN++<5)console.error(e);try{if(ctx.reset)ctx.reset()}catch(_){}}}
 resize();
-function boot(){const l=$('load');if(l)l.remove();torArte();showMenu();ctInicio();const hot=window.claude&&window.claude.hot;try{if(hot&&hot.snapshot)hot.snapshot(()=>({run:snapRun()}));if(hot&&hot.ready)hot.ready(d=>{if(d&&d.run&&d.run.v===2&&!G)resumeRun(d.run)})}catch(e){}}
+function boot(){const l=$('load');if(l)l.remove();torArte();showMenu();ctInicio();foraAbre();const hot=window.claude&&window.claude.hot;try{if(hot&&hot.snapshot)hot.snapshot(()=>({run:snapRun()}));if(hot&&hot.ready)hot.ready(d=>{if(d&&d.run&&d.run.v===2&&!G)resumeRun(d.run)})}catch(e){}}
 if(document.fonts&&document.fonts.load)document.fonts.load('20px "Lilita One"').catch(()=>{});
 if(typeof Image!=='undefined')loadArt(k=>{const b=$('loadb');if(b)b.style.width=Math.round(k*100)+'%'},boot,()=>{const l=$('load');if(l){l.insertAdjacentHTML('beforeend','<p style="margin:14px 0 8px;font-weight:800">A internet falhou no meio do caminho.</p><button id="lrep" style="width:240px">Tentar de novo</button>');$('lrep').onclick=()=>location.reload()}});else boot();
 requestAnimationFrame(loop);

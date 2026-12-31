@@ -378,6 +378,7 @@ small.ef,.cbx small.ef{color:#9dffb4!important}.cael{margin:4px 0 8px;padding-le
 /* account and rooms */
 .tpc #conta:not(.so-x) .pcx,.tpc #sala:not(.so-x) .pcx{display:none}.tpc #conta.so-x .row:has(>#ctv),.tpc #sala.so-x .row:has(>#salav){display:none!important}
 @media(max-height:560px){.tpc #shb>.row:last-child{position:static!important;margin:6px 0 0!important;padding:0!important;background:none!important}.tpc #shb>.row:has(>[data-x=eq]){position:sticky;bottom:-14px;z-index:6;margin:6px -16px 0;padding:8px 16px;background:#161d4b}.tpc #shb>.row:has(>[data-x=eq]) button{min-height:42px;padding:3px}}
+#fora{z-index:30;background:rgba(6,8,26,.62)}#fora .box{max-width:460px}.fora-b{position:relative;height:26px;margin:10px 0 4px;border-radius:13px;background:#0a0e2a;border:2px solid var(--line);overflow:hidden}.fora-b i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#ffe28a,#e09a2a)}.fora-b b{position:relative;display:block;text-align:center;font:800 13px/22px Nunito,sans-serif;color:#fff;text-shadow:0 1px 2px #000,0 0 3px #000}.fora-v{display:flex;align-items:center;gap:10px;margin:2px 0 10px;font-weight:800;font-size:13px}.fora-b.hp{flex:1;height:12px;margin:0}.fora-b.hp i{background:linear-gradient(#8dff9a,#2a9a4a)}.fora-f{padding:9px 12px;border-radius:12px;background:rgba(255,200,90,.12);border:1.5px solid rgba(255,200,90,.4);color:#ffe9b8}
 </style>
 <div id="load"><div class="logo">Reino de Yngvar</div><div class="bar"><i id="loadb" style="width:3%"></i></div></div>
 <button class="hb" id="pb" aria-label="Pausar">II</button>
@@ -390,6 +391,7 @@ small.ef,.cbx small.ef{color:#9dffb4!important}.cael{margin:4px 0 8px;padding-le
 <button class="hb" id="ab" aria-label="Escolha automática">AUTO</button>
 <button class="hb" id="gb" aria-label="Auto jogo"><svg viewBox="0 0 32 24" width="26" height="20" aria-hidden="true"><path fill="currentColor" d="M9 3h14c4.4 0 7.6 3.2 8.4 8.2l.6 5c.4 3.4-1.4 5.8-4.2 5.8-2 0-3.2-1.2-4.4-3L21.6 17H10.4l-1.8 2c-1.2 1.8-2.4 3-4.4 3C1.4 22-.4 19.6 0 16.2l.6-5C1.4 6.2 4.6 3 9 3z"/><path fill="#1a2350" d="M7 9h3V6h2v3h3v2h-3v3h-2v-3H7z"/><circle cx="22.6" cy="8.6" r="1.9" fill="#1a2350"/><circle cx="25.8" cy="12.2" r="1.9" fill="#1a2350"/></svg></button>
 
+<div class="ov" id="fora"><div class="box"><div class="hd"><span id="forat"></span></div><div class="bd"><div id="forai"></div><div class="row" id="forab"></div></div></div></div>
 <div class="ov" id="menu"><div class="mwrap">
  <div class="cur" id="mcur"></div>
  <div class="logo">Reino de Yngvar</div>
