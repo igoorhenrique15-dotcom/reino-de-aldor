@@ -1,6 +1,6 @@
 // ================= KINGDOM MAP =================
 // one picture per map, painted with the terrain and scenery of the game itself (built once, when it is first shown)
-const SCN={},SCSEED=7551,SCLM=[1,1,0,2,0,0,0,0,0,0,0,0,0,0,1,0,0,0];let SCQ=[],SCR=false;
+const SCN={},SCSEED=7551,SCLM=[1,1,0,2,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,1,0,0,0,0,0,0,0,0];let SCQ=[],SCR=false;
 function buildScene(mi){const old=WSEED;WSEED=SCSEED;const W0=640,H0=230,S=.8,c=mkCanvas(W0,H0),g=c.getContext('2d');let sx=3,sy=0,best=1e9;
  for(let cy=-34;cy<=34;cy++)for(let cx=-34;cx<=34;cx++)if(lmOf(mi,cx,cy)===SCLM[mi]){const d=cx*cx+cy*cy;if(d<best&&d>8){best=d;sx=cx;sy=cy}}
  if(SALAS.has(mi)){sx=-.5;sy=-1}const ox=sx*256+128-W0/S/2,oy=sy*256+186-168/S,tall=[],gl=[];g.imageSmoothingEnabled=true;g.setTransform(S,0,0,S,-ox*S,-oy*S);

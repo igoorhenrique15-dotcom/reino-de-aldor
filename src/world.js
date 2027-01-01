@@ -131,7 +131,7 @@ function buildChunk(mi,cx,cy){const T=TER[mi],V=MAPVIS[mi],D=DM[mi],cn=mkCanvas(
   if(b){put(b===15?full(T.l2,R()):TERS[T.l2].m[b],x,y);if(b===15&&T.liq&&R()<.5)wat.push([(i0+x+R())*TILE,(j0+y+R())*TILE,R()*9])}
   if(dp){const d=mk(dp,x,y);if(d)put(d===15?full(T.l3,R()):TERS[T.l3].m[d],x,y)}
   if(mi===TMAP&&townPave(i0+x,j0+y))put(full((i0+x+j0+y)%7===0?'pracab':'praca',R()),x,y)}
- if(mi===MENTE)menPiso(g,cx,cy);
+ if(mi===MENTE)menPiso(g,cx,cy);if(mi===MILHO&&IMG.d)milhoPlanta(g,cx,cy);
  const vt=(x,y)=>{const i=Math.round(x/32),j=Math.round(y/32),k=Math.max(0,Math.min(CH,j))*N+Math.max(0,Math.min(CH,i));return lq[k]?2:tp[k]?1:0};
  const spr=(n,x,y)=>{const f=DECS[n]&&DECS[n][0];if(!f||!IMG.d)return;x=Math.round(Math.max(f[2]/2+1,Math.min(CPX-f[2]/2-1,x)));y=Math.round(Math.max(f[3]+1,Math.min(CPX-1,y)));g.drawImage(IMG.d,f[0],f[1],f[2],f[3],x-Math.round(f[2]/2),y-f[3],f[2],f[3]);const G_=DGLOW[n];if(G_)gl.push([cx*CW+x*PX,cy*CW+y*PX+G_[2]*.6,G_[1],G_[0]])};
  const shd=(x,y,w)=>{g.fillStyle=V.sh;g.beginPath();g.ellipse(x,y,w,w*.36,0,0,7);g.fill()};
@@ -142,11 +142,12 @@ function buildChunk(mi,cx,cy){const T=TER[mi],V=MAPVIS[mi],D=DM[mi],cn=mkCanvas(
  if(mi===2)for(let j=0;j<CH;j++)for(let i=0;i<CH;i++){const a=(((i0+i)%22)+22)%22,b=(((j0+j)%30)+30)%30;if((a===7||a===14)&&b%5===2&&!(b>12&&b<18))addT(b%10===2?'braseiro':'pil'+(hsh(i0+i,j0+j)%2+(cx&1?2:0)),i*32,j*32+8);else if((b===12||b===18)&&a%6===1&&!(a>7&&a<14))addT('pil'+(hsh(i0+i,j0+j)%4),i*32,j*32+8)}
  // castle: lamp posts along the avenues
  if(mi===9)for(let j=0;j<CH;j++)for(let i=0;i<CH;i++){const a=av(i0+i,26),b=av(j0+j,24);if((a===25||a===4)&&b%6===1&&b>5&&b<22)addT(b%12===1?'poste':hsh(i0+i,j0+j)%3?'candel':'estb0',i*32,j*32+8);else if((b===23||b===4)&&a%5===2&&a>5&&a<24)addT(a%2?'poste':'ferro',i*32,j*32+8)}
+ if(T.fila)for(let j=0;j<CH;j++)for(let i=0;i<CH;i++)T.fila(i0+i,j0+j,hsh(i0+i,j0+j),n=>lmDist(mi,i0+i,j0+j)>5&&addT(n,i*32,j*32+8));
  const oc=rgVago(mi,cx,cy);const free=(x,y,r)=>{for(const o of oc)if(Math.hypot(o[0]-x,(o[1]-y)*1.5)<r+o[2])return false;return true};
  const forest=vnoise((i0+WSEED)*.045,j0*.045,mi*3+60),nt=Math.round(D.nt*(.55+forest*.9)+R()*.9);
- for(let i=lm<0?0:nt,q=0;i<nt&&q<30;q++){const x=36+R()*(CPX-72),y=40+R()*(CPX-52);const v0=vt(x,y);if((v0===2&&!D.t2)||(mi!==1&&mi!==2&&mi!==5&&!D.any&&v0<1)||(near0&&Math.hypot(x+cx*CPX,y+cy*CPX)<150)||!free(x,y,mi===1||mi===2?34:46))continue;if(rgSem(mi,i0+x/32,j0+y/32))continue;if(mi===2){const a=(((i0+x/32)%22)+22)%22;if(a>6&&a<15)continue}const n=wpick(v0===2&&D.t2?D.t2:D.t,R());oc.push([x,y,20]);addT(n,x,y);i++}
- if(lm<0&&D.r.length&&R()<.42){const x=40+R()*170,y=60+R()*180;if(vt(x,y)!==2&&free(x,y,40)&&!near0){oc.push([x,y,26]);const n=wpick(D.r,R());addT(n,x,y)}}
- if(lm<0&&D.s.length&&hsh(cx*31+WSEED,cy*17+mi)%19===0&&!near0){const n=D.s[hsh(cx,cy)%D.s.length],x=128,y=140;if(vt(x,y)!==2&&free(x,y,30)&&DECS[n])addT(n,x,y)}
+ for(let i=lm<0?0:nt,q=0;i<nt&&q<30;q++){const x=36+R()*(CPX-72),y=40+R()*(CPX-52);const v0=vt(x,y);if((v0===2&&!D.t2)||(T.s0&&v0===1)||(mi!==1&&mi!==2&&mi!==5&&!D.any&&v0<1)||(near0&&Math.hypot(x+cx*CPX,y+cy*CPX)<150)||!free(x,y,mi===1||mi===2?34:46))continue;if(rgSem(mi,i0+x/32,j0+y/32))continue;if(mi===2){const a=(((i0+x/32)%22)+22)%22;if(a>6&&a<15)continue}const n=wpick(v0===2&&D.t2?D.t2:D.t,R());oc.push([x,y,20]);addT(n,x,y);i++}
+ if(lm<0&&D.r.length&&R()<.42){const x=40+R()*170,y=60+R()*180;if(vt(x,y)!==2&&!(T.s0&&vt(x,y)===1)&&free(x,y,40)&&!near0){oc.push([x,y,26]);const n=wpick(D.r,R());addT(n,x,y)}}
+ if(lm<0&&D.s.length&&hsh(cx*31+WSEED,cy*17+mi)%19===0&&!near0){const n=D.s[hsh(cx,cy)%D.s.length],x=128,y=140;if(vt(x,y)!==2&&!(T.s0&&vt(x,y)===1)&&free(x,y,30)&&DECS[n])addT(n,x,y)}
  for(let i=0;i<D.ng;i++){const x=6+R()*(CPX-12),y=12+R()*(CPX-14),v=vt(x,y);let l=v===2?D.w:v===1?D.g:D.d;if(!l.length)continue;if(v===2&&R()<.55)continue;const cl=vnoise((x/32+i0+WSEED)*.4,(y/32+j0)*.4,mi+90);if(v===1&&cl<-.35)continue;spr(wpick(l,R()),x,y)}
  if(mi===TMAP)townChunk(cx,cy,g,tall,gl,shd,R);
  // reeds along the shore

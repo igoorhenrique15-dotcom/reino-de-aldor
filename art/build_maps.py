@@ -374,6 +374,8 @@ def packpng(ims,W):
 import build_apto;build_apto.monta(addt,SETS,DEC)
 # ---------------- hospital, mall and the throne ----------------
 import build_cenas;build_cenas.monta(addt,SETS,DEC)
+# ---------------- the ten lands beyond the throne ----------------
+import build_terras;build_terras.monta(addt,SETS,DEC,globals())
 if __name__=='__main__':
     use=sorted({i for S0 in SETS.values() for v in S0.values() for i in v if i>=0});mp={o:n for n,o in enumerate(use)};TILES[:]=[TILES[i] for i in use]
     for S0 in SETS.values():
@@ -384,7 +386,7 @@ if __name__=='__main__':
     ims=[];ref=[]
     for n,d in DEC.items():
         for k,f in enumerate(d['fr']): ref.append((n,k));ims.append(f)
-    di,pos,ds,db,dc=packpng(ims,1024);D={}
+    di,pos,ds,db,dc=packpng(ims,1536);D={}
     for i,(n,k) in enumerate(ref):
         w,h=ims[i].size;D.setdefault(n,[]).append([pos[i][0],pos[i][1],w,h])
     js='const TERI="%s";\nconst TERS=%s;\nconst DECI="%s";\nconst DECS=%s;\n'%(ti,json.dumps(SETS,separators=(',',':')),di,json.dumps(D,separators=(',',':')))

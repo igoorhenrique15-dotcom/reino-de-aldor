@@ -35,7 +35,7 @@ function salaChunk(mi,cx,cy,cn,g){const P=SALP[mi],X0=cx*CPX,Y0=cy*CPX,tall=[],g
  const flat=(n,x,y)=>{const f=DECS[n]&&DECS[n][0];if(f)g.drawImage(IMG.d,f[0],f[1],f[2],f[3],Math.round(x-f[2]/2)-X0,Math.round(y-f[3]/2)-Y0,f[2],f[3])};
  const put=(n,x,y,s)=>{const f=DECS[n]&&DECS[n][0];if(!f)return;if(s){g.fillStyle=MAPVIS[mi].sh;g.beginPath();g.ellipse(x-X0,y-2-Y0,Math.min(56,f[2]*.5),6,0,0,7);g.fill()}
   if(x<X0||x>=X0+CPX||y<Y0||y>=Y0+CPX)return;const q=DGLOW[n];if(q)gl.push([x*PX,y*PX+q[2]*.9,q[1],q[0]]);tall.push({n,x:x*PX,y:y*PX,w:f[2]*PX,h:f[3]*PX,sw:0,ph:R()*6,an:DANIM[n]||0,gl:q||null})};
- if(IMG.t)for(let y=0;y<CH;y++)for(let x=0;x<CH;x++){const ax=X0+x*32,ay=Y0+y*32,S=P.s(Math.floor((ax-APX)/APW),Math.floor((ay-APY)/APH)),f=TERS[S.f].f,u=Math.pow(R(),2.4),q=S.ck?f[Math.floor(u*f.length/2)*2+(ax/32+ay/32&1)]:f[Math.floor(u*f.length)];g.drawImage(IMG.t,(q&15)*32,(q>>4)*32,32,32,x*32,y*32,32,32)}
+ if(IMG.t)for(let y=0;y<CH;y++)for(let x=0;x<CH;x++){const ax=X0+x*32,ay=Y0+y*32,S=P.s(Math.floor((ax-APX)/APW),Math.floor((ay-APY)/APH)),f=TERS[S.fl?S.fl(av(ax-APX,APW),av(ay-APY,APH)):S.f].f,u=Math.pow(R(),2.4),q=S.ck?f[Math.floor(u*f.length/2)*2+(ax/32+ay/32&1)]:f[Math.floor(u*f.length)];g.drawImage(IMG.t,(q&15)*32,(q>>4)*32,32,32,x*32,y*32,32,32)}
  const[c1,c2]=P.c;for(let q=q0-1;q<=q1+1;q++)for(let r=r0-1;r<=r0+1;r++){const ox=APX+r*APW,oy=APY+q*APH,S=P.s(r,q),x=ox-X0,y=oy-Y0;
   g.fillStyle=c1;g.fillRect(x+176,y-3,160,6);g.fillRect(x-3,y+246,6,106);g.fillStyle=c2;g.fillRect(x+176,y-2,160,2);g.fillRect(x-2,y+246,2,106);
   for(const[a,b]of[[0,176],[336,176]]){const s=g.createLinearGradient(0,y+96,0,y+118);s.addColorStop(0,'rgba(10,8,24,.5)');s.addColorStop(1,'rgba(10,8,24,0)');g.fillStyle=s;g.fillRect(x+a,y+96,b,22)}

@@ -35,7 +35,7 @@ const TER=[
  {base:'apma',l1:null,l2:null,t1:9,t2:9,liq:null,pf:()=>false}];
 function av(v,n){return((v%n)+n)%n}
 const HOT={lava:1,acido:1},SLOWL={agua:.86,lodo:.76};
-let MODREF;const APTO=13,MENTE=14,HOSP=15,MALL=16,TRONO=17,TMAP=18,SALAS=new Set([APTO,HOSP,MALL]);// TMAP: index of the village in the terrain tables · SALAS: places made of rooms
+let MODREF;const APTO=13,MENTE=14,HOSP=15,MALL=16,TRONO=17,MILHO=18,MATA=19,COLMEIA=20,FARAO=21,MAR=22,CASTELO=23,METRO=24,NEON=25,NINHO=26,ABISMO=27,TMAP=28,SALAS=new Set([APTO,HOSP,MALL]);// TMAP: index of the village in the terrain tables · SALAS: places made of rooms
 let WSEED=0;
 // landmarks: houses, towers, ruins and camps, always the same place for the same world
 const lmOf=(mi,cx,cy)=>{if(SALAS.has(mi)||mi>=TMAP||Math.abs(cx)+Math.abs(cy)<2)return -1;const h=hsh(cx*53+mi*977+WSEED*3,cy*71+11);return h%13===0?(h>>>8)%LMK[mi].length:-1};
@@ -45,7 +45,7 @@ function terLiq(mi,i,j){if(mi===TMAP)return townLiq(i,j);const T=TER[mi];if(T.pf
 const liqN=(mi,i,j)=>vnoise((i+WSEED)*.1,j*.1,mi*3+7)+.4*vnoise((i+WSEED)*.23,j*.23,mi*3+8);
 // deep water: only where everything around is water already
 function terDeep(mi,i,j){const T=TER[mi];if(!T.l3||liqN(mi,i,j)<=T.t3)return false;for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)if(!terLiq(mi,i+a,j+b))return false;return true}
-function terTop(mi,i,j){if(mi===TMAP)return townTop(i,j);const T=TER[mi];if(!T.l1)return false;const g=T.pg?T.pg(i,j):0;if(g<0)return false;if(g>0)return true;if(T.nb)return false;if(lmDist(mi,i,j)<2.7)return !!T.flo;for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)if(terLiq(mi,i+a,j+b))return true;
+function terTop(mi,i,j){if(mi===TMAP)return townTop(i,j);const T=TER[mi];if(!T.l1)return false;const g=T.pg?T.pg(i,j):0;if(g<0)return false;if(g>0)return true;if(T.nb===1)return false;if(lmDist(mi,i,j)<2.7)return !!T.flo;if(!T.nb)for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)if(terLiq(mi,i+a,j+b))return true;
  return vnoise((i+WSEED)*.12,j*.12,mi*3+1)+.45*vnoise((i+WSEED)*.31,j*.31,mi*3+2)>T.t1}
 const curMap=()=>G?G.map:TOWN?TMAP:save.map||0;
 function liqAt(x,y){const mi=curMap(),T=TER[mi];if(!T.liq)return null;return terLiq(mi,Math.round(x/TILE),Math.round(y/TILE))?T.liq:null}
