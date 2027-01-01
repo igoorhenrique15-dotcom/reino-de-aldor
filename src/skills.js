@@ -180,7 +180,7 @@ function updProj(dt){const p=G.p;
  }
  for(const q of G.eproj){q.sp+=dt*9;if(q.home&&q.life>1.5){const ca=Math.atan2(q.vy,q.vx),na=ca+clamp(angd(Math.atan2(p.y-10-q.y,p.x-q.x),ca),-1.9*dt,1.9*dt),sp=Math.hypot(q.vx,q.vy);q.vx=Math.cos(na)*sp;q.vy=Math.sin(na)*sp}
   if(q.boo){q.age+=dt;if(q.age>.85){const dx=q.boo.x-q.x,dy=q.boo.y-20-q.y,d=Math.hypot(dx,dy)||1;q.vx+=dx/d*760*dt;q.vy+=dy/d*760*dt;const s=Math.hypot(q.vx,q.vy);if(s>360){q.vx*=360/s;q.vy*=360/s}if(d<34||q.boo.dead)q.life=0}}
-  q.x+=q.vx*dt;q.y+=q.vy*dt;q.life-=dt;if(p.inv<=0&&Math.hypot(q.x-p.x,q.y-(p.y-12))<q.r+p.r-2){hurtPlayer(q.dmg);if(q.web){p.slowT=2;addNum(p.x,p.y-76,'Preso na teia',false,'esq')}if(!q.boo)q.life=0;if(G.over)return}}
+  q.x+=q.vx*dt;q.y+=q.vy*dt;q.life-=dt;if(p.inv<=0&&Math.hypot(q.x-p.x,q.y-(p.y-12))<q.r+p.r-2){hurtPlayer(hzDor(q),q.pc);if(q.web){p.slowT=2;addNum(p.x,p.y-76,'Preso na teia',false,'esq')}if(!q.boo)q.life=0;if(G.over)return}}
  cLife(G.proj);cLife(G.eproj)}
 
 // ================= ZONES, TRAPS, METEORS =================

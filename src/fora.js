@@ -10,7 +10,7 @@ const foraPode=()=>!!G&&!G.over&&!G.paused&&!G.co&&!NET&&G.modal!=='win'&&foraLi
 const foraForca=()=>FRA&&FRA.v>FORA_CANSA?Math.pow(1.09,(FRA.v-FORA_CANSA)/60):1;
 const foraTx=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?h+' h '+(m<10?'0':'')+m+' min':m?m+' min'+(m<10&&s%60?' '+s%60+' s':''):s+' s'};
 const foraHora=ms=>{const d=new Date(ms),z=n=>(n<10?'0':'')+n;return z(d.getHours())+':'+z(d.getMinutes())+(new Date().toDateString()===d.toDateString()?'':' de '+z(d.getDate())+'/'+z(d.getMonth()+1))};
-{const f=hurtPlayer;hurtPlayer=v=>f(FRQ?v*foraForca():v);const s=sfx;sfx=k=>{if(!FRQ)s(k)};const b=vibra;vibra=m=>{if(!FRQ)b(m)}}
+{const f=hurtPlayer;hurtPlayer=(v,c)=>f(FRQ?v*foraForca():v,c);const s=sfx;sfx=k=>{if(!FRQ)s(k)};const b=vibra;vibra=m=>{if(!FRQ)b(m)}}
 // the player's own choice of automatic game comes back afterwards, even if the page dies in the middle
 function foraMao(liga){if(liga){if(!save.foraA)save.foraA=[save.auto?1:0,save.autoGame?1:0];save.auto=save.autoGame=true}else if(save.foraA){save.auto=!!save.foraA[0];save.autoGame=!!save.foraA[1];delete save.foraA}}
 if(save.foraA)foraMao(false);

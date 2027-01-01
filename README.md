@@ -18,6 +18,7 @@ Jogo de sobrevivência em hordas (estilo "survivors"), offline, em pixel art, fe
 - **Cartas equipadas**: uma por peça, 25 combos, caçada e troca por fragmentos.
 - **Renascer**: no nível 45 (depois 50, 55... até 100) a classe volta ao nível 1 e ganha uma estrela para sempre, 5 pontos numa árvore de 12 talentos e um enfeite no herói (`src/renascer.js`).
 - **Torre Sem Topo** (`src/torre.js`): andares curtos sem fim, com 8 objetivos, 17 regras, bênçãos, acampamento a cada 5 andares, recordes e prêmios. Cada andar sai do próprio número: é igual para todos.
+- **Segunda forma** (`src/forma2.js`, desenhos em `art/build_forma2.py`): na metade da vida, o último chefe de cada lugar troca de corpo, de música e de golpes. O primeiro golpe da lista (`f_...`) só ele tem, é sempre anunciado, tira uma parte mínima da vida (`F2P`) e não depende de esquiva. Novos perigos em `G.hz`: `line` com dano, `anel` (com ou sem saída) e `salvo` (abrigo).
 - **Entrada dos chefes** (`src/cine.js`): a câmera vai até o chefe e o nome cruza a tela; dá para pular com um toque ou desligar nas opções. As asas das evoluções batem (`src/asas.js`) e cada lugar, a Vila, os Desafios e o Vorath têm a própria música (`SONGS` em `src/core.js`).
 - **Ranking da semana** (`src/ranking.js`, `banco/ranking.sql`): cada partida vira pontos.
 - **Evento da Semana e Loja da Semana** (`src/semana.js`, `banco/evento.sql`): toda segunda-feira muda o lugar e a regra (8 regras), com ranking próprio e níveis que ajustam a força. As partidas dão Selos, trocados por 6 chapéus e 4 pets que só existem nessa loja.

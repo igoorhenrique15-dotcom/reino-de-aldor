@@ -39,7 +39,7 @@ function nSendWorld(){const N=NET,ne=[];
  const go=[];for(const[id,e]of N.ids)if(e.dead){go.push(id,e.kd?1:0,Math.round(e.x),Math.round(e.y));N.ids.delete(id)}if(go.length)nR(['d',go]);
  for(const[k,L]of[['q',G.eproj],['t',G.hz],['g',G.ez],['s',G.shrines]]){const o=[];for(const q of L)if(!q._n&&!q.loc){q._n=1;o.push(nShot(q))}for(let i=0;i<o.length;i+=40)nR([k,o.slice(i,i+40)])}
  if(N.ev.length){nR(['v',N.ev]);N.ev=[]}
- const b=G.boss;if(b&&b.nid&&!b.dead)nU(['b',nr2(G.t),b.nid,nr1(b.x),nr1(b.y),nr1(b.z||0),Math.ceil(b.hp),nr2(b.at),b.mode,b.bur?1:0,b.beam||0,nr2(b.da||0),nr2(b.dv||0),b.rg?1:0,nr2(b.imm||0),b.dir,b.face,nr1(b.r),nr2(b.pst||0),nr2(b.brk||0),b.fur||0]);
+ const b=G.boss;if(b&&b.nid&&!b.dead)nU(['b',nr2(G.t),b.nid,nr1(b.x),nr1(b.y),nr1(b.z||0),Math.ceil(b.hp),nr2(b.at),b.mode,b.bur?1:0,b.beam||0,nr2(b.da||0),nr2(b.dv||0),b.rg?1:0,nr2(b.imm||0),b.dir,b.face,nr1(b.r),nr2(b.pst||0),nr2(b.brk||0),b.fur||0,b.f2||0]);
  if((N.k2=!N.k2)){// positions of the crowd, 10 times per second
   const L=G.enemies.filter(e=>e.nid&&!e.dead&&!e.boss&&!e.prop),ox=N.al.p.x,oy=N.al.p.y;
   for(let i=0;i<L.length;i+=95){const n=Math.min(95,L.length-i),B=new DataView(new ArrayBuffer(14+n*11));B.setUint8(0,1);B.setUint8(1,n);B.setFloat32(2,G.t);B.setFloat32(6,ox);B.setFloat32(10,oy);
@@ -55,18 +55,18 @@ function nSnap(buf){const B=new DataView(buf);if(B.byteLength<14||B.getUint8(0)!
   if(dt>.02&&dt<.6){e.ux=(x-e.tx0)/dt;e.uy=(y-e.ty0)/dt;const s=Math.hypot(e.ux,e.uy);if(!(s<700))e.ux=e.uy=0}else e.ux=e.uy=0;e.nt0=t;e.tx=e.tx0=x;e.ty=e.ty0=y;e.tz=B.getUint8(o+6)/2;const h=B.getUint8(o+7)/255*e.max;e.hp=e.pod&&e.pod.includes('regen')?h:Math.min(e.hp,h);
   if(f&1){if(!(e.at>0))e.at=.35}e.bm=f>>1&3;e.bur=f&8?1:0;if(e.zz&&!(f&16)){e.zz=0;fx('ring',e.x,e.y,60,.35,'#ff5a4a')}if(f&32)e.slow=Math.max(e.slow,.2);if(f&64)e.stun=Math.max(e.stun||0,.2);if(f&1024)e.charm=.25;e.face=f&128?-1:1;e.dir=f>>8&3}}
 function nTime(t){const d=t-G.t;if(Math.abs(d)>1.2)G.t=t;else G.t+=d*.05}
-function nBossMsg(m){const[,t,id,x,y,z,hp,at,mode,bur,beam,da,dv,rg,imm,dir,face,,pst,brk,fur]=m,e=NET.ids.get(id);if(!e||e.dead||t<=(e.nt0||0))return;nTime(t);e.pst=pst||0;if(brk>0&&!(e.brk>0))guardOpen(e);e.brk=brk||0;if((fur|0)>(e.fur||0)){const q=Math.pow(1.22,fur-(e.fur||0));e.fur=fur;e.dmg*=q;e.sd*=q}const dt=t-(e.nt0||t-.05);if(dt>.01&&dt<.5&&Math.hypot(x-e.tx0,y-e.ty0)<120){e.ux=(x-e.tx0)/dt;e.uy=(y-e.ty0)/dt}else{e.ux=e.uy=0;if(Math.hypot(x-e.x,y-e.y)>150){e.x=x;e.y=y}}e.nt0=t;e.tx=e.tx0=x;e.ty=e.ty0=y;e.tz=z;e.hp=Math.min(e.max,Math.max(1,hp));e.at=at;e.mode=mode;e.bur=bur;if(beam&&!e.beam)e.da=da;e.beam=beam;e.nda=da;e.dv=dv;e.rg=!!rg;e.imm=imm;e.dir=dir;e.face=face}
+function nBossMsg(m){const[,t,id,x,y,z,hp,at,mode,bur,beam,da,dv,rg,imm,dir,face,,pst,brk,fur,f2]=m,e=NET.ids.get(id);if(!e||e.dead||t<=(e.nt0||0))return;nTime(t);if(f2&&!e.f2)f2Vira(e);e.pst=pst||0;if(brk>0&&!(e.brk>0))guardOpen(e);e.brk=brk||0;if((fur|0)>(e.fur||0)){const q=Math.pow(1.22,fur-(e.fur||0));e.fur=fur;e.dmg*=q;e.sd*=q}const dt=t-(e.nt0||t-.05);if(dt>.01&&dt<.5&&Math.hypot(x-e.tx0,y-e.ty0)<120){e.ux=(x-e.tx0)/dt;e.uy=(y-e.ty0)/dt}else{e.ux=e.uy=0;if(Math.hypot(x-e.x,y-e.y)>150){e.x=x;e.y=y}}e.nt0=t;e.tx=e.tx0=x;e.ty=e.ty0=y;e.tz=z;e.hp=Math.min(e.max,Math.max(1,hp));e.at=at;e.mode=mode;e.bur=bur;if(beam&&!e.beam)e.da=da;e.beam=beam;e.nda=da;e.dv=dv;e.rg=!!rg;e.imm=imm;e.dir=dir;e.face=face}
 function nEv(v){for(const a of v){if(a[0]==='bn')banner(a[1]);else if(a[0]==='mo')mocaFaz(a[1]);else if(a[0]==='be')cinAbre(a[1],a[2],a[3]);else if(a[0]==='fx')G.fx.push(a[1]);else if(a[0]==='sh')shakeIt(a[1]);else if(a[0]==='sx')sfx(a[1]);else if(a[0]==='em'){const e=NET.ids.get(a[1]);if(e)emote(e,a[2],a[3])}}}
 // the friend's side of the monsters: follow the positions received, hurt only the own hero
 function nEnemies(dt){const p=G.p,lq=TER[G.map].liq;let li=0;
  for(const e of G.enemies){if(e.dead)continue;e.flash-=dt;if(e.prop){e.x+=e.vx*dt;continue}if(e.sq>0)e.sq-=dt;if(e.at>0)e.at-=dt;if(e.slow>0)e.slow-=dt;if(e.stun>0)e.stun-=dt;if(e.charm>0)e.charm-=dt;if(e.imm>0)e.imm-=dt;e.ph+=dt*(e.slow>0?.5:1);
   const st=e.stun>0&&!e.boss;if(!st){e.tx+=e.ux*dt;e.ty+=e.uy*dt}const k=Math.min(1,dt*13);if(Math.abs(e.tx-e.x)+Math.abs(e.ty-e.y)>260){e.x=e.tx;e.y=e.ty}else{e.x+=(e.tx-e.x)*k;e.y+=(e.ty-e.y)*k}if(e.tz!=null)e.z+=(e.tz-e.z)*Math.min(1,dt*18);
   const dx=p.x-e.x,dy=p.y-e.y,d=Math.hypot(dx,dy)||1;if(SLOWL[lq]&&((li++)+G.fr)%6===0)e.liq=d<VH+90?liqAt(e.x,e.y+4):null;if(e.zz)continue;
-  if(e.boss){e.bud=Math.min(e.max*(e.mega?.015:.045),e.bud+e.max*(e.mega?.0066:.026)*dt);if(e.beam){e.da+=e.beam>1?e.dv*dt:0;e.da+=angd(e.nda,e.da)*Math.min(1,dt*10);beamHit(e,e.beam>1?620:720,e.beam>1?12:15)}}
+  if(e.boss){if(e.f2t>0)f2Passo(e,dt);e.bud=Math.min(e.max*(e.mega?.015:.045),e.bud+e.max*(e.mega?.0066:e.f2?.0155:.026)*dt);if(e.beam){e.da+=e.beam>1?e.dv*dt:0;e.da+=angd(e.nda,e.da)*Math.min(1,dt*10);beamHit(e,e.beam>1?620:720,e.beam>1?12:15)}}
   else if(e.pod&&e.pod.includes('gelido')&&d<112)p.slowT=Math.max(p.slowT,.2);
   if(nTouch(e,dx,dy,d))return}}
 function nTouch(e,dx,dy,d){const p=G.p;if(p.down||!(d<e.r+p.r-2)||e.bur||e.z>30||e.stun>0&&!e.boss)return false;
- if(e.boss){if(p.inv<=0){hurtPlayer(e.dmg);if(!(G.dying>0)&&!p.down){p.inv=Math.max(p.inv,.9);p.x+=dx/d*64;p.y+=dy/d*64}}}else if(e.dmg&&!(e.charm>0))hurtPlayer(e.dmg*(1+G.t/1000));return G.over||G.dying>0}
+ if(e.boss){if(p.inv<=0){hurtPlayer(e.f2?dorMin(F2P(),e.dmg):e.dmg);if(!(G.dying>0)&&!p.down){p.inv=Math.max(p.inv,.9);p.x+=dx/d*64;p.y+=dy/d*64}}}else if(e.dmg&&!(e.charm>0))hurtPlayer(e.dmg*(1+G.t/1000));return G.over||G.dying>0}
 // damage done here to a monster that runs on the other device
 function nHit(e,v){NET.dq.set(e.nid,(NET.dq.get(e.nid)||0)+v);if(e.boss&&e.hp<1)e.hp=1}
 function nKilled(e){e.kd=1;if(nOn()&&!NET.host&&e.nid){if(!e.boss)NET.kq.push(e.nid);NET.ids.delete(e.nid);NET.gone.add(e.nid);if(NET.gone.size>4000)NET.gone=new Set([...NET.gone].slice(2000))}}

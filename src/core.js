@@ -55,9 +55,11 @@ const SONGS=[
  {bpm:150,ch:[[50,53,57,62],[55,58,62,67],[57,61,64,67],[50,53,57,62]],lead:'square',w:'triangle',drums:2,a:[0,3,2,3,1,3,2,3],m:'4-4-3-4-5---4-3-2-2-3-4-3-------4-4-3-4-6---5-4-3-3-2-1-2-------'},
  // the mind of the Philosopher, and his shadow
  {bpm:72,ch:[[50,53,57,64],[46,53,58,62],[51,55,58,63],[45,52,57,61]],lead:'sine',w:'sine',a:[0,2,3,1,3,2,1,0],m:'3-------2---1---0-------1---2---4-------3---2---1-----------0---'},
- {bpm:158,ch:[[50,53,57,62],[46,50,53,58],[51,55,58,63],[45,49,52,57]],lead:'sawtooth',w:'triangle',drums:2,a:[0,3,2,3,0,3,1,3],m:'5-4-3---5-4-2---4-3-2-3-4-------6-5-4---5-4-3---2-3-4-5-3-------'}];
-const SONGBOSS=6,SONGSEC=7,SONGMEGA=15;
-const songDe=()=>G&&!G.over?(G.boss&&G.boss.mega?SONGMEGA:G.boss&&G.boss.type==='moca'?19:G.boss&&G.boss.type==='casal'?21:G.boss&&G.boss.type==='filosombra'?23:G.modo&&G.modo.id==='corrida'?16:G.boss?(G.boss.sec?SONGSEC:SONGBOSS):G.modo&&G.modo.id==='torre'?17:MAPS[G.map].song):TOWN?8:(MAPS[save.map||0].song);
+ {bpm:158,ch:[[50,53,57,62],[46,50,53,58],[51,55,58,63],[45,49,52,57]],lead:'sawtooth',w:'triangle',drums:2,a:[0,3,2,3,0,3,1,3],m:'5-4-3---5-4-2---4-3-2-3-4-------6-5-4---5-4-3---2-3-4-5-3-------'},
+ // second form of the last bosses
+ {bpm:168,ch:[[50,53,57,62],[48,52,55,60],[46,50,53,58],[45,49,52,57]],lead:'sawtooth',w:'square',drums:2,a:[0,3,1,3,0,2,1,3],m:'7-6-5-4-5---4---6-5-4-3-4---3---7-6-5-6-7---6-5-4-5-6-5-4-------'}];
+const SONGBOSS=6,SONGSEC=7,SONGMEGA=15,SONGF2=24;
+const songDe=()=>G&&!G.over?(G.boss&&G.boss.f2?SONGF2:G.boss&&G.boss.mega?SONGMEGA:G.boss&&G.boss.type==='moca'?19:G.boss&&G.boss.type==='casal'?21:G.boss&&G.boss.type==='filosombra'?23:G.modo&&G.modo.id==='corrida'?16:G.boss?(G.boss.sec?SONGSEC:SONGBOSS):G.modo&&G.modo.id==='torre'?17:MAPS[G.map].song):TOWN?8:(MAPS[save.map||0].song);
 const ARP=[0,1,2,3,2,1,2,3];
 function nt(type,midi,t,dur,vol){const a=AC,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=440*Math.pow(2,(midi-69)/12);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(MUS.bus);o.start(t);o.stop(t+dur+.05)}
 function hat(t,vol,dur){const a=AC;if(!MUS.noise){const b=a.createBuffer(1,Math.floor(a.sampleRate*.2),a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;MUS.noise=b}const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=MUS.noise;f.type='highpass';f.frequency.value=6000;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f);f.connect(g);g.connect(MUS.bus);s.start(t);s.stop(t+dur)}

@@ -6,7 +6,7 @@ function guardStun(e){if(COS||!e.boss||e.brk>0||(e.gsT||0)>G.t||nOn()&&!NET.host
 function guardOpen(e){stAdd('guarda');e.bud=e.max*(e.mega?.03:.06);fx('ring',e.x,e.y,190,.6,'#ffe08a');fx('ring',e.x,e.y,120,.45,'#ffffff');stars(e.x,e.y-30,'#ffe08a',18,260);G.flash=Math.max(G.flash,.3);shakeIt(.4);sfx('evo');addNum(e.x,e.y-e.r*2-34,'GUARDA ROMPIDA!',true)}
 // true while the boss is stopped
 function guardStep(e,dt){if(e.brk>0){e.brk-=dt;e.z=Math.max(0,(e.z||0)-dt*200);if(e.brk<=0){e.brk=0;e.pst=0}return true}
- if(e.pst>=1&&e.mode!=='act'){e.brk=GBRK;e.mode='walk';e.st=GBRK+1;e.beam=0;e.imm=0;e.bur=0;guardOpen(e);return true}return false}
+ if(e.pst>=1&&e.mode!=='act'){e.brk=GBRK;e.mode='walk';e.st=1;e.beam=0;e.imm=0;e.bur=0;guardOpen(e);return true}return false}
 function drawGuard(x,y,w,b){const k=b.brk>0?b.brk/GBRK:b.pst||0;ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(x,y,w,4);ctx.fillStyle=b.brk>0?(Math.floor(G.t*8)%2?'#ffffff':'#ffd24a'):'#ffd24a';ctx.fillRect(x,y,w*k,4)}
 
 // The rift: 20 seconds before, the place where the boss will come out is marked on the ground and on the small map
