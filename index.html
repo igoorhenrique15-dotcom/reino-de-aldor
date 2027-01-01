@@ -6214,8 +6214,8 @@ Object.assign(EGGS,{b_rato:'cobaia',b_medico:'cobaia',b_ursao:'pelucia',b_gerent
 //  more often · every elite is an executioner too, and marks the ground under the hero · the bosses rest less between two attacks.
 const PGF=1500,pMinDe=(id,d)=>Math.max(MAPS[id].pmin||0,d>=DTOR?Math.min(.05,.014+.009*(d-DTOR)):0),pgFim=()=>G.endless?Math.max(0,G.t-PGF):0;
 const pMin=()=>!G||G.modo&&G.modo.id!=='evento'?0:Math.min(.11,pMinDe(G.map,G.dif)+Math.min(.06,pgFim()/300*.006)),duro=()=>pMin()>0;
-// G.dor: how many lives were lost so far in the match
-{const f=hurtPlayer;hurtPlayer=(v,c)=>{const k=pMin(),p=G.p,h=p.hp,r=p.revives+p.fenix;f(k&&!c&&v>0?Math.max(v,dorMin(k*(G.boss?1.5:1),v)):v,c);if(G.p===p&&!COS){const q=p.revives+p.fenix<r?1+h/p.maxHp:(h-p.hp)/p.maxHp;if(q>0)G.dor=(G.dor||0)+q}}}
+// G.dor: how many lives were lost so far in the match · G.mnv: the least life he had, 0 when he had to come back
+{const f=hurtPlayer;hurtPlayer=(v,c)=>{const k=pMin(),p=G.p,h=p.hp,r=p.revives+p.fenix;f(k&&!c&&v>0?Math.max(v,dorMin(k*(G.boss?1.5:1),v)):v,c);if(G.p===p&&!COS){const u=p.revives+p.fenix<r,q=u?1+h/p.maxHp:(h-p.hp)/p.maxHp;if(q>0){G.dor=(G.dor||0)+q;G.mnv=Math.min(G.mnv==null?1:G.mnv,u?0:Math.max(0,p.hp)/p.maxHp)}}}}
 // ----- bosses -----
 const pBoss=()=>F2P()*.62,dRest=()=>duro()?.66:1;
 {const f=hzC;hzC=(e,x,y,R,t,o)=>f(e,x,y,R,t,e.boss&&duro()&&!(o&&o.pc)?Object.assign({},o,{pc:pBoss()}):o)}
@@ -6244,13 +6244,13 @@ function pgPasso(dt){const P=pgDe(),p=G.p,b=G.boss;G.luta=(G.luta||0)+dt;if(!P||
 const revMax=id=>MAPS[id]&&MAPS[id].rev;
 const pgD0=()=>{const M=MAPS[G.map];if(M.hor&&(!G.modo||G.modo.id==='evento')&&!G.D.pg)G.D=Object.assign({},G.D,{pg:1,sp:G.D.sp*M.hor,el:G.D.el*.82})};
 let PGS=null;// the saved match being opened
-{const f=newRun;newRun=function(c){f(c);const p=G&&G.p,m=revMax(G.map);if(!p)return;if(PGS){G.dor=PGS.dor||0;G.luta=PGS.luta||0;G.salto=PGS.dor==null||PGS.salto?1:0}pgD0();if(RESU||!m||G.modo&&G.modo.id!=='evento')return;p.revives=Math.min(p.revives,Math.max(0,m-(p.fenix?1:0)))}}
+{const f=newRun;newRun=function(c){f(c);const p=G&&G.p,m=revMax(G.map);if(!p)return;if(PGS){G.dor=PGS.dor||0;G.luta=PGS.luta||0;G.mnv=PGS.mnv;G.salto=PGS.mnv==null&&PGS.dor!==0||PGS.salto?1:0}pgD0();if(RESU||!m||G.modo&&G.modo.id!=='evento')return;p.revives=Math.min(p.revives,Math.max(0,m-(p.fenix?1:0)))}}
 {const f=resumeRun;resumeRun=function(s){PGS=s;try{return f(s)}finally{PGS=null;if(G)pgD0()}}}
-{const f=snapRun;snapRun=function(){const s=f();if(s){s.dor=+(G.dor||0).toFixed(2);s.luta=Math.round(G.luta||0);if(G.salto)s.salto=1}return s}}
+{const f=snapRun;snapRun=function(){const s=f();if(s){s.dor=+(G.dor||0).toFixed(2);s.luta=Math.round(G.luta||0);if(G.mnv!=null)s.mnv=+G.mnv.toFixed(3);if(G.salto)s.salto=1}return s}}
 {const f=mkEnemy;mkEnemy=(ty,x,y)=>{const e=f(ty,x,y),v=MAPS[G.map].vel;if(v&&!G.modo)e.spd*=v;return e}}
 // ----- steps of the ladder -----
-// Winning opens the next difficulty. Whoever wins almost untouched opens up to four at once, and everything whose recommended power the hero already has is open too.
-const facilN=()=>{const d=G.dor||0;return G.salto||G.modo?1:d<.7?4:d<1.8?3:d<4?2:1};
+// Winning opens the next difficulty. Whoever wins with life to spare opens up to four at once, and everything whose recommended power the hero already has is open too.
+const facilN=()=>{const m=G.mnv==null?1:G.mnv;return G.salto||G.modo?1:m>.6?4:m>.38?3:m>.18?2:1};
 {const f=killEnemy;killEnemy=function(e){const w=G.won,r=f.apply(this,arguments);if(G&&G.won&&!w&&e&&e.fin){const n=facilN(),q=G.dif+n;if(n>1&&(save.dw[G.map]||0)<q){save.dw[G.map]=q;G.newDif=q;G.pulou=n;persist()}}return r}}
 let DPK='',DPV={};
 function difPoder(id){const pw=heroPow(save.sel),k=save.sel+'|'+Math.round(pw);if(k!==DPK){DPK=k;DPV={}}if(DPV[id]==null){let d=0;while(d<60&&recPow(id,d+1)<=pw)d++;DPV[id]=d}return DPV[id]}
@@ -6259,7 +6259,7 @@ function difPoder(id){const pw=heroPow(save.sel),k=save.sel+'|'+Math.round(pw);i
 const pgRitmo=f=>{const L=G.luta||0,r=L>90?(G.dor||0)/L*60:.22+f*2;return r*(1+Math.max(0,G.t-L)/900)};
 // ----- the card of the place says it -----
 const pgHtml=(id,d)=>{const k=pMinDe(id,d),m=revMax(id);if(!k)return'';return`<div class="rgr pgr" style="--c:#ff7a8a">${img('x:caveira')}<span><b>Lugar perigoso</b><small>Cada golpe tira no mínimo ${String(+(k*100).toFixed(1)).replace('.',',')}% da vida. O chão e as elites atacam onde você pisa.${m?` Só dá para renascer ${m} vezes.`:''}</small></span></div>`};
-drawMap=(f=>function(){f.apply(this,arguments);const h=$('wsel').querySelector('.dfi');if(h)h.insertAdjacentHTML('beforebegin',pgHtml(wsel,wdif));const n=$('wsel').querySelector('.pgn');if(n)n.textContent=`Vença aqui para abrir ${difOf(difMax(wsel)+1).n}. Quem vence quase sem apanhar abre até 4 de uma vez.`})(drawMap);
+drawMap=(f=>function(){f.apply(this,arguments);const h=$('wsel').querySelector('.dfi');if(h)h.insertAdjacentHTML('beforebegin',pgHtml(wsel,wdif));const n=$('wsel').querySelector('.pgn');if(n)n.textContent=`Vença aqui para abrir ${difOf(difMax(wsel)+1).n}. Vencer com folga abre até 4 de uma vez.`})(drawMap);
 
 // Generated by art/build_arvore.py
 const ARVI="a/1c6bf3fdc9764ec8.webp";
@@ -7804,7 +7804,7 @@ function endRun(){
  const mif=misFim(gold,po),mef=maeFim(win)+menFim(win);
  const h0=hOf(cls).lv,up=heroXp(cls,hx),H=hOf(cls),pl=G.pets.map(P=>{const v=Math.round((G.kills*.05+G.petK*.12+G.bossK*18)*(1+M.lv*.4)*G.D.gn),u=petXp(P.id,v);return`<div class="stat"><span>${PETS[P.id].nome}</span><b>+${fmtN(v)} exp${u?' · <span class="up">Nv '+save.pt[P.id].lv+'</span>':''}</b></div>`}).join(''),tr=trimInv(),na=achOpen().length;persist();
  const mfim=modoH('fim',win)||'',mtit=modoH('titulo');$('endt').textContent=mtit||(G.endless?'Fim do modo infinito':win?'Vitória!':G.sai?'Partida encerrada':'Você caiu...');
- $('endi').innerHTML=mfim+rkFim(win)+mef+(G.sai?'<p class="sub up">Tudo o que você ganhou nesta partida foi guardado.</p>':'')+(G.newMap!=null?`<p class="sub gold">Lugar novo aberto: ${MAPS[G.newMap].nome}!</p>`:'')+(G.newDif!=null?`<p class="sub" style="color:${difOf(G.newDif).c}">${difOf(G.newDif).n} liberado em ${M.nome}!${G.pulou>1?` Você quase não apanhou e pulou ${G.pulou} dificuldades de uma vez.`:''}</p>`:'')+`<p class="sub">${M.nome} · <b style="color:${G.D.c}">${G.D.n}</b></p><div class="grid tight"><div class="stat"><span>Tempo</span><b>${fmt(G.t)}</b></div><div class="stat"><span>Nível</span><b>${p.lv}</b></div><div class="stat"><span>Abates</span><b>${fmtN(G.kills)}</b></div><div class="stat"><span>Chefes</span><b>${G.bossK}</b></div><div class="stat"><span>Ouro</span><b class="gold">+${fmtN(gold)}</b></div><div class="stat"><span>Pó mágico</span><b style="color:#c8f0ff">+${fmtN(po)}</b></div></div><h3>${CLASSES[cls].nome}${renEst(cls)}: Nv ${H.lv}${up?` <span class="up">subiu ${up}! +${up*3} pontos</span>`:''}</h3>${pbar(H.xp/hNeed(H.lv),'b')}${renFim(cls)}${pl}`+mif+
+ $('endi').innerHTML=mfim+rkFim(win)+mef+(G.sai?'<p class="sub up">Tudo o que você ganhou nesta partida foi guardado.</p>':'')+(G.newMap!=null?`<p class="sub gold">Lugar novo aberto: ${MAPS[G.newMap].nome}!</p>`:'')+(G.newDif!=null?`<p class="sub" style="color:${difOf(G.newDif).c}">${difOf(G.newDif).n} liberado em ${M.nome}!${G.pulou>1?` Foi com folga: você pulou ${G.pulou} dificuldades de uma vez.`:''}</p>`:'')+`<p class="sub">${M.nome} · <b style="color:${G.D.c}">${G.D.n}</b></p><div class="grid tight"><div class="stat"><span>Tempo</span><b>${fmt(G.t)}</b></div><div class="stat"><span>Nível</span><b>${p.lv}</b></div><div class="stat"><span>Abates</span><b>${fmtN(G.kills)}</b></div><div class="stat"><span>Chefes</span><b>${G.bossK}</b></div><div class="stat"><span>Ouro</span><b class="gold">+${fmtN(gold)}</b></div><div class="stat"><span>Pó mágico</span><b style="color:#c8f0ff">+${fmtN(po)}</b></div></div><h3>${CLASSES[cls].nome}${renEst(cls)}: Nv ${H.lv}${up?` <span class="up">subiu ${up}! +${up*3} pontos</span>`:''}</h3>${pbar(H.xp/hNeed(H.lv),'b')}${renFim(cls)}${pl}`+mif+
   (na?`<p class="sub gold" style="margin-top:10px">${na} conquista${na>1?'s':''} para resgatar no menu!</p>`:'')+(eggs.length?'<h3>Ovos</h3><div class="build">'+eggs.map(([id,n])=>`<span>${img('pet:'+id)}${PETS[id].nome}${n?' nasceu!':' ganhou experiência'}</span>`).join('')+'</div>':'')+(G.cards.length?'<h3>Cartas</h3><div class="build">'+G.cards.map(c=>`<span>${img((BOSS[c]?'boss:':'mon:')+c)}${CARDS[c][0]}</span>`).join('')+'</div>':'')+cfr+(G.loot.length?'<h3>Itens encontrados ('+G.loot.length+')</h3><div class="inv">'+G.loot.slice().sort(invSort).map(i=>findIt(i.id)?cell(i,{at:'data-it="'+i.id+'"'}):'').join('')+'</div>':'')+(tr?`<p class="note">Mochila cheia: ${tr.n} itens fracos viraram ${fmtN(tr.po)} pó.</p>`:'')+dmgHtml()+'<h3>Magias</h3>'+buildHtml();
  $('bagain').textContent=NET&&NET.up?'Voltar ao grupo':'Jogar de novo';$('bemap').innerHTML='Mapa do Reino'+(save.mapN!=null?'<span class="bdg">novo</span>':'');$('bendc').textContent='Equipar melhores';$('bmenu').textContent=save.town?'Voltar à vila':'Menu';$('lvl').classList.remove('on');$('win').classList.remove('on');showHud(false);$('end').classList.add('on')}
 $('endi').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.it)showItem(+b.dataset.it)});
