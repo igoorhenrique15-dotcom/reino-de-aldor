@@ -40,11 +40,12 @@ function foraMata(L,C){const p=G.p,K={},xt=1+G.t/900,lk=.00025*Math.min(3,p.luck
  for(const e of L){if(e.dead||e.prop||e.zz||e.elite||e.boss||e.type==='duende'||e.type==='mimico')continue;e.dead=true;C[e.type]=(C[e.type]||0)+1}
  let gp=0;for(const ty in C){const q=C[ty],e=mkEnemy(ty,0,0),g=KGRP[ty]||ty;gp=Math.max(gp,foraGolpe(e.dmg*(1+G.t/1000)));n+=q;K[g]=(K[g]||0)+q;x+=q*Math.max(1,Math.round(e.xp*xt));if(CARDS[ty])for(let i=sorte(q*lk*caSorte(ty,e));i>0;i--)takeItem({k:'card',ct:ty})}
  if(n){G.gold+=sorte(n*mo*2);G.kills+=n;stAdd('kills',n);for(const g in K)stIn('k',g,K[g]);supMais(n*.5);gainXp(x)}return gp}
-function foraSalto(x){const p=G.p,b=G.boss;G.t+=x;if(save.autoGame)G.aT=(G.aT||0)+x;FRS={};const C=FRS;try{spawnTick(x)}finally{FRS=null}G.eproj.length=G.hz.length=0;
+function foraSalto(x){const p=G.p,b=G.boss;G.salto=1;G.t+=x;if(save.autoGame)G.aT=(G.aT||0)+x;FRS={};const C=FRS;try{spawnTick(x)}finally{FRS=null}G.eproj.length=G.hz.length=0;
  const n=G.boss,L=G.enemies;let f=0,fb=0;if(n){fb=foraGolpe(n.dmg);if(foraCai(Math.min(.6,(n.mega?.22:.06)*Math.max(0,fb-.5))))return x}
  f=foraMata(L,C);for(let i=0;i<L.length;i++){const e=L[i];if(e.dead||e.prop||e.zz)continue;killEnemy(e,'');if(G.over)return x}
  {const Q=G.later;G.later=[];for(const q of Q)if(!q.dead){q.f();if(G.over)return x}while(G.modal&&!G.over)foraEscolhe()}
  G.boss=null;cDead(L);foraJunta();p.hp=p.maxHp;supMais(x*.5);if((G.achT-=x)<=0){G.achT=6;achTick();misTick()}
+ if(duro()){const r=pgRitmo(f);if(r>.6&&foraCai(1-Math.exp(-x/60*.5*(r-.6))))return x}
  if(f>.35)foraCai(1-Math.exp(-x/60*.055*Math.min(3,(f-.35)/.65)));return x}
 // plays for at most ms milliseconds; true when there is nothing left to play
 function foraAnda(ms){const F=FRA;if(!F)return true;if(F.g!==G||G.over){FRA=null;foraMao(false);return true}

@@ -120,7 +120,7 @@ const DANIM={cald:6,braseiro:8,cristal:5,fogueira:10,portal:9,engre0:8,engre1:10
 const CH=8,CPX=256,CW=CH*TILE;let CHK=new Map(),CHT=0;
 function chunk(mi,cx,cy){const k=mi+','+WSEED+','+cx+','+cy;let c=CHK.get(k);if(!c){c=buildChunk(mi,cx,cy);CHK.set(k,c);if(CHK.size>42){let o=null,ok;for(const[q,v]of CHK)if(!o||v.u<o.u){o=v;ok=q}CHK.delete(ok)}}c.u=++CHT;return c}
 function buildChunk(mi,cx,cy){const T=TER[mi],V=MAPVIS[mi],D=DM[mi],cn=mkCanvas(CPX,CPX),g=cn.getContext('2d'),i0=cx*CH,j0=cy*CH,N=CH+1,lq=new Uint8Array(N*N),tp=new Uint8Array(N*N),dp=T.l3?new Uint8Array(N*N):null,tall=[],gl=[],wat=[];g.imageSmoothingEnabled=false;
- if(mi===APTO)return aptoChunk(cx,cy,cn,g);
+ if(mi===APTO)return aptoChunk(cx,cy,cn,g);if(SALAS.has(mi))return salaChunk(mi,cx,cy,cn,g);
  for(let j=0;j<N;j++)for(let i=0;i<N;i++){lq[j*N+i]=terLiq(mi,i0+i,j0+j)?1:0;tp[j*N+i]=terTop(mi,i0+i,j0+j)?1:0;if(dp)dp[j*N+i]=terDeep(mi,i0+i,j0+j)?1:0}
  const R=srand(hsh(cx*7+mi*1001+WSEED,cy*13+5));for(let i=0;i<4;i++)R();
  const put=(q,x,y)=>{if(q>=0)g.drawImage(IMG.t,(q&15)*32,(q>>4)*32,32,32,x*32,y*32,32,32)},full=(s,r)=>{const f=TERS[s].f;return f[Math.floor((r<.8?r/.8*.5:.5+(r-.8)*2.5)*f.length)]},mk=(a,x,y)=>a[y*N+x]|a[y*N+x+1]<<1|a[(y+1)*N+x]<<2|a[(y+1)*N+x+1]<<3;
@@ -142,9 +142,9 @@ function buildChunk(mi,cx,cy){const T=TER[mi],V=MAPVIS[mi],D=DM[mi],cn=mkCanvas(
  if(mi===2)for(let j=0;j<CH;j++)for(let i=0;i<CH;i++){const a=(((i0+i)%22)+22)%22,b=(((j0+j)%30)+30)%30;if((a===7||a===14)&&b%5===2&&!(b>12&&b<18))addT(b%10===2?'braseiro':'pil'+(hsh(i0+i,j0+j)%2+(cx&1?2:0)),i*32,j*32+8);else if((b===12||b===18)&&a%6===1&&!(a>7&&a<14))addT('pil'+(hsh(i0+i,j0+j)%4),i*32,j*32+8)}
  // castle: lamp posts along the avenues
  if(mi===9)for(let j=0;j<CH;j++)for(let i=0;i<CH;i++){const a=av(i0+i,26),b=av(j0+j,24);if((a===25||a===4)&&b%6===1&&b>5&&b<22)addT(b%12===1?'poste':hsh(i0+i,j0+j)%3?'candel':'estb0',i*32,j*32+8);else if((b===23||b===4)&&a%5===2&&a>5&&a<24)addT(a%2?'poste':'ferro',i*32,j*32+8)}
- const oc=[];const free=(x,y,r)=>{for(const o of oc)if(Math.hypot(o[0]-x,(o[1]-y)*1.5)<r+o[2])return false;return true};
+ const oc=rgVago(mi,cx,cy);const free=(x,y,r)=>{for(const o of oc)if(Math.hypot(o[0]-x,(o[1]-y)*1.5)<r+o[2])return false;return true};
  const forest=vnoise((i0+WSEED)*.045,j0*.045,mi*3+60),nt=Math.round(D.nt*(.55+forest*.9)+R()*.9);
- for(let i=lm<0?0:nt,q=0;i<nt&&q<30;q++){const x=36+R()*(CPX-72),y=40+R()*(CPX-52);const v0=vt(x,y);if((v0===2&&!D.t2)||(mi!==1&&mi!==2&&mi!==5&&!D.any&&v0<1)||(near0&&Math.hypot(x+cx*CPX,y+cy*CPX)<150)||!free(x,y,mi===1||mi===2?34:46))continue;if(mi===2){const a=(((i0+x/32)%22)+22)%22;if(a>6&&a<15)continue}const n=wpick(v0===2&&D.t2?D.t2:D.t,R());oc.push([x,y,20]);addT(n,x,y);i++}
+ for(let i=lm<0?0:nt,q=0;i<nt&&q<30;q++){const x=36+R()*(CPX-72),y=40+R()*(CPX-52);const v0=vt(x,y);if((v0===2&&!D.t2)||(mi!==1&&mi!==2&&mi!==5&&!D.any&&v0<1)||(near0&&Math.hypot(x+cx*CPX,y+cy*CPX)<150)||!free(x,y,mi===1||mi===2?34:46))continue;if(rgSem(mi,i0+x/32,j0+y/32))continue;if(mi===2){const a=(((i0+x/32)%22)+22)%22;if(a>6&&a<15)continue}const n=wpick(v0===2&&D.t2?D.t2:D.t,R());oc.push([x,y,20]);addT(n,x,y);i++}
  if(lm<0&&D.r.length&&R()<.42){const x=40+R()*170,y=60+R()*180;if(vt(x,y)!==2&&free(x,y,40)&&!near0){oc.push([x,y,26]);const n=wpick(D.r,R());addT(n,x,y)}}
  if(lm<0&&D.s.length&&hsh(cx*31+WSEED,cy*17+mi)%19===0&&!near0){const n=D.s[hsh(cx,cy)%D.s.length],x=128,y=140;if(vt(x,y)!==2&&free(x,y,30)&&DECS[n])addT(n,x,y)}
  for(let i=0;i<D.ng;i++){const x=6+R()*(CPX-12),y=12+R()*(CPX-14),v=vt(x,y);let l=v===2?D.w:v===1?D.g:D.d;if(!l.length)continue;if(v===2&&R()<.55)continue;const cl=vnoise((x/32+i0+WSEED)*.4,(y/32+j0)*.4,mi+90);if(v===1&&cl<-.35)continue;spr(wpick(l,R()),x,y)}
@@ -154,7 +154,7 @@ function buildChunk(mi,cx,cy){const T=TER[mi],V=MAPVIS[mi],D=DM[mi],cn=mkCanvas(
  if(LIQGL[T.liq])for(let j=0;j<CH;j+=2)for(let i=0;i<CH;i+=2)if(lq[j*N+i])gl.push([(i0+i)*TILE,(j0+j)*TILE,120,LIQGL[T.liq],1]);
  return{c:cn,tall,gl,wat,x:cx*CW,y:cy*CW}}
 const VISC=[];
-function drawGround(mi,cx,cy){VISC.length=0;ctx.imageSmoothingEnabled=false;const mg=mi===APTO?60:8,x0=Math.floor((cx-VW-mg)/CW),x1=Math.floor((cx+VW+mg)/CW),y0=Math.floor((cy-VH-8)/CW),y1=Math.floor((cy+VH+8)/CW);
+function drawGround(mi,cx,cy){VISC.length=0;ctx.imageSmoothingEnabled=false;const mg=SALAS.has(mi)?60:8,x0=Math.floor((cx-VW-mg)/CW),x1=Math.floor((cx+VW+mg)/CW),y0=Math.floor((cy-VH-8)/CW),y1=Math.floor((cy+VH+8)/CW);
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const c=chunk(mi,x,y);VISC.push(c);ctx.drawImage(c.c,snap(c.x),snap(c.y),CW,CW)}
  if(mi===MENTE)menOlhos(cx,cy);
  // sparkles on water, bubbles on lava
@@ -165,7 +165,7 @@ function tallNear(cx,cy,out){const X=VW+80,Y=VH+10;for(const c of VISC)for(const
 function drawDeco(d,al){const l=DECS[d.n];if(!l||!IMG.d)return;if(d.big){ctx.fillStyle='rgba(12,26,24,.3)';ctx.beginPath();ctx.ellipse(d.x+d.w*.03,d.y-5,d.w*.53,17,0,0,7);ctx.fill()}const t=performance.now()/1000,r=l[d.an?Math.floor(t*d.an+d.ph)%l.length:0],x=snap(d.x-d.w/2),y=snap(d.y-d.h);ctx.imageSmoothingEnabled=false;if(al!=null)ctx.globalAlpha=al;
  if(d.sw&&!LOW){const s=Math.sin(t*1.15+d.ph+d.x*.01),o1=s>.45?PX:s<-.45?-PX:0,o2=s>.8?PX:s<-.8?-PX:0,h1=Math.floor(r[3]*.34),h2=Math.floor(r[3]*.3),h3=r[3]-h1-h2;ctx.drawImage(IMG.d,r[0],r[1],r[2],h1,x+o1,y,d.w,h1*PX);ctx.drawImage(IMG.d,r[0],r[1]+h1,r[2],h2,x+o2,y+h1*PX,d.w,h2*PX);ctx.drawImage(IMG.d,r[0],r[1]+h1+h2,r[2],h3,x,y+(h1+h2)*PX,d.w,h3*PX)}
  else if(d.big){const k=qk(1.34)*PX;ctx.drawImage(IMG.d,r[0],r[1],r[2],r[3],snap(d.x-r[2]*k/2),snap(d.y-r[3]*k),r[2]*k,r[3]*k)}else ctx.drawImage(IMG.d,r[0],r[1],r[2],r[3],x,y,r[2]*PX,r[3]*PX);if(al!=null)ctx.globalAlpha=1}
-function drawDecoGlows(){if(LOW)return;const t=performance.now()/1000;add(1);for(const c of VISC){for(const q of c.gl)glow(q[0],q[1],q[2]*(q[4]?1.1:1),q[3],(q[4]?.32:.4)+Math.sin(t*2+q[0])*.08)}add(0)}
+function drawDecoGlows(){if(LOW)return;const t=performance.now()/1000;add(1);for(const c of VISC){for(const q of c.gl)glow(q[0],q[1],q[2]*(q[4]?1.1:1),q[3],((q[4]?.32:.4)+Math.sin(t*2+q[0])*.08)*RGLZ)}add(0)}
 // weather: drawn as square pixels so it matches the art
 let AMB=[];
 const AMBK=[{n:26,c:['#fff8c0','#ffffff','#ffc8e0','#ffb0d4'],vx:[-14,10],vy:[8,20],s:[1,2],leaf:.35},{n:34,c:['#ffe8b8','#f8d898'],vx:[90,170],vy:[4,16],s:[3,9],line:1},{n:26,c:['#c89aff','#8a7aff','#e0d0ff'],vx:[-6,6],vy:[-16,-5],s:[1,2],tw:1},{n:88,c:['#ffffff','#e4f2ff','#cfe6ff'],vx:[-34,-8],vy:[34,78],s:[1,3]},{n:34,c:['#ff8a3a','#e0482a','#ffc040','#c83a1a'],vx:[-36,-8],vy:[22,46],s:[2,3],leaf:1},{n:46,c:['#ffb040','#ff6a1a','#ffe08a','#5a4a4a'],vx:[-10,18],vy:[-58,-20],s:[1,2],tw:1},

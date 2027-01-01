@@ -372,6 +372,8 @@ def packpng(ims,W):
     return 'data:image/png;base64,'+base64.b64encode(b.getvalue()).decode(),pos,A.size,len(b.getvalue()),len(u)
 # ---------------- the locked flat ----------------
 import build_apto;build_apto.monta(addt,SETS,DEC)
+# ---------------- hospital, mall and the throne ----------------
+import build_cenas;build_cenas.monta(addt,SETS,DEC)
 if __name__=='__main__':
     use=sorted({i for S0 in SETS.values() for v in S0.values() for i in v if i>=0});mp={o:n for n,o in enumerate(use)};TILES[:]=[TILES[i] for i in use]
     for S0 in SETS.values():

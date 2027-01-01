@@ -17,19 +17,19 @@ function render0(dt){
  ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
  if(!ARTOK){ctx.fillStyle='#0b0e24';ctx.fillRect(0,0,cv.width,cv.height);return}
  if(!G){if(TOWN)drawTown(dt);else renderDemo(dt);return}
- const p=G.p,mi=G.map,cam=cinCam()||p,cx=cam.x,cy=cam.y-12;beginWorld(cx,cy);drawGround(mi,cx,cy);drawDecoGlows();drawRift();if(G.modo)modoH('chao');if(!mgOff())nDrawGround();mocaChao();drawGroundFX();drawItems();drawGems();
+ const p=G.p,mi=G.map,cam=cinCam()||p,cx=cam.x,cy=cam.y-12;beginWorld(cx,cy);drawGround(mi,cx,cy);drawDecoGlows();rgChao(cx,cy);drawRift();if(G.modo)modoH('chao');if(!mgOff())nDrawGround();mocaChao();drawGroundFX();drawItems();drawGems();
  for(const c of G.corpses)if(vis(c.x,c.y,90))drawCorpse(c);
  RLIST.length=0;RN=0;const mx=VW+70,my=VH+90;
  for(const e of G.enemies){if(e.dead||Math.abs(e.x-cx)>mx+e.r||Math.abs(e.y-cam.y)>my+e.r)continue;if(!e.bur&&!(e.liq&&!e.fly))shadow(e.x,e.y+e.r*.55,e.r*(e.boss?1.3:1.05)*(e.z>40?.7:1));rnode(e.y,drawEnemy,e)}
  rnode(p.y,drawPlayer,null);for(const P of G.pets)rnode(P.y,drawPet,P);for(const a of G.allies)rnode(a.y,drawAlly,a);finNodes();nNodes();mocaNo();for(const s of G.shrines)rnode(s.y,drawShrine,s);if(G.portal&&G.portal.on)rnode(G.portal.y,drawPortal,null);
- TALL.length=0;tallNear(cx,cy,TALL);for(const d of TALL)rnode(d.y,drawTall,d);RLIST.sort(byY);for(const n of RLIST)n.f(n.o);
- lightPass(cx,cy);if(G.modo)modoH('ceu');
+ rgNos(cx,cy);TALL.length=0;tallNear(cx,cy,TALL);for(const d of TALL)rnode(d.y,drawTall,d);RLIST.sort(byY);for(const n of RLIST)n.f(n.o);
+ lightPass(cx,cy);rgCeu(cx,cy);if(G.modo)modoH('ceu');
  if(!mgOff())nDrawSky();drawFinSky();if(!mgOff()&&!(G.dying>0)&&!p.down){drawOrbitals()}drawSpins();drawTornados();drawSolo();drawRings();drawProjectiles();drawShields();drawFalcon();drawAngel();drawSkyFX();drawFX();drawParts();drawEnemyShots();
  updAmb(G.paused||G.modal?0:dt,cx,cy,mi);drawMist(mi,cx,cy);drawAmb(mi);drawNums();drawMood();nTags();
  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.imageSmoothingEnabled=true;mocaCeu();if(G.mo&&G.mo.f&&!G.mo.f.a){const sk=G.shake;G.shake=0;beginWorld(cx,cy);mocaFala();G.shake=sk;ctx.setTransform(DPR,0,0,DPR,0,0)}ctx.drawImage(vigTex(mi,G.dif),0,0,W,H);
  if(G.flash>0){add(1);ctx.fillStyle=rgba('#fff3c0',G.flash*.5);ctx.fillRect(0,0,W,H);add(0)}
  if(G.hurt>0||p.hp<p.maxHp*.25){const a=Math.max(G.hurt*1.4,p.hp<p.maxHp*.25?.18+Math.sin(G.t*6)*.08:0),gr=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.hypot(W,H)/2);gr.addColorStop(0,'rgba(255,0,0,0)');gr.addColorStop(1,'rgba(255,20,20,'+a+')');ctx.fillStyle=gr;ctx.fillRect(0,0,W,H)}
- if(!(CIN&&CIN.full&&CIN.g===G&&CIN.m-CIN.l>.1&&CIN.l>.12))hud();if(G.modo)modoH('hud');cinHud();mocaCaixa()}
+ if(!(CIN&&CIN.full&&CIN.g===G&&CIN.m-CIN.l>.1&&CIN.l>.12))hud();if(G.modo)modoH('hud');cinHud();mocaCaixa();rgHud()}
 // menu background: the chosen map scrolling by, with its monsters
 let demo={t:0,mobs:[],mi:-1};
 function renderDemo(dt){demo.t+=dt;const mi=save.map||0,cx=demo.t*20+400,cy=demo.t*8+300;beginWorld(cx,cy);drawGround(mi,cx,cy);drawDecoGlows();
@@ -57,7 +57,7 @@ const BUFI={forca:'x:altf',tempo:'x:altt',furia:'ps:precisao',vento:'ps:botas',s
 function miniMap(x,y){const p=G.p,S=MMS,c=S/2,k=(c-7)/MMR;ctx.save();ctx.fillStyle='rgba(10,14,40,.62)';rr(x,y,S,S,12);ctx.fill();ctx.strokeStyle='rgba(255,215,120,.75)';ctx.lineWidth=2;ctx.stroke();rr(x,y,S,S,12);ctx.clip();
  ctx.strokeStyle='rgba(255,255,255,.1)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(x+c,y+c,c*.5,0,7);ctx.arc(x+c,y+c,c*.95,0,7);ctx.stroke();
  const at=(wx,wy)=>{let a=(wx-p.x)*k,b=(wy-p.y)*k,m=Math.max(Math.abs(a),Math.abs(b))/(c-8),o=m>1;if(o){a/=m;b/=m}return[x+c+a,y+c+b,o]},dot=(q,r,col)=>{ctx.fillStyle='rgba(6,8,24,.9)';ctx.beginPath();ctx.arc(q[0],q[1],r+1.3,0,7);ctx.fill();ctx.fillStyle=col;ctx.beginPath();ctx.arc(q[0],q[1],r,0,7);ctx.fill()};
- for(const e of G.enemies)if(!e.dead&&(e.elite||e.type==='duende')){const q=at(e.x,e.y);if(!q[2])dot(q,2,e.elite?'#ff9a3a':'#ffe24a')}
+ rgMini(at,dot);for(const e of G.enemies)if(!e.dead&&(e.elite||e.type==='duende')){const q=at(e.x,e.y);if(!q[2])dot(q,2,e.elite?'#ff9a3a':'#ffe24a')}
  for(const s of G.shrines)if(!s.used){const q=at(s.x,s.y),r=DECS[s.k][0];dot(q,6,ALTN[s.k][2]);ctx.imageSmoothingEnabled=true;ctx.drawImage(IMG.d,r[0],r[1],r[2],r[3],q[0]-5,q[1]-6,10,11)}
  const Q=G.portal;if(Q&&Q.on&&!Q.used){const q=at(Q.x,Q.y);dot(q,5.5,'#b060ff');hudText('?',q[0],q[1]+4,11,'#ffffff','center')}
  if(nOn()){const q=NET.al.p;dot(at(q.x,q.y),4,q.down?'#ff5a4a':'#5fe0ff')}
@@ -122,7 +122,7 @@ function paintIcon(key){const[kind,id,ex]=key.split(':');
  else if(kind==='pet'){const B=PETS[id];iconBg(B.cor,true);sprFit(B.s,B.c||null,f0(B.s),24,44,40,38)}
  else if(kind==='hat'){iconBg('#7f9cff',true);const q=HATD.h[id],a=q&&(q[0]||q[1]||q[2]),b=q&&q[3]&&q[3]!==a?q[3]:0,R=HATD.r;if(a&&IMG.h){const l=[b,a].filter(Boolean),x0=Math.min(...l.map(v=>v[1])),y0=Math.min(...l.map(v=>v[2])),x1=Math.max(...l.map(v=>v[1]+R[v[0]*4+2])),y1=Math.max(...l.map(v=>v[2]+R[v[0]*4+3])),s=Math.min(1.5,38/Math.max(x1-x0,y1-y0));ctx.imageSmoothingEnabled=false;for(const v of l){const r=v[0]*4;ctx.drawImage(IMG.h,R[r],R[r+1],R[r+2],R[r+3],24+(v[1]-(x0+x1)/2)*s,24+(v[2]-(y0+y1)/2)*s,R[r+2]*s,R[r+3]*s)}}}
  else if(kind==='cls'){iconBg(CLASSES[id].cor);const n=heroSpr(id,ex);ctx.save();rr(3,3,42,42,9);ctx.clip();const d=SPR[n],im=SIMG[d.i],o=d.A.w[0][0]*6,F=d.F;if(im){const s=2,y0=-53,y1=-30,a=Math.max(y0,F[o+5]),h=Math.min(y1,F[o+5]+F[o+3])-a;ctx.imageSmoothingEnabled=false;ctx.drawImage(im,F[o],F[o+1]+a-F[o+5],F[o+2],h,24+F[o+4]*s,2+(a-y0)*s,F[o+2]*s,h*s)}ctx.restore()}
- else if(kind==='map'){const i=+id,T=TER[i],s=TERS[T.l1||T.base].f[0],vul=i===5,l=['ts00','palma','cristal','twn0','to00','braseiro','tw_far','tori','mangue0','lapide1','engre0','arcoc','barco','apsofa0'][i];iconBg('#8aa0d8',true);ctx.save();rr(3,3,42,42,9);ctx.clip();ctx.imageSmoothingEnabled=false;if(IMG.t){for(let y=0;y<2;y++)for(let x=0;x<2;x++)ctx.drawImage(IMG.t,(s&15)*32,(s>>4)*32,32,32,3+x*21,3+y*21,21,21);if(T.l2){const q=TERS[T.l2].m[8]>=0?TERS[T.l2].m[8]:TERS[T.l2].f[0];if(vul)for(let c=0;c<4;c++)ctx.drawImage(IMG.t,(q&15)*32,(q>>4)*32,32,32,3+(c&1)*21,3+(c>>1)*21,21,21);else ctx.drawImage(IMG.t,(q&15)*32,(q>>4)*32,32,32,24,24,21,21)}}const r=DECS[l][0],k=Math.min(34/r[2],38/r[3]);if(IMG.d)ctx.drawImage(IMG.d,r[0],r[1],r[2],r[3],20-r[2]*k/2,42-r[3]*k,r[2]*k,r[3]*k);ctx.restore()}
+ else if(kind==='map'){const i=+id,T=TER[i],s=TERS[T.l1||T.base].f[0],vul=i===5,l=['ts00','palma','cristal','twn0','to00','braseiro','tw_far','tori','mangue0','lapide1','engre0','arcoc','barco','apsofa0','relog','hssoro','shfonte','trono'][i];iconBg('#8aa0d8',true);ctx.save();rr(3,3,42,42,9);ctx.clip();ctx.imageSmoothingEnabled=false;if(IMG.t){for(let y=0;y<2;y++)for(let x=0;x<2;x++)ctx.drawImage(IMG.t,(s&15)*32,(s>>4)*32,32,32,3+x*21,3+y*21,21,21);if(T.l2){const q=TERS[T.l2].m[8]>=0?TERS[T.l2].m[8]:TERS[T.l2].f[0];if(vul)for(let c=0;c<4;c++)ctx.drawImage(IMG.t,(q&15)*32,(q>>4)*32,32,32,3+(c&1)*21,3+(c>>1)*21,21,21);else ctx.drawImage(IMG.t,(q&15)*32,(q>>4)*32,32,32,24,24,21,21)}}const r=DECS[l][0],k=Math.min(34/r[2],38/r[3]);if(IMG.d)ctx.drawImage(IMG.d,r[0],r[1],r[2],r[3],20-r[2]*k/2,42-r[3]*k,r[2]*k,r[3]*k);ctx.restore()}
  else{iconBg(XCOL[id]||'#8a94c8',true);if(XI[id])XI[id]()}}
 function icon(key){let c=ICN[key];if(c)return c;c=mkCanvas(144,144);const g=c.getContext('2d');g.scale(3,3);const prev=ctx;swapCtx(g);try{paintIcon(key)}catch(e){}finally{swapCtx(prev)}if(ARTOK)ICN[key]=c;let u=null;Object.defineProperty(c,'url',{get(){return u||(u=c.toDataURL())}});return c}
 const img=(key,cls)=>`<img alt="" ${cls?`class="${cls}"`:''} src="${icon(key).url}">`;

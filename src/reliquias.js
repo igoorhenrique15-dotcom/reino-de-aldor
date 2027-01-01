@@ -65,7 +65,7 @@ const rlDep=(f,t)=>{if(G.later.length<90)G.later.push({t:t||.02,f})};
 function rlTiros(n,m,o){const p=G.p,t=sortedTargets();if(!t.length)return false;const a0=Math.random()*TAU;for(let i=0;i<n;i++){const a=a0+i/n*TAU;proj(Object.assign({src:'rel',x:p.x,y:p.y-16,vx:Math.cos(a)*260,vy:Math.sin(a)*260,r:7,dmg:rlD(m),life:2.6,home:t[(i*2)%Math.min(t.length,14)]},o))}return true}
 // every hit of the hero is multiplied here
 function rlMul(e){const p=G.p,R=p.rl,S=rlS();let m=1;if(R.b_serafim&&p.hp>=p.maxHp*.9)m+=.35;if(R.s_caido&&p.hp<p.maxHp*.6)m+=.45;if(R.s_dragao)m+=Math.min(.6,(S.tr||0)*.04);if(R.b_medico&&e.cor1)m+=Math.min(.5,e.cor1*.02);if(R.b_gerente&&G.gold>=1)m+=.45;if(R.b_vorath&&S.vo>0)m+=.6;return e.mega?1+(m-1)*.5:m}
-const RLX={set:1,rel:1,uq:1,expl:1,bomba:1,barreira:1};
+const RLX={set:1,rel:1,rg:1,uq:1,expl:1,bomba:1,barreira:1};
 function rlHit(e,crit,src){if(!src||RLX[src]||CASRC[src])return;const p=G.p,R=p.rl,S=rlS();
  if(R.b_lagarto&&(S.lg=(S.lg||0)+1)>=45&&rlVez('lg',1.6)){{S.lg=0;const x=e.x,y=e.y;rlDep(()=>{const q=AR(92);fx('spike',x,y+10,0,.8,'#ffe08a',{s:4.4});fx('pillar',x,y,34,.5,'#ffc83a');fx('ring',x,y,q,.5,'#ffe08a');shards(x,y,'#ffc83a',LOW?4:9,220);hitArea(x,y,q,rlD(2.2),'rel',90,0,.9);sfx('boom')})}}
  if(R.b_hidra&&!e.dead&&!e.prop&&!(e.rv>0)&&S.vn.length<60&&Math.random()<.22){e.rv=4;S.vn.push(e)}

@@ -1,9 +1,9 @@
 // ================= KINGDOM MAP =================
 // one picture per map, painted with the terrain and scenery of the game itself (built once, when it is first shown)
-const SCN={},SCSEED=7551,SCLM=[1,1,0,2,0,0,0,0,0,0,0,0,0,0,1];let SCQ=[],SCR=false;
+const SCN={},SCSEED=7551,SCLM=[1,1,0,2,0,0,0,0,0,0,0,0,0,0,1,0,0,0];let SCQ=[],SCR=false;
 function buildScene(mi){const old=WSEED;WSEED=SCSEED;const W0=640,H0=230,S=.8,c=mkCanvas(W0,H0),g=c.getContext('2d');let sx=3,sy=0,best=1e9;
  for(let cy=-34;cy<=34;cy++)for(let cx=-34;cx<=34;cx++)if(lmOf(mi,cx,cy)===SCLM[mi]){const d=cx*cx+cy*cy;if(d<best&&d>8){best=d;sx=cx;sy=cy}}
- if(mi===APTO){sx=-.5;sy=-1}const ox=sx*256+128-W0/S/2,oy=sy*256+186-168/S,tall=[],gl=[];g.imageSmoothingEnabled=true;g.setTransform(S,0,0,S,-ox*S,-oy*S);
+ if(SALAS.has(mi)){sx=-.5;sy=-1}const ox=sx*256+128-W0/S/2,oy=sy*256+186-168/S,tall=[],gl=[];g.imageSmoothingEnabled=true;g.setTransform(S,0,0,S,-ox*S,-oy*S);
  for(let cy=Math.floor(oy/256);cy<=Math.floor((oy+H0/S)/256)+1;cy++)for(let cx=Math.floor(ox/256);cx<=Math.floor((ox+W0/S)/256);cx++){const k=buildChunk(mi,cx,cy);if(cy*256<oy+H0/S)g.drawImage(k.c,cx*256,cy*256,256.5,256.5);tall.push(...k.tall);gl.push(...k.gl)}
  tall.sort((a,b)=>a.y-b.y);for(const d of tall){const r=DECS[d.n][0],k=d.big?1.34:1,x=d.x/PX,y=d.y/PX,w=r[2]*k,h=r[3]*k;if(d.big){g.fillStyle='rgba(12,20,30,.3)';g.beginPath();g.ellipse(x,y-3,w*.53,11,0,0,7);g.fill()}g.drawImage(IMG.d,r[0],r[1],r[2],r[3],x-w/2,y-h,w,h)}
  // light of the place, then its lamps
@@ -18,7 +18,7 @@ const X1=v=>'×'+(v>=100?fmtN(v):v.toLocaleString('pt-BR',{maximumFractionDigits
 const crownSvg=c=>`<svg viewBox="0 0 24 18" width="20" height="15" aria-hidden="true"><path d="M2 16 1 4l6 4 5-7 5 7 6-4-1 12z" fill="${c}" stroke="#1a1030" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
 const lockSvg='<svg viewBox="0 0 20 22" width="15" height="17" aria-hidden="true"><path d="M5 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.6"/><rect x="2.5" y="9.5" width="15" height="11" rx="2.5" fill="currentColor"/></svg>';
 // power that makes a match in this place fair
-const recPow=(id,d)=>Math.round(95*Math.pow(MAPS[id].mult*difOf(d).hp,.62)*Math.pow(MAPS[id].dm*difOf(d).dm,.35)/10)*10;
+const recPow=(id,d)=>Math.round(95*(MAPS[id].rec||1)*Math.pow(MAPS[id].mult*difOf(d).hp,.62)*Math.pow(MAPS[id].dm*difOf(d).dm,.35)/10)*10;
 const wonTag=id=>{const w=save.dw[id]||0;if(!w)return'';const D=difOf(w-1);return`<span class="won" style="--dc:${D.c}">${crownSvg(D.c)}${D.n}</span>`};
 let wsel=0,wdif=0;
 let mapCard=(id,o)=>{const m=MAPS[id],op=save.mapU[id],pv=MAPS[MORD[m.pos-1]];if(m.esp)o=Object.assign({sub:'Lugar especial · força do seu último lugar vencido'},o);
@@ -29,7 +29,7 @@ function drawMap(all){const m=MAPS[wsel],mx=difMax(wsel),open=!!save.mapU[wsel];
  else $('wlist').querySelectorAll('[data-w]').forEach(b=>b.classList.toggle('on',+b.dataset.w===wsel));
  const bk=k=>STB(k)>0,pw=heroPow(save.sel),rp=recPow(wsel,wdif),q=pw/rp;
  $('wsel').innerHTML=`<div class="wh"><b>${open||wsel!==MENTE?m.nome:'? ? ?'}</b><small>${open||wsel!==MENTE?m.d:'Ninguém voltou para contar.'}</small></div><div class="wic">${m.en.map(e=>`<img alt="${esc(MON[e[0]].n)}" title="${esc(MON[e[0]].n)}" src="${iconUrl('mon:'+e[0])}">`).join('')}</div><div class="wic bs">${m.bosses.concat(m.sec).map((k,i)=>`<img class="${bk(k)?'':'no'}${i===6?' sc':''}" alt="${bk(k)?esc(BOSS[k].n):'Chefe ainda não derrotado'}" src="${iconUrl('boss:'+k)}">`).join('')}</div>`+
-  (open?`<div class="dfs" id="dfs">${Array.from({length:Math.max(DTOR,mx+1)+1},(_,i)=>i).filter(i=>i<=Math.max(DTOR,mx+1)).map(i=>{const d=difOf(i),ok=i<=mx;return`<button data-d="${i}" class="${i===wdif?'sel':''}" style="--dc:${d.c}" ${ok?'':'disabled'}>${ok?'':lockSvg}${d.n}</button>`}).join('')}</div><p class="dfi"><b style="color:${D.c}">${D.d}</b><br>Monstros: vida ${X1(D.hp)}, dano ${X1(D.dm)} · Você ganha: itens ${X1(D.loot)}, ouro e experiência ${X1(D.gn)}</p>${oathBtn()}${bdFila(save.sel)}<div class="wgo"><div class="${q>=1?'up':q>=.6?'gold':'dn'}"><small>Poder recomendado</small>${fmtN(rp)}<small>o seu é ${fmtN(pw)}</small></div><button class="pri big" id="wplay">Jogar</button></div>${mx<=wdif?`<p class="note" style="margin-top:6px">Vença aqui para abrir ${difOf(mx+1).n}.</p>`:''}`
+  (open?`<div class="dfs" id="dfs">${Array.from({length:Math.max(DTOR,mx+1)+1},(_,i)=>i).filter(i=>i<=Math.max(DTOR,mx+1)).map(i=>{const d=difOf(i),ok=i<=mx;return`<button data-d="${i}" class="${i===wdif?'sel':''}" style="--dc:${d.c}" ${ok?'':'disabled'}>${ok?'':lockSvg}${d.n}</button>`}).join('')}</div><p class="dfi"><b style="color:${D.c}">${D.d}</b><br>Monstros: vida ${X1(D.hp)}, dano ${X1(D.dm)} · Você ganha: itens ${X1(D.loot)}, ouro e experiência ${X1(D.gn)}</p>${oathBtn()}${bdFila(save.sel)}${mx<=wdif?`<p class="note pgn" style="margin:0 0 8px">Vença aqui para abrir ${difOf(mx+1).n}.</p>`:''}<div class="wgo"><div class="${q>=1?'up':q>=.6?'gold':'dn'}"><small>Poder recomendado</small>${fmtN(rp)}<small>o seu é ${fmtN(pw)}</small></div><button class="pri big" id="wplay">Jogar</button></div>`
    :wsel===MENTE?'<p class="sub gold" style="margin:8px 0 0">Lugar secreto. Vença uma partida com o Filósofo para entrar.</p>':`<p class="sub gold" style="margin:8px 0 0">Para abrir, derrote ${BOSS[MAPS[MORD[m.pos-1]].bosses[BUNLOCK]].n} (${MAPS[MORD[m.pos-1]].nome}).</p>`);
  const b=$('dfs')&&$('dfs').querySelector('.sel');if(b)$('dfs').scrollLeft=b.offsetLeft-$('dfs').clientWidth/2+b.offsetWidth/2}
 $('wlist').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;wsel=+b.dataset.w;wdif=Math.min(save.dif,difMax(wsel));if(save.mapN===wsel){delete save.mapN;const q=b.querySelector('.bdg');if(q)q.remove()}if(save.mapU[wsel]){save.map=wsel;save.dif=wdif;persist()}sfx('coin');drawMap()});

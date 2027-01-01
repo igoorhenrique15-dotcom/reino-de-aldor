@@ -135,7 +135,7 @@ function nMsg(d){const N=NET;if(!N)return;N.last=performance.now();N.lag=0;if(ty
  if(k==='start'){if(!N.host&&MAPS[m[1].map]&&!(G&&!G.over)){hideAll();nStart(m[1])}return}
  if(k==='bye'){nSolo();return}
  if(!N.run||!G||G.over)return;
- if(k==='c'){nGotSheet(m[1]);return}if(k==='z'){N.pz=m[1];return}
+ if(k==='c'){nGotSheet(m[1]);return}if(k==='rg'){rgMsg(m);return}if(k==='z'){N.pz=m[1];return}
  if(k==='fim'){G.modal=null;$('win').classList.remove('on');G.sai=1;endRun();return}
  if(k==='x'){if(G.p.down){G.p.down=0;G.dying=1.2}return}
  if(k==='go'){G.endless=true;G.nextBoss=G.t+60;if(G.modal==='win'){$('win').classList.remove('on');G.modal=null;processQueue()}G.noWin=1;banner('Modo infinito!');return}

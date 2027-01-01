@@ -5,17 +5,19 @@ Jogo de sobrevivência em hordas (estilo "survivors"), offline, em pixel art, fe
 ## O que tem no jogo
 
 - **9 classes**: Guerreiro, Paladino, Sacerdote, Druida, Mago, Arqueiro, Bardo, Bruxo e Filósofo. Cada uma tem 8 magias só dela, 2 caminhos com 3 evoluções cada (a última dá uma magia final) e os próprios tipos de arma.
-- **13 lugares**, cada um com terreno, cenário, luz, clima, música, monstros e chefes próprios: Campos de Yngvar, Costa dos Naufrágios, Dunas de Sarum, Vale das Cerejeiras, Cripta Esquecida, Pântano Sombrio, Pico Congelado, Jardins do Castelo, Bosque Rubro, Fortaleza de Engrenagens, Fenda Vulcânica e Templo Celestial.
+- **15 lugares em sequência e 3 especiais**, cada um com terreno, cenário, luz, clima, música, monstros e chefes próprios: Campos de Yngvar, Costa dos Naufrágios, Dunas de Sarum, Vale das Cerejeiras, Cripta Esquecida, Pântano Sombrio, Pico Congelado, Jardins do Castelo, Bosque Rubro, Fortaleza de Engrenagens, Fenda Vulcânica, Templo Celestial, Hospital Abandonado, Shopping à Meia-Noite e Trono de Vorath. Especiais: Praia do Pôr do Sol, Apartamento Trancado e A Mente do Filósofo.
+- **Uma regra fixa por lugar** (`src/regras.js`, desenhos em `art/build_regras.py`): canteiros que curam, areia movediça, escuridão com tochas, gelo que escorrega, armadilhas, gêiseres, barris, gongos, cogumelos, estátuas, esteiras, obeliscos, luz que falha, manequins que só andam quando você não olha e, no Trono, todas as armadilhas juntas. Ela não muda durante a partida.
+- **Lugares perigosos** (`src/perigo.js`): valem nos três últimos lugares, em qualquer lugar do Tormento 1 em diante e no modo sem fim depois de 25 minutos. Cada golpe tira uma parte mínima da vida, golpe anunciado de chefe não depende de esquiva, o chão ataca cada vez mais, as elites ganham o poder Carrasco e, nos três últimos, só dá para renascer 3 vezes. Vencer quase sem apanhar abre até 4 dificuldades de uma vez, e tudo que pede até o poder do herói já vem aberto.
 - **Golpe supremo** (`src/supremo.js`): um por classe, com barra que enche matando (cerca de um por minuto) e botão na tela (no PC, Q ou espaço). Limpa os monstros comuns da tela, fere elites e tira no máximo 5% da vida de um chefe. No auto jogo, sai sozinho.
 - **Dificuldades** por lugar: Normal, Difícil, Pesadelo, Inferno e Tormento 1, 2, 3... sem fim. Elites ganham poderes, chefes aprendem ataques novos e chegam com guarda-costas, e o prêmio cresce junto.
 - **Mapa do Reino**: tela para escolher o lugar e a dificuldade, com o poder recomendado de cada combinação.
 - **Vila de Yngvar**: uma cidade para andar, com moradores que abrem loja, forja, pets, conquistas e álbum. O céu segue o relógio do aparelho.
-- **94 monstros e 84 chefes**, sendo 12 secretos que só aparecem no portal escondido de cada lugar.
-- **173 conquistas** com prêmio: ouro, pó mágico, cartas, ovos de pet.
+- **121 monstros e 109 chefes**, sendo 15 secretos que só aparecem no portal escondido de cada lugar.
+- **258 conquistas** com prêmio: ouro, pó mágico, cartas, ovos de pet.
 - **Itens fora da partida**: 8 espaços de equipamento, 17 conjuntos com poder em 4 e 6 peças, itens míticos com efeito único, 3 builds por classe, botão "Equipar tudo sozinho", forja (refinar, fundir, desmanchar).
-- **54 chapéus** que aparecem no personagem em todas as animações, cada um com um bônus pequeno e um jeito próprio de desbloquear.
-- **34 pets** que atacam, curam, protegem ou juntam itens.
-- **Cartas equipadas**: uma por peça, 25 combos, caçada e troca por fragmentos.
+- **57 chapéus** que aparecem no personagem em todas as animações, cada um com um bônus pequeno e um jeito próprio de desbloquear.
+- **38 pets** que atacam, curam, protegem ou juntam itens.
+- **Cartas equipadas**: uma por peça, 28 combos, caçada e troca por fragmentos.
 - **Renascer**: no nível 45 (depois 50, 55... até 100) a classe volta ao nível 1 e ganha uma estrela para sempre, 5 pontos numa árvore de 12 talentos e um enfeite no herói (`src/renascer.js`).
 - **Torre Sem Topo** (`src/torre.js`): andares curtos sem fim, com 8 objetivos, 17 regras, bênçãos, acampamento a cada 5 andares, recordes e prêmios. Cada andar sai do próprio número: é igual para todos.
 - **Segunda forma** (`src/forma2.js`, desenhos em `art/build_forma2.py`): na metade da vida, o último chefe de cada lugar troca de corpo, de música e de golpes. O primeiro golpe da lista (`f_...`) só ele tem, é sempre anunciado, tira uma parte mínima da vida (`F2P`) e não depende de esquiva. Novos perigos em `G.hz`: `line` com dano, `anel` (com ou sem saída) e `salvo` (abrigo).
@@ -29,7 +31,7 @@ Jogo de sobrevivência em hordas (estilo "survivors"), offline, em pixel art, fe
 - **Força dos monstros**: a cada 5 minutos de partida eles ganham vida, dano e XP (`FPASSO` em `src/engine.js`).
 - **Destruir itens em massa** (`src/limpa.js`): por raridade e só os que nenhuma classe usaria.
 - **Guia**: 16 builds e 8 de começo, com o que falta e onde cai (`src/guia.js`).
-- **Álbum** com 177 cartas de monstro e loja com 16 melhorias sem limite de nível, com botão que gasta o ouro sozinho.
+- **Álbum** com 226 cartas de monstro e loja com 16 melhorias sem limite de nível, com botão que gasta o ouro sozinho.
 - Botão AUTO de habilidades e modo Auto Jogo.
 - Funciona no celular e no PC. O progresso fica salvo no navegador.
 
@@ -58,6 +60,9 @@ No site, ou com um servidor simples na pasta do projeto: `python3 -m http.server
 | `art/` | Scripts Python que montam os sprites, mapas, ícones, chapéus, moradores e créditos |
 | `art/heroes_evo.py`, `art/evolib.py`, `art/fx_evo.py`, `art/build_evo.py` | Heróis da 2ª e 3ª evolução e os efeitos `ev*` das magias finais; `python3 art/build_evo.py` gera `src/sprites2.js` |
 | `src/apto.js`, `art/build_apto.py` | Mapa Apartamento Trancado (13): cômodos sem fim, portas com cadeado e móveis; as peças entram no atlas por `art/build_maps.py` seguido de `art/webp.py` |
+| `src/lugchao.js`, `src/lugares.js`, `src/lugdata.js`, `art/build_cenas.py`, `art/build_lugares.py` | Hospital, Shopping e Trono: chão e salas, monstros, chefes, cartas, músicas e prêmios. As peças de cenário entram por `art/build_maps.py` seguido de `art/webp.py`; os personagens, por `art/build_lugares.py` |
+| `src/regras.js`, `src/regdata.js` | A regra fixa de cada lugar: tabela `RGR`, comportamento em `RGT` |
+| `src/perigo.js` | O que deixa os últimos lugares difíceis, e como as dificuldades se abrem |
 | `src/mentedata.js`, `src/mente.js` | A Mente do Filósofo (lugar secreto, abre com uma vitória do Filósofo): chão, frases, olhos e a sombra que copia as magias do jogador |
 | `src/casal.js`, `src/casaldata.js`, `art/build_casal.py` | Chefe Casal do Apartamento: golpes, falas, moedas ao apanhar e a despedida dele pela porta |
 | `src/filosofo.js`, `src/filofx.js`, `src/filomac.js`, `src/filodata.js`, `art/build_filosofo.py` | Classe Filósofo: regras das magias, desenhos, camada macabra (mãos de osso, almas, corvos, correntes, raios negros), aura e o personagem tatuado |
