@@ -331,7 +331,7 @@ function forcaTick(){const n=forcaN();if(n===(G.fn||0))return;const up=n>(G.fn||
 function mkEnemy(ty,x,y){const B=MON[ty],M=MAPS[G.map],k=forcaHp()*(1+G.t/260+(G.t/650)**2)*(1+(M.mult*G.D.hp-1)*Math.min(1,.35+G.t/600))*(G.endless?1+G.cycle*.6:1)*(nOn()?1.5:1)*(1+.25*G.bossK),e={type:ty,s:B.s,c:mapTint(ty),k:B.k||1,b:B.b||'',x,y,hp:B.hp*k,max:B.hp*k,spd:B.spd*(.9+Math.random()*.2),dmg:B.dmg*M.dm*G.D.dm*(1+.16*G.bossK)*forcaDm(),r:B.r,xp:B.xp*(1+.2*Math.min(4,G.dif))*forcaXp(),col:MCOLS[B.s]||'#fff',und:B.e||0,fly:B.fly||0,z:0,vx:0,vy:0,flash:0,slow:0,ph:Math.random()*6,at:0,sq:0,dir:0,face:1,dT:0,bt:Math.random()*2.5,bm:0};
  if(G.modo)modoH('mob',e);return e}
 function avail(){return MAPS[G.map].en.filter(d=>G.t>=d[1])}
-function spawnEnemy(){const pool=avail().slice(-3),[x,y]=ringPos();G.enemies.push(mkEnemy(pick(pool)[0],x,y))}
+function spawnEnemy(){const pool=avail().slice(-3);if(FRS){const k=pick(pool)[0];FRS[k]=(FRS[k]||0)+1;return}const [x,y]=ringPos();G.enemies.push(mkEnemy(pick(pool)[0],x,y))}
 function spawnElite(at){const pool=avail().slice(-2),[x,y]=at||ringPos(),e=mkEnemy(pick(pool)[0],x,y);e.elite=true;e.hp*=8;e.max*=8;e.r=Math.round(e.r*1.4);e.xp*=8;e.spd*=.9;e.dmg*=1.5;
  if(G.D.af){e.pod=shuffle(Object.keys(POD)).slice(0,G.D.af);e.pt=2+Math.random()*3;for(const q of e.pod){if(q==='veloz')e.spd*=1.45;else if(q==='blindado')e.arm=.55;else if(q==='gigante'){e.k*=1.3;e.r=Math.round(e.r*1.25);e.hp*=1.7;e.max*=1.7;e.dmg*=1.2}}}
  G.enemies.push(e);return e}

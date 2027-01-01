@@ -391,6 +391,7 @@ small.ef,.cbx small.ef{color:#9dffb4!important}.cael{margin:4px 0 8px;padding-le
 @media(max-width:819px) and (max-height:499px) and (min-width:600px){#forge.fj-ref #fjb{flex:1 1 0}}
 body:has(#forge.on.fj-ref) #ctnota{bottom:214px}body:has(#forge.on.fj-ref) #ctnota:not(.on){opacity:0}.tpc body:has(#forge.on.fj-ref) #ctnota{bottom:112px}
 @media(max-height:560px){.tpc #fjr{min-height:0;height:38px;padding:2px 12px;flex-direction:row;align-items:center;justify-content:space-between;gap:20px}.tpc #fjr p{width:100%}.tpc .fj-t{justify-content:flex-start}.tpc .fj-n{display:flex;gap:18px}.tpc .fj-n b{display:inline;margin-right:4px}}
+#foraf{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 205px);transform:translateX(-50%);z-index:12;display:none;flex-wrap:wrap;justify-content:center;gap:2px 12px;width:max-content;max-width:min(330px,92vw);padding:9px 14px;border:2px solid #c9a24a;border-radius:14px;background:rgba(12,16,44,.92);font:700 13px/1.35 Nunito,sans-serif;color:#dfe6ff;pointer-events:none;text-align:center}#foraf.on{display:flex;animation:forafx 7s both}#foraf>b{flex:1 1 100%;font:17px 'Lilita One',sans-serif;color:var(--gold)}#foraf span b{color:#8dff9a}@keyframes forafx{0%{opacity:0}5%,88%{opacity:1}100%{opacity:0}}
 </style>
 <div id="load"><div class="logo">Reino de Yngvar</div><div class="bar"><i id="loadb" style="width:3%"></i></div></div>
 <button class="hb" id="pb" aria-label="Pausar">II</button>
@@ -403,6 +404,7 @@ body:has(#forge.on.fj-ref) #ctnota{bottom:214px}body:has(#forge.on.fj-ref) #ctno
 <button class="hb" id="ab" aria-label="Escolha automática">AUTO</button>
 <button class="hb" id="gb" aria-label="Auto jogo"><svg viewBox="0 0 32 24" width="26" height="20" aria-hidden="true"><path fill="currentColor" d="M9 3h14c4.4 0 7.6 3.2 8.4 8.2l.6 5c.4 3.4-1.4 5.8-4.2 5.8-2 0-3.2-1.2-4.4-3L21.6 17H10.4l-1.8 2c-1.2 1.8-2.4 3-4.4 3C1.4 22-.4 19.6 0 16.2l.6-5C1.4 6.2 4.6 3 9 3z"/><path fill="#1a2350" d="M7 9h3V6h2v3h3v2h-3v3h-2v-3H7z"/><circle cx="22.6" cy="8.6" r="1.9" fill="#1a2350"/><circle cx="25.8" cy="12.2" r="1.9" fill="#1a2350"/></svg></button>
 
+<div id="foraf" role="status"></div>
 <div class="ov" id="fora"><div class="box"><div class="hd"><span id="forat"></span></div><div class="bd"><div id="forai"></div><div class="row" id="forab"></div></div></div></div>
 <div class="ov" id="menu"><div class="mwrap">
  <div class="cur" id="mcur"></div>

@@ -75,7 +75,7 @@ function musTick(){const a=AC;if(!a||!MUS.bus)return;const want=!save.mute&&save
 function musStart(){const a=ac();if(!a||MUS.timer)return;try{MUS.bus=a.createGain();MUS.bus.gain.value=0;const comp=a.createDynamicsCompressor();MUS.bus.connect(comp);comp.connect(a.destination);MUS.next=a.currentTime+.1;MUS.timer=setInterval(musTick,100)}catch(e){}}
 // how much of the player's magic is drawn: 0 all · 1 light · 2 hidden (damage, warnings and enemy shots never change)
 // true while the time away is being played: nothing to draw or to hear
-let FRQ=false;
+let FRQ=false,FRS=null;// FRS: in a jump, ordinary monsters are only counted, by kind
 let MG=clamp0(save.mg),LOW=!!save.lowfx||MG>0;function clamp0(v){return v===1||v===2?v:0}
 function setGfx(){LOW=!!save.lowfx||MG>0;resize()}
 // volume chosen by the player, from 0 to 10 (the ear hears the square better than the straight line)

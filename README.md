@@ -64,7 +64,7 @@ No site, ou com um servidor simples na pasta do projeto: `python3 -m http.server
 | `src/pc.js` | Computador: cartão do item e da magia no mouse, botão direito equipa, teclas, tela cheia e acabamento dos painéis (classe `tpc` no html) |
 | `src/pcmesa.js` | Computador: cartas da subida de nível, comparação de itens, arrastar com o mouse, bancada da Forja |
 | `src/forjauto.js` | Forja: botão "Refinar sem parar" (ritmo, som, resumo ao vivo, quando para e gravação agrupada). A tentativa em si é `refTenta`, em `src/ui.js`, a mesma do clique |
-| `src/fora.js` | Partida continua com o jogo fechado: guarda o momento da saída e, na volta, joga o tempo que passou em alta velocidade (até o herói cair). Só solo |
+| `src/fora.js` | Partida continua com o jogo fechado: guarda o momento da saída e, na volta, luta os primeiros momentos e calcula o resto por trechos com as recompensas do próprio jogo (até o herói cair), entrando direto na partida. Só solo |
 | `src/maestria.js` | Maestria por classe: nível próprio, títulos, auras e cor das magias (troca de cor feita na hora de desenhar) |
 | `src/vila.js` | Pedidos dos moradores (4 para cada um) e a Vila que cresce: bandeirinhas, luzes, barracas, estátua e fogos |
 | `src/opcoes.js` | Volumes de música e sons, quantidade de efeitos das magias e vibração |
