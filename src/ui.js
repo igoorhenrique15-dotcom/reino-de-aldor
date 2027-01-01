@@ -141,6 +141,9 @@ $('cbody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 // ----- item sheet -----
 let shId=0,shMsg='',shFrom='char';
 const refCost=it=>Math.round(20*(it.ref+1)*(it.rar+1)*(1+(it.tier||0)*.3)*(it.ref>9?Math.pow(1.25,it.ref-9):1)/5)*5,refCh=it=>it.ref<REFCH.length?REFCH[it.ref]:Math.max(12,25-(it.ref-9)*3);
+// one refine attempt, the same for every button: null without gold, otherwise true or false (who calls it saves the game)
+function refTenta(it){const c=refCost(it);if(save.gold<c)return null;save.gold-=c;stAdd('refi');if(Math.random()*100>=refCh(it))return false;it.ref++;return true}
+const refRot=it=>`Refinar +${it.ref+1} · ${fmtN(refCost(it))} ouro · ${refCh(it)}%`,refSel=it=>itName(it)+' · '+itLine(it);
 const encCost=it=>4+it.rar*5;const desVal=it=>({ouro:Math.round(RARS[it.rar].des*(1+it.ref)*(1+(it.tier||0)*.4)),po:Math.round(RARS[it.rar].po*(1+it.ref*.25)*(1+(it.tier||0)*.2))});
 function showItem(id,msg){const it=findIt(id);if(!it){$('sheet').classList.remove('on');return}shId=id;const cls=save.sel,L=hLd(cls),R=RARS[it.rar],on=Object.keys(L.eq).find(s=>L.eq[s]===id),its=eqItems(cls),cur=on?null:its[it.slot==='acess'?(its.acess1&&its.acess2?(itPow(its.acess1,cls)<=itPow(its.acess2,cls)?'acess1':'acess2'):'')||'':it.slot],af=CLASSES[cls].af.includes(it.base),can=canEq(it,cls),d=cur?itPow(it,cls)-itPow(cur,cls):0,oth=!on&&isEq(id),bd=isBd(id);
  const c=refCost(it),dv=desVal(it),S=sumItems(cls,its);
@@ -153,7 +156,7 @@ function closeSheet(){$('sheet').classList.remove('on');if($('char').classList.c
 $('sheet').addEventListener('click',e=>{if(e.target===$('sheet'))return closeSheet();const b=e.target.closest('button');if(!b||b.disabled)return;const it=findIt(shId),L=hLd(save.sel);if(!it)return closeSheet();
  switch(b.dataset.x){
   case'eq':{eqTroca(it);sfx('item');persist();closeSheet();break}
-  case'ref':{const c=refCost(it);if(save.gold<c)return;save.gold-=c;stAdd('refi');let m;if(Math.random()*100<refCh(it)){it.ref++;m='Sucesso! Agora é +'+it.ref;sfx('evo')}else{m='Falhou. O item continua igual.';sfx('hurt')}persist();showItem(it.id,m);break}
+  case'ref':{const r=refTenta(it);if(r===null)return;let m;if(r){m='Sucesso! Agora é +'+it.ref;sfx('evo')}else{m='Falhou. O item continua igual.';sfx('hurt')}persist();showItem(it.id,m);break}
   case'enc':{const c=encCost(it);if(save.po<c)return;save.po-=c;stAdd('enc');const n=Object.keys(it.st).length,mn=it.mn||Object.keys(it.st)[0],st={[mn]:it.st[mn]},pool=BASES[it.base].x.concat(BASES[it.base].x,Object.keys(STATS));while(Object.keys(st).length<n){const k=pick(pool);if(!(k in st))st[k]=rollStat(k,it.rar,it.tier||0,false)}it.st=st;it.mn=mn;sfx('evo');persist();showItem(it.id,'Bônus trocados!');break}
   case'cj':closeSheet();fsel=[it.id];ftab='cj';showForge();break;
   case'lk':it.lk=it.lk?0:1;persist();sfx('coin');showItem(it.id);break;
@@ -164,7 +167,7 @@ $('sheet').addEventListener('click',e=>{if(e.target===$('sheet'))return closeShe
 let ftab='ref',fsel=[];
 function showForge(msg){document.querySelectorAll('#ftabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===ftab));
  let items=save.inv.slice().sort(invSort),help='',go='Selecione',ok=false,q='',s2='';const sel=fsel.map(findIt).filter(Boolean);
- if(ftab==='ref'){help='Refinar dá +10% em todos os atributos por nível, sem limite. Se falhar, você perde só o ouro.';const it=sel[0];if(it){const c=refCost(it);go=`Refinar +${it.ref+1} · ${fmtN(c)} ouro · ${refCh(it)}%`;ok=save.gold>=c;s2=itName(it)+' · '+itLine(it)}}
+ if(ftab==='ref'){help='Refinar dá +10% em todos os atributos por nível, sem limite. Se falhar, você perde só o ouro.';const it=sel[0];if(it){go=refRot(it);ok=save.gold>=refCost(it);s2=refSel(it)}}
  else if(ftab==='fun'){help='Três itens da mesma raridade viram um da raridade acima. Se forem do mesmo tipo, o resultado também será.';items=items.filter(i=>i.rar<4&&!isEq(i.id)&&!isBd(i.id)&&!i.lk&&(!sel.length||i.rar===sel[0].rar));go=`Fundir (${sel.length}/3)`;ok=sel.length===3;q='<button data-q="auto">Fundir todos os comuns e raros</button>'}
  else{help='Desmanchar transforma itens em pó mágico e ouro. O pó melhora magias e encanta itens.';items=items.filter(i=>!isEq(i.id)&&!isBd(i.id)&&!i.lk).reverse();let g=0,p=0;for(const i of sel){const v=desVal(i);g+=v.ouro;p+=v.po}go=sel.length?`Desmanchar ${sel.length} · +${fmtN(p)} pó, +${fmtN(g)} ouro`:'Selecione';ok=sel.length>0;q=[0,1,2].map(r=>`<button data-q="${r}">Marcar ${['comuns','raros','épicos'][r]}</button>`).join('')+'<button data-q="n">Limpar</button><button data-q="li" class="pri">Em massa...</button>'}
  if(ftab==='cj'){const F=cjForge(sel[0]);help=F.help;items=F.items;go=F.go;ok=F.ok;q=F.q;s2=F.s2}
@@ -178,7 +181,7 @@ $('fquick').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 $('flist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!b.dataset.f)return;const id=+b.dataset.f;if(ftab==='ref'||ftab==='cj')fsel=[id];else if(fsel.includes(id))fsel=fsel.filter(x=>x!==id);else if(ftab!=='fun'||fsel.length<3)fsel.push(id);showForge()});
 $('fgo').onclick=()=>{const sel=fsel.map(findIt).filter(Boolean);if(!sel.length)return;
  if(ftab==='cj')return cjGo(sel[0]);
- if(ftab==='ref'){const it=sel[0],c=refCost(it);if(save.gold<c)return;save.gold-=c;stAdd('refi');let m;if(Math.random()*100<refCh(it)){it.ref++;m='Sucesso! '+itName(it);sfx('evo')}else{m='Falhou... o item continua +'+it.ref;sfx('hurt')}persist();showForge(m);return}
+ if(ftab==='ref'){const it=sel[0],r=refTenta(it);if(r===null)return;let m;if(r){m='Sucesso! '+itName(it);sfx('evo')}else{m='Falhou... o item continua +'+it.ref;sfx('hurt')}persist();showForge(m);return}
  if(ftab==='fun'){if(sel.length<3)return;const ni=fuse(sel);fsel=[];persist();sfx('evo');showForge('Você forjou: '+itName(ni)+' ('+RARS[ni.rar].n+')');showItem(ni.id,'Item novo!');return}
  let g=0,p=0;for(const i of sel){const v=desVal(i);g+=v.ouro;p+=v.po}save.gold+=g;save.po+=p;save.inv=save.inv.filter(i=>!fsel.includes(i.id));stAdd('desm',sel.length);fsel=[];persist();sfx('coin');showForge('+'+fmtN(p)+' pó e +'+fmtN(g)+' de ouro')};
 
