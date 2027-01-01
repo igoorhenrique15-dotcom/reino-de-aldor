@@ -379,6 +379,18 @@ small.ef,.cbx small.ef{color:#9dffb4!important}.cael{margin:4px 0 8px;padding-le
 .tpc #conta:not(.so-x) .pcx,.tpc #sala:not(.so-x) .pcx{display:none}.tpc #conta.so-x .row:has(>#ctv),.tpc #sala.so-x .row:has(>#salav){display:none!important}
 @media(max-height:560px){.tpc #shb>.row:last-child{position:static!important;margin:6px 0 0!important;padding:0!important;background:none!important}.tpc #shb>.row:has(>[data-x=eq]){position:sticky;bottom:-14px;z-index:6;margin:6px -16px 0;padding:8px 16px;background:#161d4b}.tpc #shb>.row:has(>[data-x=eq]) button{min-height:42px;padding:3px}}
 #fora{z-index:30;background:rgba(6,8,26,.62)}#fora .box{max-width:460px}.fora-b{position:relative;height:26px;margin:10px 0 4px;border-radius:13px;background:#0a0e2a;border:2px solid var(--line);overflow:hidden}.fora-b i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#ffe28a,#e09a2a)}.fora-b b{position:relative;display:block;text-align:center;font:800 13px/22px Nunito,sans-serif;color:#fff;text-shadow:0 1px 2px #000,0 0 3px #000}.fora-v{display:flex;align-items:center;gap:10px;margin:2px 0 10px;font-weight:800;font-size:13px}.fora-b.hp{flex:1;height:12px;margin:0}.fora-b.hp i{background:linear-gradient(#8dff9a,#2a9a4a)}.fora-f{padding:9px 12px;border-radius:12px;background:rgba(255,200,90,.12);border:1.5px solid rgba(255,200,90,.4);color:#ffe9b8}
+/* forge: refining without stopping */
+#fjr{display:none;box-sizing:border-box;width:100%;min-height:66px;padding:6px 10px;border:2px solid #4a5aa8;border-radius:12px;background:rgba(6,9,30,.6);flex-direction:column;justify-content:center;gap:3px}#forge.fj-ref #fjr{display:flex}#forge.fj-ref .bd>.row:last-child{flex-wrap:wrap}#forge.fj-ref #fjr{flex:1 0 100%}#fjb{display:none}#forge.fj-ref #fjb{display:block;flex:1 0 100%}#forge.fj-ref #fgo,#forge.fj-ref .row>[data-back]{flex:1 1 0;min-width:0}
+#fjr.on{border-color:var(--gold)}#fjr p{margin:0;font-size:13px;line-height:1.3;font-weight:700;color:var(--muted);text-align:center}.fj-t{display:flex;align-items:baseline;justify-content:space-between;gap:10px;white-space:nowrap}.fj-t b{font:19px/1.1 'Lilita One',sans-serif;color:var(--gold)}.fj-t span{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:13px;font-weight:800;color:#dfe6ff}.fj-n{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center}.fj-n span{font-size:12px;line-height:1.15;font-weight:700;color:var(--muted);white-space:nowrap}.fj-n b{display:block;font:16px/1.1 'Lilita One',sans-serif;color:#fff;font-variant-numeric:tabular-nums}.fj-n .c b{color:#8dff9a}.fj-n .f b{color:#ff9a8a}.fj-n .o b{color:#ffe9a8}#fjr:not(.tem) .fj-t,#fjr:not(.tem) .fj-n,#fjr.tem p{display:none}
+#fjb{touch-action:manipulation}.tpc #forge.fj-ref #fjb{flex:1 1 0;min-width:0}
+@media(prefers-reduced-motion:no-preference){#flist .ic.fj-ok img,#fmesa .fj-ok img{animation:fjok .22s ease-out}@keyframes fjok{0%{filter:brightness(2.2)}100%{filter:none}}}
+@media(max-height:600px){#fjr{min-height:56px;padding:3px 9px;gap:1px}.fj-t b{font-size:17px}.fj-n b{font-size:15px}}
+/* phone: the panel takes the whole height and only the list scrolls, so the buttons never leave the screen nor move under the finger */
+@media(max-width:819px) and (min-height:500px){#forge.fj-ref>.box{height:calc(100vh - 28px);height:calc(100dvh - 28px);display:flex;flex-direction:column}#forge.fj-ref>.box>.hd{flex:none}#forge.fj-ref>.box>.bd{flex:1 1 0;min-height:0;display:flex;flex-direction:column;overflow:auto}#forge.fj-ref .bd>*{flex:none}#forge.fj-ref .bd>.list{flex:1 1 0;min-height:96px;max-height:none;padding:3px;margin:0 -3px}#forge.fj-ref #fgo{flex:2 1 0;padding:4px 8px;height:52px;line-height:1.2}#forge.fj-ref .row>[data-back]{height:52px}}
+@media(max-width:819px) and (min-height:500px) and (max-height:640px){#forge.fj-ref .bd{padding:8px 12px}#forge.fj-ref .row{gap:6px;margin-top:6px}#forge.fj-ref #fhelp{margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}#forge.fj-ref #fquick{padding:0}#forge.fj-ref #fsel{margin-top:6px!important;font-size:13px;line-height:1.25}#forge.fj-ref .bd>.row button{min-height:42px;height:42px;font-size:14px}#forge.fj-ref #fgo{line-height:1.1;font-size:13.5px;height:44px}#forge.fj-ref .row>[data-back]{height:44px}}
+@media(max-width:819px) and (max-height:499px) and (min-width:600px){#forge.fj-ref #fjb{flex:1 1 0}}
+body:has(#forge.on.fj-ref) #ctnota{bottom:214px}body:has(#forge.on.fj-ref) #ctnota:not(.on){opacity:0}.tpc body:has(#forge.on.fj-ref) #ctnota{bottom:112px}
+@media(max-height:560px){.tpc #fjr{min-height:0;height:38px;padding:2px 12px;flex-direction:row;align-items:center;justify-content:space-between;gap:20px}.tpc #fjr p{width:100%}.tpc .fj-t{justify-content:flex-start}.tpc .fj-n{display:flex;gap:18px}.tpc .fj-n b{display:inline;margin-right:4px}}
 </style>
 <div id="load"><div class="logo">Reino de Yngvar</div><div class="bar"><i id="loadb" style="width:3%"></i></div></div>
 <button class="hb" id="pb" aria-label="Pausar">II</button>
@@ -6699,9 +6711,11 @@ showItem=(f=>function(id){f.apply(this,arguments);if(!pcOn())return;const it=fin
  t.className='cmp';t.innerHTML=`<div class="cm-h"><span>Comparar</span><b>${im(it)}Este</b><i>Muda</i><b>${im(cur)}Em uso</b></div><div class="cm-p"><span>Poder</span><b>${P}</b>${s(P-Q,'')}<b>${Q}</b></div>`+ks.map(k=>{const x=(k in it.st?itVal(it,k):0)-(k in cur.st?itVal(cur,k):0);return`<div><span>${STATS[k].n}</span><b>${v(it,k)}</b>${s(Math.round(x*100)/100,STATS[k].u)}<b>${v(cur,k)}</b></div>`}).join('')+`<p>Em uso: <b style="color:${RARS[cur.rar].c}">${esc(itName(cur))}</b>${cur.uq?`<br>${UNIQ[cur.uq][0]}: ${UNIQ[cur.uq][1]}`:''}${cur.cj&&cur.cj!==it.cj?`<br><span style="color:${CONJ[cur.cj].c}">Conjunto ${CONJ[cur.cj].n}</span>`:''}</p>`})(showItem);
 // ----- forge bench -----
 {const m=document.createElement('div');m.id='fmesa';$('flist').parentNode.before(m)}
+// each bonus of the item, now and after the next refine
+const mesaRef=a=>{const nb=v=>v.toLocaleString('pt-BR',{maximumFractionDigits:2});return Object.keys(a.st).map(k=>{const S=STATS[k],q=S.neg?'-':'+';return`<span>${S.n} ${q}${nb(itVal(a,k))}${S.u} <u>→ ${q}${nb(rdec(a.st[k]*(1+(a.ref+1)*.1),k))}${S.u}</u></span>`}).join('')};
 showForge=(f=>function(){f.apply(this,arguments);const m=$('fmesa');if(!pcOn()){m.innerHTML='';return}const sel=fsel.map(findIt).filter(Boolean),nb=v=>v.toLocaleString('pt-BR',{maximumFractionDigits:2}),sl=(it,t)=>it?`<button class="fm-s f" data-f="${it.id}" style="--rc:${RARS[it.rar].c}"><img alt="${esc(itName(it))}" src="${itemIcon(it).url}">${it.ref?`<i>+${it.ref}</i>`:''}</button>`:`<span class="fm-s">${t||'+'}</span>`;let h='';
  const a=sel[0];
- if(ftab==='ref')h=sl(a)+(a?`<div class="fm-i"><b style="color:${RARS[a.rar].c}">${esc(itName(a))}</b><p>${Object.keys(a.st).map(k=>{const S=STATS[k],q=S.neg?'-':'+';return`<span>${S.n} ${q}${nb(itVal(a,k))}${S.u} <u>→ ${q}${nb(rdec(a.st[k]*(1+(a.ref+1)*.1),k))}${S.u}</u></span>`}).join('')}</p></div>`:'<div class="fm-i"><b>Bancada</b><p>Arraste um item até aqui, ou clique nele, para ver como fica depois de refinar.</p></div>');
+ if(ftab==='ref')h=sl(a)+(a?`<div class="fm-i"><b style="color:${RARS[a.rar].c}">${esc(itName(a))}</b><p>${mesaRef(a)}</p></div>`:'<div class="fm-i"><b>Bancada</b><p>Arraste um item até aqui, ou clique nele, para ver como fica depois de refinar.</p></div>');
  else if(ftab==='fun'){const R=a&&RARS[a.rar+1];h=sl(sel[0])+sl(sel[1])+sl(sel[2])+`<em>→</em><span class="fm-s" style="--rc:${R?R.c:'#5466b8'};color:${R?R.c:'inherit'}">?</span><div class="fm-i"><b>${R?'Vira 1 item '+R.n.toLowerCase():'Bancada'}</b><p>${a?(sel.length<3?`Faltam ${3-sel.length} da mesma raridade.`:sel.every(i=>i.slot===a.slot)?'Os três são do mesmo tipo: o novo também será.':'Tipos diferentes: o novo sai de um tipo sorteado.'):'Arraste 3 itens da mesma raridade até aqui.'}</p></div>`}
  else if(ftab==='des')h=`<div class="fm-m">${sel.slice(-7).map(i=>sl(i)).join('')||sl()}</div><div class="fm-i"><b>${sel.length?sel.length+(sel.length>1?' itens marcados':' item marcado'):'Bancada'}</b><p>${sel.length?'Clique em um deles para tirar da lista.':'Arraste até aqui o que quer desmanchar.'}</p></div>`;
  else h=sl(a)+`<div class="fm-i"><b>${a?esc(itName(a)):'Bancada'}</b><p>${a?esc($('fsel').textContent.replace(itName(a),'').replace(/^ · /,'')||itLine(a)):'Arraste até aqui o item que vai mudar de conjunto.'}</p></div>`;
@@ -6733,6 +6747,49 @@ showChar=(f=>function(){f.apply(this,arguments);if(ctab==='it')document.querySel
 const soX=(o,b)=>$(o).classList.toggle('so-x',/^Voltar/.test($(b).textContent)&&$(b).parentElement.style.display!=='none');
 ctTela=(f=>function(){f.apply(this,arguments);soX('conta','ctv')})(ctTela);
 nView=(f=>function(){f.apply(this,arguments);soX('sala','salav')})(nView);
+
+// ================= FORGE: refines the chosen item again and again until the button is pressed once more =================
+// Each attempt is refTenta (src/ui.js), the same of the normal button. It only goes on with the Forge open, on the Refine tab, with the same item and the page in sight.
+// FJA = the run {id,de: refine at the start,at: refine now,n,ok,g: gold spent,on,tx: why it stopped,ch: selection it belongs to}
+let FJA=null,fjT=0,fjSujo=false,fjGrava=0,fjSom=0,fjEvo=0,fjDes=false;
+const FJ_INI=250,FJ_FIM=83,FJ_RAMPA=.97;// ms between attempts: 4 a second at first, 12 a second after some 35 attempts
+{const r=$('fgo').parentElement;$('fgo').insertAdjacentHTML('beforebegin','<div id="fjr"><p></p><div class="fj-t"><b></b><span role="status"></span></div><div class="fj-n"><span><b></b><i></i></span><span class="c"><b></b><i></i></span><span class="f"><b></b><i></i></span><span class="o"><b></b><i>de ouro</i></span></div></div><button id="fjb" type="button" aria-pressed="false">Refinar sem parar</button>');
+ for(const i of r.querySelectorAll('.fj-n i'))i.style.fontStyle='normal'}
+const fjTx=(e,t)=>{if(e&&e.textContent!==t)e.textContent=t};
+// the pieces of the panel are made once; only their text changes, so a tap never loses its button
+function fjPinta(){const R=$('fjr'),F=FJA,on=!!(F&&F.on),b=$('fjb'),it=on?findIt(F.id):findIt(fsel[0]),pode=!!it&&save.gold>=refCost(it);
+ R.classList.toggle('tem',!!F);R.classList.toggle('on',on);b.classList.toggle('bad',on);b.setAttribute('aria-pressed',on);fjTx(b,on?'Parar':'Refinar sem parar');b.disabled=!on&&!pode;
+ fjTx(R.querySelector('p'),it&&!pode?'Falta ouro para o próximo refino deste item.':'Refina sozinho até você apertar de novo ou o ouro acabar.');if(!F)return;
+ fjTx(R.querySelector('.fj-t b'),`+${F.de} → +${F.at}`);fjTx(R.querySelector('.fj-t span'),on?'Refinando...':F.tx);
+ const f=F.n-F.ok,N=R.querySelectorAll('.fj-n span');[[F.n,F.n===1?'tentativa':'tentativas'],[F.ok,F.ok===1?'acerto':'acertos'],[f,f===1?'falha':'falhas'],[F.g,'de ouro']].forEach(([v,t],i)=>{fjTx(N[i].firstChild,fmtN(v));fjTx(N[i].lastChild,t)})}
+// after an attempt: the gold, the normal button and, when it worked, this one item
+function fjItem(it,ok){fjTx(document.querySelector('#fcart .g b'),fmtN(save.gold));fjTx($('fgo'),refRot(it));if(!ok)return;fjTx($('fsel'),refSel(it));
+ for(const b of document.querySelectorAll(`#flist [data-f="${it.id}"],#fmesa [data-f="${it.id}"]`)){let i=b.querySelector('i');if(!i){i=document.createElement('i');b.querySelector('img').after(i)}fjTx(i,'+'+it.ref);b.querySelector('img').alt=itName(it);b.classList.remove('fj-ok');void b.offsetWidth;b.classList.add('fj-ok')}
+ const m=$('fmesa').querySelector('.fm-i');if(m){fjTx(m.querySelector('b'),itName(it));m.querySelector('p').innerHTML=mesaRef(it)}}
+// short sounds with a pause between them: at full speed it is a beat, not a noise
+function fjToca(ok,ref){const t=performance.now();if(ok&&ref%5===0&&t-fjEvo>1500){fjEvo=fjSom=t;return sfx('evo')}if(t-fjSom<(ok?150:230)||t-fjEvo<500)return;fjSom=t;if(ok){const f=520+Math.min(ref,24)*22;tone(f,.09,'triangle',.045,f*1.5)}else tone(150,.07,'triangle',.04,95)}
+function fjSalva(){if(!fjSujo)return;fjSujo=false;fjGrava=performance.now();persist()}
+// why it cannot go on, or '' when it can
+function fjMotivo(){const it=findIt(FJA.id);if(document.hidden)return'Parou: você saiu da tela';if(!$('forge').classList.contains('on')||[...document.querySelectorAll('.ov.on')].some(o=>o.id!=='forge'))return'Parou: a Forja fechou';if(ftab!=='ref')return'Parou: você trocou de aba';if(!it)return'Parou: o item sumiu';if(fsel[0]!==FJA.id)return fsel.length?'Parou: você trocou de item':'Parou: item fora da bancada';return save.gold<refCost(it)?'O ouro acabou':''}
+function fjPara(tx,som){const F=FJA;if(!F||!F.on)return;clearTimeout(fjT);F.on=false;F.tx=tx;F.ch=null;fjSalva();$('fsel').style.minHeight='';if(som)sfx(som);
+ // the list is put back in order only once, and never opens a Forge that has been closed
+ if(!fjDes&&$('forge').classList.contains('on')&&ftab==='ref'){showForge();fjVe()}else fjPinta()}
+// the new order may have moved the item: the list goes to it
+function fjVe(){const c=$('flist').querySelector('.sel'),l=$('flist').parentElement;if(!c)return;const a=c.getBoundingClientRect(),b=l.getBoundingClientRect(),z=c.offsetHeight?a.height/c.offsetHeight:1;if(a.top<b.top)l.scrollTop-=(b.top-a.top)/z+8;else if(a.bottom>b.bottom)l.scrollTop+=(a.bottom-b.bottom)/z+8}
+function fjPasso(){const F=FJA;if(!F||!F.on)return;const q=fjMotivo();if(q)return fjPara(q,q==='O ouro acabou'?'hurt':'');
+ const it=findIt(F.id),c=refCost(it),ok=refTenta(it);if(ok===null)return fjPara('O ouro acabou','hurt');F.n++;F.g+=c;if(ok)F.ok++;F.at=it.ref;fjSujo=true;fjToca(ok,it.ref);fjItem(it,ok);
+ if(save.gold<refCost(it))return fjPara('O ouro acabou','hurt');
+ if(performance.now()-fjGrava>=1000)fjSalva();fjPinta();fjT=setTimeout(fjPasso,Math.max(FJ_FIM,FJ_INI*Math.pow(FJ_RAMPA,F.n)))}
+function fjLiga(){const it=findIt(fsel[0]);if(ftab!=='ref'||!it||save.gold<refCost(it))return;clearTimeout(fjT);showForge();FJA={id:it.id,de:it.ref,at:it.ref,n:0,ok:0,g:0,on:true,tx:'',ch:null};fjGrava=performance.now();$('fgo').disabled=true;$('fsel').style.minHeight=$('fsel').offsetHeight+'px';fjPasso()}
+$('fjb').addEventListener('click',()=>{if(FJA&&FJA.on)fjPara('Você parou','coin');else fjLiga()});
+$('fjb').addEventListener('keydown',e=>{if(e.repeat&&(e.key==='Enter'||e.key===' '))e.preventDefault()});// a key held down is one press
+showForge=(f=>function(msg){fjDes=true;try{if(FJA&&FJA.on){const q=fjMotivo();if(q)fjPara(q)}f.apply(this,arguments)}finally{fjDes=false}
+ $('forge').classList.toggle('fj-ref',ftab==='ref');const F=FJA,ch=fsel.join();if(F&&F.on)$('fgo').disabled=true;else if(F){if(msg)FJA=null;else if(F.ch==null)F.ch=ch;else if(F.ch!==ch)FJA=null}fjPinta()})(showForge);
+// closing the Forge, by any way, stops it at once
+new MutationObserver(()=>{if(FJA&&FJA.on&&!$('forge').classList.contains('on'))fjPara('Parou: a Forja fechou')}).observe($('forge'),{attributes:true,attributeFilter:['class']});
+// first of all listeners, so that the copy sent to the account already has everything
+addEventListener('visibilitychange',()=>{if(document.hidden)fjPara('Parou: você saiu da tela')},true);
+addEventListener('pagehide',()=>fjPara('Parou: você saiu da tela'),true);
 
 // ================= AWAY: the match goes on with the browser closed or the screen locked =================
 // Nothing runs in a closed page, so the moment of leaving is kept and, on the way back, the same engine plays all the time that went by,
@@ -6940,6 +6997,9 @@ $('cbody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 // ----- item sheet -----
 let shId=0,shMsg='',shFrom='char';
 const refCost=it=>Math.round(20*(it.ref+1)*(it.rar+1)*(1+(it.tier||0)*.3)*(it.ref>9?Math.pow(1.25,it.ref-9):1)/5)*5,refCh=it=>it.ref<REFCH.length?REFCH[it.ref]:Math.max(12,25-(it.ref-9)*3);
+// one refine attempt, the same for every button: null without gold, otherwise true or false (who calls it saves the game)
+function refTenta(it){const c=refCost(it);if(save.gold<c)return null;save.gold-=c;stAdd('refi');if(Math.random()*100>=refCh(it))return false;it.ref++;return true}
+const refRot=it=>`Refinar +${it.ref+1} · ${fmtN(refCost(it))} ouro · ${refCh(it)}%`,refSel=it=>itName(it)+' · '+itLine(it);
 const encCost=it=>4+it.rar*5;const desVal=it=>({ouro:Math.round(RARS[it.rar].des*(1+it.ref)*(1+(it.tier||0)*.4)),po:Math.round(RARS[it.rar].po*(1+it.ref*.25)*(1+(it.tier||0)*.2))});
 function showItem(id,msg){const it=findIt(id);if(!it){$('sheet').classList.remove('on');return}shId=id;const cls=save.sel,L=hLd(cls),R=RARS[it.rar],on=Object.keys(L.eq).find(s=>L.eq[s]===id),its=eqItems(cls),cur=on?null:its[it.slot==='acess'?(its.acess1&&its.acess2?(itPow(its.acess1,cls)<=itPow(its.acess2,cls)?'acess1':'acess2'):'')||'':it.slot],af=CLASSES[cls].af.includes(it.base),can=canEq(it,cls),d=cur?itPow(it,cls)-itPow(cur,cls):0,oth=!on&&isEq(id),bd=isBd(id);
  const c=refCost(it),dv=desVal(it),S=sumItems(cls,its);
@@ -6952,7 +7012,7 @@ function closeSheet(){$('sheet').classList.remove('on');if($('char').classList.c
 $('sheet').addEventListener('click',e=>{if(e.target===$('sheet'))return closeSheet();const b=e.target.closest('button');if(!b||b.disabled)return;const it=findIt(shId),L=hLd(save.sel);if(!it)return closeSheet();
  switch(b.dataset.x){
   case'eq':{eqTroca(it);sfx('item');persist();closeSheet();break}
-  case'ref':{const c=refCost(it);if(save.gold<c)return;save.gold-=c;stAdd('refi');let m;if(Math.random()*100<refCh(it)){it.ref++;m='Sucesso! Agora é +'+it.ref;sfx('evo')}else{m='Falhou. O item continua igual.';sfx('hurt')}persist();showItem(it.id,m);break}
+  case'ref':{const r=refTenta(it);if(r===null)return;let m;if(r){m='Sucesso! Agora é +'+it.ref;sfx('evo')}else{m='Falhou. O item continua igual.';sfx('hurt')}persist();showItem(it.id,m);break}
   case'enc':{const c=encCost(it);if(save.po<c)return;save.po-=c;stAdd('enc');const n=Object.keys(it.st).length,mn=it.mn||Object.keys(it.st)[0],st={[mn]:it.st[mn]},pool=BASES[it.base].x.concat(BASES[it.base].x,Object.keys(STATS));while(Object.keys(st).length<n){const k=pick(pool);if(!(k in st))st[k]=rollStat(k,it.rar,it.tier||0,false)}it.st=st;it.mn=mn;sfx('evo');persist();showItem(it.id,'Bônus trocados!');break}
   case'cj':closeSheet();fsel=[it.id];ftab='cj';showForge();break;
   case'lk':it.lk=it.lk?0:1;persist();sfx('coin');showItem(it.id);break;
@@ -6963,7 +7023,7 @@ $('sheet').addEventListener('click',e=>{if(e.target===$('sheet'))return closeShe
 let ftab='ref',fsel=[];
 function showForge(msg){document.querySelectorAll('#ftabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===ftab));
  let items=save.inv.slice().sort(invSort),help='',go='Selecione',ok=false,q='',s2='';const sel=fsel.map(findIt).filter(Boolean);
- if(ftab==='ref'){help='Refinar dá +10% em todos os atributos por nível, sem limite. Se falhar, você perde só o ouro.';const it=sel[0];if(it){const c=refCost(it);go=`Refinar +${it.ref+1} · ${fmtN(c)} ouro · ${refCh(it)}%`;ok=save.gold>=c;s2=itName(it)+' · '+itLine(it)}}
+ if(ftab==='ref'){help='Refinar dá +10% em todos os atributos por nível, sem limite. Se falhar, você perde só o ouro.';const it=sel[0];if(it){go=refRot(it);ok=save.gold>=refCost(it);s2=refSel(it)}}
  else if(ftab==='fun'){help='Três itens da mesma raridade viram um da raridade acima. Se forem do mesmo tipo, o resultado também será.';items=items.filter(i=>i.rar<4&&!isEq(i.id)&&!isBd(i.id)&&!i.lk&&(!sel.length||i.rar===sel[0].rar));go=`Fundir (${sel.length}/3)`;ok=sel.length===3;q='<button data-q="auto">Fundir todos os comuns e raros</button>'}
  else{help='Desmanchar transforma itens em pó mágico e ouro. O pó melhora magias e encanta itens.';items=items.filter(i=>!isEq(i.id)&&!isBd(i.id)&&!i.lk).reverse();let g=0,p=0;for(const i of sel){const v=desVal(i);g+=v.ouro;p+=v.po}go=sel.length?`Desmanchar ${sel.length} · +${fmtN(p)} pó, +${fmtN(g)} ouro`:'Selecione';ok=sel.length>0;q=[0,1,2].map(r=>`<button data-q="${r}">Marcar ${['comuns','raros','épicos'][r]}</button>`).join('')+'<button data-q="n">Limpar</button><button data-q="li" class="pri">Em massa...</button>'}
  if(ftab==='cj'){const F=cjForge(sel[0]);help=F.help;items=F.items;go=F.go;ok=F.ok;q=F.q;s2=F.s2}
@@ -6977,7 +7037,7 @@ $('fquick').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 $('flist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!b.dataset.f)return;const id=+b.dataset.f;if(ftab==='ref'||ftab==='cj')fsel=[id];else if(fsel.includes(id))fsel=fsel.filter(x=>x!==id);else if(ftab!=='fun'||fsel.length<3)fsel.push(id);showForge()});
 $('fgo').onclick=()=>{const sel=fsel.map(findIt).filter(Boolean);if(!sel.length)return;
  if(ftab==='cj')return cjGo(sel[0]);
- if(ftab==='ref'){const it=sel[0],c=refCost(it);if(save.gold<c)return;save.gold-=c;stAdd('refi');let m;if(Math.random()*100<refCh(it)){it.ref++;m='Sucesso! '+itName(it);sfx('evo')}else{m='Falhou... o item continua +'+it.ref;sfx('hurt')}persist();showForge(m);return}
+ if(ftab==='ref'){const it=sel[0],r=refTenta(it);if(r===null)return;let m;if(r){m='Sucesso! '+itName(it);sfx('evo')}else{m='Falhou... o item continua +'+it.ref;sfx('hurt')}persist();showForge(m);return}
  if(ftab==='fun'){if(sel.length<3)return;const ni=fuse(sel);fsel=[];persist();sfx('evo');showForge('Você forjou: '+itName(ni)+' ('+RARS[ni.rar].n+')');showItem(ni.id,'Item novo!');return}
  let g=0,p=0;for(const i of sel){const v=desVal(i);g+=v.ouro;p+=v.po}save.gold+=g;save.po+=p;save.inv=save.inv.filter(i=>!fsel.includes(i.id));stAdd('desm',sel.length);fsel=[];persist();sfx('coin');showForge('+'+fmtN(p)+' pó e +'+fmtN(g)+' de ouro')};
 
