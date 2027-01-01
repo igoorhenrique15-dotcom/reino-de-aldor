@@ -193,9 +193,10 @@ small.ef,.cbx small.ef{color:#9dffb4!important}.cael{margin:4px 0 8px;padding-le
 .ren-e{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.ren-e div{text-align:center;border-radius:11px;border:2px solid rgba(255,255,255,.12);background:rgba(0,0,0,.24);padding:3px 3px 7px;opacity:.75}.ren-e .on{border-color:var(--gold);opacity:1}.ren-e canvas{display:block;width:100%;height:96px}.ren-e b{display:block;font:14px/1.1 'Lilita One',sans-serif;color:var(--gold)}.ren-e small{display:block;font-size:11.5px;line-height:1.15;font-weight:800}
 .ren-p{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0}.ren-p div{border-radius:11px;background:rgba(0,0,0,.3);padding:7px 4px;text-align:center}.ren-p small{display:block;font-size:11.5px;font-weight:800;color:var(--muted)}.ren-p b{display:block;font:20px/1.2 'Lilita One',sans-serif}.ren-p i{font:800 11.5px Nunito,sans-serif}
 .ren-l{border-radius:11px;border-left:5px solid var(--c);background:rgba(0,0,0,.24);padding:7px 11px;margin-bottom:8px}.ren-l.r{--c:#ff7a6a}.ren-l.k{--c:#7fb0ff}.ren-l.g{--c:#ffd24a}.ren-l h4{margin:0 0 2px;font:16px 'Lilita One',sans-serif;color:var(--c)}.ren-l p{margin:2px 0;font-size:13.5px;line-height:1.35;font-weight:700}.ren-l b{color:#9dffb4}
+.og-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 14px}.og-k{border-radius:12px;border:2px solid color-mix(in srgb,var(--c) 30%,transparent);background:linear-gradient(color-mix(in srgb,var(--c) 10%,transparent),rgba(0,0,0,.28));padding:7px 9px}.og-k.on{border-color:var(--c);background:linear-gradient(color-mix(in srgb,var(--c) 26%,transparent),rgba(0,0,0,.28))}.og-h{display:flex;align-items:center;gap:7px}.og-h img{width:34px;height:34px;flex:none}.og-h b{flex:1;font:17px/1.1 'Lilita One',sans-serif;color:var(--c)}.og-h em{font-style:normal;color:#fff;margin-left:5px}.og-h button{flex:none;width:48px;min-height:40px;padding:2px;font:17px/1 'Lilita One',sans-serif}.og-k p{margin:5px 0 0;font-size:13px;line-height:1.3;font-weight:800}.og-k p i{display:block;font-style:normal;color:#9dffb4}.og-k .og-p{font-size:12px;font-weight:700;color:#aeb8e0}.og-p b{color:#dfe6ff}.og-p span{display:block}.og-p .at{color:#ffe27a}
 .ren-a{display:flex;align-items:center;gap:10px;position:relative;text-align:left;padding:7px 11px;margin-bottom:10px;border-color:#8a6a2a;background:linear-gradient(#43300e,#1e1405)}.ren-a.ok{border-color:#fff2c0;box-shadow:0 0 16px rgba(255,200,80,.5)}.ren-a img{width:36px;height:36px}.ren-a b{display:block;font:17px/1.15 'Lilita One',sans-serif;color:var(--gold)}.ren-a .ren-st{font-size:14px;vertical-align:0}.ren-a small{display:block;font-size:12.5px;line-height:1.25;color:#ffe9c8}
-@media(max-width:359px){.ren-t{grid-template-columns:104px 1fr;gap:6px}.ren-t canvas{width:104px}.ren-e{grid-template-columns:repeat(2,minmax(0,1fr))}.ren-f i{font-size:9px}}
-@media(min-width:820px) and (min-height:440px) and (min-aspect-ratio:11/10){#mdo .box:has(.ren-w){max-width:min(1040px,calc(92vw/var(--k,1)))}.ren-w{grid-template-columns:repeat(3,minmax(0,1fr))}.ren-f,.ren-t,.ren-go,.ren-b,.ren-e{max-width:560px;margin-left:auto;margin-right:auto}.ren-e{max-width:640px}}
+@media(max-width:359px){.og-g{grid-template-columns:1fr}.ren-t{grid-template-columns:104px 1fr;gap:6px}.ren-t canvas{width:104px}.ren-e{grid-template-columns:repeat(2,minmax(0,1fr))}.ren-f i{font-size:9px}}
+@media(min-width:820px) and (min-height:440px) and (min-aspect-ratio:11/10){#mdo .box:has(.ren-w){max-width:min(1040px,calc(92vw/var(--k,1)))}.ren-w{grid-template-columns:repeat(3,minmax(0,1fr))}.og-g{grid-template-columns:repeat(4,minmax(0,1fr))}.ren-f,.ren-t,.ren-go,.ren-b,.ren-e{max-width:560px;margin-left:auto;margin-right:auto}.ren-e{max-width:640px}}
 
 #mdo .box:has([data-rs]) #mdv{display:none}
 /* corrida */
@@ -1526,7 +1527,7 @@ function mkPet(id,i){const P=PETS[id],S=save.pt[id];return{id,i,lv:S.lv,evo:S.lv
 function recalcHp(){const p=G.p,o=p.maxHp;p.maxHp=Math.round(p.baseHp*p.maxHpMul);p.hp=Math.min(p.maxHp,p.hp+Math.max(0,p.maxHp-o))}
 function addWeapon(id){const p=G.p;if(p.weapons[id])p.weapons[id].lv=Math.min(WMAX,p.weapons[id].lv+1);else p.weapons[id]={lv:1,cd:.3,cdMax:1,evo:false}}
 function banner(t){if(COS)return;if(NET&&NET.nw)NET.ev.push(['bn',t]);G.banner={t,life:2.6,max:2.6}}
-function wName(id){if(id==='uniao')return'Ataque em dupla';if(id==='pet')return G&&G.pets.length?G.pets.map(P=>PETS[P.id].nome).join(' e '):'Pet';if(id==='uq')return'Efeito de item';if(id==='expl')return'Detonação';if(id==='bomba')return'Bomba sagrada';if(id==='set')return cjDmgName();if(id==='rel')return'Relíquias';if(id==='rg')return'Coisas do lugar';if(CASRC[id])return id==='carta'?'Cartas':'Aliados das cartas';const w=G&&G.p.weapons[id];return w&&w.evo&&EVO[id]?EVO[id].nome:SK[id]?SK[id].nome:id}
+function wName(id){if(id==='uniao')return'Ataque em dupla';if(id==='pet')return G&&G.pets.length?G.pets.map(P=>PETS[P.id].nome).join(' e '):'Pet';if(id==='uq')return'Efeito de item';if(id==='expl')return'Detonação';if(id==='bomba')return'Bomba sagrada';if(id==='set')return cjDmgName();if(id==='rel')return'Relíquias';if(id==='rg')return'Coisas do lugar';if(id==='og')return'Origens';if(CASRC[id])return id==='carta'?'Cartas':'Aliados das cartas';const w=G&&G.p.weapons[id];return w&&w.evo&&EVO[id]?EVO[id].nome:SK[id]?SK[id].nome:id}
 function wCol(id){return SK[id]?SK[id].cor:id==='uq'||id==='expl'||id==='bomba'?'#ffa21a':'#d0a070'}
 function heal(v,show){if(COS)return nShareHeal(v);const p=G.p;if(v<=0||p.hp>=p.maxHp||p.down)return;p.hp=Math.min(p.maxHp,p.hp+v);if(show)addNum(p.x,p.y-62,'+'+Math.round(v),false,'heal')}
 
@@ -1597,7 +1598,7 @@ function hitEnemy(e,d,kx,ky,kb,src){const ex=src==='expl'||src==='supremo'||src=
  if(e.dead||e.imm>0)return 0;const p=G.p;
  if(e.prop){if((e.ph2||0)>G.t)return 0;e.ph2=G.t+.12;e.hp--;e.flash=.08;if(e.hp<=0){nKilled(e);breakProp(e)}return 0}
  if(e.zz)wakeMimic(e);const d0=d;d*=clK(p,e.boss);
- const holy=HOLYSRC[src]&&e.und;if(holy)d*=1.5;if(p.rage>0)d*=p.rageK||1.3;if(p.song>0)d*=p.songK||1.2;if(p.buff.forca>0)d*=1.5;if(p.bk)d*=1+p.bk*.1;if(G.rgM)d*=G.rgM;if(e.boss||e.elite)d*=p.bossMul;if(G.ms[src])d*=G.ms[src];if(SUMSRC[src])d*=p.petMul;
+ const holy=HOLYSRC[src]&&e.und;if(holy)d*=1.5;if(p.rage>0)d*=p.rageK||1.3;if(p.song>0)d*=p.songK||1.2;if(p.buff.forca>0)d*=1.5;if(p.bk)d*=1+p.bk*.1;if(G.rgM)d*=G.rgM;if(G.ogM)d*=G.ogM;if(e.boss||e.elite)d*=p.bossMul;if(G.ms[src])d*=G.ms[src];if(SUMSRC[src])d*=p.petMul;
  if(e.arm)d*=e.arm;if(e.charm>0)d*=e.charmK||1.3;if(p.uq.executor&&e.hp<e.max*.35)d*=1.5;if(p.uq.furia&&p.hp<p.maxHp*.4)d*=1.6;
  if(p.elo)d*=eloD(p,e);if(p.ca)d*=caMul(p,e);if(p.sp)d*=cjMul(e,src);if(p.rl)d*=rlMul(e);
  const crit=!ex&&Math.random()<p.crit+(p.buff.furia>0?.25:0)+(p.elo==='arqueiro'?.12:0);let v=ex?Math.max(1,Math.round(d0)):Math.max(1,Math.round(d*p.dmgMul*(crit?p.critD+Math.max(0,p.crit-1):1)));
@@ -1608,7 +1609,7 @@ function hitEnemy(e,d,kx,ky,kb,src){const ex=src==='expl'||src==='supremo'||src=
  if(crit||Math.random()<.55)addNum(e.x,e.y-e.r*1.6-10-(e.z||0),v,crit,holy?'holy':null);
  if(Math.random()<(LOW?.15:.35))sparks(e.x,e.y-8,crit?'#ffd24a':'#fff2c8',crit?4:2,220,(kx||ky)?Math.atan2(ky,kx):null);if(crit&&!LOW&&Math.random()<.25)fxs('fx3',e.x,e.y-8,{s:.3,rot:Math.random()*6,life:.2,max:.2});
  sfx('hit');if(crit&&p.rl&&p.rl.b_demonio)e.rf=G.t+4;if(e.hp<=0){const q=PW;PW=0;killEnemy(e,src);PW=q}
- if(p.sp)cjHit(e,crit,src);if(p.rl)rlHit(e,crit,src);if(p.ca&&src&&src!=='set'&&src!=='rel'&&src!=='rg')caAcerto(e,v,crit,src);
+ if(p.sp)cjHit(e,crit,src);if(p.rl)rlHit(e,crit,src);if(p.ca&&src&&src!=='set'&&src!=='rel'&&src!=='rg'&&src!=='og')caAcerto(e,v,crit,src);if(p.og)ogBate(e,v,crit,src);
  return v}
 function corpse(e){const cap=LOW?16:Math.round(60*PQ);if(G.corpses.length>=cap)G.corpses.shift();G.corpses.push({s:e.s,c:e.c,k:e.k,el:e.elite,up:e.up,x:e.x,y:e.y,z:e.z||0,dir:e.dir,face:e.face,vx:clamp(e.vx,-160,160),vy:clamp(e.vy,-160,160),r:e.r,life:e.boss?1.6:.85,max:e.boss?1.6:.85})}
 function killEnemy(e,src){
@@ -1621,7 +1622,7 @@ function killEnemy(e,src){
  if(e.pod&&e.pod.includes('explosivo')&&!nx)G.hz.push({k:'circ',x:e.x,y:e.y,R:82,t:.85,max:.85,dmg:e.dmg*1.25,col:POD.explosivo[1],v:'bomba'});
  const col=e.col||'#fff';if(!(e.def&&e.def.brinca))corpse(e);shards(e.x,e.y-6,col,e.boss?30:e.elite?12:3,e.boss?260:140);puff(e.x,e.y-6,col,e.r*2.2,.3);
  if(Math.random()<.45)part({k:'soul',x:e.x,y:e.y-8,vx:0,vy:-40,life:.6,max:.6,col:'#bfe6ff',r:6});
- if(e.maldT>0)curseJump(e);if(p.sp&&src)cjKill(e,src);if(p.rl)rlKill(e,src);
+ if(e.maldT>0)curseJump(e);if(p.sp&&src)cjKill(e,src);if(p.rl)rlKill(e,src);if(p.og)ogMata(e,src);
  if(e.boss)return killBoss(e);
  dropGem(e.x,e.y,Math.max(1,Math.round(e.xp*(1+G.t/900))));
  if(p.uq.explosao&&Math.random()<(src==='expl'?.08:.15)&&G.later.length<24){const R=62*p.area,D=18+e.max*.1;G.later.push({t:.08,f(){fx('boom',e.x,e.y,R,.35,'#ffb04a');fxs('xboom',e.x,e.y-8,{s:R/60,life:.4,max:.4});hitArea(e.x,e.y,R,D,'expl',60)}})}
@@ -1650,6 +1651,7 @@ function dropGem(x,y,v){if(G.gems.length>170){let b=G.gems[0],bd=1e12;for(let i=
 function hurtPlayer(raw,certo){
  const p=G.p;if(COS||p.al||p.down||p.inv>0||G.over||G.dying>0)return;
  if(!certo&&p.esq>0&&Math.random()<p.esq){p.inv=.3;addNum(p.x,p.y-62,'Esquiva',false,'esq');if(p.ca)caEsquiva();return}
+ if(p.og&&ogApara())return;
  let v=Math.max(1,Math.round((raw-p.armor*(1+G.lv*.35))*(1-p.dr)*(p.sp&&p.sp.vazio>1?.9:1)*(p.urso>0?.55:1)*(p.elo==='paladino'?.85:p.elo==='filosofo'?.92:1)*(G.pets.some(P=>P.ab==='nova'&&P.evo)?.9:1)));
  if(G.modo&&G.modo.id==='corrida')v=corTeto(v);else if((!G.modo||G.modo.id==='evento')&&!G.endless&&G.dif<2)v=Math.min(v,Math.ceil(p.maxHp*.65));
  if(p.ca&&!(v=caDano(v)))return;if(p.rl&&!certo&&rlBloq())return;if(p.sp)cjHurt();if(p.rl)rlHurt();
@@ -1713,7 +1715,7 @@ function useShrine(s){const p=G.p,[n,d,c]=ALTN[s.k];s.used=true;s.life=1.2;stAdd
 // finding a landmark: a little reward waits in front of it
 function lmTick(){const p=G.p,cx=Math.floor(p.x/384),cy=Math.floor(p.y/384);for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const k=(cx+a)+','+(cy+b);if(G.lm[k]||lmOf(G.map,cx+a,cy+b)<0)continue;G.lm[k]=1;const n=G.lmN=(G.lmN||0)+1,x=(cx+a)*384+192,y=(cy+b)*384+292;stAdd('lugar');if(n%4===2)G.items.push({x,y,k:'bau'});else{for(let i=0;i<7;i++)G.items.push({x:x+Math.cos(i*.9)*30,y:y+Math.sin(i*.9)*17,k:'moeda',v:4+Math.round(G.lv*2)});G.items.push({x,y,k:n%3===0?'ima':'carne'})}}}
 function spawnTick(dt){
- if(G.p.ren)renPasso();
+ if(G.p.ren)renPasso();if(G.p.og)ogPasso(dt);
  if((G.lmT=(G.lmT||0)-dt)<=0){G.lmT=.6;lmTick()}
  if(modoTem('passo'))modoH('passo',dt);if(modoTem('spawn'))return void modoH('spawn',dt);
  if(NET&&NET.run&&!NET.host)return nWorldStep(dt);const duo=nOn();if(duo)NET.nw=1;
@@ -4907,10 +4909,10 @@ const mdMenu=()=>{const n=mdN();return MODOS.length?`<button class="gmn mdm" dat
 $('mnav').addEventListener('click',e=>{if(e.target.closest('[data-mdm]')){e.stopImmediatePropagation();showModos()}});
 
 // ================= REBIRTH =================
-// save.ren = {class:{n: stars (rebirths), mx: highest level given up, t:{talent: level}}}. The free points are always worked out from n and t.
+// save.ren = {class:{n: stars (rebirths), mx: highest level given up, t:{talent: level}, o:{origin: level}, st: attribute points given}} (origens.js). The free points are always worked out from n and t.
 // Hooks are function declarations on purpose: files loaded before this one may name them.
 const RNP=5,RNLV=45;// points per star · level of the first rebirth
-const RNT=[[1,'Renascido','#ffd24a'],[3,'Veterano dos Astros','#8fdcff'],[5,'Lenda Estelar','#ffb84a'],[10,'Imortal de Yngvar','#e0b0ff']];
+const RNT=[[1,'Renascido','#ffd24a'],[3,'Veterano dos Astros','#8fdcff'],[5,'Lenda Estelar','#ffb84a'],[10,'Imortal de Yngvar','#e0b0ff'],[15,'Arauto das Eras','#6fffc8'],[25,'Semideus de Yngvar','#ff8a4a'],[40,'Origem de Tudo','#f4f0ff']];
 const RNB={a:['Ataque','#ff7a5a','ps:forca'],d:['Defesa','#6fb4ff','ps:armadura'],f:['Fortuna','#ffd24a','x:ouro']};
 const rnP=v=>(v*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%';
 const rnFio=l=>.25*Math.log(1+l*.12),rnCou=l=>.3*Math.log(1+l*.12),rnOur=l=>.5*Math.log(1+l*.12);
@@ -4985,8 +4987,8 @@ const rnPreco=()=>{const v=SHOP.find(s=>s.id==='dmg').custo(save.up.dmg||0)*.5;r
 // power of the class as it would be, without changing anything
 function rnProva(cls,f){const H=save.hero[cls],S=save.ren;save.hero[cls]=JSON.parse(JSON.stringify(H));save.ren=JSON.parse(JSON.stringify(S||{}));try{f(save.hero[cls]);return heroPow(cls)}finally{save.hero[cls]=H;if(S)save.ren=S;else delete save.ren}}
 const rnMais=cls=>{const S=save.ren||(save.ren={}),R=S[cls]||(S[cls]={n:0,mx:1,t:{}});R.n++;R.mx=Math.max(R.mx,hOf(cls).lv);return R};
-const rnZera=H=>{H.lv=1;H.xp=0;H.pt=0;for(const k in H.at)H.at[k]=0};
-function renFaz(cls){if(!rnPode(cls))return false;hatTick();const H=hOf(cls);rnMais(cls);rnZera(H);persist();return true}
+const rnZera=(H,n)=>{H.lv=1;H.xp=0;H.pt=rnSt(n||0);for(const k in H.at)H.at[k]=0};// the points of the stars stay
+function renFaz(cls){if(!rnPode(cls))return false;hatTick();const H=hOf(cls),R=rnMais(cls);rnZera(H,R.n);R.st=rnSt(R.n);persist();return true}
 
 // ----- screens -----
 let rnC=null,rnV=null,rnM='';
@@ -4995,37 +4997,39 @@ function showRen(cls,volta){if(cls)rnC=cls;if(volta!==undefined)rnV=volta;if(!CL
  let h='<div class="ren-f">'+Object.keys(CLASSES).map(k=>{const s=renDe(k).n;return`<button data-rc="${k}" class="${k===c?'on':''}" aria-label="${CLASSES[k].nome}">${img('cls:'+k)}<i>${s?'★'+s:'Nv '+(save.hero[k]?save.hero[k].lv:1)}</i>${rnPode(k)?'<span class="bdg">!</span>':''}</button>`}).join('')+'</div>';
  h+=(rnM?`<p class="ren-m">${rnM}</p>`:'')+`<div class="ren-t" style="--c:${tr?RNT[tr-1][2]:C.cor}"><canvas data-p="hero:${c}:"></canvas><div><b>${C.nome}</b><span class="ren-st">${n?n<11?'★'.repeat(n):'★ '+n:'☆'}</span><small>${n?rnTit(n):'Ainda não renasceu'}</small>${pbar(H.lv/q,ok?'g':'b')}<small>${ok?'<span class="up">Pronto para renascer</span>':`Nível ${H.lv} de ${q} para renascer`}</small></div></div>`;
  h+=`<button class="pri ren-go" data-rg="1" ${ok?'':'disabled'}>${ok?'Ver como fica se renascer':'Renasce no nível '+q}</button>`;
- h+=`<div class="ren-b"><p><span>${C.nome}</span><b>+${rnP(rnA(n))} de dano e vida</b></p><p><span>Todas as classes · ★${N} na conta</span><b>+${rnP(rnTd(N))} de dano e vida</b></p>${n?`<p><span>Experiência do herói</span><b>${H.lv<R.mx?'3x até o nível '+R.mx:'+'+Math.round(Math.min(1.5,n*.15)*100)+'%'}</b></p>`:''}</div>`;
+ h+=`<div class="ren-b"><p><span>${C.nome}</span><b>+${rnP(rnA(n))} de dano e vida</b></p><p><span>Todas as classes · ★${N} na conta</span><b>+${rnP(rnTd(N))} de dano e vida</b></p><p><span>Pontos de status que não se perdem</span><b>+${fmtN(rnSt(n))}</b></p>${n?`<p><span>Experiência do herói</span><b>${H.lv<R.mx?'3x até o nível '+R.mx:'+'+Math.round(Math.min(1.5,n*.15)*100)+'%'}</b></p>`:''}</div>`;
+ h+=ogHtml(c);
  h+=`<h3>Talentos ${n?`<span class="ren-pt">${lv} ${lv===1?'ponto livre':'pontos livres'}</span>`:''}</h3>${n?'':`<p class="sub">Cada renascimento dá ${RNP} pontos para gastar aqui.</p>`}<div class="ren-w">`;
  for(const b in RNB){const B=RNB[b],g=rnGasto(R,b);h+=`<section style="--c:${B[1]}"><h4>${img(B[2])}${B[0]}<i>${g}</i></h4>`;
   for(const k in RNK){const K=RNK[k];if(K.b!==b)continue;const l=R.t[k]||0,mx=K.m&&l>=K.m,ab=rnAbre(R,k),da=rnDa(c,k);
    h+=`<div class="ren-k${l?' on':''}${ab?'':' lk'}">${img(K.ic)}<div><b>${K.n}<em>${l}${K.m?'/'+K.m:''}</em></b><small>${l?K.v(l):K.v(1)}</small>${l&&!mx?`<small class="nx">Próximo: ${K.v(l+1)}</small>`:''}${ab?'':`<small class="dn">Abre com ${K.g} ${K.g>1?'pontos':'ponto'} em ${B[0]}</small>`}</div>${mx?'<span class="ren-mx">Máximo</span>':`<button data-rk="${k}" class="${da?'pri':''}" ${da?'':'disabled'} aria-label="Melhorar ${K.n}">+<small>${K.c} pt</small></button>`}</div>`}
   h+='</section>'}
- h+=`</div><div class="row"><button class="sm" data-ra="1" ${Object.keys(RNK).some(k=>rnDa(c,k))?'':'disabled'}>Distribuir sozinho</button><button class="sm" data-rz="1" ${gs&&save.gold>=pr?'':'disabled'}>Devolver os pontos<br><small>${fmtN(pr)} ouro</small></button></div>`;
+ h+=`</div><div class="row"><button class="sm" data-ra="1" ${ogLivre(c)>0||Object.keys(RNK).some(k=>rnDa(c,k))?'':'disabled'}>Distribuir sozinho</button><button class="sm" data-rz="1" ${(gs||ogSoma(ogDe(c)))&&save.gold>=pr?'':'disabled'}>Devolver tudo<br><small>${fmtN(pr)} ouro</small></button></div>`;
  h+='<h3>Enfeites</h3><div class="ren-e">'+RNT.map(([k,t],i)=>`<div class="${n>=k?'on':''}"><canvas data-p="hero:${c}:" data-rn="${k}"></canvas><b>${k} ${k>1?'estrelas':'estrela'}</b><small>${t}</small></div>`).join('')+'</div><p class="note">O enfeite aparece no herói dentro da partida, na vila e para o seu amigo.</p>';rnM='';
  mdTela('Renascer',h,rnClique,{volta:rnV||showModos,cur:N?'★ '+N:''})}
 function rnClique(b){const D=b.dataset,c=rnC,R=renDe(c);
  if(D.rc){sfx('coin');return showRen(D.rc)}
  if(D.rg)return showRenConf();
- if(D.rk){if(!rnDa(c,D.rk))return;R.t[D.rk]=(R.t[D.rk]||0)+1;sfx('gem')}
- else if(D.ra){const a=heroPow(c),n=renAuto(c);rnM=n?'Pontos gastos no estilo '+FOCO[hLd(c).foco].n+'. Poder +'+fmtN(Math.max(0,heroPow(c)-a))+'.':'';sfx('evo')}
- else if(D.rz){const p=rnPreco();if(save.gold<p||!rnGasto(R))return;save.gold-=p;R.t={};rnM='Pontos devolvidos. Escolha de novo.';sfx('coin')}
+ if(D.ro){const w=ogPw(ogDe(c)[D.ro]||0);if(!ogDa(c,D.ro))return;const l=ogDe(c)[D.ro],O=ORG[D.ro];rnM=ogPw(l)>w?`Poder desperto: ${O.pw[0]}! ${O.pw[ogPw(l)]}.`:`Origem de ${O.n}, nível ${l}: ${O.d(l)}.`;sfx(ogPw(l)>w?'evo':'gem')}
+ else if(D.rk){if(!rnDa(c,D.rk))return;R.t[D.rk]=(R.t[D.rk]||0)+1;sfx('gem')}
+ else if(D.ra){const a=heroPow(c),n=renAuto(c)+ogAuto(c);rnM=n?'Pontos e origens no estilo '+FOCO[hLd(c).foco].n+'. Poder +'+fmtN(Math.max(0,heroPow(c)-a))+'.':'';sfx('evo')}
+ else if(D.rz){const p=rnPreco();if(save.gold<p||!rnGasto(R)&&!ogSoma(ogDe(c)))return;save.gold-=p;R.t={};R.o={};rnM='Pontos e origens devolvidos. Escolha de novo.';sfx('coin')}
  else return;
  persist();showRen()}
 function showRenConf(){const c=rnC;if(!rnPode(c))return showRen();const C=CLASSES[c],H=hOf(c),R=renDe(c),n=R.n,N=renTot(),pt=Object.values(H.at).reduce((a,b)=>a+b,0)+H.pt;
- const p0=heroPow(c),p1=rnProva(c,h=>{rnMais(c);rnZera(h);renAuto(c)}),p2=rnProva(c,h=>{rnMais(c);renAuto(c)}),pc=v=>(v>=p0?'+':'-')+Math.abs(Math.round((v/p0-1)*100))+'%',nt=RNT.find(t=>t[0]===n+1);
+ const p0=heroPow(c),p1=rnProva(c,h=>{rnMais(c);rnZera(h,n+1);autoAttr(c);renAuto(c);ogAuto(c)}),p2=rnProva(c,h=>{rnMais(c);h.pt+=rnSt(n+1)-rnSt(n);autoAttr(c);renAuto(c);ogAuto(c)}),pc=v=>(v>=p0?'+':'-')+Math.abs(Math.round((v/p0-1)*100))+'%',nt=RNT.find(t=>t[0]===n+1);
  mdTela('Renascer?',`<div class="ren-t" style="--c:${C.cor}"><canvas data-p="hero:${c}:" data-rn="${n+1}"></canvas><div><b>${C.nome}</b><span class="ren-st">★ ${n} → ★ ${n+1}</span><small>${nt?'Novo título: '+nt[1]:rnTit(n+1)}</small></div></div>
  <div class="ren-p"><div><small>Poder agora</small><b>${fmtN(p0)}</b><i>Nível ${H.lv}</i></div><div class="dn"><small>Logo depois</small><b>${fmtN(p1)}</b><i>Nível 1 · ${pc(p1)}</i></div><div class="up"><small>De volta ao nível</small><b>${fmtN(p2)}</b><i>Nível ${H.lv} · ${pc(p2)}</i></div></div>
- <div class="ren-l r"><h4>Volta ao começo</h4><p>Nível do ${C.nome}: ${H.lv} → 1</p><p>${fmtN(pt)} pontos de atributo → 0</p></div>
- <div class="ren-l k"><h4>Fica como está</h4><p>Itens, cartas e conjuntos · Loja e magias · Pets · Lugares e dificuldades · Ouro e pó · As outras classes${n?' · Talentos de renascimento':''}</p></div>
- <div class="ren-l g"><h4>Você ganha</h4><p>★ ${C.nome}: +${rnP(rnA(n))} → <b>+${rnP(rnA(n+1))}</b> de dano e vida</p><p>★ Todas as classes: +${rnP(rnTd(N))} → <b>+${rnP(rnTd(N+1))}</b> de dano e vida</p><p><b>${RNP} pontos</b> de talento</p><p>Experiência do herói: <b>3x</b> até voltar ao nível ${Math.max(R.mx,H.lv)}</p>${nt?'<p>Um enfeite novo no herói</p>':''}</div>
- <div class="row"><button class="pri" data-rs="1">Renascer agora</button><button data-rn="1">Ainda não</button></div><p class="note">Não dá para desfazer. O próximo renascimento será no nível ${rnMin(n+1)}. O poder mostrado já conta os talentos distribuídos sozinhos.</p>`,
- b=>{if(b.dataset.rs){if(renFaz(c)){rnM=C.nome+' renasceu! Você tem '+rnLivre(c)+' pontos para gastar.';sfx('evo');showRen();$('mdo').scrollTop=0;$('mdb').parentNode.scrollTop=0;const t=$('mdb').querySelector('.ren-t');if(t)t.classList.add('nova')}}else showRen()},{volta:()=>showRen()})}
+ <div class="ren-l r"><h4>Volta ao começo</h4><p>Nível do ${C.nome}: ${H.lv} → 1</p><p>${fmtN(pt)} pontos de status → ${fmtN(rnSt(n+1))}</p></div>
+ <div class="ren-l k"><h4>Fica como está</h4><p>Itens, cartas e conjuntos · Loja e magias · Pets · Lugares e dificuldades · Ouro e pó · As outras classes${n?' · Talentos e origens':''}</p></div>
+ <div class="ren-l g"><h4>Você ganha</h4><p>★ ${C.nome}: +${rnP(rnA(n))} → <b>+${rnP(rnA(n+1))}</b> de dano e vida</p><p>★ Todas as classes: +${rnP(rnTd(N))} → <b>+${rnP(rnTd(N+1))}</b> de dano e vida</p><p><b>1 origem</b> para escolher entre 8, que multiplica os status</p><p><b>+${rnSt(n+1)-rnSt(n)} pontos de status</b> que não se perdem mais</p><p><b>${RNP} pontos</b> de talento</p><p>Experiência do herói: <b>3x</b> até voltar ao nível ${Math.max(R.mx,H.lv)}</p>${nt?'<p>Um enfeite novo no herói</p>':''}</div>
+ <div class="row"><button class="pri" data-rs="1">Renascer agora</button><button data-rn="1">Ainda não</button></div><p class="note">Não dá para desfazer. O próximo renascimento será no nível ${rnMin(n+1)}. O poder mostrado já conta pontos, talentos e origens distribuídos sozinhos.</p>`,
+ b=>{if(b.dataset.rs){if(renFaz(c)){rnM=C.nome+' renasceu! Escolha uma origem e gaste os '+rnLivre(c)+' pontos de talento.';sfx('evo');showRen();$('mdo').scrollTop=0;$('mdb').parentNode.scrollTop=0;const t=$('mdb').querySelector('.ren-t');if(t)t.classList.add('nova')}}else showRen()},{volta:()=>showRen()})}
 // shortcut in the character screen, and the line at the end of a match
-function renAt(cls){const ok=rnPode(cls),R=renDe(cls),l=rnLivre(cls),q=rnMin(R.n);return`<button class="ren-a${ok?' ok':''}" data-ren="1">${img('x:estrela')}<span><b>Renascer ${renEst(cls)}</b><small>${ok?'Pronto! Veja o que muda':l?l+(l>1?' pontos':' ponto')+' de talento para gastar':'No nível '+q+' o herói recomeça mais forte'}</small></span>${ok||l?'<span class="bdg">!</span>':''}</button>`}
+function renAt(cls){const ok=rnPode(cls),R=renDe(cls),l=rnLivre(cls),o=ogLivre(cls),q=rnMin(R.n);return`<button class="ren-a${ok?' ok':''}" data-ren="1">${img('x:estrela')}<span><b>Renascer ${renEst(cls)}</b><small>${ok?'Pronto! Veja o que muda':o>0?o+(o>1?' origens':' origem')+' para escolher':l?l+(l>1?' pontos':' ponto')+' de talento para gastar':'No nível '+q+' o herói recomeça mais forte'}</small></span>${ok||l||o>0?'<span class="bdg">!</span>':''}</button>`}
 function renFim(cls){return rnPode(cls)?`<p class="sub gold">${CLASSES[cls].nome} já pode renascer: veja em Desafios!</p>`:''}
 $('cbody').addEventListener('click',e=>{if(e.target.closest('[data-ren]')){e.stopImmediatePropagation();showRen(save.sel,()=>showChar('at'))}});
-MODOS.push({id:'renascer',n:'Renascer',ic:'sk:anjo',ord:1,d:()=>{const l=rnProntas();return l.length?(l.length>1?l.length+' classes prontas':CLASSES[l[0]].nome+' está pronto')+' para recomeçar mais forte':'Volte ao nível 1 e fique mais forte para sempre'},badge:()=>Object.keys(CLASSES).filter(c=>rnPode(c)||rnLivre(c)>0).length||'',abre(){const l=rnProntas();showRen(l.length&&!l.includes(save.sel)?l[0]:save.sel,null)}});
+MODOS.push({id:'renascer',n:'Renascer',ic:'sk:anjo',ord:1,d:()=>{const l=rnProntas();return l.length?(l.length>1?l.length+' classes prontas':CLASSES[l[0]].nome+' está pronto')+' para recomeçar mais forte':'Volte ao nível 1 e fique mais forte para sempre'},badge:()=>Object.keys(CLASSES).filter(c=>rnPode(c)||rnLivre(c)>0||ogLivre(c)>0).length||'',abre(){const l=rnProntas();showRen(l.length&&!l.includes(save.sel)?l[0]:save.sel,null)}});
 
 // ----- achievements -----
 {const g=(ouro,po,item)=>({ouro,po,item}),V=()=>Object.values(save.ren||{});
@@ -5033,7 +5037,9 @@ MODOS.push({id:'renascer',n:'Renascer',ic:'sk:anjo',ord:1,d:()=>{const l=rnPront
  fam('Heróis','renc','Coração Eterno','Junte # estrelas em uma só classe','x:infinito',()=>Math.max(0,...V().map(r=>r.n)),[3,5,10],[g(150000,3000,4),g(500000,8000,4),g(3000000,25000,4)]);
  fam('Heróis','rend','Céu Estrelado','Renasça com # classes diferentes','x:heroi',()=>V().length,[2,4,8],[g(150000,3000,4),g(600000,9000,4),g(4000000,30000,4)])}
 
-// ----- the ornament: 1 star floating by the shoulder · 3 stars and a mark on the floor · golden wings · great wings and a crown of light -----
+// ----- the ornament: 1 star floating by the shoulder · 3 stars and a mark on the floor · golden wings · great wings and a crown of light ·
+// the same in the colours of the aurora · two pairs of wings of fire · two pairs of white wings, seven stars and two crowns -----
+const RNW2={4:['#d8b4ff'],5:['#6fffc8'],6:['#ffb03a','#ff5a3a'],7:['#ffffff','#b8d8ff']};
 const rnStar=c=>ftex('rnS'+c,40,40,g=>{g.translate(20,20);const p=(r,k)=>{g.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*k:r;g[i?'lineTo':'moveTo'](Math.cos(a)*q,Math.sin(a)*q)}g.closePath()};g.lineJoin='round';p(17,.5);g.fillStyle='#5a2c00';g.strokeStyle='#5a2c00';g.lineWidth=4;g.stroke();const r=g.createLinearGradient(0,-16,0,14);r.addColorStop(0,'#ffffff');r.addColorStop(.45,c);r.addColorStop(1,darken(c,.25));p(16,.5);g.fillStyle=r;g.fill()});
 const rnWing=(c,n)=>ftex('rnW'+c+n,128,128,g=>{const P=t=>{const u=1-t;return[u*u*8+2*u*t*14+t*t*60,u*u*88+2*u*t*26+t*t*24]},F=(x,y,a,L,w,c1,c2)=>{g.save();g.translate(x,y);g.rotate(a);const q=g.createLinearGradient(0,0,L,0);q.addColorStop(0,c1);q.addColorStop(1,c2);g.fillStyle=q;g.strokeStyle=darken(c,.5);g.lineWidth=1.8;g.beginPath();g.moveTo(0,-w*.5);g.quadraticCurveTo(L*.7,-w,L,0);g.quadraticCurveTo(L*.75,w*.9,0,w*.5);g.closePath();g.fill();g.stroke();g.restore()};
  for(let i=0;i<=n;i++){const t=i/n,[x,y]=P(t);F(x,y,1.45-t*1.75,40+t*26,8,darken(c,.12),lighten(c,.45))}
@@ -5042,15 +5048,80 @@ const rnWing=(c,n)=>ftex('rnW'+c+n,128,128,g=>{const P=t=>{const u=1-t;return[u*
 const rnHalo=c=>ftex('rnH'+c,96,48,g=>{g.translate(48,30);g.scale(1,.36);for(const[q,w,a]of[[c,13,.28],[c,7,.95],['#ffffff',2.4,1]]){g.strokeStyle=rgba(q,a);g.lineWidth=w;g.beginPath();g.arc(0,0,32,0,7);g.stroke()}g.fillStyle='#ffffff';for(let i=0;i<5;i++){const x=-32+i*16,y=-Math.sqrt(Math.max(0,1024-x*x))*.2;g.beginPath();g.moveTo(x-4,y);g.lineTo(x,y-(i===2?46:30));g.lineTo(x+4,y);g.fill()}});
 const rnFloor=c=>circT('rn'+c,c,g=>{cir(g,226);poly(g,5,226,2);cir(g,86)});
 // drawn around the feet at 0,0 · f = 1 in front of the hero
-function renOrn(n,T,f,hh,big,mx){const t=rnTier(n);if(!t)return;const c=RNT[t-1][2],so=MG===2;
+function renOrn(n,T,f,hh,big,mx,oc){const t=rnTier(n);if(!t)return;const c=RNT[t-1][2],so=MG===2;
  if(!f){if(t>1&&!so){add(1);flo(rnFloor(c),0,0,t>2?31:27,t>2?.5:.42,-T*.5,.38);add(0)}
-  if(t>2&&!so){const w=rnWing(t>3?'#d8b4ff':'#ffc44a',t>3?8:6),S=Math.min(mx||99,(t>3?68:56)*(big?1.36:1)),k=.93+Math.sin(T*2.4)*.07;ctx.imageSmoothingEnabled=true;ctx.globalAlpha=t>3?.95:.9;for(const s of[1,-1]){ctx.save();ctx.translate(s*4,-24);ctx.scale(s*k,1);ctx.drawImage(w,-S*.0625,-S*.69,S,S);ctx.restore()}ctx.globalAlpha=1;if(!LOW){add(1);glow(0,-28,t>3?52:40,c,.32);add(0)}}}
- else if(t>3&&!so){ctx.imageSmoothingEnabled=true;ctx.drawImage(rnHalo('#ffd86a'),-16,-(hh||66)-13+Math.sin(T*2)*1.5,32,16)}
- if(t<2){if(f){const x=24*(big?1.4:1),y=-50+Math.sin(T*2.2)*3,s=13;if(!LOW&&!so){add(1);glow(x,y,13,c,.6+Math.sin(T*3)*.2);add(0)}ctx.imageSmoothingEnabled=true;ctx.drawImage(rnStar(c),x-s/2,y-s/2,s,s)}return}
- const m=t>3?5:3,im=rnStar(t===2?'#9fe4ff':t>3?'#f0c8ff':'#ffd24a'),R=28*(big?1.25:1);for(let i=0;i<m;i++){const a=T*1.5+i*TAU/m,z=Math.sin(a);if((z>0)!==!!f)continue;const x=Math.cos(a)*R,y=-20+z*8,s=12+z*2;if(!LOW&&!so){add(1);glow(x,y,s*1.1,c,.6);add(0)}ctx.imageSmoothingEnabled=true;ctx.drawImage(im,x-s/2,y-s/2,s,s)}}
-function renAura(p,y,f){const n=p.ren&&p.ren.n;if(!n)return;const T=G?G.t:performance.now()/1000;const ar=p.urso>0,d=f&&n>9?SPR[ar?'arvore':p.al?nVis(p):heroVis(p.cls||save.sel,p.job,p.jt)]:null;ctx.save();ctx.translate(p.x,y);renOrn(n,T,f,d&&(d.top||d.h)*PX*(ar?arvK():1),p.jt>2);ctx.restore();ctx.globalAlpha=1}
+  if(t>2&&!so){const W2=RNW2[t]||['#ffc44a'],S=Math.min(mx||99,(t>5?76:t>3?68:56)*(big?1.36:1)),k=.93+Math.sin(T*2.4)*.07;ctx.imageSmoothingEnabled=true;ctx.globalAlpha=t>3?.95:.9;for(let q=W2.length-1;q>=0;q--){const w=rnWing(W2[q],t>3?8:6),z=q?S*.82:S;for(const s of[1,-1]){ctx.save();ctx.translate(s*4,q?-16:-24);ctx.scale(s*(q?.93+Math.sin(T*2.4-.9)*.09:k),1);if(q)ctx.rotate(.62);ctx.drawImage(w,-z*.0625,-z*.69,z,z);ctx.restore()}}ctx.globalAlpha=1;if(!LOW){add(1);glow(0,-28,t>3?52:40,c,.32);add(0)}}}
+ else if(t>3&&!so){ctx.imageSmoothingEnabled=true;ctx.drawImage(rnHalo(t===5?'#8fffd8':t===6?'#ff9a4a':'#ffd86a'),-16,-(hh||66)-13+Math.sin(T*2)*1.5,32,16);if(t>6)ctx.drawImage(rnHalo('#bfe0ff'),-11,-(hh||66)-21+Math.sin(T*2+.6)*1.5,22,11)}
+ if(t<2){if(f){const x=24*(big?1.4:1),y=-50+Math.sin(T*2.2)*3,s=13;if(!LOW&&!so){add(1);glow(x,y,13,c,.6+Math.sin(T*3)*.2);add(0)}ctx.imageSmoothingEnabled=true;ctx.drawImage(rnStar(oc||c),x-s/2,y-s/2,s,s)}return}
+ const m=t>6?7:t>3?5:3,im=rnStar(oc||(t===2?'#9fe4ff':t>3?'#f0c8ff':'#ffd24a')),R=28*(big?1.25:1);for(let i=0;i<m;i++){const a=T*1.5+i*TAU/m,z=Math.sin(a);if((z>0)!==!!f)continue;const x=Math.cos(a)*R,y=-20+z*8,s=12+z*2;if(!LOW&&!so){add(1);glow(x,y,s*1.1,c,.6);add(0)}ctx.imageSmoothingEnabled=true;ctx.drawImage(im,x-s/2,y-s/2,s,s)}}
+function renAura(p,y,f){const n=p.ren&&p.ren.n;if(!n)return;const T=G?G.t:performance.now()/1000;const ar=p.urso>0,d=f&&n>9?SPR[ar?'arvore':p.al?nVis(p):heroVis(p.cls||save.sel,p.job,p.jt)]:null;ctx.save();ctx.translate(p.x,y);renOrn(n,T,f,d&&(d.top||d.h)*PX*(ar?arvK():1),p.jt>2,0,p.ren.c);ctx.restore();ctx.globalAlpha=1}
 // the same on the portraits of the menus: s = device pixels per art pixel
-function renRetrato(c,id,x,y,s,t,f){const n=c.dataset.rn!=null?+c.dataset.rn:renDe(id).n;if(!n)return;ctx.save();ctx.translate(x,y);ctx.scale(s/PX,s/PX);const d=SPR[heroVis(id,'')];renOrn(n,t,f,d&&(d.top||d.h)*PX,0,x/(s/PX)-4);ctx.restore();ctx.globalAlpha=1}
+function renRetrato(c,id,x,y,s,t,f){const n=c.dataset.rn!=null?+c.dataset.rn:renDe(id).n;if(!n)return;ctx.save();ctx.translate(x,y);ctx.scale(s/PX,s/PX);const d=SPR[heroVis(id,'')];const oc=ogMaior(renDe(id).o);renOrn(n,t,f,d&&(d.top||d.h)*PX,0,x/(s/PX)-4,oc&&ORG[oc].c);ctx.restore();ctx.globalAlpha=1}
+renLimpa();
+
+// ================= ORIGINS: the new rebirths =================
+// Every star lets the hero choose how he is born again: save.ren[class].o = {origin: level}. The free choices are always the stars minus the levels spent.
+// Each level multiplies a status for good. With 3 levels of the same origin a power wakes up, with 6 it reaches its strongest form.
+// Every star also leaves points of attribute that no later rebirth takes away: 15 the first time, 5 more at each one (save.ren[class].st = how many were already given).
+const OG1=3,OG2=6;
+const ORG={
+ fogo:{n:'Fogo',c:'#ff7a3a',ic:'sk:meteoro',d:l=>`+${l*5}% de dano`,f(p,l){p.dmgMul*=1+l*.05},
+  pw:['Brasa Viva','Inimigos mortos têm 12% de chance de explodir em chamas','25% de chance, e a explosão fica maior']},
+ terra:{n:'Terra',c:'#d8a05a',ic:'ps:armadura',d:l=>`+${l*5}% de vida e -${Math.min(15,l)}% de dano recebido`,f(p,l){p.maxHpMul*=1+l*.05;p.dr=1-(1-p.dr)*(1-Math.min(15,l)*.01)},
+  pw:['Casca de Pedra','A cada 12 s, um golpe não tira nada de você','A cada 7 s, e a casca explode em volta']},
+ trovao:{n:'Trovão',c:'#6fc8ff',ic:'sk:corrente',d:l=>`+${l*6}% no dano dos críticos e +${l}% de crítico`,f(p,l){p.critD*=1+l*.06;p.crit+=l*.01},
+  pw:['Descarga','Críticos soltam um raio que salta em 3 inimigos','O raio salta em 7 inimigos']},
+ gelo:{n:'Gelo',c:'#a8f0ff',ic:'sk:gelo',d:l=>`-${ogP((1-Math.pow(.985,l))*100)}% de recarga e +${Math.min(30,l*3)}% de área`,f(p,l){p.cdMul*=Math.pow(.985,l);p.area*=1+Math.min(30,l*3)/100},
+  pw:['Ar Gelado','Inimigos perto de você ficam lentos','Alcance maior, e alguns congelam']},
+ vento:{n:'Vento',c:'#7fffd0',ic:'sk:tornado',d:l=>`+${Math.min(20,l*2)}% de velocidade e +${l*3}% de dano`,f(p,l){p.spdMul*=1+Math.min(20,l*2)/100;p.dmgMul*=1+l*.03},
+  pw:['Embalo','Depois de 2 s andando sem parar: +15% de dano','+30% de dano']},
+ luz:{n:'Luz',c:'#ffe9a0',ic:'sk:circulo',d:l=>`+${l*3}% de vida e +${l*10}% de vida por segundo`,f(p,l){p.maxHpMul*=1+l*.03;p.regen*=1+l*.1},
+  pw:['Fonte de Luz','A cada 40 mortes, cura 4% da vida','A cada 25 mortes, cura 6%']},
+ sombra:{n:'Sombras',c:'#b48aff',ic:'sk:cranios',d:l=>`+${l*6}% de dano em elites e chefes`,f(p,l){p.bossMul*=1+l*.06},
+  pw:['Ceifa','Inimigos comuns com menos de 10% da vida morrem na hora','Menos de 18%, e elites com menos de 8%']},
+ estrela:{n:'Estrelas',c:'#ffd24a',ic:'x:estrela',d:l=>`+${l*6}% de ouro e experiência e +${l*4}% de sorte`,f(p,l){p.goldMul+=(1+upv('ouro')+p.goldMul)*l*.06;p.xpMul*=1+l*.06;p.luck*=1+l*.04},
+  pw:['Chuva de Estrelas','A cada 20 s, 3 estrelas caem na horda e deixam ouro','A cada 12 s, 6 estrelas']},
+};
+const ogP=v=>v.toLocaleString('pt-BR',{maximumFractionDigits:1});
+const rnSt=n=>15*n+5*n*(n-1)/2;// attribute points that stay, after n stars
+const ogDe=cls=>renDe(cls).o||{},ogSoma=o=>{let s=0;for(const k in o)s+=o[k];return s},ogLivre=cls=>renDe(cls).n-ogSoma(ogDe(cls)),ogPw=l=>l>=OG2?2:l>=OG1?1:0;
+const ogMaior=o=>{let b=null;for(const k in o||{})if(ORG[k]&&(!b||o[k]>o[b]))b=k;return b};
+function ogDa(cls,k){const R=renDe(cls);if(!ORG[k]||ogLivre(cls)<1)return false;(R.o||(R.o={}))[k]=(R.o[k]||0)+1;return true}
+// what the style of play asks for, in order: the first two up to the strongest power, then the one that is behind
+const OGF={dano:['fogo','sombra','trovao'],critico:['trovao','fogo','sombra'],magia:['gelo','fogo','sombra'],tanque:['terra','luz','fogo'],feras:['fogo','gelo','terra'],fortuna:['estrela','vento','fogo']};
+function ogAuto(cls){const F=OGF[hLd(cls).foco]||OGF.dano,o=()=>ogDe(cls);let n=0;while(ogLivre(cls)>0&&n<2000){const k=F.slice(0,2).find(k=>(o()[k]||0)<OG2)||F.slice().sort((a,b)=>(o()[a]||0)-(o()[b]||0))[0];if(!ogDa(cls,k))break;n++}return n}
+// points already owed to who was reborn before this existed; runs once, and the save remembers how many were given
+function ogPaga(cls,R){const t=rnSt(R.n);if((R.st||0)<t){hOf(cls).pt+=t-(R.st||0);R.st=t}}
+{const f=renLimpa;renLimpa=function(){f();const S=save.ren||{};for(const c in S){const R=S[c],o={};for(const k in R.o||{})if(ORG[k]&&R.o[k]>0)o[k]=Math.floor(R.o[k]);R.o=ogSoma(o)>R.n?{}:o;ogPaga(c,R)}}}
+{const f=renHeroi;renHeroi=function(p,cls){f(p,cls);const o=ogDe(cls);let a=0;for(const k in o)if(o[k]>0){ORG[k].f(p,o[k]);a=1}if(a){p.og={};for(const k in o){const w=ogPw(o[k]);if(w)p.og[k]=w}if(!Object.keys(p.og).length)p.og=null;const m=ogMaior(o);if(p.ren)p.ren.c=ORG[m].c;p.maxHp=Math.round(p.baseHp*p.maxHpMul);p.hp=p.maxHp}return p}}
+{const f=renForca;renForca=function(p){let s=0;for(const k in p.og||{})s+=p.og[k]*.025;return f(p)*(1+s)}}
+
+// ----- the powers -----
+const ogD=k=>(22+G.p.lv*2.6)*k;
+function ogMata(e,src){const o=G.p.og;if(o.luz&&(G.ogK=(G.ogK|0)+1)>=(o.luz>1?25:40)){G.ogK=0;heal(G.p.maxHp*(o.luz>1?.06:.04),1);fx('ring',G.p.x,G.p.y,46,.4,ORG.luz.c)}
+ if(o.fogo&&src!=='og'&&Math.random()<(o.fogo>1?.25:.12)&&G.later.length<24){const x=e.x,y=e.y,R=Math.min(150,(o.fogo>1?76:56)*G.p.area);G.later.push({t:.06,f(){explodeFx('fogo',x,y,R*.9);hitArea(x,y,R,ogD(o.fogo>1?2:1.4),'og',50)}})}}
+function ogBate(e,v,crit,src){const o=G.p.og;
+ if(o.trovao&&crit&&src!=='og'&&!((G.ogR||0)>G.t)){G.ogR=G.t+.45;const x=e.x,y=e.y;G.later.push({t:.01,f(){chain(x,y-10,200,o.trovao>1?7:3,ogD(1.5),'og',ORG.trovao.c)}})}
+ if(o.sombra&&!e.dead&&!e.boss&&!e.prop&&src!=='og'&&e.hp>0&&e.hp<e.max*(e.elite?o.sombra>1?.08:0:o.sombra>1?.18:.1)){fx('nick',e.x,e.y-8,22,.25,ORG.sombra.c,{a:Math.random()*6});hitEnemy(e,e.hp*1.5/Math.max(1e-6,G.p.dmgMul*(e.elite?G.p.bossMul:1)),0,0,0,'og')}}
+// true when the stone shell takes the whole blow
+function ogApara(){const p=G.p,l=p.og.terra;if(!l||(G.ogP||0)>G.t)return false;G.ogP=G.t+(l>1?7:12);p.inv=.4;addNum(p.x,p.y-62,'Casca!',false,'esq');fx('ring',p.x,p.y,40,.35,ORG.terra.c);shards(p.x,p.y-14,'#c89058',LOW?5:11,170);sfx('boom');
+ if(l>1)G.later.push({t:.02,f(){const R=AR(125);fx('boom',p.x,p.y,R*.7,.35,'#e0b070');shakeIt(.12);hitArea(p.x,p.y,R,ogD(5),'og',240,0,.6)}});return true}
+function ogPasso(dt){const p=G.p,o=p.og;if(p.down)return;
+ if(o.vento){G.ogV=p.moving?(G.ogV||0)+dt:0;const on=G.ogV>2;if(on&&!G.ogVn){fx('ring',p.x,p.y+10,34,.4,ORG.vento.c)}G.ogVn=on;G.ogM=on?(o.vento>1?1.3:1.15):1;if(on&&!LOW&&Math.random()<dt*5)puff(p.x-p.fx*10,p.y+12-p.fy*6,ORG.vento.c,8,.3)}
+ if(o.gelo&&(G.ogG=(G.ogG||0)-dt)<=0){G.ogG=.4;const R=o.gelo>1?185:130;near(p.x,p.y,R,e=>{if(e.dead||e.prop||e.boss||Math.hypot(e.x-p.x,e.y-p.y)>R)return;e.slow=Math.max(e.slow||0,.55);if(o.gelo>1&&!e.elite&&Math.random()<.05)stunE(e,.9)});if((G.ogGi=(G.ogGi|0)+1)%5===0)fx('ring',p.x,p.y+6,R,.6,ORG.gelo.c)}
+ if(o.estrela&&(G.ogS=(G.ogS==null?8:G.ogS)-dt)<=0){G.ogS=o.estrela>1?12:20;const n=o.estrela>1?6:3,t=clusterPoints(n,70);for(let i=0;i<n&&t.length;i++){const q=t[i%t.length],x=q.x+rnd(-24,24),y=q.y+rnd(-18,18),T=.5+i*.14;G.meteors.push({x,y,t:T,max:T,R:AR(62),dmg:ogD(4),src:'og',col:ORG.estrela.c});G.later.push({t:T+.05,f(){if(G.items.length<150)for(let j=0;j<2;j++)G.items.push({x:x+rnd(-18,18),y:y+rnd(-12,12),k:'moeda',v:3+Math.round(G.lv*1.2)})}})}}}
+
+// ----- screen: one card per origin -----
+const ogIco=k=>img(ORG[k].ic);
+function ogCarta(cls,k,da){const O=ORG[k],l=ogDe(cls)[k]||0,w=ogPw(l);return`<div class="og-k${l?' on':''}" style="--c:${O.c}"><div class="og-h">${ogIco(k)}<b>${O.n}<em>${l||''}</em></b>${da?`<button class="pri" data-ro="${k}" aria-label="Escolher ${O.n}">+1</button>`:''}</div>
+ <p>${O.d(l||1)}${l&&da?`<i>Próximo: ${O.d(l+1)}</i>`:''}</p><p class="og-p${w?' on':''}"><b>${O.pw[0]}</b> <span class="${w===1?'at':''}">${OG1}: ${O.pw[1]}</span> <span class="${w===2?'at':''}">${OG2}: ${O.pw[2]}</span></p></div>`}
+function ogHtml(cls){const R=renDe(cls),l=ogLivre(cls);return`<h3>Origens ${l>0?`<span class="ren-pt">${l} para escolher</span>`:''}</h3><p class="sub">Cada renascimento dá 1 origem. Ela multiplica o status para sempre, e com ${OG1} e ${OG2} níveis da mesma origem desperta um poder.</p>${R.n?'':'<p class="sub gold">A primeira vem quando o herói renascer.</p>'}<div class="og-g">${Object.keys(ORG).map(k=>ogCarta(cls,k,l>0)).join('')}</div>`}
+
+// ----- achievements -----
+{const g=(ouro,po,item)=>({ouro,po,item}),V=()=>Object.values(save.ren||{});
+ fam('Heróis','ogn','Origem Desperta','Chegue ao nível # em uma origem','x:magia',()=>Math.max(0,...V().map(r=>Math.max(0,...Object.values(r.o||{})))),[3,6,12],[g(200000,4000,4),g(800000,12000,4),g(6000000,45000,4)]);
+ fam('Heróis','ogt','Filho de Tudo','Tenha # origens diferentes em uma só classe','x:portal',()=>Math.max(0,...V().map(r=>Object.keys(r.o||{}).length)),[4,8],[g(600000,9000,4),g(5000000,40000,4)]);
+ fam('Heróis','rene','Além da Imortalidade','Junte # estrelas em uma só classe','x:infinito',()=>Math.max(0,...V().map(r=>r.n)),[15,25,40],[g(8000000,60000,4),g(30000000,150000,4),g(120000000,400000,4)])}
 renLimpa();
 
 // ================= CORRIDA DE CHEFES (boss rush) =================

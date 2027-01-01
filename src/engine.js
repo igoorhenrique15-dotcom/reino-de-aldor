@@ -173,7 +173,7 @@ function mkPet(id,i){const P=PETS[id],S=save.pt[id];return{id,i,lv:S.lv,evo:S.lv
 function recalcHp(){const p=G.p,o=p.maxHp;p.maxHp=Math.round(p.baseHp*p.maxHpMul);p.hp=Math.min(p.maxHp,p.hp+Math.max(0,p.maxHp-o))}
 function addWeapon(id){const p=G.p;if(p.weapons[id])p.weapons[id].lv=Math.min(WMAX,p.weapons[id].lv+1);else p.weapons[id]={lv:1,cd:.3,cdMax:1,evo:false}}
 function banner(t){if(COS)return;if(NET&&NET.nw)NET.ev.push(['bn',t]);G.banner={t,life:2.6,max:2.6}}
-function wName(id){if(id==='uniao')return'Ataque em dupla';if(id==='pet')return G&&G.pets.length?G.pets.map(P=>PETS[P.id].nome).join(' e '):'Pet';if(id==='uq')return'Efeito de item';if(id==='expl')return'Detonação';if(id==='bomba')return'Bomba sagrada';if(id==='set')return cjDmgName();if(id==='rel')return'Relíquias';if(id==='rg')return'Coisas do lugar';if(CASRC[id])return id==='carta'?'Cartas':'Aliados das cartas';const w=G&&G.p.weapons[id];return w&&w.evo&&EVO[id]?EVO[id].nome:SK[id]?SK[id].nome:id}
+function wName(id){if(id==='uniao')return'Ataque em dupla';if(id==='pet')return G&&G.pets.length?G.pets.map(P=>PETS[P.id].nome).join(' e '):'Pet';if(id==='uq')return'Efeito de item';if(id==='expl')return'Detonação';if(id==='bomba')return'Bomba sagrada';if(id==='set')return cjDmgName();if(id==='rel')return'Relíquias';if(id==='rg')return'Coisas do lugar';if(id==='og')return'Origens';if(CASRC[id])return id==='carta'?'Cartas':'Aliados das cartas';const w=G&&G.p.weapons[id];return w&&w.evo&&EVO[id]?EVO[id].nome:SK[id]?SK[id].nome:id}
 function wCol(id){return SK[id]?SK[id].cor:id==='uq'||id==='expl'||id==='bomba'?'#ffa21a':'#d0a070'}
 function heal(v,show){if(COS)return nShareHeal(v);const p=G.p;if(v<=0||p.hp>=p.maxHp||p.down)return;p.hp=Math.min(p.maxHp,p.hp+v);if(show)addNum(p.x,p.y-62,'+'+Math.round(v),false,'heal')}
 
@@ -244,7 +244,7 @@ function hitEnemy(e,d,kx,ky,kb,src){const ex=src==='expl'||src==='supremo'||src=
  if(e.dead||e.imm>0)return 0;const p=G.p;
  if(e.prop){if((e.ph2||0)>G.t)return 0;e.ph2=G.t+.12;e.hp--;e.flash=.08;if(e.hp<=0){nKilled(e);breakProp(e)}return 0}
  if(e.zz)wakeMimic(e);const d0=d;d*=clK(p,e.boss);
- const holy=HOLYSRC[src]&&e.und;if(holy)d*=1.5;if(p.rage>0)d*=p.rageK||1.3;if(p.song>0)d*=p.songK||1.2;if(p.buff.forca>0)d*=1.5;if(p.bk)d*=1+p.bk*.1;if(G.rgM)d*=G.rgM;if(e.boss||e.elite)d*=p.bossMul;if(G.ms[src])d*=G.ms[src];if(SUMSRC[src])d*=p.petMul;
+ const holy=HOLYSRC[src]&&e.und;if(holy)d*=1.5;if(p.rage>0)d*=p.rageK||1.3;if(p.song>0)d*=p.songK||1.2;if(p.buff.forca>0)d*=1.5;if(p.bk)d*=1+p.bk*.1;if(G.rgM)d*=G.rgM;if(G.ogM)d*=G.ogM;if(e.boss||e.elite)d*=p.bossMul;if(G.ms[src])d*=G.ms[src];if(SUMSRC[src])d*=p.petMul;
  if(e.arm)d*=e.arm;if(e.charm>0)d*=e.charmK||1.3;if(p.uq.executor&&e.hp<e.max*.35)d*=1.5;if(p.uq.furia&&p.hp<p.maxHp*.4)d*=1.6;
  if(p.elo)d*=eloD(p,e);if(p.ca)d*=caMul(p,e);if(p.sp)d*=cjMul(e,src);if(p.rl)d*=rlMul(e);
  const crit=!ex&&Math.random()<p.crit+(p.buff.furia>0?.25:0)+(p.elo==='arqueiro'?.12:0);let v=ex?Math.max(1,Math.round(d0)):Math.max(1,Math.round(d*p.dmgMul*(crit?p.critD+Math.max(0,p.crit-1):1)));
@@ -255,7 +255,7 @@ function hitEnemy(e,d,kx,ky,kb,src){const ex=src==='expl'||src==='supremo'||src=
  if(crit||Math.random()<.55)addNum(e.x,e.y-e.r*1.6-10-(e.z||0),v,crit,holy?'holy':null);
  if(Math.random()<(LOW?.15:.35))sparks(e.x,e.y-8,crit?'#ffd24a':'#fff2c8',crit?4:2,220,(kx||ky)?Math.atan2(ky,kx):null);if(crit&&!LOW&&Math.random()<.25)fxs('fx3',e.x,e.y-8,{s:.3,rot:Math.random()*6,life:.2,max:.2});
  sfx('hit');if(crit&&p.rl&&p.rl.b_demonio)e.rf=G.t+4;if(e.hp<=0){const q=PW;PW=0;killEnemy(e,src);PW=q}
- if(p.sp)cjHit(e,crit,src);if(p.rl)rlHit(e,crit,src);if(p.ca&&src&&src!=='set'&&src!=='rel'&&src!=='rg')caAcerto(e,v,crit,src);
+ if(p.sp)cjHit(e,crit,src);if(p.rl)rlHit(e,crit,src);if(p.ca&&src&&src!=='set'&&src!=='rel'&&src!=='rg'&&src!=='og')caAcerto(e,v,crit,src);if(p.og)ogBate(e,v,crit,src);
  return v}
 function corpse(e){const cap=LOW?16:Math.round(60*PQ);if(G.corpses.length>=cap)G.corpses.shift();G.corpses.push({s:e.s,c:e.c,k:e.k,el:e.elite,up:e.up,x:e.x,y:e.y,z:e.z||0,dir:e.dir,face:e.face,vx:clamp(e.vx,-160,160),vy:clamp(e.vy,-160,160),r:e.r,life:e.boss?1.6:.85,max:e.boss?1.6:.85})}
 function killEnemy(e,src){
@@ -268,7 +268,7 @@ function killEnemy(e,src){
  if(e.pod&&e.pod.includes('explosivo')&&!nx)G.hz.push({k:'circ',x:e.x,y:e.y,R:82,t:.85,max:.85,dmg:e.dmg*1.25,col:POD.explosivo[1],v:'bomba'});
  const col=e.col||'#fff';if(!(e.def&&e.def.brinca))corpse(e);shards(e.x,e.y-6,col,e.boss?30:e.elite?12:3,e.boss?260:140);puff(e.x,e.y-6,col,e.r*2.2,.3);
  if(Math.random()<.45)part({k:'soul',x:e.x,y:e.y-8,vx:0,vy:-40,life:.6,max:.6,col:'#bfe6ff',r:6});
- if(e.maldT>0)curseJump(e);if(p.sp&&src)cjKill(e,src);if(p.rl)rlKill(e,src);
+ if(e.maldT>0)curseJump(e);if(p.sp&&src)cjKill(e,src);if(p.rl)rlKill(e,src);if(p.og)ogMata(e,src);
  if(e.boss)return killBoss(e);
  dropGem(e.x,e.y,Math.max(1,Math.round(e.xp*(1+G.t/900))));
  if(p.uq.explosao&&Math.random()<(src==='expl'?.08:.15)&&G.later.length<24){const R=62*p.area,D=18+e.max*.1;G.later.push({t:.08,f(){fx('boom',e.x,e.y,R,.35,'#ffb04a');fxs('xboom',e.x,e.y-8,{s:R/60,life:.4,max:.4});hitArea(e.x,e.y,R,D,'expl',60)}})}
@@ -297,6 +297,7 @@ function dropGem(x,y,v){if(G.gems.length>170){let b=G.gems[0],bd=1e12;for(let i=
 function hurtPlayer(raw,certo){
  const p=G.p;if(COS||p.al||p.down||p.inv>0||G.over||G.dying>0)return;
  if(!certo&&p.esq>0&&Math.random()<p.esq){p.inv=.3;addNum(p.x,p.y-62,'Esquiva',false,'esq');if(p.ca)caEsquiva();return}
+ if(p.og&&ogApara())return;
  let v=Math.max(1,Math.round((raw-p.armor*(1+G.lv*.35))*(1-p.dr)*(p.sp&&p.sp.vazio>1?.9:1)*(p.urso>0?.55:1)*(p.elo==='paladino'?.85:p.elo==='filosofo'?.92:1)*(G.pets.some(P=>P.ab==='nova'&&P.evo)?.9:1)));
  if(G.modo&&G.modo.id==='corrida')v=corTeto(v);else if((!G.modo||G.modo.id==='evento')&&!G.endless&&G.dif<2)v=Math.min(v,Math.ceil(p.maxHp*.65));
  if(p.ca&&!(v=caDano(v)))return;if(p.rl&&!certo&&rlBloq())return;if(p.sp)cjHurt();if(p.rl)rlHurt();
@@ -360,7 +361,7 @@ function useShrine(s){const p=G.p,[n,d,c]=ALTN[s.k];s.used=true;s.life=1.2;stAdd
 // finding a landmark: a little reward waits in front of it
 function lmTick(){const p=G.p,cx=Math.floor(p.x/384),cy=Math.floor(p.y/384);for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const k=(cx+a)+','+(cy+b);if(G.lm[k]||lmOf(G.map,cx+a,cy+b)<0)continue;G.lm[k]=1;const n=G.lmN=(G.lmN||0)+1,x=(cx+a)*384+192,y=(cy+b)*384+292;stAdd('lugar');if(n%4===2)G.items.push({x,y,k:'bau'});else{for(let i=0;i<7;i++)G.items.push({x:x+Math.cos(i*.9)*30,y:y+Math.sin(i*.9)*17,k:'moeda',v:4+Math.round(G.lv*2)});G.items.push({x,y,k:n%3===0?'ima':'carne'})}}}
 function spawnTick(dt){
- if(G.p.ren)renPasso();
+ if(G.p.ren)renPasso();if(G.p.og)ogPasso(dt);
  if((G.lmT=(G.lmT||0)-dt)<=0){G.lmT=.6;lmTick()}
  if(modoTem('passo'))modoH('passo',dt);if(modoTem('spawn'))return void modoH('spawn',dt);
  if(NET&&NET.run&&!NET.host)return nWorldStep(dt);const duo=nOn();if(duo)NET.nw=1;

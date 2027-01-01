@@ -18,7 +18,7 @@ Jogo de sobrevivência em hordas (estilo "survivors"), offline, em pixel art, fe
 - **57 chapéus** que aparecem no personagem em todas as animações, cada um com um bônus pequeno e um jeito próprio de desbloquear.
 - **38 pets** que atacam, curam, protegem ou juntam itens.
 - **Cartas equipadas**: uma por peça, 28 combos, caçada e troca por fragmentos.
-- **Renascer**: no nível 45 (depois 50, 55... até 100) a classe volta ao nível 1 e ganha uma estrela para sempre, 5 pontos numa árvore de 12 talentos e um enfeite no herói (`src/renascer.js`).
+- **Renascer**: no nível 45 (depois 50, 55... até 100) a classe volta ao nível 1 e ganha uma estrela para sempre, 5 pontos numa árvore de 12 talentos, pontos de status que não se perdem (15 na primeira vez, 5 a mais a cada uma) e uma **origem** para escolher entre 8 (Fogo, Terra, Trovão, Gelo, Vento, Luz, Sombras e Estrelas). Cada nível de origem multiplica um status, e com 3 e 6 níveis da mesma desperta um poder. Enfeites e títulos em 1, 3, 5, 10, 15, 25 e 40 estrelas (`src/renascer.js`, `src/origens.js`).
 - **Torre Sem Topo** (`src/torre.js`): andares curtos sem fim, com 8 objetivos, 17 regras, bênçãos, acampamento a cada 5 andares, recordes e prêmios. Cada andar sai do próprio número: é igual para todos.
 - **Segunda forma** (`src/forma2.js`, desenhos em `art/build_forma2.py`): na metade da vida, o último chefe de cada lugar troca de corpo, de música e de golpes. O primeiro golpe da lista (`f_...`) só ele tem, é sempre anunciado, tira uma parte mínima da vida (`F2P`) e não depende de esquiva. Novos perigos em `G.hz`: `line` com dano, `anel` (com ou sem saída) e `salvo` (abrigo).
 - **Relíquias** (`src/reliquias.js`, desenhos em `art/build_rel.py`): o último chefe e o chefe secreto de cada lugar guardam um acessório que só eles têm, com um poder próprio. Repetida, ela deixa a sua mais forte. A coleção fica no Álbum.
@@ -49,6 +49,7 @@ No site, ou com um servidor simples na pasta do projeto: `python3 -m http.server
 | `src/engine.js` | Regras: herói, itens, inimigos, chefes, pets, conquistas, auto jogo |
 | `src/cartas.js` | Cartas equipadas: tabela de efeitos, combos, escolha automática, fragmentos e telas |
 | `src/renascer.js` | Renascimento por classe: estrelas, talentos, telas, enfeites e conquistas (`save.ren`) |
+| `src/origens.js` | Origens do renascimento: status multiplicados, poderes com 3 e 6 níveis e pontos de status que ficam (`save.ren[classe].o` e `.st`) |
 | `src/skills.js` | Magias, aliados invocados e habilidades dos pets |
 | `src/world.js`, `src/fx.js`, `src/hud.js` | Desenho do mundo, dos efeitos e das informações na tela |
 | `src/town.js` | A vila: planta, moradores, conversas |
