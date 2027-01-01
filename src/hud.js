@@ -81,7 +81,7 @@ function hudIn(){const pc=PCK&&W>=820;MMS=pc?150:88;const MO=pc?16:0;const p=G.p
  skull(W-22,T+33,1);hudText(fmtN(G.kills),W-36,T+39,17,'#ffffff','right');coin(W-22,T+54,7);hudText(fmtN(G.gold),W-36,T+60,17,'#ffe066','right');
  // active boosts
  const BF=[];if(p.bk)BF.push(['x:coroa',0,'+'+p.bk*10+'%']);if(G.bossK)BF.push(['x:caveira',0,G.bossK+'']);if(G.magT>0)BF.push(['ps:ima',G.magT]);if(p.rage>0)BF.push(['sk:grito',p.rage]);if(p.song>.35)BF.push(['sk:cancao',p.song]);if(p.urso>0)BF.push(['sk:urso',p.urso]);if(p.barrier>0&&p.barT>0)BF.push(['sk:barreira',p.barT]);for(const k in BUFI)if(p.buff[k]>0)BF.push([BUFI[k],p.buff[k]]);if(p.elo)BF.push(['cls:'+p.elo,0,'elo']);
- caHud(BF);if(p.sp)BF.unshift(...cjBuf(p));
+ caHud(BF);if(p.sp)BF.unshift(...cjBuf(p));if(p.rl)BF.unshift(...rlBuf(p));
  // first row beside the buttons, the others below them
  const n1=Math.max(0,Math.min(9,Math.floor((W-(pc?410:312))/33))),n2=Math.max(1,Math.min(9,Math.floor((W-MMS-74)/33))),bq=i=>i<n1?[i,0]:[(i-n1)%n2,1+Math.floor((i-n1)/n2)];BF.forEach(([ic,t,tx],i)=>{const[bx_,by_]=bq(i),x=12+bx_*33,y=by_?T+114+(by_-1)*40:T+68;ctx.imageSmoothingEnabled=true;ctx.drawImage(icon(ic),x,y,26,26);hudText(tx||Math.ceil(t)+'',x+13,y+36,11,tx?'#ffe08a':t<4&&Math.floor(G.t*4)%2?'#ff8a8a':'#ffffff','center')});let BY=T+116+(BF.length>n1?bq(BF.length-1)[1]*40:0);if(G.modo)BY+=modoH('hud',BY)||0;
  miniMap(W-MMS-10,T+116+MO);
@@ -125,7 +125,6 @@ function paintIcon(key){const[kind,id,ex]=key.split(':');
  else if(kind==='map'){const i=+id,T=TER[i],s=TERS[T.l1||T.base].f[0],vul=i===5,l=['ts00','palma','cristal','twn0','to00','braseiro','tw_far','tori','mangue0','lapide1','engre0','arcoc','barco','apsofa0'][i];iconBg('#8aa0d8',true);ctx.save();rr(3,3,42,42,9);ctx.clip();ctx.imageSmoothingEnabled=false;if(IMG.t){for(let y=0;y<2;y++)for(let x=0;x<2;x++)ctx.drawImage(IMG.t,(s&15)*32,(s>>4)*32,32,32,3+x*21,3+y*21,21,21);if(T.l2){const q=TERS[T.l2].m[8]>=0?TERS[T.l2].m[8]:TERS[T.l2].f[0];if(vul)for(let c=0;c<4;c++)ctx.drawImage(IMG.t,(q&15)*32,(q>>4)*32,32,32,3+(c&1)*21,3+(c>>1)*21,21,21);else ctx.drawImage(IMG.t,(q&15)*32,(q>>4)*32,32,32,24,24,21,21)}}const r=DECS[l][0],k=Math.min(34/r[2],38/r[3]);if(IMG.d)ctx.drawImage(IMG.d,r[0],r[1],r[2],r[3],20-r[2]*k/2,42-r[3]*k,r[2]*k,r[3]*k);ctx.restore()}
  else{iconBg(XCOL[id]||'#8a94c8',true);if(XI[id])XI[id]()}}
 function icon(key){let c=ICN[key];if(c)return c;c=mkCanvas(144,144);const g=c.getContext('2d');g.scale(3,3);const prev=ctx;swapCtx(g);try{paintIcon(key)}catch(e){}finally{swapCtx(prev)}if(ARTOK)ICN[key]=c;let u=null;Object.defineProperty(c,'url',{get(){return u||(u=c.toDataURL())}});return c}
-const itemIcon=it=>icon('it:'+it.base+':'+it.rar);
 const img=(key,cls)=>`<img alt="" ${cls?`class="${cls}"`:''} src="${icon(key).url}">`;
 function fitCanvas(c){const dp=Math.min(3,devicePixelRatio||1),w=Math.round((c.clientWidth||c.width)*dp),h=Math.round((c.clientHeight||c.height)*dp);if(c.width!==w||c.height!==h){c.width=w;c.height=h}}
 // animated portraits on the menus: every <canvas data-p="hero:cls:job | pet:id | boss:key | mon:key">

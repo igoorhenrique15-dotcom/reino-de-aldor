@@ -73,7 +73,7 @@ D['f2_titamec']=lambda:anima('f2_titamec',tile('hell_sentinel'),'biped',1.5)
 D['f2_serafim']=lambda:anima('f2_serafim',serafim(),'winged')
 D['vorath']=lambda:anima('vorath',senhor('demon_wings_large','demon_body_armour','demon_head_horns',_vor,1.5),'biped')
 D['f2_vorath']=lambda:anima('f2_vorath',senhor('demon_wings_torn','demon_body_spiked','demon_head_cow_skull',_vor2,1.5),'biped',1.5)
-if __name__=='__main__':
+if __name__=="__main__":
     S={};I=[]
     for k in D:
         d,w=D[k]();d['i']=len(I);S[k]=d;I.append(base64.b64encode(w).decode());print(k,d['w'],d['h'],len(w))

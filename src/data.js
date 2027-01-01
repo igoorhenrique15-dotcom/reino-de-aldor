@@ -498,6 +498,7 @@ const UNIQ={
  explosao:['Detonação','Inimigos mortos têm 15% de chance de explodir'],barreira:['Guarda Eterna','Ganha uma barreira de 15% da vida a cada 10 s'],eco:['Eco','20% de chance de a magia disparar duas vezes'],executor:['Executor','+50% de dano em inimigos com menos de 35% da vida'],
  fenix:['Fênix','Renasce uma vez por partida com 60% da vida'],matilha:['Matilha','Pets e invocações atacam 40% mais rápido'],raio:['Tempestuoso','Um raio cai num inimigo a cada 2 s'],gelo:['Toque Gelado','10% de chance de congelar ao acertar'],projetil:['Mestre de Armas','+1 projétil em todas as magias de projétil'],furia:['Fúria Final','Abaixo de 40% da vida: +60% de dano'],midas:['Toque de Midas','Inimigos soltam 3 vezes mais moedas'],
 };
+const UQK=Object.keys(UNIQ);// the ones any mythic item may bring (the relics add their own to UNIQ)
 const REFCH=[100,100,90,80,70,60,50,40,30,25];
 // build focus: weight of each stat (per base unit), favourite sets and spell tags
 const FOCO={
