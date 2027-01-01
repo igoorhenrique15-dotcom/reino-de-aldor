@@ -590,6 +590,8 @@ function musTick(){const a=AC;if(!a||!MUS.bus)return;const want=!save.mute&&save
  while(MUS.next<a.currentTime+.35){if(MUS.step%8===0){const m=songDe();if(m!==MUS.mode){MUS.mode=m;MUS.step=0}}musNote(MUS.step,MUS.next);MUS.next+=60/SONGS[MUS.mode].bpm/2;MUS.step++}}
 function musStart(){const a=ac();if(!a||MUS.timer)return;try{MUS.bus=a.createGain();MUS.bus.gain.value=0;const comp=a.createDynamicsCompressor();MUS.bus.connect(comp);comp.connect(a.destination);MUS.next=a.currentTime+.1;MUS.timer=setInterval(musTick,100)}catch(e){}}
 // how much of the player's magic is drawn: 0 all · 1 light · 2 hidden (damage, warnings and enemy shots never change)
+// true while the time away is being played: nothing to draw or to hear
+let FRQ=false;
 let MG=clamp0(save.mg),LOW=!!save.lowfx||MG>0;function clamp0(v){return v===1||v===2?v:0}
 function setGfx(){LOW=!!save.lowfx||MG>0;resize()}
 // volume chosen by the player, from 0 to 10 (the ear hears the square better than the straight line)
@@ -1521,7 +1523,7 @@ const tgOk=e=>!e.dead&&!e.prop&&!e.zz&&!(e.imm>0);
 let STC=null,STT=-1;
 function sortedTargets(){if(STT===G.t&&STC)return STC.filter(e=>!e.dead);const p=G.p,o=[];for(const e of G.enemies)if(tgOk(e)&&inView(e)){e.dq=(e.x-p.x)**2+(e.y-p.y)**2;o.push(e)}o.sort((a,b)=>a.dq-b.dq);STT=G.t;STC=o;return o.slice()}
 function nearest(x,y,R,hit){let b=null,bd=R*R;near(x,y,R,e=>{if(!tgOk(e)||(hit&&hit.has(e)))return;const d=(e.x-x)**2+(e.y-y)**2;if(d<bd){bd=d;b=e}});return b}
-function aimAngle(R,arc){const p=G.p;R=R||400;arc=arc||.6;const c=[];near(p.x,p.y,R,e=>{if(!tgOk(e))return;const dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy);if(d<R+e.r)c.push([Math.atan2(dy,dx),d,e])});let ba;
+function aimAngle(R,arc){const p=G.p;R=R||400;arc=arc||.6;const c=[];let pu=FRQ&&G.enemies.length>140?4:1,pn=0;near(p.x,p.y,R,e=>{if(pu>1&&!e.boss&&++pn%pu)return;if(!tgOk(e))return;const dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy);if(d<R+e.r)c.push([Math.atan2(dy,dx),d,e])});let ba;
  if(!c.length){let best=null,bd=1e12;for(const e of G.enemies){if(!tgOk(e))continue;const d=(e.x-p.x)**2+(e.y-p.y)**2;if(d<bd){bd=d;best=e}}ba=best&&bd<R*R*2.3?Math.atan2(best.y-p.y,best.x-p.x):Math.atan2(p.fy,p.fx)}
  else{const cand=c.length>20?c.slice().sort((a,b)=>a[1]-b[1]).slice(0,12):c;let bs=-1;ba=cand[0][0];
   for(const[a]of cand){let s=0;for(const[b,d,e]of c)if(Math.abs(angd(b,a))<arc)s+=(e.boss?5:e.elite?2.5:1)*(1.7-d/R);if(s>bs){bs=s;ba=a}}}
@@ -1534,31 +1536,31 @@ function clusterPoints(n,rad){const pool=[];for(const e of G.enemies)if(tgOk(e)&
 
 // ================= EFFECT HELPERS =================
 // damage numbers jump in an arc; words and heals just rise
-function addNum(x,y,v,crit,kind){if(COS)return;if(G.nums.length>70)G.nums.shift();const j=typeof v==='number'&&kind!=='heal'&&kind!=='gold',b=crit&&j&&(G.bst=(G.bst||0)+1)%3===1;G.nums.push({x:x+(Math.random()-.5)*14,y,v,crit,kind,b,vx:j?(Math.random()<.5?-1:1)*(14+Math.random()*34):0,vy:j?-165-Math.random()*45:-62-Math.random()*20,g:j?430:0,life:.86,max:.86})}
+function addNum(x,y,v,crit,kind){if(FRQ)return;if(COS)return;if(G.nums.length>70)G.nums.shift();const j=typeof v==='number'&&kind!=='heal'&&kind!=='gold',b=crit&&j&&(G.bst=(G.bst||0)+1)%3===1;G.nums.push({x:x+(Math.random()-.5)*14,y,v,crit,kind,b,vx:j?(Math.random()<.5?-1:1)*(14+Math.random()*34):0,vy:j?-165-Math.random()*45:-62-Math.random()*20,g:j?430:0,life:.86,max:.86})}
 // little balloons over heroes, pets and monsters
-function emote(o,k,l){if(COS)return;if(NET&&NET.nw&&o&&o.nid)NET.ev.push(['em',o.nid,k,l]);const E=G.emo;if(!o||E.length>5||E.some(e=>e.o===o))return;E.push({o,k,l:l||1.7,m:l||1.7})}
+function emote(o,k,l){if(FRQ)return;if(COS)return;if(NET&&NET.nw&&o&&o.nid)NET.ev.push(['em',o.nid,k,l]);const E=G.emo;if(!o||E.length>5||E.some(e=>e.o===o))return;E.push({o,k,l:l||1.7,m:l||1.7})}
 // big spells: the name over the head and a magic circle under the feet
 function castShow(id){const p=G.p,S=SK[id],cd=S.cd(1);if(cd>=2.8&&!(G.sayT>0)){G.sayT=3;p.say={t:S.nome+'!',l:1.15,m:1.15,c:S.cor}}if(cd>=2.7&&p.cls!=='guerreiro'&&p.cls!=='arqueiro'){p.circ=.7;p.circC=S.cor}}
 function updMood(dt){const p=G.p;mocaUpd(dt);G.sayT-=dt;if(p.say&&(p.say.l-=dt)<=0)p.say=null;if(p.circ>0)p.circ-=dt;for(const e of G.emo)e.l-=dt;if(G.emo.length)G.emo=G.emo.filter(e=>e.l>0&&!e.o.dead);
  G.emoH-=dt;if(p.hp<p.maxHp*.3&&G.emoH<=0){G.emoH=8;emote(p,'gota')}if(!p.moving){if((G.idT+=dt)>7){G.idT=-14;emote(p,'pontos',2.4)}}else G.idT=0;
  if((G.emoP-=dt)<=0){G.emoP=11+Math.random()*12;const P=G.pets[Math.floor(Math.random()*G.pets.length)];if(P)emote(P,['nota','coracao','riso'][Math.floor(Math.random()*3)])}}
-function part(o){if(MG===2)return;const p=nMe();if(Math.abs(o.x-p.x)>VW+90||Math.abs(o.y-p.y)>VH+110)return;const cap=Math.max(100,(LOW?150:460)*PQ);if(G.parts.length>=cap){if(Math.random()<.6)return;G.parts.splice(0,G.parts.length-cap+24)}if(HOSTM)o.h=1;G.parts.push(o)}
-function sparks(x,y,col,n,sp,dir){if(LOW)n=Math.ceil(n/2);for(let i=0;i<n;i++){const a=dir!=null?dir+(Math.random()-.5)*1.5:Math.random()*TAU,s=(sp||220)*(.4+Math.random()*.8);part({k:'spark',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.32,max:.32,col,w:2})}}
-function shards(x,y,col,n,sp){for(let i=0;i<n;i++){const a=Math.random()*TAU,s=(sp||130)*(.4+Math.random()*.9);part({k:'shard',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.55,max:.55,col,r:2+Math.random()*3,rot:Math.random()*6,vr:(Math.random()-.5)*14})}}
-function puff(x,y,col,r,life){part({k:'puff',x,y,vx:0,vy:0,life:life||.35,max:life||.35,col,r})}
+function part(o){if(FRQ)return;if(MG===2)return;const p=nMe();if(Math.abs(o.x-p.x)>VW+90||Math.abs(o.y-p.y)>VH+110)return;const cap=Math.max(100,(LOW?150:460)*PQ);if(G.parts.length>=cap){if(Math.random()<.6)return;G.parts.splice(0,G.parts.length-cap+24)}if(HOSTM)o.h=1;G.parts.push(o)}
+function sparks(x,y,col,n,sp,dir){if(FRQ)return;if(LOW)n=Math.ceil(n/2);for(let i=0;i<n;i++){const a=dir!=null?dir+(Math.random()-.5)*1.5:Math.random()*TAU,s=(sp||220)*(.4+Math.random()*.8);part({k:'spark',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.32,max:.32,col,w:2})}}
+function shards(x,y,col,n,sp){if(FRQ)return;for(let i=0;i<n;i++){const a=Math.random()*TAU,s=(sp||130)*(.4+Math.random()*.9);part({k:'shard',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.55,max:.55,col,r:2+Math.random()*3,rot:Math.random()*6,vr:(Math.random()-.5)*14})}}
+function puff(x,y,col,r,life){if(FRQ)return;part({k:'puff',x,y,vx:0,vy:0,life:life||.35,max:life||.35,col,r})}
 function smoke(x,y,col,r,life){part({k:'smoke',x,y,vx:(Math.random()-.5)*24,vy:-14-Math.random()*20,life:life||.6,max:life||.6,col,r})}
-function stars(x,y,col,n,sp){if(LOW)n=Math.ceil(n/2);for(let i=0;i<n;i++){const a=Math.random()*TAU,s=(sp||90)*(.3+Math.random()*.8);part({k:'star',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-20,life:.45,max:.45,col,r:3+Math.random()*3})}}
+function stars(x,y,col,n,sp){if(FRQ)return;if(LOW)n=Math.ceil(n/2);for(let i=0;i<n;i++){const a=Math.random()*TAU,s=(sp||90)*(.3+Math.random()*.8);part({k:'star',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-20,life:.45,max:.45,col,r:3+Math.random()*3})}}
 function motes(x,y,R,col,n){for(let i=0;i<n;i++){const a=Math.random()*TAU,d=Math.sqrt(Math.random())*R;part({k:'mote',x:x+Math.cos(a)*d,y:y+Math.sin(a)*d*.6,vx:(Math.random()-.5)*10,vy:-30-Math.random()*40,life:.9,max:.9,col,r:3+Math.random()*2})}}
 function embers(x,y,R,n,c1,c2){for(let i=0;i<n;i++)part({k:'ember',x:x+(Math.random()-.5)*R,y:y+(Math.random()-.5)*R*.5,vx:(Math.random()-.5)*60,vy:-50-Math.random()*80,life:.7,max:.7,col:Math.random()<.5?(c1||'#ffb347'):(c2||'#ff6a1a'),r:2.5+Math.random()*2})}
 function glyphs(x,y,k,col,n,sp){if(LOW)n=Math.ceil(n/2);for(let i=0;i<n;i++){const a=Math.random()*TAU,s=(sp||60)*(.4+Math.random()*.8);part({k,x:x+Math.cos(a)*8,y:y+Math.sin(a)*8,vx:Math.cos(a)*s,vy:Math.sin(a)*s-34,life:.8,max:.8,col,r:5+Math.random()*3,rot:(Math.random()-.5)*.8,vr:(Math.random()-.5)*3,g:Math.floor(Math.random()*3)})}}
 const FL=['xflame1','xflame2','xflame3'];
-function sprp(n,x,y,o){if(LOW&&!(o&&o.must))return;part(Object.assign({k:'sprp',n,x,y,vx:0,vy:0,life:.4,max:.4,s:1,rot:0},o||{}))}
-function flame(x,y,s,vy,life,tint){sprp(FL[Math.floor(Math.random()*3)],x,y,{vx:(Math.random()-.5)*30,vy:vy==null?-40-Math.random()*40:vy,life:life||.38,max:life||.38,s:s||.8,loop:1,tint})}
-function fxs(n,x,y,o){if(LOW&&o&&o.opt)return;const f=Object.assign({k:'spr',n,x,y,s:1,rot:0,life:.4,max:.4,al:n==='xwave'?.45:1},o||{});if(PW)f._pw=1;if(n==='fx12'&&!f.tint){f.tint='!#ffdc82';f.add=1;f.al=.7}G.fx.push(f)}
+function sprp(n,x,y,o){if(FRQ)return;if(LOW&&!(o&&o.must))return;part(Object.assign({k:'sprp',n,x,y,vx:0,vy:0,life:.4,max:.4,s:1,rot:0},o||{}))}
+function flame(x,y,s,vy,life,tint){if(FRQ)return;sprp(FL[Math.floor(Math.random()*3)],x,y,{vx:(Math.random()-.5)*30,vy:vy==null?-40-Math.random()*40:vy,life:life||.38,max:life||.38,s:s||.8,loop:1,tint})}
+function fxs(n,x,y,o){if(FRQ)return;if(LOW&&o&&o.opt)return;const f=Object.assign({k:'spr',n,x,y,s:1,rot:0,life:.4,max:.4,al:n==='xwave'?.45:1},o||{});if(PW)f._pw=1;if(n==='fx12'&&!f.tint){f.tint='!#ffdc82';f.add=1;f.al=.7}G.fx.push(f)}
 let PW=0;// 1 while a set or card power is acting (see dupla.js)
 let HOSTM=0;// 1 while the monsters act: what they draw is theirs
-function fx(k,x,y,R,life,col,o){const f=Object.assign({k,x,y,R,life,max:life,col},o||{});if(HOSTM)f.h=1;if(PW)f._pw=1;G.fx.push(f);if(NET&&NET.nw&&!COS&&!f.e)NET.ev.push(['fx',Object.assign({},f)])}
-function shakeIt(v){if(NET&&NET.nw&&!COS)NET.ev.push(['sh',v]);G.shake=Math.max(G.shake,v)}
+function fx(k,x,y,R,life,col,o){if(FRQ)return;const f=Object.assign({k,x,y,R,life,max:life,col},o||{});if(HOSTM)f.h=1;if(PW)f._pw=1;G.fx.push(f);if(NET&&NET.nw&&!COS&&!f.e)NET.ev.push(['fx',Object.assign({},f)])}
+function shakeIt(v){if(FRQ)return;if(NET&&NET.nw&&!COS)NET.ev.push(['sh',v]);G.shake=Math.max(G.shake,v)}
 function cracksN(n){const c=[];for(let i=0;i<n;i++)c.push(Math.random()*TAU);return c}
 
 // ================= COMBAT =================
@@ -1922,7 +1924,7 @@ function update(dt){
   if(d<e.r+p.r-2&&!e.bur&&!(e.z>30)){if(e.boss){if(p.inv<=0){hurtPlayer(e.dmg);e.at=Math.max(e.at,.35);if(!(G.dying>0)){p.inv=Math.max(p.inv,.9);p.x+=dx/d*64;p.y+=dy/d*64}}}else if(e.dmg&&!(e.charm>0)){if(p.inv<=0)e.at=Math.max(e.at,.3);hurtPlayer(e.dmg*(1+G.t/1000))}if(G.over||G.dying>0)return}
  }
  G.fr=(G.fr||0)+1;
- for(const a of hash.values()){if(a.length<2)continue;const n=Math.min(a.length,14);
+ for(const a of HUSO){if(a.length<2)continue;const n=Math.min(a.length,14);
   for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const A=a[i],B=a[j];if(A.b==='ghost'&&B.b!=='ghost')continue;const dx=B.x-A.x,dy=B.y-A.y,d=Math.hypot(dx,dy)||.1,m=A.r+B.r;
    if(d<m){const push=(m-d)/2,ux=dx/d,uy=dy/d;if(!A.boss&&!A.prop){A.x-=ux*push;A.y-=uy*push}if(!B.boss&&!B.prop){B.x+=ux*push;B.y+=uy*push}}}}
  updProj(dt);updZones(dt);HOSTM=1;try{updHazards(dt)}finally{HOSTM=0}if(G.over||G.dying>0)return;
@@ -6736,7 +6738,7 @@ nView=(f=>function(){f.apply(this,arguments);soX('sala','salav')})(nView);
 // Nothing runs in a closed page, so the moment of leaving is kept and, on the way back, the same engine plays all the time that went by,
 // as fast as the device allows, with the automatic game, until it reaches the present or the hero falls. A tab left open behind others keeps playing little by little.
 // FRA = {g: match,t0: real moment of leaving (ms),v: seconds already played,ini: how things were,mostra: panel open,volta: came from a closed page}
-let FRA=null,FRQ=false;
+let FRA=null;
 const FORA_CANSA=2400,FORA_MIN=8;
 const foraLig=()=>save.fora!==0;
 const foraPode=()=>!!G&&!G.over&&!G.paused&&!G.co&&!NET&&G.modal!=='win'&&foraLig();
@@ -6754,20 +6756,28 @@ function foraIni(t0){const p=G.p;FRA={g:G,t0,v:0,mostra:false,ini:{lv:p.lv,k:G.k
 // whatever is waiting for an answer is answered by the automatic game
 function foraEscolhe(){const m=G.modal;if(m==='win'){$('bcont').onclick();return}if(m==='torre'){torToca(G.modo.bl>0?torMelhor(G.modo.of):'');return}
  $('lvl').classList.remove('on');G.modal=null;if(m==='cor'){corAbre();return processQueue()}if(m==='job')applyJob(AUTOJOB[G.p.cls]);else if(m==='job2')applyPerk(autoPerk());else if(m==='lv'||m==='bau')autoPick();processQueue()}
+// One step of the replay; says how much time of the match went by. While the hero wipes out everything that comes, the clock of the match runs up to
+// FORA_K times faster than the fight (hordes, elites and bosses arrive sooner, so nobody is skipped); as soon as it gets tight, or a boss shows up, it is one to one.
+const FORA_K=12;
+function foraPasso(F){let q=0;while(!G.over&&cinTick(.05)&&q++<400);update(.05);if(G.over||G.modal||G.dying>0||G.modo&&G.modo.id!=='evento'){F.k=1;return .05}
+ const p=G.p,h=(p.hp+Math.max(0,p.barrier||0))/p.maxHp,n=G.enemies.length;let k=F.k||1;if(G.boss||p.down||h<.6||n>150)k=1;else if(h<.8||n>90)k=Math.max(1,k*.8);else k=Math.min(FORA_K,k*1.2);F.k=k;if(k<1.05)return .05;
+ const x=.05*(k-1);G.t+=x;if(save.autoGame)G.aT=(G.aT||0)+x;spawnTick(x);return .05*k}
 // plays for at most ms milliseconds; true when there is nothing left to play
 function foraAnda(ms){const F=FRA;if(!F)return true;if(F.g!==G||G.over){FRA=null;foraMao(false);return true}
  const lim=performance.now()+ms,alvo=(Date.now()-F.t0)/1000,L=LOW,M=MG,k=save.spd2?2:1,ci=save.cine;let n=0;FRQ=true;foraMao(true);LOW=true;MG=2;save.cine=false;
- try{while(F.v<alvo&&!G.over){if(G.modal){foraEscolhe();if(++n>4000)break;continue}let q=0;while(!G.over&&cinTick(.05)&&q++<400);update(.05);F.v+=.05/k;if((++n&7)===0&&performance.now()>lim)break}}
+ try{while(F.v<alvo&&!G.over){if(G.modal){foraEscolhe();if(++n>4000)break;continue}F.v+=foraPasso(F)/k;if((++n&7)===0&&performance.now()>lim)break}}
  catch(e){if(ERRN++<5)console.error(e);F.err=(F.err||0)+1;F.v+=.05}
  finally{FRQ=false;LOW=L;MG=M;save.cine=ci;foraMao(false);if(ci===undefined)delete save.cine}
- if(!G.over&&performance.now()-(F.sv||0)>4000){F.sv=performance.now();storeRun()}
+ if(!G.over&&performance.now()-(F.sv||F.r0||0)>4000){F.sv=performance.now();storeRun()}
  if(G.over||F.err>200){foraFim();return true}return F.v>=alvo}
 function foraLimpa(){G.parts.length=0;G.nums.length=0;G.fx.length=0;G.toasts.length=0;G.banner=null;G.autoMsg=null;G.shake=G.flash=G.hurt=0}
 const foraGanhos=F=>{const p=G.p,I=F.ini,L=[['Tempo',fmt(G.t-I.t)],['Níveis','+'+(p.lv-I.lv)],['Abates','+'+fmtN(G.kills-I.k)],['Chefes','+'+(G.bossK-I.b)],['Ouro','+'+fmtN(Math.max(0,G.gold-I.o))],['Itens','+'+(G.loot.length-I.i)]];return'<div class="grid tight">'+L.map(q=>`<div class="stat"><span>${q[0]}</span><b class="gold">${q[1]}</b></div>`).join('')+'</div>'};
 // ----- coming back -----
 function foraVolta(){if(!FRA||FRA.mostra)return;if(FRA.g!==G||G.over){FRA=null;return}last=performance.now();const falta=(Date.now()-FRA.t0)/1000-FRA.v;FRA.fora=(Date.now()-FRA.t0)/1000;
  if(FRA.fora<FORA_MIN&&!FRA.volta){while(!foraAnda(400)&&falta<FORA_MIN);if(FRA){FRA=null;G.p.inv=Math.max(G.p.inv,1.2);foraLimpa();storeRun()}return}
- FRA.mostra=true;FRA.r0=performance.now();FRA.v0=FRA.v;foraPinta();$('fora').classList.add('on')}
+ FRA.mostra=true;FRA.r0=performance.now();FRA.v0=FRA.v;
+ // a short absence is over before anything needs to be drawn: straight to the result
+ if(foraAnda(450)){if(FRA)foraVivo();else return}else foraPinta();$('fora').classList.add('on')}
 function foraPinta(){const F=FRA,al=(Date.now()-F.t0)/1000,k=Math.min(1,F.v/Math.max(.1,al)),rit=(F.v-F.v0)/Math.max(.2,(performance.now()-F.r0)/1000),fal=(al-F.v)/Math.max(.5,rit-1);
  $('forat').textContent='A partida continuou';$('forai').innerHTML=`<p class="sub">Você ficou fora ${foraTx(al)}. Jogando esse tempo agora...</p><div class="fora-b"><i style="width:${(k*100).toFixed(1)}%"></i><b>${foraTx(F.v)} de ${foraTx(al)}</b></div><p class="note">${performance.now()-F.r0<1500?'&nbsp;':'Falta no máximo '+foraTx(Math.max(1,fal))+(fal>60?'. Pode ser menos, se o herói cair antes.':'')}${F.v>FORA_CANSA?'<br>Mais de 40 minutos fora: os monstros batem mais forte a cada minuto.':''}</p><div class="fora-v"><span>Vida</span><div class="fora-b hp"><i style="width:${clamp(G.p.hp/G.p.maxHp*100,0,100).toFixed(0)}%"></i></div></div>`+foraGanhos(F);
  if(!F.bt){F.bt=1;$('forab').innerHTML='<button data-fo="para">Parar aqui e assumir</button>'}}
@@ -6779,7 +6789,7 @@ $('forab').addEventListener('click',e=>{const b=e.target.closest('[data-fo]');if
 // Esc, P and the exit button wait while the panel is open
 {const f=togglePause;togglePause=()=>{if($('fora').classList.contains('on')){const b=$('forab').querySelector('[data-fo=vai]');if(b)b.click();return}f()};const s=sairPede;sairPede=()=>{if(!$('fora').classList.contains('on'))s()}}
 // one step of the panel per frame; the fight is drawn now and then behind it, without the spells so that nothing flashes
-function foraQuadro(){if(!FRA||!FRA.mostra)return false;if(foraAnda(26)){if(FRA)foraVivo();return false}const n=performance.now();if(!(n-FRA.pt<220)){FRA.pt=n;foraPinta();const M=MG,L=LOW,X=G.fx;MG=2;LOW=true;G.fx=[];G.nums.length=0;try{render(0)}finally{MG=M;LOW=L;G.fx=X}}return false}
+function foraQuadro(){if(!FRA||!FRA.mostra)return false;if(foraAnda(85)){if(FRA)foraVivo();return false}const n=performance.now();if(!(n-FRA.pt<160)){FRA.pt=n;foraPinta()}if(!(n-FRA.pr<1100)){FRA.pr=n;const M=MG,L=LOW,X=G.fx;MG=2;LOW=true;G.fx=[];G.nums.length=0;try{render(0)}finally{MG=M;LOW=L;G.fx=X}}return false}
 setInterval(()=>{if(document.hidden&&FRA)foraAnda(350)},1000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(FTIT){document.title=FTIT;FTIT=''}foraVolta()});addEventListener('pageshow',()=>{if(!document.hidden)foraVolta()});
 // a match found on opening the game: when it was not paused, it goes on from the moment it was left

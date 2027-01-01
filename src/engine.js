@@ -193,7 +193,7 @@ const tgOk=e=>!e.dead&&!e.prop&&!e.zz&&!(e.imm>0);
 let STC=null,STT=-1;
 function sortedTargets(){if(STT===G.t&&STC)return STC.filter(e=>!e.dead);const p=G.p,o=[];for(const e of G.enemies)if(tgOk(e)&&inView(e)){e.dq=(e.x-p.x)**2+(e.y-p.y)**2;o.push(e)}o.sort((a,b)=>a.dq-b.dq);STT=G.t;STC=o;return o.slice()}
 function nearest(x,y,R,hit){let b=null,bd=R*R;near(x,y,R,e=>{if(!tgOk(e)||(hit&&hit.has(e)))return;const d=(e.x-x)**2+(e.y-y)**2;if(d<bd){bd=d;b=e}});return b}
-function aimAngle(R,arc){const p=G.p;R=R||400;arc=arc||.6;const c=[];near(p.x,p.y,R,e=>{if(!tgOk(e))return;const dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy);if(d<R+e.r)c.push([Math.atan2(dy,dx),d,e])});let ba;
+function aimAngle(R,arc){const p=G.p;R=R||400;arc=arc||.6;const c=[];let pu=FRQ&&G.enemies.length>140?4:1,pn=0;near(p.x,p.y,R,e=>{if(pu>1&&!e.boss&&++pn%pu)return;if(!tgOk(e))return;const dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy);if(d<R+e.r)c.push([Math.atan2(dy,dx),d,e])});let ba;
  if(!c.length){let best=null,bd=1e12;for(const e of G.enemies){if(!tgOk(e))continue;const d=(e.x-p.x)**2+(e.y-p.y)**2;if(d<bd){bd=d;best=e}}ba=best&&bd<R*R*2.3?Math.atan2(best.y-p.y,best.x-p.x):Math.atan2(p.fy,p.fx)}
  else{const cand=c.length>20?c.slice().sort((a,b)=>a[1]-b[1]).slice(0,12):c;let bs=-1;ba=cand[0][0];
   for(const[a]of cand){let s=0;for(const[b,d,e]of c)if(Math.abs(angd(b,a))<arc)s+=(e.boss?5:e.elite?2.5:1)*(1.7-d/R);if(s>bs){bs=s;ba=a}}}
@@ -206,31 +206,31 @@ function clusterPoints(n,rad){const pool=[];for(const e of G.enemies)if(tgOk(e)&
 
 // ================= EFFECT HELPERS =================
 // damage numbers jump in an arc; words and heals just rise
-function addNum(x,y,v,crit,kind){if(COS)return;if(G.nums.length>70)G.nums.shift();const j=typeof v==='number'&&kind!=='heal'&&kind!=='gold',b=crit&&j&&(G.bst=(G.bst||0)+1)%3===1;G.nums.push({x:x+(Math.random()-.5)*14,y,v,crit,kind,b,vx:j?(Math.random()<.5?-1:1)*(14+Math.random()*34):0,vy:j?-165-Math.random()*45:-62-Math.random()*20,g:j?430:0,life:.86,max:.86})}
+function addNum(x,y,v,crit,kind){if(FRQ)return;if(COS)return;if(G.nums.length>70)G.nums.shift();const j=typeof v==='number'&&kind!=='heal'&&kind!=='gold',b=crit&&j&&(G.bst=(G.bst||0)+1)%3===1;G.nums.push({x:x+(Math.random()-.5)*14,y,v,crit,kind,b,vx:j?(Math.random()<.5?-1:1)*(14+Math.random()*34):0,vy:j?-165-Math.random()*45:-62-Math.random()*20,g:j?430:0,life:.86,max:.86})}
 // little balloons over heroes, pets and monsters
-function emote(o,k,l){if(COS)return;if(NET&&NET.nw&&o&&o.nid)NET.ev.push(['em',o.nid,k,l]);const E=G.emo;if(!o||E.length>5||E.some(e=>e.o===o))return;E.push({o,k,l:l||1.7,m:l||1.7})}
+function emote(o,k,l){if(FRQ)return;if(COS)return;if(NET&&NET.nw&&o&&o.nid)NET.ev.push(['em',o.nid,k,l]);const E=G.emo;if(!o||E.length>5||E.some(e=>e.o===o))return;E.push({o,k,l:l||1.7,m:l||1.7})}
 // big spells: the name over the head and a magic circle under the feet
 function castShow(id){const p=G.p,S=SK[id],cd=S.cd(1);if(cd>=2.8&&!(G.sayT>0)){G.sayT=3;p.say={t:S.nome+'!',l:1.15,m:1.15,c:S.cor}}if(cd>=2.7&&p.cls!=='guerreiro'&&p.cls!=='arqueiro'){p.circ=.7;p.circC=S.cor}}
 function updMood(dt){const p=G.p;mocaUpd(dt);G.sayT-=dt;if(p.say&&(p.say.l-=dt)<=0)p.say=null;if(p.circ>0)p.circ-=dt;for(const e of G.emo)e.l-=dt;if(G.emo.length)G.emo=G.emo.filter(e=>e.l>0&&!e.o.dead);
  G.emoH-=dt;if(p.hp<p.maxHp*.3&&G.emoH<=0){G.emoH=8;emote(p,'gota')}if(!p.moving){if((G.idT+=dt)>7){G.idT=-14;emote(p,'pontos',2.4)}}else G.idT=0;
  if((G.emoP-=dt)<=0){G.emoP=11+Math.random()*12;const P=G.pets[Math.floor(Math.random()*G.pets.length)];if(P)emote(P,['nota','coracao','riso'][Math.floor(Math.random()*3)])}}
-function part(o){if(MG===2)return;const p=nMe();if(Math.abs(o.x-p.x)>VW+90||Math.abs(o.y-p.y)>VH+110)return;const cap=Math.max(100,(LOW?150:460)*PQ);if(G.parts.length>=cap){if(Math.random()<.6)return;G.parts.splice(0,G.parts.length-cap+24)}if(HOSTM)o.h=1;G.parts.push(o)}
-function sparks(x,y,col,n,sp,dir){if(LOW)n=Math.ceil(n/2);for(let i=0;i<n;i++){const a=dir!=null?dir+(Math.random()-.5)*1.5:Math.random()*TAU,s=(sp||220)*(.4+Math.random()*.8);part({k:'spark',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.32,max:.32,col,w:2})}}
-function shards(x,y,col,n,sp){for(let i=0;i<n;i++){const a=Math.random()*TAU,s=(sp||130)*(.4+Math.random()*.9);part({k:'shard',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.55,max:.55,col,r:2+Math.random()*3,rot:Math.random()*6,vr:(Math.random()-.5)*14})}}
-function puff(x,y,col,r,life){part({k:'puff',x,y,vx:0,vy:0,life:life||.35,max:life||.35,col,r})}
+function part(o){if(FRQ)return;if(MG===2)return;const p=nMe();if(Math.abs(o.x-p.x)>VW+90||Math.abs(o.y-p.y)>VH+110)return;const cap=Math.max(100,(LOW?150:460)*PQ);if(G.parts.length>=cap){if(Math.random()<.6)return;G.parts.splice(0,G.parts.length-cap+24)}if(HOSTM)o.h=1;G.parts.push(o)}
+function sparks(x,y,col,n,sp,dir){if(FRQ)return;if(LOW)n=Math.ceil(n/2);for(let i=0;i<n;i++){const a=dir!=null?dir+(Math.random()-.5)*1.5:Math.random()*TAU,s=(sp||220)*(.4+Math.random()*.8);part({k:'spark',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.32,max:.32,col,w:2})}}
+function shards(x,y,col,n,sp){if(FRQ)return;for(let i=0;i<n;i++){const a=Math.random()*TAU,s=(sp||130)*(.4+Math.random()*.9);part({k:'shard',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.55,max:.55,col,r:2+Math.random()*3,rot:Math.random()*6,vr:(Math.random()-.5)*14})}}
+function puff(x,y,col,r,life){if(FRQ)return;part({k:'puff',x,y,vx:0,vy:0,life:life||.35,max:life||.35,col,r})}
 function smoke(x,y,col,r,life){part({k:'smoke',x,y,vx:(Math.random()-.5)*24,vy:-14-Math.random()*20,life:life||.6,max:life||.6,col,r})}
-function stars(x,y,col,n,sp){if(LOW)n=Math.ceil(n/2);for(let i=0;i<n;i++){const a=Math.random()*TAU,s=(sp||90)*(.3+Math.random()*.8);part({k:'star',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-20,life:.45,max:.45,col,r:3+Math.random()*3})}}
+function stars(x,y,col,n,sp){if(FRQ)return;if(LOW)n=Math.ceil(n/2);for(let i=0;i<n;i++){const a=Math.random()*TAU,s=(sp||90)*(.3+Math.random()*.8);part({k:'star',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-20,life:.45,max:.45,col,r:3+Math.random()*3})}}
 function motes(x,y,R,col,n){for(let i=0;i<n;i++){const a=Math.random()*TAU,d=Math.sqrt(Math.random())*R;part({k:'mote',x:x+Math.cos(a)*d,y:y+Math.sin(a)*d*.6,vx:(Math.random()-.5)*10,vy:-30-Math.random()*40,life:.9,max:.9,col,r:3+Math.random()*2})}}
 function embers(x,y,R,n,c1,c2){for(let i=0;i<n;i++)part({k:'ember',x:x+(Math.random()-.5)*R,y:y+(Math.random()-.5)*R*.5,vx:(Math.random()-.5)*60,vy:-50-Math.random()*80,life:.7,max:.7,col:Math.random()<.5?(c1||'#ffb347'):(c2||'#ff6a1a'),r:2.5+Math.random()*2})}
 function glyphs(x,y,k,col,n,sp){if(LOW)n=Math.ceil(n/2);for(let i=0;i<n;i++){const a=Math.random()*TAU,s=(sp||60)*(.4+Math.random()*.8);part({k,x:x+Math.cos(a)*8,y:y+Math.sin(a)*8,vx:Math.cos(a)*s,vy:Math.sin(a)*s-34,life:.8,max:.8,col,r:5+Math.random()*3,rot:(Math.random()-.5)*.8,vr:(Math.random()-.5)*3,g:Math.floor(Math.random()*3)})}}
 const FL=['xflame1','xflame2','xflame3'];
-function sprp(n,x,y,o){if(LOW&&!(o&&o.must))return;part(Object.assign({k:'sprp',n,x,y,vx:0,vy:0,life:.4,max:.4,s:1,rot:0},o||{}))}
-function flame(x,y,s,vy,life,tint){sprp(FL[Math.floor(Math.random()*3)],x,y,{vx:(Math.random()-.5)*30,vy:vy==null?-40-Math.random()*40:vy,life:life||.38,max:life||.38,s:s||.8,loop:1,tint})}
-function fxs(n,x,y,o){if(LOW&&o&&o.opt)return;const f=Object.assign({k:'spr',n,x,y,s:1,rot:0,life:.4,max:.4,al:n==='xwave'?.45:1},o||{});if(PW)f._pw=1;if(n==='fx12'&&!f.tint){f.tint='!#ffdc82';f.add=1;f.al=.7}G.fx.push(f)}
+function sprp(n,x,y,o){if(FRQ)return;if(LOW&&!(o&&o.must))return;part(Object.assign({k:'sprp',n,x,y,vx:0,vy:0,life:.4,max:.4,s:1,rot:0},o||{}))}
+function flame(x,y,s,vy,life,tint){if(FRQ)return;sprp(FL[Math.floor(Math.random()*3)],x,y,{vx:(Math.random()-.5)*30,vy:vy==null?-40-Math.random()*40:vy,life:life||.38,max:life||.38,s:s||.8,loop:1,tint})}
+function fxs(n,x,y,o){if(FRQ)return;if(LOW&&o&&o.opt)return;const f=Object.assign({k:'spr',n,x,y,s:1,rot:0,life:.4,max:.4,al:n==='xwave'?.45:1},o||{});if(PW)f._pw=1;if(n==='fx12'&&!f.tint){f.tint='!#ffdc82';f.add=1;f.al=.7}G.fx.push(f)}
 let PW=0;// 1 while a set or card power is acting (see dupla.js)
 let HOSTM=0;// 1 while the monsters act: what they draw is theirs
-function fx(k,x,y,R,life,col,o){const f=Object.assign({k,x,y,R,life,max:life,col},o||{});if(HOSTM)f.h=1;if(PW)f._pw=1;G.fx.push(f);if(NET&&NET.nw&&!COS&&!f.e)NET.ev.push(['fx',Object.assign({},f)])}
-function shakeIt(v){if(NET&&NET.nw&&!COS)NET.ev.push(['sh',v]);G.shake=Math.max(G.shake,v)}
+function fx(k,x,y,R,life,col,o){if(FRQ)return;const f=Object.assign({k,x,y,R,life,max:life,col},o||{});if(HOSTM)f.h=1;if(PW)f._pw=1;G.fx.push(f);if(NET&&NET.nw&&!COS&&!f.e)NET.ev.push(['fx',Object.assign({},f)])}
+function shakeIt(v){if(FRQ)return;if(NET&&NET.nw&&!COS)NET.ev.push(['sh',v]);G.shake=Math.max(G.shake,v)}
 function cracksN(n){const c=[];for(let i=0;i<n;i++)c.push(Math.random()*TAU);return c}
 
 // ================= COMBAT =================
@@ -594,7 +594,7 @@ function update(dt){
   if(d<e.r+p.r-2&&!e.bur&&!(e.z>30)){if(e.boss){if(p.inv<=0){hurtPlayer(e.dmg);e.at=Math.max(e.at,.35);if(!(G.dying>0)){p.inv=Math.max(p.inv,.9);p.x+=dx/d*64;p.y+=dy/d*64}}}else if(e.dmg&&!(e.charm>0)){if(p.inv<=0)e.at=Math.max(e.at,.3);hurtPlayer(e.dmg*(1+G.t/1000))}if(G.over||G.dying>0)return}
  }
  G.fr=(G.fr||0)+1;
- for(const a of hash.values()){if(a.length<2)continue;const n=Math.min(a.length,14);
+ for(const a of HUSO){if(a.length<2)continue;const n=Math.min(a.length,14);
   for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const A=a[i],B=a[j];if(A.b==='ghost'&&B.b!=='ghost')continue;const dx=B.x-A.x,dy=B.y-A.y,d=Math.hypot(dx,dy)||.1,m=A.r+B.r;
    if(d<m){const push=(m-d)/2,ux=dx/d,uy=dy/d;if(!A.boss&&!A.prop){A.x-=ux*push;A.y-=uy*push}if(!B.boss&&!B.prop){B.x+=ux*push;B.y+=uy*push}}}}
  updProj(dt);updZones(dt);HOSTM=1;try{updHazards(dt)}finally{HOSTM=0}if(G.over||G.dying>0)return;

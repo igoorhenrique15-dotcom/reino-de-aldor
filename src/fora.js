@@ -2,7 +2,7 @@
 // Nothing runs in a closed page, so the moment of leaving is kept and, on the way back, the same engine plays all the time that went by,
 // as fast as the device allows, with the automatic game, until it reaches the present or the hero falls. A tab left open behind others keeps playing little by little.
 // FRA = {g: match,t0: real moment of leaving (ms),v: seconds already played,ini: how things were,mostra: panel open,volta: came from a closed page}
-let FRA=null,FRQ=false;
+let FRA=null;
 const FORA_CANSA=2400,FORA_MIN=8;
 const foraLig=()=>save.fora!==0;
 const foraPode=()=>!!G&&!G.over&&!G.paused&&!G.co&&!NET&&G.modal!=='win'&&foraLig();
@@ -20,20 +20,28 @@ function foraIni(t0){const p=G.p;FRA={g:G,t0,v:0,mostra:false,ini:{lv:p.lv,k:G.k
 // whatever is waiting for an answer is answered by the automatic game
 function foraEscolhe(){const m=G.modal;if(m==='win'){$('bcont').onclick();return}if(m==='torre'){torToca(G.modo.bl>0?torMelhor(G.modo.of):'');return}
  $('lvl').classList.remove('on');G.modal=null;if(m==='cor'){corAbre();return processQueue()}if(m==='job')applyJob(AUTOJOB[G.p.cls]);else if(m==='job2')applyPerk(autoPerk());else if(m==='lv'||m==='bau')autoPick();processQueue()}
+// One step of the replay; says how much time of the match went by. While the hero wipes out everything that comes, the clock of the match runs up to
+// FORA_K times faster than the fight (hordes, elites and bosses arrive sooner, so nobody is skipped); as soon as it gets tight, or a boss shows up, it is one to one.
+const FORA_K=12;
+function foraPasso(F){let q=0;while(!G.over&&cinTick(.05)&&q++<400);update(.05);if(G.over||G.modal||G.dying>0||G.modo&&G.modo.id!=='evento'){F.k=1;return .05}
+ const p=G.p,h=(p.hp+Math.max(0,p.barrier||0))/p.maxHp,n=G.enemies.length;let k=F.k||1;if(G.boss||p.down||h<.6||n>150)k=1;else if(h<.8||n>90)k=Math.max(1,k*.8);else k=Math.min(FORA_K,k*1.2);F.k=k;if(k<1.05)return .05;
+ const x=.05*(k-1);G.t+=x;if(save.autoGame)G.aT=(G.aT||0)+x;spawnTick(x);return .05*k}
 // plays for at most ms milliseconds; true when there is nothing left to play
 function foraAnda(ms){const F=FRA;if(!F)return true;if(F.g!==G||G.over){FRA=null;foraMao(false);return true}
  const lim=performance.now()+ms,alvo=(Date.now()-F.t0)/1000,L=LOW,M=MG,k=save.spd2?2:1,ci=save.cine;let n=0;FRQ=true;foraMao(true);LOW=true;MG=2;save.cine=false;
- try{while(F.v<alvo&&!G.over){if(G.modal){foraEscolhe();if(++n>4000)break;continue}let q=0;while(!G.over&&cinTick(.05)&&q++<400);update(.05);F.v+=.05/k;if((++n&7)===0&&performance.now()>lim)break}}
+ try{while(F.v<alvo&&!G.over){if(G.modal){foraEscolhe();if(++n>4000)break;continue}F.v+=foraPasso(F)/k;if((++n&7)===0&&performance.now()>lim)break}}
  catch(e){if(ERRN++<5)console.error(e);F.err=(F.err||0)+1;F.v+=.05}
  finally{FRQ=false;LOW=L;MG=M;save.cine=ci;foraMao(false);if(ci===undefined)delete save.cine}
- if(!G.over&&performance.now()-(F.sv||0)>4000){F.sv=performance.now();storeRun()}
+ if(!G.over&&performance.now()-(F.sv||F.r0||0)>4000){F.sv=performance.now();storeRun()}
  if(G.over||F.err>200){foraFim();return true}return F.v>=alvo}
 function foraLimpa(){G.parts.length=0;G.nums.length=0;G.fx.length=0;G.toasts.length=0;G.banner=null;G.autoMsg=null;G.shake=G.flash=G.hurt=0}
 const foraGanhos=F=>{const p=G.p,I=F.ini,L=[['Tempo',fmt(G.t-I.t)],['Níveis','+'+(p.lv-I.lv)],['Abates','+'+fmtN(G.kills-I.k)],['Chefes','+'+(G.bossK-I.b)],['Ouro','+'+fmtN(Math.max(0,G.gold-I.o))],['Itens','+'+(G.loot.length-I.i)]];return'<div class="grid tight">'+L.map(q=>`<div class="stat"><span>${q[0]}</span><b class="gold">${q[1]}</b></div>`).join('')+'</div>'};
 // ----- coming back -----
 function foraVolta(){if(!FRA||FRA.mostra)return;if(FRA.g!==G||G.over){FRA=null;return}last=performance.now();const falta=(Date.now()-FRA.t0)/1000-FRA.v;FRA.fora=(Date.now()-FRA.t0)/1000;
  if(FRA.fora<FORA_MIN&&!FRA.volta){while(!foraAnda(400)&&falta<FORA_MIN);if(FRA){FRA=null;G.p.inv=Math.max(G.p.inv,1.2);foraLimpa();storeRun()}return}
- FRA.mostra=true;FRA.r0=performance.now();FRA.v0=FRA.v;foraPinta();$('fora').classList.add('on')}
+ FRA.mostra=true;FRA.r0=performance.now();FRA.v0=FRA.v;
+ // a short absence is over before anything needs to be drawn: straight to the result
+ if(foraAnda(450)){if(FRA)foraVivo();else return}else foraPinta();$('fora').classList.add('on')}
 function foraPinta(){const F=FRA,al=(Date.now()-F.t0)/1000,k=Math.min(1,F.v/Math.max(.1,al)),rit=(F.v-F.v0)/Math.max(.2,(performance.now()-F.r0)/1000),fal=(al-F.v)/Math.max(.5,rit-1);
  $('forat').textContent='A partida continuou';$('forai').innerHTML=`<p class="sub">Você ficou fora ${foraTx(al)}. Jogando esse tempo agora...</p><div class="fora-b"><i style="width:${(k*100).toFixed(1)}%"></i><b>${foraTx(F.v)} de ${foraTx(al)}</b></div><p class="note">${performance.now()-F.r0<1500?'&nbsp;':'Falta no máximo '+foraTx(Math.max(1,fal))+(fal>60?'. Pode ser menos, se o herói cair antes.':'')}${F.v>FORA_CANSA?'<br>Mais de 40 minutos fora: os monstros batem mais forte a cada minuto.':''}</p><div class="fora-v"><span>Vida</span><div class="fora-b hp"><i style="width:${clamp(G.p.hp/G.p.maxHp*100,0,100).toFixed(0)}%"></i></div></div>`+foraGanhos(F);
  if(!F.bt){F.bt=1;$('forab').innerHTML='<button data-fo="para">Parar aqui e assumir</button>'}}
@@ -45,7 +53,7 @@ $('forab').addEventListener('click',e=>{const b=e.target.closest('[data-fo]');if
 // Esc, P and the exit button wait while the panel is open
 {const f=togglePause;togglePause=()=>{if($('fora').classList.contains('on')){const b=$('forab').querySelector('[data-fo=vai]');if(b)b.click();return}f()};const s=sairPede;sairPede=()=>{if(!$('fora').classList.contains('on'))s()}}
 // one step of the panel per frame; the fight is drawn now and then behind it, without the spells so that nothing flashes
-function foraQuadro(){if(!FRA||!FRA.mostra)return false;if(foraAnda(26)){if(FRA)foraVivo();return false}const n=performance.now();if(!(n-FRA.pt<220)){FRA.pt=n;foraPinta();const M=MG,L=LOW,X=G.fx;MG=2;LOW=true;G.fx=[];G.nums.length=0;try{render(0)}finally{MG=M;LOW=L;G.fx=X}}return false}
+function foraQuadro(){if(!FRA||!FRA.mostra)return false;if(foraAnda(85)){if(FRA)foraVivo();return false}const n=performance.now();if(!(n-FRA.pt<160)){FRA.pt=n;foraPinta()}if(!(n-FRA.pr<1100)){FRA.pr=n;const M=MG,L=LOW,X=G.fx;MG=2;LOW=true;G.fx=[];G.nums.length=0;try{render(0)}finally{MG=M;LOW=L;G.fx=X}}return false}
 setInterval(()=>{if(document.hidden&&FRA)foraAnda(350)},1000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(FTIT){document.title=FTIT;FTIT=''}foraVolta()});addEventListener('pageshow',()=>{if(!document.hidden)foraVolta()});
 // a match found on opening the game: when it was not paused, it goes on from the moment it was left
