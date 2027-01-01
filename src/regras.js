@@ -150,7 +150,7 @@ function rgChaoPasso(g,dt,p,host){const H=rgH();
 
 // ----- every step -----
 function rgPasso(dt){if(G.p)pgPasso(dt);if(!rgOn())return;const R=RGR[G.map],p=G.p,host=rgSou();if(!G.rg)G.rg={};if(R.g)rgChaoPasso(R.g,dt,p,host);if(!R.k)return;const T=RGT[R.k];
- if((G.rgT=(G.rgT||0)-dt)<=0||!G.rgV){G.rgT=.3;const L=[],s=new Set();const ver=(q,w)=>rgPerto(G.map,q.x,q.y,w,o=>{if(!s.has(o.id)){s.add(o.id);L.push(o)}});ver(p,Math.max(VW,VH)+230);if(nOn()&&host)ver(NET.al.p,Math.max(NET.vw,NET.vh)+230);G.rgV=L}
+ if((G.rgT=(G.rgT||0)-dt)<=0||!G.rgV){G.rgT=.3;const L=[],s=new Set();const ver=(q,w)=>rgPerto(G.map,q.x,q.y,w,o=>{if(!s.has(o.id)){s.add(o.id);L.push(o)}});ver(p,Math.max(VW,VH)+230+(T.mx||0));if(nOn()&&host)ver(NET.al.p,Math.max(NET.vw,NET.vh)+230+(T.mx||0));G.rgV=L}
  for(const o of G.rgV){T.passo(o,G.rg[o.id],dt,p,host);if(G.over||G.dying>0)return}}
 {const f=killEnemy;killEnemy=(e,src)=>{const s=e.est&&!e.dead;f(e,src);if(s){G.items.push({x:e.x,y:e.y+10,k:'bau'});fx('ring',e.x,e.y,120,.5,'#ffe08a')}}}
 
@@ -160,14 +160,14 @@ function rgCusto(x,y,tau){const T=RGT[RGR[G.map].k];let s=0;for(const o of G.rgI
 function rgIA(pull,hp,n){if(!rgOn()||!RGR[G.map].k||!G.rgV)return false;const T=RGT[RGR[G.map].k],p=G.p;G.rgI=G.rgV.filter(o=>Math.abs(o.x-p.x)<430&&Math.abs(o.y-p.y)<430);if(T.puxa)for(const o of G.rgI)T.puxa(o,G.rg[o.id],pull,hp,n);return!!T.custo&&G.rgI.length>0}
 
 // ----- drawing -----
-const rgVe=(f,cx,cy,m)=>{if(!rgOn()||!G.rgV)return;if(!G.rg)G.rg={};for(const o of G.rgV)if(Math.abs(o.x-cx)<VW+m&&Math.abs(o.y-cy)<VH+m)f(o,G.rg[o.id])};
+const rgVe=(f,cx,cy,m)=>{if(!rgOn()||!G.rgV)return;if(!G.rg)G.rg={};m+=(RGT[RGR[G.map].k]||{}).mx||0;for(const o of G.rgV)if(Math.abs(o.x-cx)<VW+m&&Math.abs(o.y-cy)<VH+m)f(o,G.rg[o.id])};
 function rgChao(cx,cy){if(!rgOn())return;const R=RGR[G.map];if(R.k){const T=RGT[R.k];if(T.chao)rgVe(T.chao,cx,cy,130);return}
  if(R.g==='esteira'){const q=G.t*CINV,pas=96,x0=Math.floor((cx-VW)/TILE)-1,x1=Math.ceil((cx+VW)/TILE)+1,y0=Math.floor((cy-VH)/TILE)-1,y1=Math.ceil((cy+VH)/TILE)+1;
   for(let j=y0;j<=y1;j++)if(av(j,20)===1){const d=Math.floor(j/20)&1?-1:1,o=((d*q%pas)+pas)%pas;for(let x=Math.floor((cx-VW)/pas-1)*pas+o;x<cx+VW+40;x+=pas)for(const k of[-44,0,44])rgSeta(x,j*TILE+k+8,d,0)}
   for(let i=x0;i<=x1;i++)if(av(i,24)===1){const d=Math.floor(i/24)&1?-1:1,o=((d*q%pas)+pas)%pas;for(let y=Math.floor((cy-VH)/pas-1)*pas+o;y<cy+VH+40;y+=pas){const b=av(Math.round(y/TILE),20);if(b<3)continue;for(const k of[-62,0,62])rgSeta((i+.5)*TILE+k,y+8,0,d)}}}}
 function rgSeta(x,y,dx,dy){const r=REGF[dx?'seth':'setv'],S=PX*2,w=r[2]*S,h=r[3]*S;if(!REGIM)return;ctx.globalAlpha=.8;const f=dx<0||dy<0;if(f){ctx.save();ctx.translate(snap(x),snap(y-h/2));ctx.scale(dx<0?-1:1,dy<0?-1:1);ctx.drawImage(REGIM,r[0],r[1],r[2],r[3],-w/2,-h/2,w,h);ctx.restore()}else ctx.drawImage(REGIM,r[0],r[1],r[2],r[3],snap(x-w/2),snap(y-h),w,h);ctx.globalAlpha=1}
 const rgNoD=q=>q[0](q[1],q[2]);
-function rgNos(cx,cy){if(!rgOn())return;const k=RGR[G.map].k,T=k&&RGT[k];if(T&&T.no)rgVe((o,S)=>rnode(o.y,rgNoD,[T.no,o,S]),cx,cy,130)}
+function rgNos(cx,cy){if(!rgOn())return;const k=RGR[G.map].k,T=k&&RGT[k];if(T&&T.no)rgVe((o,S)=>rnode(T.yy?T.yy(o):o.y,rgNoD,[T.no,o,S]),cx,cy,130)}
 function rgCeu(cx,cy){if(!rgOn())return;const R=RGR[G.map],T=R.k&&RGT[R.k];if(T&&T.ceu)rgVe(T.ceu,cx,cy,330);if(R.g==='breu'||R.g==='apagao'&&RGLZ<.5)rgBreu(cx,cy)}
 // darkness: with the light of the game on it comes from the ambient colour; on light graphics, from a small picture stretched over the screen. In both, eyes shine where the eye does not reach
 let RGB_=null;
@@ -176,7 +176,8 @@ function rgBreu(cx,cy){const p=G.p;if(LOW){const s=.09,w=Math.ceil(W*s),h=Math.c
  ctx.fillStyle='#ff4a3a';for(const e of G.enemies){if(e.dead||e.prop||e.zz||e.bur||e.boss)continue;const d=Math.hypot(e.x-p.x,e.y-p.y);if(d<215||!vis(e.x,e.y,20))continue;ctx.globalAlpha=Math.min(1,(d-215)/50);const y=snap(e.y-e.r*1.25-(e.z||0)-(e.fly||0)),x=snap(e.x);ctx.fillRect(x-4.5,y,3,3);ctx.fillRect(x+1.5,y,3,3)}ctx.globalAlpha=1}
 AMBF[2]=()=>'#3a3566';PLL[2]=1.15;
 // little marks on the small map: what helps
-function rgMini(at,dot){if(!rgOn()||!G.rgV)return;const k=RGR[G.map].k;if(k!=='flor'&&k!=='gongo'&&k!=='estat')return;for(const o of G.rgV){const S=G.rg&&G.rg[o.id];if(S&&(k!=='flor'||S.ate>G.t))continue;const q=at(o.x,o.y);if(!q[2])dot(q,2.2,RGR[G.map].c)}}
+const RGMN=new Set(['flor','gongo','estat','bolha','ampu','portal','ovo']);
+function rgMini(at,dot){if(!rgOn()||!G.rgV)return;const k=RGR[G.map].k;if(!RGMN.has(k))return;for(const o of G.rgV){const S=G.rg&&G.rg[o.id];if(S&&(k!=='flor'||S.ate>G.t))continue;const q=at(o.x,o.y);if(!q[2])dot(q,2.2,RGR[G.map].c)}}
 
 // ----- telling the rule: map screen and the first seconds of the match -----
 function rgIco(mi){const k=RGR[mi].k||RGR[mi].g;return{flor:['d','fl4',1.5],areia:['r','areia0',.28],breu:['d','braseiro',1],gelo:['t','gelo',1],arma:['r','arm0',1.05],geiser:['r','gei',.76],polv:['r','polv',.95],gongo:['r','gongd',1],cogu:['r','cogu0',1],estat:['r','est0',1.15],esteira:['r','seth',2.6],obel:['r','obel',.52],apagao:['d','hsluz',.6],olhar:['d','shman0',.95],tudo:['d','trono',.5]}[k]||RGR[mi].ic}

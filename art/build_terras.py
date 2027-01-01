@@ -906,8 +906,21 @@ def abismo(DEC):
     for x,y,q in((8,10,3),(20,18,4),(34,9,3),(28,24,2)):d.polygon([(x,y-q*2),(x+q,y),(x,y+q*2),(x-q,y)],fill=(*vi[4],255));d.line((x,y-q*2,x-q,y),fill=(255,255,255,255))
     DEC['abpo']=um(rim(o,(10,6,26)))
     o=novo(70,70);d=D_(o);cola(o,esf(62,62,rp('#4a4a66 #8a8aac #c4c4e0 #f4f4ff'),amb=.2),4,4);a=np.array(o);yy,xx=np.mgrid[0:70,0:70];a[(xx-48)**2+(yy-26)**2<27**2]=0;DEC['ablua']=um(sombra(rim(Image.fromarray(a),(10,6,26)),16))
+# ---------------- things of the rules ----------------
+def regras(DEC):
+    """front leaves of the corn, whirlwind, hourglass and bubble vent"""
+    for i in range(2):
+        f=DEC['mlh%d'%(i+1)]['fr'][0];w,h=f.size;c=f.crop((0,h-30,w,h));a=np.array(c);a[:3,::2]=0;a[3:6,1::3]=0;DEC['mlf%d'%i]=um(Image.fromarray(a))
+    tw=[]
+    for k in range(1,5):
+        im=dcss.raw('twister%d'%k);im=dcss.grow(im.crop(im.getbbox()),2);tw.append(lumi(im,rp('#2c5a5c #5a9a8c #98d4b8 #d4f6dc #ffffff')))
+    W=max(i.size[0] for i in tw);H=max(i.size[1] for i in tw);DEC['tfred']=dict(fr=[cola(novo(W,H),i,(W-i.size[0])//2,H-i.size[1]) for i in tw])
+    DEC['tfampu']=um(dgn('altars/cheibriados',2,rp('#2a1408 #6a4210 #b4801e #f0c040 #ffe890 #fffbe0')))
+    o=novo(60,40);d=D_(o);pe=rp('#0a2434 #16485a #2c7480 #5aa8a4 #b0e8d4')
+    for x,y,a,b in((8,24,20,14),(38,24,20,14),(20,28,24,12)):o.alpha_composite(esf(a,b,pe),(x-2,y-2))
+    d=D_(o);d.ellipse((17,16,43,30),fill=(*pe[1],255));d.ellipse((20,17,40,28),fill=(8,18,34,255));d.arc((17,16,43,30),150,330,fill=(*pe[4],255),width=2);DEC['tfbolh']=um(rim(o,(6,16,30)))
 def monta(addt,SETS,DEC,g):
-    antes=set(DEC);pisos(addt,SETS,g);milharal(DEC);encantados(DEC,g);colmeia(DEC);farao(DEC);submerso(DEC,g);castelo(DEC);estacao(DEC);cidade(DEC);dragoes(DEC);abismo(DEC);return [k for k in DEC if k not in antes]
+    antes=set(DEC);pisos(addt,SETS,g);milharal(DEC);encantados(DEC,g);colmeia(DEC);farao(DEC);submerso(DEC,g);castelo(DEC);estacao(DEC);cidade(DEC);dragoes(DEC);abismo(DEC);regras(DEC);return [k for k in DEC if k not in antes]
 def _base():
     """what the lands borrow from the older ones, for the preview"""
     import contextlib,io

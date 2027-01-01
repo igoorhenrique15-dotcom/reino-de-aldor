@@ -1,7 +1,7 @@
 // ================= RELICS =================
 // One for each last boss and for each secret boss. They are accessories, so two at most work at the same time. Never lost: a repeated one makes yours stronger.
 // REL[boss]: n name · m main stat · c colour · d what it does. The power is the unique effect 'r_'+boss, so every screen that shows unique effects already shows it.
-let RELIM=null;if(typeof Image!=='undefined'){const i=new Image();i.onload=()=>{RELIM=i;for(const k in ICN)if(k.startsWith('rel:'))delete ICN[k]};i.src=RELI}
+let RELIM=null;if(typeof Image!=='undefined'){const i=new Image();i.onload=()=>{RELIM=i;for(const k in ICN)if(/^(rel|it|cj):/.test(k))delete ICN[k]};i.src=RELI}
 const REL={
  b_dragao:{n:'Coração do Dragão',m:'dmg',c:'#ff8a3a',d:'A cada 8 s, um sopro varre a sua frente e deixa o chão em chamas'},
  b_leviata:{n:'Concha do Leviatã',m:'area',c:'#6fc8ff',d:'A cada 12 s, uma onda atravessa a tela e arrasta a horda'},

@@ -18,7 +18,7 @@ const F2={
 };
 Object.assign(BOSS.mega,{s:'vorath',up:3,c:null});
 // least part of the life taken by an exclusive attack, whatever the equipment of the hero
-const F2P=()=>Math.min(.34,.13+.035*G.dif);
+const F2P=()=>{const k=MAPS[G.map].pb||1;return Math.min(k>1?.4:.34,(.13+.035*G.dif)*k)};// pb: the ten lands
 const f2Pode=()=>!(G.modo&&G.modo.id==='par');
 function hzL(e,x,y,a,L,w,t,o){G.hz.push(Object.assign({k:'line',x:x-Math.cos(a)*L/2,y:y-Math.sin(a)*L/2,a,L,w,t,max:t,dmg:e.sd*1.35,pc:F2P(),col:e.col,v:'fogo'},o||{}))}
 const hzF=(e,x,y,R,t,o)=>hzC(e,x,y,R,t,Object.assign({pc:F2P()*.85},o));
