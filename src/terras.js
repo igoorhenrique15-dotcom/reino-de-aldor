@@ -3,7 +3,7 @@
 // The drawings of each land come in one file, after the game has opened, and each sprite is cut out of it when it is first drawn
 for(const k in FERS){const d=FERS[k],id='fr'+d.i,[m,x,y,w,h]=FERA[d.i];Object.defineProperty(d,'i',{get(){const A=IMG['fer'+m];if(!SIMG[id]&&A){const c=mkCanvas(w,h);c.getContext('2d').drawImage(A,x,y,w,h,0,0,w,h);SIMG[id]=c}return id}});SPR[k]=d}
 const FERW={};
-function ferPega(m,ok){const k='fer'+m;if(IMG[k]||FERW[k]||typeof Image==='undefined')return;FERW[k]=1;pegaArte(k,FERI[m],()=>{FERW[k]=0;for(const q in ICN)delete ICN[q];if($('mapo').classList.contains('on'))drawMap();ok&&ok()},()=>{FERW[k]=0;ok&&ok()})}
+function ferPega(m,ok){const k='fer'+m;if(IMG[k]||FERW[k]||typeof Image==='undefined')return;FERW[k]=1;pegaArte(k,FERI[m],()=>{FERW[k]=0;for(const q in ICN)delete ICN[q];if($('mapo').classList.contains('on'))mapaRefaz(true);ok&&ok()},()=>{FERW[k]=0;ok&&ok()})}
 function ferTodos(){const L=TERRAS.map((x,i)=>i);if(TERRAS.includes(save.map))L.unshift(save.map-MILHO);const vai=()=>{const m=L.shift();if(m!=null)IMG['fer'+m]||FERW['fer'+m]?vai():ferPega(m,vai)};setTimeout(vai,900)}
 {const f=loadArt;loadArt=(prog,cb,falha)=>f(prog,()=>{cb();ferTodos()},falha)}
 // a match alone waits for the monsters of its land; in a room the other hero is already playing, so it only asks for them at once

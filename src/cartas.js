@@ -123,7 +123,7 @@ function caLinhas(o,lv){const L=CALV[lv||3],r=Object.keys(o.st).map(s=>caSt(s,o.
 const caIc=k=>(BOSS[k]?'boss:':'mon:')+k;
 const caNome=k=>cardLv(k)||!(BOSS[k]&&(BOSS[k].sec||BOSS[k].mega))?CARDS[k][0]:'???';
 // where a card drops, first places first
-function caMapas(k){return MORD.filter(id=>{const M=MAPS[id];return k==='mega'||M.sec===k||M.bosses.includes(k)||M.en.some(e=>e[0]===k)||(k==='mimico'&&M.mimic)})}
+function caMapas(k){const r=MORD.filter(id=>{const M=MAPS[id];return k==='mega'||M.sec===k||M.bosses.includes(k)||M.en.some(e=>e[0]===k)||(k==='mimico'&&M.mimic)});return r.length?r:MORD.filter(id=>MAPS[id].sp&&MAPS[id].sp[0]===k)}// the mannequin only comes as the special creature of its place
 function caOnde(k){if(k==='mega')return'chefe dos 40 minutos';const m=caMapas(k)[0],n=MAPS[m].nome;return BOSS[k]?(BOSS[k].sec?'chefe secreto · ':'chefe · ')+n:n}
 
 // ================= LOADOUT =================

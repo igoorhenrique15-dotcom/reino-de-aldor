@@ -151,12 +151,15 @@ const CASA='reino-de-yngvar.vercel.app',CASAV=CONTA_ON&&location.hostname==='rei
 let casaN=0;
 // somebody without an account has nothing here to lose: goes at once, with the invitation he may have come by
 if(CASAV&&!CT.on&&!CT.uid&&!ctTem(save)){casaN=1;location.replace('https://'+CASA+'/'+location.search)}
-const casaPode=()=>$('menu').classList.contains('on')&&!NET&&!CROW&&!ctRun()&&!($('amconv')&&$('amconv').classList.contains('on'));
+const casaPode=()=>$('menu').classList.contains('on')&&!NET&&!CROW&&!ctRun();
 async function casaVai(b){b.disabled=true;b.textContent='Salvando o progresso...';for(let i=0;CU&&(CT.sujo||CBUSY)&&i<80;i++){if(!CBUSY&&CT.uid===CU.id){clearTimeout(CTM);await ctPush()}else await new Promise(f=>setTimeout(f,150));if(CROW||!CU)return casaFecha()}
+ if(!casaPode()){b.disabled=false;b.textContent='Ir para lá';return}// he went somewhere else meanwhile: nobody is taken out of a match
  if(CU&&CT.sujo){b.disabled=false;b.textContent='Tentar de novo';$('casap').textContent='Sem conexão agora: o progresso ainda não foi para a conta. Ele continua salvo neste aparelho.';return}
  location.href='https://'+CASA+'/'+location.search}
-function casaFecha(){casaN=1;const e=$('casa');if(e)e.className=''}
+// a block at the top of the start screen: it pushes the rest down, covers nothing and leaves with the screen
+function casaFecha(){casaN=1;const e=$('casa');if(e){e.className='';menuCabe()}}
 function casaAviso(){if(!CASAV||casaN||!CU||!casaPode())return;
- let e=$('casa');if(!e){e=document.createElement('div');e.id='casa';e.setAttribute('role','alertdialog');e.setAttribute('aria-labelledby','casap');e.innerHTML='<p id="casap">O jogo mudou de endereço: <b>'+CASA+'</b></p><p class="sub">O seu progresso está guardado na conta. Lá, entre com o mesmo e-mail e a mesma senha.</p><div class="row"><button data-a="nao">Agora não</button><button class="pri" data-a="sim">Ir para lá</button></div>';document.body.appendChild(e);e.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||b.disabled)return;if(b.dataset.a==='sim')casaVai(b);else casaFecha()});e.offsetWidth}
- e.className='on'}
+ let e=$('casa');if(!e){e=document.createElement('div');e.id='casa';e.setAttribute('role','region');e.setAttribute('aria-labelledby','casap');e.innerHTML='<p id="casap">O jogo mudou de endereço: <b>'+CASA+'</b></p><p class="sub">O seu progresso está guardado na conta. Lá, entre com o mesmo e-mail e a mesma senha.</p><div class="row"><button data-a="nao">Agora não</button><button class="pri" data-a="sim">Ir para lá</button></div>';document.querySelector('#menu .mwrap').prepend(e);e.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||b.disabled)return;if(b.dataset.a==='sim')casaVai(b);else casaFecha()})}
+ if(e.className!=='on'){e.className='on';menuCabe()}}
+if(CASAV){const f=showMenu;showMenu=function(){const r=f.apply(this,arguments);casaAviso();return r}}
 if(CASAV)setInterval(()=>{const e=$('casa');if(e&&e.className==='on'&&!casaPode())e.className='';else casaAviso()},1500);
