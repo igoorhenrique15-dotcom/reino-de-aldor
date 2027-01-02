@@ -47,7 +47,7 @@ function nSendWorld(){const N=NET,ne=[];
     B.setUint16(o+8,(e.at>0?1:0)|(e.bm&3)<<1|(e.bur?8:0)|(e.zz?16:0)|(e.slow>0?32:0)|(e.stun>0?64:0)|(e.face<0?128:0)|(e.dir&3)<<8|(e.charm>0?1024:0));B.setUint8(o+10,0)}
    nU(B.buffer)}}
  if((N.k3=(N.k3||0)+1)%16===1){const Q=G.portal;nR(['w',{t:nr2(G.t),bi:G.bossIdx,en:G.endless?1:0,cy:G.cycle,nb:G.nextBoss,mg:G.mega||0,rf:G.rift?{x:Math.round(G.rift.x),y:Math.round(G.rift.y),t:G.rift.t}:0,q:Q&&{x:Q.x,y:Q.y,on:Q.on,used:Q.used,k:nr2(Q.k||0),cl:Q.cl||0,wait:Q.wait||0}}])}}
-function nEnemyNew(id,o){if(NET.ids.has(id)||NET.gone.has(id))return;const e=Object.assign({hp:1,max:1,z:0,vx:0,vy:0,flash:0,slow:0,at:0,sq:0,dir:0,face:1,dT:0,bt:0,bm:0,ph:0,und:0,fly:0,c:null,b:'',dmg:0,spd:0},o);e.nid=id;e.tx=e.x;e.ty=e.y;e.ux=e.uy=0;e.nt=G.t;
+function nEnemyNew(id,o){if(NET.ids.has(id)||NET.gone.has(id))return;const e=Object.assign({x:0,y:0,hp:1,max:1,z:0,vx:0,vy:0,flash:0,slow:0,at:0,sq:0,dir:0,face:1,dT:0,bt:0,bm:0,ph:0,und:0,fly:0,c:null,b:'',dmg:0,spd:0},o);e.nid=id;e.tx=e.x;e.ty=e.y;e.ux=e.uy=0;e.nt=G.t;
  if(e.boss){e.def=BOSS[e.type];e.mode=e.mode||'walk';e.st=e.st||2;e.mi=e.mi||0;e.bi=e.bi||0;e.tier=e.tier||0;e.sec=e.sec||0;e.rgA=e.rgA||.35;e.clean=true;e.bud=e.max*(e.mega?.008:.03);G.boss=e}
  NET.ids.set(id,e);G.enemies.push(e)}
 function nSnap(buf){const B=new DataView(buf);if(B.byteLength<14||B.getUint8(0)!==1)return;const n=B.getUint8(1),t=B.getFloat32(2),ox=B.getFloat32(6),oy=B.getFloat32(10);if(B.byteLength<14+n*11)return;nTime(t);
@@ -121,7 +121,7 @@ function nHud(BY){if(!NET||!NET.run)return;if(!NET.al){hudText('Esperando '+(NET
  if(NET.pz&&!G.paused)hudText(NET.nm+' pausou a partida',W/2,H*.45,20,'#ffe9a8','center');else if(NET.lag>2.5)hudText('Conexão instável...',W/2,H*.45,17,'#ffc08a','center')}
 
 // ----- starting, pausing, ending -----
-const nHalt=()=>!!(NET&&NET.run&&(NET.pz||(!NET.host&&NET.al&&NET.lag>2.5)));
+let nHalt=()=>!!(NET&&NET.run&&(NET.pz||(!NET.host&&NET.al&&NET.lag>2.5)));
 function nPauseState(){if(!NET||!NET.run)return;const v=(G&&G.paused)||document.hidden||(G&&G.modal==='win')?1:0;if(v!==NET.mz){NET.mz=v;nR(['z',v])}}
 function nStart(cfg){NET.cfg=cfg;Object.assign(NET,{run:true,al:null,ids:new Map(),gone:NET.gone||new Set(),dq:new Map(),kq:[],ev:[],pz:0,mz:0,sh:'',ps:0,seq:0,vw:VW,vh:VH,pick:0,lag:0,hac:0,un:0,eb:0,uo:false,ut:0});newRun(save.sel);G.co=1;G.p.x=NET.host?-30:30;if(!NET.host)G.enemies.length=0;NET.sh=JSON.stringify(nSheet());nR(['c',JSON.parse(NET.sh)])}
 // the connection is over: who stays goes on alone, with the monsters that are already there

@@ -5,7 +5,7 @@ const GETS=['ok','get-session','token'];
 const POSTS=['sign-up/email','sign-in/email','sign-out','request-password-reset','reset-password','change-password'];
 const json=(st,code)=>new Response(JSON.stringify({code}),{status:st,headers:{'Content-Type':'application/json','Cache-Control':'private, no-store'}});
 async function passa(req,lista){
- const u=new URL(req.url,'https://reino-de-aldor.vercel.app'),p=u.searchParams.get('caminho')||u.pathname.replace(/^\/api\/auth\/?/,'');
+ const u=new URL(req.url,'https://reino-de-yngvar.vercel.app'),p=u.searchParams.get('caminho')||u.pathname.replace(/^\/api\/auth\/?/,'');
  if(!lista.includes(p))return json(404,'NOT_FOUND');
  const h=new Headers({'x-neon-auth-middleware':'true'});
  for(const k of['user-agent','content-type','origin','referer']){const v=req.headers.get(k);if(v)h.set(k,v)}

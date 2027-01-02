@@ -36,20 +36,21 @@ end $$;
 
 create function public.pontuar(d jsonb) returns jsonb language plpgsql security definer set search_path = '' as $$
 declare u uuid := auth.uid(); c text; m int; f int; a int; b int; t int; n int; v boolean; j boolean; p numeric; s date := public.rank_semana(); antes bigint; ms bigint; mg bigint; q int;
-  pos int[] := array[0,2,4,6,8,10,1,3,5,7,9,11];
+  pos int[] := array[0,2,4,6,8,10,1,3,5,7,9,11]; alto int[] := array[283,288,293,299,304,310,315,320,326,331]; k int;
 begin
   if u is null then return null; end if;
   begin
     c := d->>'cls'; m := (d->>'mapa')::int; f := (d->>'dif')::int; a := (d->>'abates')::int; b := (d->>'chefes')::int; t := (d->>'tempo')::int; n := (d->>'nivel')::int;
-    v := coalesce((d->>'venceu')::boolean, false); j := coalesce((d->>'jura')::boolean, false); q := least(14, greatest(0, coalesce((d->>'ref')::int, 0)));
+    v := coalesce((d->>'venceu')::boolean, false); j := coalesce((d->>'jura')::boolean, false); q := least(24, greatest(0, coalesce((d->>'ref')::int, 0)));
   exception when others then return '{"erro":"invalida"}'::jsonb; end;
   -- números que nenhuma partida de verdade alcança ficam de fora
   if c is null or c not in ('paladino','sacerdote','druida','mago','guerreiro','arqueiro','bardo','bruxo','filosofo')
-    or m is null or m not between 0 and 17 or f is null or f not between 0 and 300 or t is null or t not between 30 and 43200
+    or m is null or m not between 0 and 27 or f is null or f not between 0 and 300 or t is null or t not between 30 and 43200
     or a is null or a < 0 or a > 500 + t * 100 or b is null or b < 0 or b > 10 + t / 3 or n is null or n not between 1 and 3000 then return '{"erro":"invalida"}'::jsonb; end if;
-  -- a praia (12), o apartamento (13) e a mente do Filósofo (14) valem o lugar do reino que deu a força deles; hospital (15), shopping (16) e trono (17) vêm depois do templo
+  -- a praia (12), o apartamento (13) e a mente do Filósofo (14) valem o lugar do reino que deu a força deles; hospital (15), shopping (16) e trono (17) vêm depois do templo; as dez terras (18 a 27) valem conforme a força que pedem
+  k := case when m >= 15 then m - 3 when m >= 12 then q else pos[m + 1] end;
   p := a::numeric * 10 + b * 2500 + t * 8 + n * 150;
-  p := floor(p * (case when v then 125 else 100 end) / 100); p := floor(p * (100 + 15 * (case when m >= 15 then m - 3 when m >= 12 then q else pos[m + 1] end)) / 100); p := floor(p * (100 + 50 * f) / 100); p := floor(p * (case when j then 110 else 100 end) / 100);
+  p := floor(p * (case when v then 125 else 100 end) / 100); p := floor(p * (case when k >= 15 then alto[k - 14] else 100 + 15 * k end) / 100); p := floor(p * (100 + 50 * f) / 100); p := floor(p * (case when j then 110 else 100 end) / 100);
   perform public.rank_jogador(u);
   select max(x.pts) into antes from public.pontos x where x.user_id = u;
   insert into public.pontos as x (user_id, semana, cls, pts, mapa, dif, abates, chefes, tempo, nivel, venceu, dupla, auto, jura)

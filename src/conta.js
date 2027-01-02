@@ -2,7 +2,7 @@
 // Required on the site (nobody plays there without an account), absent everywhere else: e-mail + password (Neon Auth) and the progress kept in the account (Neon).
 // Both are reached through the site's own address (see vercel.json), so the session cookie belongs to the game.
 // Who already signed in on this device keeps playing without internet.
-const CONTA_ON=typeof location!=='undefined'&&/^https?:$/.test(location.protocol||'')&&/^(reino-de-aldor\.vercel\.app|localhost|127\.0\.0\.1)$/.test(location.hostname||'');
+const CONTA_ON=typeof location!=='undefined'&&/^https?:$/.test(location.protocol||'')&&/^(reino-de-(yngvar|aldor)\.vercel\.app|localhost|127\.0\.0\.1)$/.test(location.hostname||'');
 const CTK='aldor_conta_v1',CTG='aldor_guardado_';
 const CTREM='auth@mail.myneon.app';// who sends the password e-mail; change it here if the game gets its own sender in Neon
 // on: signed in the last time · uid: account that owns the progress of this device · base: last version seen in the account · sujo: something to send · fp: progress when both were equal
@@ -144,3 +144,19 @@ async function ctInicio(quieto){if(!CONTA_ON)return;if(!CTR){CTR=1;SJ=JSON.strin
   if(CU)ctEstado('offline')})();
  if(CT.on&&!quieto){CT0=vez;vez.finally(()=>{CT0=null})}
  if(tela)ctAbre('entrar',tela);await vez}
+
+// ----- the new address -----
+// The game used to live in another address. It keeps working there, but the first screen invites the player to the new one; nobody goes before the progress is safe in the account.
+const CASA='reino-de-yngvar.vercel.app',CASAV=CONTA_ON&&location.hostname==='reino-de-aldor.vercel.app';
+let casaN=0;
+// somebody without an account has nothing here to lose: goes at once, with the invitation he may have come by
+if(CASAV&&!CT.on&&!CT.uid&&!ctTem(save)){casaN=1;location.replace('https://'+CASA+'/'+location.search)}
+const casaPode=()=>$('menu').classList.contains('on')&&!NET&&!CROW&&!ctRun()&&!($('amconv')&&$('amconv').classList.contains('on'));
+async function casaVai(b){b.disabled=true;b.textContent='Salvando o progresso...';for(let i=0;CU&&(CT.sujo||CBUSY)&&i<80;i++){if(!CBUSY&&CT.uid===CU.id){clearTimeout(CTM);await ctPush()}else await new Promise(f=>setTimeout(f,150));if(CROW||!CU)return casaFecha()}
+ if(CU&&CT.sujo){b.disabled=false;b.textContent='Tentar de novo';$('casap').textContent='Sem conexão agora: o progresso ainda não foi para a conta. Ele continua salvo neste aparelho.';return}
+ location.href='https://'+CASA+'/'+location.search}
+function casaFecha(){casaN=1;const e=$('casa');if(e)e.className=''}
+function casaAviso(){if(!CASAV||casaN||!CU||!casaPode())return;
+ let e=$('casa');if(!e){e=document.createElement('div');e.id='casa';e.setAttribute('role','alertdialog');e.setAttribute('aria-labelledby','casap');e.innerHTML='<p id="casap">O jogo mudou de endereço: <b>'+CASA+'</b></p><p class="sub">O seu progresso está guardado na conta. Lá, entre com o mesmo e-mail e a mesma senha.</p><div class="row"><button data-a="nao">Agora não</button><button class="pri" data-a="sim">Ir para lá</button></div>';document.body.appendChild(e);e.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||b.disabled)return;if(b.dataset.a==='sim')casaVai(b);else casaFecha()});e.offsetWidth}
+ e.className='on'}
+if(CASAV)setInterval(()=>{const e=$('casa');if(e&&e.className==='on'&&!casaPode())e.className='';else casaAviso()},1500);

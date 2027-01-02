@@ -61,6 +61,9 @@ for k in ('Copy Machine','Desk, Office','Standing Screen','Vending Machine','Wat
 lr('Objects/Moveable','Shopping Cart',['Shopping Cart.png']);lr('Objects/Moveable','Wheelchair',['Wheelchair, White.png'])
 lr('Objects/Wall Items','Graffiti & Graffiti Elements',['Graffiti.png']);lr('Objects/Wall Items','Posters',['Posters.png']);lr('Objects/Small Items','Loose Paper',['Loose Paper.png'])
 lr('Objects/Furniture/Seating','Thrones',['Thrones.png']);lr('Objects/Furniture/Beds','Single Beds B',['Single Beds B.png']);lr('Objects/Furniture/Sewing & Weaving','Dress Forms',['Dress Form.png']);lr('Structure/Misc','Drain A',['Drain A.png'])
+# the ten lands
+for k in ('Chest','Fireplace'):lr('Objects/Furniture',k,[k+'.png'])
+lr('Terrain','Tilled Soil',['tilled_soil.png']);lr('Objects/Wall Items','Paintings, Portraits',['Paintings, Portraits.png']);lr('Objects/Furniture/Beds','Double Beds',['Beds, Double C.png'])
 LP='CC-BY-SA 3.0,GPL 3.0';LPU='https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles'
 for f in ('lava/lava.png','lava/lavarock.png','object/barrel.png','object/chests.png'): extra.append(['Liberated Pixel Cup: tileset/Sharm/'+f,'','Lanea Zimmerman (Sharm)',LP,LPU])
 for f in ('bat','bee','small_worm','big_worm','eyeball','ghost','man_eater_flower','pumpking'): extra.append(['Liberated Pixel Cup: sprite/CharlesGabriel/'+f+'.png','','Charles Sanchez (CharlesGabriel)',LP,LPU])

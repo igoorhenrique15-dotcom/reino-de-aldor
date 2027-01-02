@@ -1,6 +1,13 @@
 // ================= THE TEN LANDS BEYOND THE THRONE: monsters, bosses and the places themselves =================
 // They open from the Temple on (or as soon as the hero is strong enough), one by one. Ground: terchao.js · rules: terregras.js · sprites: art/build_feras.py
-{const i0=SPRI.length;for(const k in FERS){TARDE.add(i0+FERS[k].i);FERS[k].i+=i0;SPR[k]=FERS[k]}for(const u of FERI)SPRI.push(u)}
+// The drawings of each land come in one file, after the game has opened, and each sprite is cut out of it when it is first drawn
+for(const k in FERS){const d=FERS[k],id='fr'+d.i,[m,x,y,w,h]=FERA[d.i];Object.defineProperty(d,'i',{get(){const A=IMG['fer'+m];if(!SIMG[id]&&A){const c=mkCanvas(w,h);c.getContext('2d').drawImage(A,x,y,w,h,0,0,w,h);SIMG[id]=c}return id}});SPR[k]=d}
+const FERW={};
+function ferPega(m,ok){const k='fer'+m;if(IMG[k]||FERW[k]||typeof Image==='undefined')return;FERW[k]=1;pegaArte(k,FERI[m],()=>{FERW[k]=0;for(const q in ICN)delete ICN[q];if($('mapo').classList.contains('on'))drawMap();ok&&ok()},()=>{FERW[k]=0;ok&&ok()})}
+function ferTodos(){const L=TERRAS.map((x,i)=>i);if(TERRAS.includes(save.map))L.unshift(save.map-MILHO);const vai=()=>{const m=L.shift();if(m!=null)IMG['fer'+m]||FERW['fer'+m]?vai():ferPega(m,vai)};setTimeout(vai,900)}
+{const f=loadArt;loadArt=(prog,cb,falha)=>f(prog,()=>{cb();ferTodos()},falha)}
+// a match alone waits for the monsters of its land; in a room the other hero is already playing, so it only asks for them at once
+{let t0=0;const f=nHalt;nHalt=()=>{if(f())return true;if(!G||NET||!TERRAS.includes(G.map)||IMG['fer'+(G.map-MILHO)])return false;ferPega(G.map-MILHO);const t=Date.now();if(t-t0>2600){t0=t;banner(navigator.onLine===false?'Sem internet: esperando os monstros deste lugar':'Carregando os monstros deste lugar...')}return true}}
 Object.assign(SHOT,{tridente:['#ffe0a0',230,6],esporoa:['#7ae0ff',165,8],ferrao:['#ff9a3a',240,5],solar:['#ffe06a',190,8],gota:['#ff4a6a',185,7],bilhete:['#fff4c8',220,6]});
 // [name, how it moves, speed, other things] in the order they show up
 const TMON={
@@ -87,8 +94,8 @@ MCOLS.passageira='#e0a0c0';for(let i=2;i<6;i++)MCOLS['criacaos'+i]=FERC['criacao
 const TPOD=.55,lugAntes=id=>id===MILHO?11:MORD[MAPS[id].pos-1],terPod=id=>Math.round(recPow(id,0)*TPOD/1000)*1000;
 function terAbre(id){if(save.mapU[id])return false;save.mapU[id]=1;save.mapN=id;persist();return true}
 {const f=killBoss;killBoss=e=>{const a=!!save.mapU[MILHO];f(e);if(!a&&G&&G.map===11&&e.bi===BUNLOCK&&!e.sec&&!G.endless&&!(G.modo&&G.modo.id!=='evento')){save.mapU[MILHO]=1;persist();G.later.push({t:5.4,f(){banner('Lugar novo: '+MAPS[MILHO].nome+'!')}})}}}
-function terConfere(){if(!save.mapU[MILHO]&&(save.dw[11]||0)>0)terAbre(MILHO);const P=Math.max(...Object.keys(CLASSES).filter(c=>save.hero[c]).map(c=>{try{return heroPow(c)}catch(e){return 0}}),0);let n=0;for(let i=TERRAS.length-1;i>=0;i--)if(P>=terPod(TERRAS[i])&&terAbre(TERRAS[i]))n++;if(n)save.mapN=TERRAS.find(id=>save.mapU[id]&&!(save.dw[id]>0));return n}
-{const f=showMap;showMap=function(){terConfere();return f.apply(this,arguments)}}
+function terConfere(){if(TERRAS.every(id=>save.mapU[id]))return 0;if(!save.mapU[MILHO]&&(save.dw[11]||0)>0)terAbre(MILHO);const P=Math.max(...Object.keys(CLASSES).filter(c=>save.hero[c]).map(c=>{try{return heroPow(c)}catch(e){return 0}}),0);let n=0;for(let i=TERRAS.length-1;i>=0;i--)if(P>=terPod(TERRAS[i])&&terAbre(TERRAS[i]))n++;if(n)save.mapN=TERRAS.find(id=>save.mapU[id]&&!(save.dw[id]>0));return n}
+{const f=showMap;showMap=function(){terConfere();return f.apply(this,arguments)};const g=showMenu;showMenu=function(){terConfere();return g.apply(this,arguments)}}
 // ----- new attacks of the bosses on the way -----
 Object.assign(BM,{
  // the ground breaks in steps, in the direction of the hero

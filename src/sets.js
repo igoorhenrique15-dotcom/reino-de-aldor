@@ -29,7 +29,9 @@ function cjRoll(o){const own=o.cls&&Object.keys(CONJ).find(k=>CONJ[k].cls===o.cl
  if(G&&Math.random()<.4)return pick(CJMAP[G.map]);
  return Object.keys(CONJ)[rollRar(Object.values(CONJ).map(C=>!C.cls?1:C.cls===o.cls?2.5:.5))]}
 function cjFrom(k){const m=[],b=[];MAPS.forEach((M,i)=>{const j=CJMAP[i].indexOf(k);if(j<0)return;m.push(M);b.push(M.bosses[j+3])});m.sort((a,c)=>a.pos-c.pos);return{m:m.map(M=>M.nome),b:b.map(x=>BOSS[x].n)}}
-function cjWhere(k){const F=cjFrom(k);return`<small>Cai mais em: ${F.m.join(', ')}. Chefes: ${F.b.join(', ')}.</small>`}
+function cjWhere(k){const F=cjFrom(k);return`<small>${CONJ[k].ter?'Só cai nas dez terras além do Trono. ':''}Cai mais em: ${F.m.join(', ')}. Chefes: ${F.b.join(', ')}.</small>`}
+// the forge only makes a set of the far lands after the hero finds its first piece there
+const cjTem=k=>!CONJ[k]||!CONJ[k].ter||save.inv.some(i=>i.cj===k);
 
 // ================= POWERS =================
 const cjS=()=>G.cs||(G.cs={hd:0,hc:0,cc:0,hm:0,ju:0,al:0,fu:0,fuT:0,ve:0,rz:0});
@@ -81,7 +83,7 @@ function cjTab(cls){const its=eqItems(cls),eq=eqTotals(cls).cj,ids=new Set(Objec
  return`<p class="sub">${act.length?'Poder ligado: '+act.map(k=>`<b style="color:${CONJ[k].c}">${CONJ[k].pw[0]}</b>`).join(' e ')+'.':'Nenhum poder ligado ainda.'} Com 4 peças iguais o poder acorda, com 6 fica no máximo. Dá para usar 6 e 2, ou 4 e 4. Com um combo de cartas ativo, o poder age com 60% da força.</p>`+K.map(k=>{const C=CONJ[k],n=eq[k]||0,c=cnt(k),op=cjSel===k,L=cjLv(n);
   return`<div class="cjc${L?' lig':''}" style="--c:${C.c}"><button class="cjh" data-cj="${k}" aria-expanded="${op}">${img('cj:'+k)}<span><b>${C.n[0].toUpperCase()+C.n.slice(1)}${C.cls?`<span class="tag">${CLASSES[C.cls].nome}</span>`:''}</b><small>${C.pw[0]}: ${C.pw[1]}</small></span><em class="${L?'ok':''}">${c}/8</em></button>`+
    (c||op?`<div class="cjp">${Object.keys(SLOTS).map((s,i)=>{const it=row[k][i];return it?`<button data-it="${it.id}" class="${ids.has(it.id)?'us':''}"><img alt="${esc(itName(it))}" src="${itemIcon(it).url}"></button>`:`<span title="${SLOTS[s]}">${({arma:'arma',escudo:'escu',elmo:'elmo',armadura:'arm.',capa:'capa',botas:'bota'})[s]||'aces'}</span>`}).join('')}</div>`:'')+
-   (op?`<div class="cjd"><div class="cjs">${cjTiers(k,n)}${cjWhere(k)}</div><button class="pri" data-cjm="${k}" ${c?'':'disabled'}>${c?'Montar este conjunto':'Você ainda não tem peças'}</button><button class="sm" data-cjf="${k}" style="margin-top:7px">Transformar um item na forja</button></div>`:'')+'</div>'}).join('')}
+   (op?`<div class="cjd"><div class="cjs">${cjTiers(k,n)}${cjWhere(k)}</div><button class="pri" data-cjm="${k}" ${c?'':'disabled'}>${c?'Montar este conjunto':'Você ainda não tem peças'}</button>${cjTem(k)?`<button class="sm" data-cjf="${k}" style="margin-top:7px">Transformar um item na forja</button>`:'<p class="note">A forja aprende este conjunto quando você acha a primeira peça.</p>'}</div>`:'')+'</div>'}).join('')}
 // ----- the bag separated by set: one section for each, the ones in use first -----
 let cjBg='';const CJBMAX=24,cjNome=k=>{const n=CONJ[k].n;return n[0].toUpperCase()+n.slice(1)};
 const cjBagSeg=()=>`<div class="sgm"><button data-gr="0" class="${save.bagCj?'':'on'}" aria-pressed="${!save.bagCj}">Todos juntos</button><button data-gr="1" class="${save.bagCj?'on':''}" aria-pressed="${!!save.bagCj}">Por conjunto</button></div>`;
@@ -106,8 +108,8 @@ let cjTo='?';
 const cjCost=(it,k)=>{const t=it.tier||0,r=it.rar;return k==='?'?{po:Math.round((3+r*5)*(1+t*.15)),ouro:Math.round(40*(r+1)*(r+1)*(1+t*.4)/5)*5}:{po:Math.round([0,8,25,60,150][r]*(1+t*.2)),ouro:Math.round([0,150,600,2000,6000][r]*(1+t*.4)/5)*5}};
 const cjBtn=it=>it.rar&&!it.rl?`<button class="sm" data-x="cj">${it.cj?'Trocar conjunto':'Dar um conjunto'}</button>`:'';
 function cjForge(it){const F={help:'Escolha um item e o conjunto que ele vai ganhar. Os bônus, o refino e a raridade continuam iguais. Comuns não aceitam conjunto.',items:save.inv.filter(i=>i.rar>0&&!i.rl).sort(invSort),go:'Selecione',ok:false,s2:''};
- F.q='<div class="cjq">'+['?'].concat(Object.keys(CONJ)).map(k=>`<button data-cj="${k}" class="${cjTo===k?'on':''}">${k==='?'?img('ps:sorte')+'Sortear (barato)':img('cj:'+k)+CONJ[k].n}</button>`).join('')+'</div>';
+ if(!cjTem(cjTo))cjTo='?';F.q='<div class="cjq">'+['?'].concat(Object.keys(CONJ).filter(cjTem)).map(k=>`<button data-cj="${k}" class="${cjTo===k?'on':''}">${k==='?'?img('ps:sorte')+'Sortear (barato)':img('cj:'+k)+CONJ[k].n}</button>`).join('')+'</div>';
  if(it&&it.rar){const c=cjCost(it,cjTo),same=it.cj===cjTo;F.go=same?'Já é deste conjunto':(cjTo==='?'?'Sortear outro':'Virar peça '+CONJ[cjTo].n)+` · ${fmtN(c.ouro)} ouro e ${c.po} pó`;F.ok=!same&&save.gold>=c.ouro&&save.po>=c.po;F.s2=itName(it)+' · '+(it.cj?CONJ[it.cj].pw[0]:'sem conjunto')+(same||F.ok?'':' · falta '+(save.gold<c.ouro?'ouro':'pó'))}
  if(it)F.items=[it].concat(F.items.filter(i=>i!==it));return F}
 function cjPick(D){if(!D.cj)return false;cjTo=D.cj;const y=document.querySelector('.cjq').scrollTop;showForge();document.querySelector('.cjq').scrollTop=y;return true}
-function cjGo(it){const c=cjCost(it,cjTo);if(!it.rar||it.rl||it.cj===cjTo||save.gold<c.ouro||save.po<c.po)return;save.gold-=c.ouro;save.po-=c.po;let k=cjTo;if(k==='?'){const old=it.cj;for(let i=0;i<20&&(k==='?'||k===old);i++)k=cjRoll({cls:save.sel})}it.cj=k;stMax('conj6',Object.values(eqTotals(save.sel).cj).some(n=>n>=6)?1:0);persist();sfx('evo');showForge('Pronto: '+itName(it)+'!')}
+function cjGo(it){const c=cjCost(it,cjTo);if(!it.rar||it.rl||it.cj===cjTo||!cjTem(cjTo)||save.gold<c.ouro||save.po<c.po)return;save.gold-=c.ouro;save.po-=c.po;let k=cjTo;if(k==='?'){const old=it.cj;for(let i=0;i<20&&(k==='?'||k===old);i++)k=cjRoll({cls:save.sel})}it.cj=k;stMax('conj6',Object.values(eqTotals(save.sel).cj).some(n=>n>=6)?1:0);persist();sfx('evo');showForge('Pronto: '+itName(it)+'!')}

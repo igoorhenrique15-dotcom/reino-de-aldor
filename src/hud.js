@@ -17,7 +17,8 @@ function render0(dt){
  ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
  if(!ARTOK){ctx.fillStyle='#0b0e24';ctx.fillRect(0,0,cv.width,cv.height);return}
  if(!G){if(TOWN)drawTown(dt);else renderDemo(dt);return}
- const p=G.p,mi=G.map,cam=cinCam()||p,cx=cam.x,cy=cam.y-12;beginWorld(cx,cy);drawGround(mi,cx,cy);drawDecoGlows();rgChao(cx,cy);drawRift();if(G.modo)modoH('chao');if(!mgOff())nDrawGround();mocaChao();drawGroundFX();drawItems();drawGems();
+ const p=G.p,mi=G.map;let cam=cinCam()||p;if(!(Math.abs(cam.x)+Math.abs(cam.y)<1e9)){if(!(Math.abs(p.x)+Math.abs(p.y)<1e9))p.x=p.y=0;cam=p}// a position that is not a number would never finish drawing the ground
+ const cx=cam.x,cy=cam.y-12;beginWorld(cx,cy);drawGround(mi,cx,cy);drawDecoGlows();rgChao(cx,cy);drawRift();if(G.modo)modoH('chao');if(!mgOff())nDrawGround();mocaChao();drawGroundFX();drawItems();drawGems();
  for(const c of G.corpses)if(vis(c.x,c.y,90))drawCorpse(c);
  RLIST.length=0;RN=0;const mx=VW+70,my=VH+90;
  for(const e of G.enemies){if(e.dead||Math.abs(e.x-cx)>mx+e.r||Math.abs(e.y-cam.y)>my+e.r)continue;if(!e.bur&&!(e.liq&&!e.fly))shadow(e.x,e.y+e.r*.55,e.r*(e.boss?1.3:1.05)*(e.z>40?.7:1));rnode(e.y,drawEnemy,e)}
